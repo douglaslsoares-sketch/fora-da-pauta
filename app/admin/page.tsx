@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { AdminLogin } from "@/components/AdminLogin";
 import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/questionsAdminAuth";
+import { prepararEscuta } from "@/lib/escuta";
 import { sql } from "@/lib/interesses/db";
 import type { Metadata } from "next";
 
@@ -32,7 +33,11 @@ async function contarPerguntas(): Promise<Indicador> {
   }
 }
 
+async function contarEscuta(): Promise<Indicador> {
+  try { await prepararEscuta(); const rows = await sql`SELECT count(*)::int AS total FROM public.espaco_escuta WHERE NOT analisado`; return Number(rows[0]?.total ?? 0); } catch { return null; }
+}
 const modulos = [
+  { nome: "Espaço de escuta", descricao: "Consultar e organizar manifestações privadas por assunto.", href: "/admin/espaco-de-escuta" },
   { nome: "Editoriais", descricao: "Criar, revisar, publicar e arquivar artigos.", href: "/admin/editoriais" },
   { nome: "Participação", descricao: "Gerenciar sugestões de nome e abrir a consulta quando for oportuno.", href: "/admin/participacao" },
   { nome: "Notificações", descricao: "Preparar avisos e testar envios individuais.", href: "/admin/notificacoes" },
@@ -45,8 +50,9 @@ export default async function AdminPage() {
   const cookieStore = await cookies();
   const token = cookieStore.get(QUESTIONS_ADMIN_COOKIE)?.value;
   if (!verifyQuestionsAdminSessionToken(token)) return <AdminLogin />;
-  const [recados, perguntas] = await Promise.all([contarRecados(), contarPerguntas()]);
+  const [recados, perguntas, escuta] = await Promise.all([contarRecados(), contarPerguntas(), contarEscuta()]);
   const pendencias = [
+    { titulo: "Espaço de escuta", valor: escuta, href: "/admin/espaco-de-escuta", descricao: "Manifestações para analisar" },
     { titulo: "Recados para analisar", valor: recados, href: "/admin/recados", descricao: "Recebidos ou em análise" },
     { titulo: "Perguntas aguardando resposta", valor: perguntas, href: "/admin/perguntas", descricao: "Perguntas pendentes" },
   ];
@@ -62,7 +68,7 @@ export default async function AdminPage() {
             <p className="text-sm font-semibold text-black/65">{item.titulo}</p>
             <p className="mt-3 text-4xl font-extrabold tabular-nums text-[#182b46]">{item.valor === null ? "—" : item.valor}</p>
             <p className="mt-2 text-xs text-black/55">{item.valor === null ? "Indicador temporariamente indisponível" : item.descricao}</p>
-            <span className="mt-5 inline-block text-sm font-bold text-[#315b92] group-hover:underline">Ver {item.href.endsWith("recados") ? "recados" : "perguntas"} →</span>
+            <span className="mt-5 inline-block text-sm font-bold text-[#315b92] group-hover:underline">Ver {item.href.endsWith("recados") ? "recados" : item.href.endsWith("espaco-de-escuta") ? "manifestações" : "perguntas"} →</span>
           </Link>)}
         </div>
         <div className="mt-10 flex items-center justify-between gap-4">
