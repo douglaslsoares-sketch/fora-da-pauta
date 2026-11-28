@@ -23,6 +23,7 @@ export function MenuPrincipal() {
             return href ? <Link key={nome} href={href} className={cartao+" hover:bg-[#22364C] focus-visible:outline focus-visible:outline-[#F4C64D]"}>{conteudo}</Link> : <div key={nome} className={cartao} aria-disabled="true" title="Em preparação">{conteudo}</div>;
           })}
         </nav>
+        <Link href="/espaco-de-escuta" className="mt-4 flex flex-col items-center gap-1 rounded-xl border border-[#536579] px-4 py-3 text-center hover:bg-[#18283A] focus-visible:outline focus-visible:outline-[#F4C64D]"><span className="flex items-center gap-2 font-semibold"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#F4C64D" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 4-3 4-4 7s-1 5-4 5a3 3 0 0 1-3-3M9 8a3 3 0 0 1 6 0c0 2-2 3-3 4M9 12v2"/></svg>Espaço de escuta</span><span className="text-sm text-slate-300">Queremos ouvir você.</span></Link>
         <div className="text-center [&_button]:!text-[#F4C64D]"><InstalarAplicativo tema="escuro" /></div>
       </div>
     </section>
