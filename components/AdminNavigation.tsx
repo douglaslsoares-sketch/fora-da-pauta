@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 type IconName = "overview" | "mail" | "help" | "file" | "bell" | "users" | "landmark" | "settings";
 const itens: { href: string; nome: string; icone: IconName }[] = [
   { href: "/admin", nome: "Visão geral", icone: "overview" },
+  { href: "/admin/espaco-de-escuta", nome: "Espaço de escuta", icone: "mail" },
   { href: "/admin/recados", nome: "Recados", icone: "mail" },
   { href: "/admin/perguntas", nome: "Perguntas", icone: "help" },
   { href: "/admin/editoriais", nome: "Editoriais", icone: "file" },
