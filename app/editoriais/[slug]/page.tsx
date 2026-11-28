@@ -1,3 +1,4 @@
+import EditorialAudiencia from "@/components/EditorialAudiencia";
 import EditorialLeitura from "@/components/EditorialLeitura";
 import EditorialTexto from "@/components/EditorialTexto";
 import EditorialComentarios from "@/components/EditorialComentarios";
@@ -30,7 +31,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 export default async function Page({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const a=await carregarEditorial(slug);if(!a)notFound();
  const minutos=Math.max(1,Math.ceil(a.texto.join(" ").trim().split(/\s+/).length/200));
- return <main className="mx-auto max-w-xl p-5">
+ return <main className="mx-auto max-w-xl p-5"><EditorialAudiencia slug={a.id}/>
  <header className="mb-3 flex items-center"><Link href="/editoriais" aria-label="Voltar para Editoriais" className="inline-flex min-h-11 min-w-11 items-center text-2xl">←</Link><h1 className="sr-only">{a.titulo}</h1></header>
  <img src={a.capa} referrerPolicy="no-referrer" alt={a.titulo} className="w-full rounded-xl"/>
  {a.resumo&&<p className="mt-3 text-slate-300">{a.resumo}</p>}<EditorialLeitura audio={a.audio}>
