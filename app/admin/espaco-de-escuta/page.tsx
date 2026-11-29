@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {ExcluirManifestacao} from "@/components/ExcluirManifestacao";
 import {cookies} from "next/headers";
 import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
@@ -17,6 +18,16 @@ async function classificar(form:FormData){
  await prepararEscuta();
  await sql`UPDATE public.espaco_escuta SET assunto=${assunto.trim()},analisado=${form.get("analisado")==="on"} WHERE id=${id}::uuid`;
  revalidatePath(rota);
+}
+async function excluir(form:FormData){
+ "use server";
+ if(!await autorizado())redirect("/admin");
+ const id=form.get("id");
+ if(typeof id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))throw new Error("Identificador inválido");
+ await prepararEscuta();
+ await sql`DELETE FROM public.espaco_escuta WHERE id=${id}::uuid`;
+ revalidatePath(rota);
+ revalidatePath("/admin");
 }
 type Mensagem={id:string;texto:string;origem:string;criado_em:string;assunto:string;analisado:boolean};
 export default async function Page({searchParams}:{searchParams:Promise<{filtro?:string;pagina?:string}>}){
@@ -41,6 +52,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{filtro?
  <p className="mt-4 whitespace-pre-wrap break-words leading-7">{m.texto}</p>
  <p className="mt-3 break-all text-xs text-black/60">Origem: {m.origem==="/"?"Página principal":m.origem}</p>
  <form action={classificar} className="mt-5 border-t border-black/10 pt-4"><input type="hidden" name="id" value={m.id}/><label className="block text-sm font-semibold">Assunto (classificação interna)<input name="assunto" defaultValue={m.assunto} maxLength={120} placeholder="Ex.: dívida pública" className="mt-2 block w-full rounded-lg border border-black/20 p-3 font-normal"/></label><label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" name="analisado" defaultChecked={m.analisado}/>Marcar como analisada</label><button className="mt-4 rounded-lg bg-[#0E1A29] px-4 py-2 font-semibold text-white" type="submit">Salvar classificação</button></form>
+ <div className="mt-4 flex justify-end"><ExcluirManifestacao id={m.id} acao={excluir}/></div>
  </article>)}</div>}
  {!erro&&<nav className="mt-5 flex items-center gap-4 text-sm">{pagina>1&&<Link href={rota+"?filtro="+filtro+"&pagina="+(pagina-1)} className="underline">Anterior</Link>}<span>Página {pagina} · {total} registros</span>{pagina*50<total&&<Link href={rota+"?filtro="+filtro+"&pagina="+(pagina+1)} className="underline">Próxima</Link>}</nav>}
  <Link href="/admin" className="mt-8 inline-flex rounded-lg bg-[#0E1A29] px-5 py-3 font-semibold text-white">× Fechar</Link></section></main>;
