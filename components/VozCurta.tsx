@@ -1,0 +1,9 @@
+"use client";
+import {useState,useEffect} from "react";
+const roteiro="Você já ouviu: o mercado está preocupado. O mercado reagiu mal. O mercado exige corte de gastos. Mas quem é esse mercado? Quem fala em seu nome? De onde vem tanta influência? Cortar gastos. Quais gastos? Por que não discutir essas questões publicamente? Leia ou ouça o editorial Quem é o mercado? Fora da Pauta ponto org.";
+export default function VozCurta(){
+ const [texto,setTexto]=useState(roteiro),[url,setUrl]=useState(""),[ocupado,setOcupado]=useState(false),[erro,setErro]=useState("");
+ useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
+ async function gerar(){setOcupado(true);setErro("");setUrl("");try{const res=await fetch("/api/admin/curtas/voz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({texto})});if(!res.ok){const d=await res.json();throw Error(d.erro||"Falha na geração.");}setUrl(URL.createObjectURL(await res.blob()));}catch(e){setErro(e instanceof Error?e.message:"Falha na geração.");}finally{setOcupado(false)}}
+ return <div className="mt-6 rounded-xl border border-black/10 bg-white p-6"><label className="block font-bold">Roteiro da locução<textarea className="mt-3 block w-full rounded-lg border border-black/20 p-4" rows={7} maxLength={2000} value={texto} disabled={ocupado} onChange={e=>{setTexto(e.target.value);setUrl("")}}/></label><button onClick={()=>void gerar()} disabled={ocupado||!texto.trim()} className="mt-4 rounded-lg bg-[#0E1A29] px-5 py-3 font-bold text-white disabled:opacity-50">{ocupado?"Gerando voz Marin...":"Gerar voz Marin"}</button>{erro&&<p role="alert" className="mt-3 text-red-700">{erro}</p>}{url&&<div className="mt-6 space-y-4"><audio controls src={url} className="w-full"/><a href={url} download="Curta_Quem_e_o_mercado_Marin.mp3" className="inline-block rounded-lg bg-[#F4C64D] px-5 py-3 font-bold text-[#0E1A29]">Baixar narração MP3</a></div>}</div>
+}
