@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type IconName = "overview" | "mail" | "help" | "file" | "bell" | "users" | "landmark" | "settings";
+type IconName = "ear" | "overview" | "mail" | "help" | "file" | "bell" | "users" | "landmark" | "settings";
 const itens: { href: string; nome: string; icone: IconName }[] = [
   { href: "/admin", nome: "Visão geral", icone: "overview" },
-  { href: "/admin/espaco-de-escuta", nome: "Espaço de escuta", icone: "mail" },
+  { href: "/admin/espaco-de-escuta", nome: "Espaço de escuta", icone: "ear" },
   { href: "/admin/recados", nome: "Recados", icone: "mail" },
   { href: "/admin/perguntas", nome: "Perguntas", icone: "help" },
   { href: "/admin/editoriais", nome: "Editoriais", icone: "file" },
@@ -17,6 +17,7 @@ const itens: { href: string; nome: string; icone: IconName }[] = [
 ];
 const desenhos: Record<IconName, React.ReactNode> = {
   overview: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
+  ear: <path d="M6 8a6 6 0 0 1 12 0c0 4-3 4-4 7s-1 5-4 5a3 3 0 0 1-3-3M9 8a3 3 0 0 1 6 0c0 2-2 3-3 4M9 12v2"/>,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
   help: <><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/><path d="M12 17h.01"/></>,
   file: <><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></>,
