@@ -57,6 +57,7 @@ export function RecadoPoliticoFormulario({ destinatario = "politico", origem = "
 
   async function iniciarGravacao() {
     setErro("");
+    setProtocolo("");
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       setErro("Este navegador não permite gravar áudio.");
       return;
@@ -109,17 +110,18 @@ export function RecadoPoliticoFormulario({ destinatario = "politico", origem = "
 
   return <div className="mt-7 rounded-xl border border-[#344760] bg-[#24334b] p-5">
     <label htmlFor="texto-recado" className="block font-semibold">{destinatario === "escuta" ? "Sua mensagem" : "Seu recado"}</label>
-    <textarea id="texto-recado" value={texto} onChange={e => setTexto(e.target.value)}
+    <textarea id="texto-recado" value={texto} onChange={e => { setTexto(e.target.value); setProtocolo(""); }}
       maxLength={2000} rows={4} disabled={destinatario === "politico" || enviando || transcrevendo} placeholder={destinatario === "politico" ? "Disponível após verificação do contato oficial" : "Escreva aqui sua mensagem..."}
       className="mt-3 min-h-[112px] w-full resize-y rounded-lg border border-slate-500 bg-white p-3 text-base text-black disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600" />
     <p className="mt-1 text-right text-xs text-slate-300">{texto.length}/2000</p>
     <div className="mt-4">
       <p className="mb-2 font-semibold">Ou grave um áudio</p>
-      {gravando
+      {transcrevendo
+        ? <p role="status" className="flex min-h-12 items-center gap-3 rounded-lg border border-[#536579] px-4 py-3 text-sm font-semibold text-[#F4C64D]"><span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"/>Transcrevendo o áudio...</p>
+        : gravando
         ? <button type="button" onClick={pararGravacao} className="rounded-lg bg-yellow-400 px-4 py-3 font-bold text-black">Parar gravação</button>
         : <button type="button" onClick={() => void iniciarGravacao()} disabled={transcrevendo || enviando || destinatario === "politico"} className="rounded-lg bg-[#075cf0] px-4 py-3 font-bold text-white hover:bg-[#0050d8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400 disabled:opacity-60">Gravar áudio</button>}
-      {transcrevendo && <p role="status" className="mt-3 text-sm text-yellow-200">Transcrevendo o áudio...</p>}
-      {audioUrl && <div className="mt-3 space-y-2">
+      {audioUrl && !transcrevendo && <div className="mt-3 space-y-2">
         <audio controls src={audioUrl} className="w-full" aria-label="Ouvir gravação" />
         <div className="flex flex-wrap gap-4"><button type="button" disabled={transcrevendo || !audioGravado} onClick={() => { if (audioGravado) void transcreverAudio(audioGravado); }} className="text-sm font-bold text-yellow-200 underline">Tentar transcrição novamente</button><button type="button" disabled={transcrevendo} onClick={limparAudio} className="text-sm underline">Descartar áudio e gravar novamente</button></div>
       </div>}
@@ -127,7 +129,7 @@ export function RecadoPoliticoFormulario({ destinatario = "politico", origem = "
     </div>
     <button type="button" onClick={() => void mandar()} disabled={destinatario === "politico" || !texto.trim() || !!audioUrl || gravando || enviando || transcrevendo} className="mt-6 w-full rounded-lg bg-[#F4C64D] px-5 py-3 font-bold text-[#0C192B] hover:bg-[#F5D36F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400 disabled:cursor-not-allowed disabled:bg-slate-500 disabled:opacity-70">{enviando ? "Enviando..." : destinatario === "escuta" ? "Enviar" : "Mandar"}</button>
     {protocolo && <p role="status" className="mt-3 rounded-lg bg-green-950 p-3 text-sm text-green-100">{destinatario === "escuta" ? "Mensagem recebida. Obrigado por compartilhar com a gente." : <>Recado recebido para análise. Protocolo: <strong className="break-all">{protocolo}</strong>. Isso não significa que tenha sido publicado ou encaminhado.</>}</p>}
-    {audioUrl && destinatario !== "politico" && <p className="mt-2 text-xs text-yellow-200">Confira o texto transcrito antes de enviar. Se a transcrição falhar, tente novamente ou escreva sua mensagem.</p>}
+    {audioUrl && !transcrevendo && destinatario !== "politico" && <p className="mt-2 text-xs text-yellow-200">Confira o texto transcrito antes de enviar. Se a transcrição falhar, tente novamente ou escreva sua mensagem.</p>}
     <p className="mt-3 text-sm leading-relaxed text-slate-200">{destinatario === "politico" ? "Envio indisponível até verificarmos o mandato e o contato oficial." : destinatario === "escuta" ? "Sua mensagem é privada e não será publicada. Não oferecemos atendimento ou resposta individual." : destinatario === "comunidade" ? "Recados escritos são recebidos para moderação, sem publicação automática." : "Recados escritos são registrados para análise do Fora da Pauta."} {destinatario === "politico" ? "Nenhum recado foi enviado." : "O áudio é enviado ao serviço de transcrição. Confira o texto antes de enviar sua mensagem; apenas o texto é registrado no painel."}</p>
   </div>;
 }
