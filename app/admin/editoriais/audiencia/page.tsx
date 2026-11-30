@@ -10,9 +10,11 @@ type Linha={id:string;slug:string;titulo:string;visitas:number;sessoes:number;le
 type Origem={id:string;origem:string;visitas:number};
 export default async function Page(){
  if(!verifyQuestionsAdminSessionToken((await cookies()).get(QUESTIONS_ADMIN_COOKIE)?.value))redirect("/admin");
- let linhas:Linha[]=[];let origens:Origem[]=[];let erro=false;
+ let linhas:Linha[]=[];let origens:Origem[]=[];let erro=false;let homeQr=0;
  try{
   await prepararAudiencia();
+  const entradas=await sql<{total:number}[]>`SELECT count(*)::int AS total FROM public.home_qr_audiencia`;
+  homeQr=entradas[0]?.total??0;
   const existe=await sql`SELECT to_regclass('public.editoriais_comentarios') IS NOT NULL AS existe`;
   linhas=await sql<Linha[]>`SELECT a.id::text AS id,COALESCE(NULLIF(to_jsonb(a)->>'slug',''),a.id::text) AS slug,a.titulo,
     count(v.visita_id)::int AS visitas,count(DISTINCT v.sessao_id)::int AS sessoes,
@@ -32,6 +34,7 @@ export default async function Page(){
  <div className="mt-5 flex items-center justify-between gap-4"><h1 className="text-3xl font-bold">Audiência</h1><Link href="/admin/editoriais/audiencia" className="rounded-lg border border-black/20 bg-white px-4 py-2 text-sm font-semibold">Atualizar</Link></div>
  <p className="mt-3 text-sm text-black/70">Acumulado desde a implantação da coleta. Comentários incluem pendentes e aprovados, inclusive anteriores à coleta.</p>
  {erro?<p role="alert" className="mt-6 rounded-lg border border-red-300 bg-white p-5">Não foi possível consultar as métricas. Tente novamente. Nenhum valor estimado será exibido.</p>:<>
+ <section className="mt-6 rounded-xl border border-black/10 bg-white p-6"><h2 className="text-lg font-bold">QR Code da página principal</h2><p className="mt-2 text-2xl font-bold tabular-nums">{homeQr.toLocaleString("pt-BR")}</p><p className="mt-2 text-sm text-black/65">Sessões iniciadas pelo endereço do QR Code da home. Não são pessoas únicas nem visualizações de artigos. A origem é preservada na mesma aba por 30 minutos entre aberturas.</p></section>
  {linhas.length===0&&<p className="mt-6 rounded-lg bg-white p-5">Nenhum editorial publicado.</p>}
  {linhas.map(l=><section key={l.id} className="mt-6 rounded-xl border border-black/10 bg-white p-6"><h2 className="text-xl font-bold">{l.titulo}</h2><Link href={"/editoriais/"+l.slug} target="_blank" rel="noopener noreferrer" className="text-sm text-[#315b92] underline">Abrir editorial</Link>
  <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">{[["Visualizações",l.visitas],["Sessões",l.sessoes],["Cliques para ler",l.leitura],["Áudio iniciado",l.audio],["Compartilhar",l.compartilhar],["Comentários",l.comentarios]].map(([rotulo,valor])=><div key={rotulo} className="rounded-lg border border-black/10 p-3"><p className="text-xs text-black/60">{rotulo}</p><p className="mt-2 text-2xl font-bold tabular-nums">{Number(valor).toLocaleString("pt-BR")}</p></div>)}</div>
