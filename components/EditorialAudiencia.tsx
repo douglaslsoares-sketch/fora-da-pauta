@@ -30,7 +30,7 @@ export default function EditorialAudiencia({slug}:{slug:string}){
    let origemAtual=origem();
    try{
     const anterior=JSON.parse(sessionStorage.getItem("fdp-audiencia-sessao")||"null");
-    if(anterior&&typeof anterior.id==="string"&&Date.now()-anterior.ultimo<30*60*1000){sessao=anterior.id;if(anterior.origem==="QR Code"&&!new URLSearchParams(location.search).get("utm_source")&&(origemAtual==="Site interno"||origemAtual==="Direto ou desconhecido"))origemAtual="QR Code";}
+    if(anterior&&typeof anterior.id==="string"&&Date.now()-anterior.ultimo<30*60*1000){sessao=anterior.id;if(["Instagram","Facebook","X","TikTok","YouTube","WhatsApp","Google","Busca","QR Code","Outros"].includes(anterior.origem)&&!new URLSearchParams(location.search).get("utm_source")&&(origemAtual==="Site interno"||origemAtual==="Direto ou desconhecido"))origemAtual=anterior.origem;}
     sessionStorage.setItem("fdp-audiencia-sessao",JSON.stringify({id:sessao,ultimo:Date.now(),origem:origemAtual}));
    }catch{}
    dados.current={slug,visita:crypto.randomUUID(),sessao,origem:origemAtual};
