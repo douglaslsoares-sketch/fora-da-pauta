@@ -36,11 +36,11 @@ export const metadata: Metadata = {
   description:
     "Informação, documentos, evidências e fontes verificáveis para ajudar cada pessoa a formar sua própria avaliação.",
   icons: {
-    icon: [{ url: "/marca/fp-20261126?size=16", sizes: "16x16", type: "image/png" }, { url: "/marca/fp-20261126?size=32", sizes: "32x32", type: "image/png" }, { url: "/marca/fp-20261126?size=48", sizes: "48x48", type: "image/png" }],
-    shortcut: "/marca/fp-20261126?size=32",
-    apple: [{ url: "/marca/fp-20261126?size=180", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/marca/fp-20261126?v=2&size=16", sizes: "16x16", type: "image/png" }, { url: "/marca/fp-20261126?v=2&size=32", sizes: "32x32", type: "image/png" }, { url: "/marca/fp-20261126?v=2&size=48", sizes: "48x48", type: "image/png" }],
+    shortcut: "/marca/fp-20261126?v=2&size=32",
+    apple: [{ url: "/marca/fp-20261126?v=2&size=180", sizes: "180x180", type: "image/png" }],
   },
-  manifest: "/manifest.webmanifest?v=fp-20261126",
+  manifest: "/manifest.webmanifest?v=fp-20261130",
   appleWebApp: { capable: true, title: "Fora da Pauta", statusBarStyle: "black-translucent" },
 };
 

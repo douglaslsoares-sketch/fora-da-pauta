@@ -10,13 +10,13 @@
   "theme_color": "#0E1A29",
   "icons": [
     {
-      "src": "/marca/fp-20261126?size=192",
+      "src": "/marca/fp-20261126?v=2&size=192",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/marca/fp-20261126?size=512",
+      "src": "/marca/fp-20261126?v=2&size=512",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

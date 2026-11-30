@@ -7,12 +7,17 @@ const nextConfig: NextConfig = {
 
   // Endereços curtos das áreas do Fora da Pauta, sem mover as páginas existentes.
   async rewrites() {
-    return [
+    return { beforeFiles: [
+      { source: "/favicon.ico", destination: "/marca/fp-20261126?size=48" },
+      { source: "/marca/fora-da-pauta-192.png", destination: "/marca/fp-20261126?size=192" },
+      { source: "/marca/fora-da-pauta-512.png", destination: "/marca/fp-20261126?size=512" },
+      { source: "/marca/fora-da-pauta-apple-180.png", destination: "/marca/fp-20261126?size=180" },
+    ], afterFiles: [
       { source: "/publicacoes", destination: "/edicoes" },
       { source: "/publicacoes/:path*", destination: "/edicoes/:path*" },
       { source: "/recados", destination: "/mandar-recado" },
       { source: "/recados/:path*", destination: "/mandar-recado/:path*" },
-    ];
+    ], fallback: [] };
   },
 
   outputFileTracingIncludes: {
