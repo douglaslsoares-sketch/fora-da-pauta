@@ -27,12 +27,13 @@ export default function EditorialAudiencia({slug}:{slug:string}){
  useEffect(()=>{
   if(!dados.current||dados.current.slug!==slug){
    let sessao=crypto.randomUUID();
+   let origemAtual=origem();
    try{
     const anterior=JSON.parse(sessionStorage.getItem("fdp-audiencia-sessao")||"null");
-    if(anterior&&typeof anterior.id==="string"&&Date.now()-anterior.ultimo<30*60*1000)sessao=anterior.id;
-    sessionStorage.setItem("fdp-audiencia-sessao",JSON.stringify({id:sessao,ultimo:Date.now()}));
+    if(anterior&&typeof anterior.id==="string"&&Date.now()-anterior.ultimo<30*60*1000){sessao=anterior.id;if(anterior.origem==="QR Code"&&!new URLSearchParams(location.search).get("utm_source")&&(origemAtual==="Site interno"||origemAtual==="Direto ou desconhecido"))origemAtual="QR Code";}
+    sessionStorage.setItem("fdp-audiencia-sessao",JSON.stringify({id:sessao,ultimo:Date.now(),origem:origemAtual}));
    }catch{}
-   dados.current={slug,visita:crypto.randomUUID(),sessao,origem:origem()};
+   dados.current={slug,visita:crypto.randomUUID(),sessao,origem:origemAtual};
   }
   const atual=dados.current;
   function enviar(evento:Evento){
