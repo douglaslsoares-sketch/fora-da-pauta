@@ -18,6 +18,7 @@ export function prepararAudiencia(){
       sessao_id uuid PRIMARY KEY,
       criado_em timestamptz NOT NULL DEFAULT now()
     )`;
+    await tx`ALTER TABLE public.home_qr_audiencia ADD COLUMN IF NOT EXISTS origem text NOT NULL DEFAULT 'QR Code'`;
     await tx`CREATE INDEX IF NOT EXISTS editoriais_audiencia_data_idx ON public.editoriais_audiencia(editorial_id,criado_em)`;
   }).then(()=>undefined).catch(e=>{pronta=undefined;throw e;});
   return pronta;
