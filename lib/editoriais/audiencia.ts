@@ -14,6 +14,10 @@ export function prepararAudiencia(){
       compartilhar boolean NOT NULL DEFAULT false,
       PRIMARY KEY(editorial_id,visita_id)
     )`;
+    await tx`CREATE TABLE IF NOT EXISTS public.home_qr_audiencia (
+      sessao_id uuid PRIMARY KEY,
+      criado_em timestamptz NOT NULL DEFAULT now()
+    )`;
     await tx`CREATE INDEX IF NOT EXISTS editoriais_audiencia_data_idx ON public.editoriais_audiencia(editorial_id,criado_em)`;
   }).then(()=>undefined).catch(e=>{pronta=undefined;throw e;});
   return pronta;
