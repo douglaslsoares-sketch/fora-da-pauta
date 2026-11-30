@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { EditorialAudioSystem } from "@/components/EditorialAudioSystem";
 import { InterceptarRetornoMenu } from "@/components/InterceptarRetornoMenu";
 import { SiteChromeRouter } from "@/components/SiteChromeRouter";
+import SiteAudiencia from "@/components/SiteAudiencia";
 import EditorialAvisos from "@/components/EditorialAvisos";
 import "./globals.css";
 import { imagemCompartilhamento } from "@/lib/compartilhamento";
@@ -59,6 +60,7 @@ export default function RootLayout({
         {children}
         <EditorialAudioSystem />
         <EditorialAvisos />
+        <SiteAudiencia />
         <Analytics />
       </body>
     </html>
