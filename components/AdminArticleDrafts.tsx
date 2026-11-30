@@ -71,6 +71,8 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
   const [ouvindo,setOuvindo]=useState(false);
   const [gerando,setGerando]=useState(false);
   const [publicando,setPublicando]=useState(false);
+  const [publicadoAgora,setPublicadoAgora]=useState<Draft|null>(null);
+  const linkWhatsApp=(item:Draft)=>"https://api.whatsapp.com/send?text="+encodeURIComponent("https://www.foradapauta.org/editoriais/"+encodeURIComponent(item.slug||item.id)+"?utm_source=whatsapp&v=2");
   async function reload() {
     try {
       const response = await fetch("/api/admin/artigos", { cache: "no-store", credentials: "same-origin" });
@@ -125,6 +127,7 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
       const data = await response.json() as { ok?: boolean; erro?: string };
       if (!response.ok || !data.ok) throw new Error(data.erro || "Operação não concluída.");
       if(id===item.id)reset();
+      setPublicadoAgora(item);
       setNotice("Artigo publicado. Nenhuma notificação foi enviada.");
       await reload();
     } catch (error) { setNotice(error instanceof Error ? error.message : "Falha na operação."); }finally{setPublicando(false);}
@@ -164,6 +167,7 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
   const btn="rounded-lg border border-black/25 bg-white px-3 py-3 text-sm font-semibold whitespace-nowrap disabled:opacity-40";
   return (
     <section className="mt-10 border-t border-black/15 pt-8">
+      {publicadoAgora&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-5"><section role="dialog" aria-modal="true" aria-labelledby="publicacao-confirmada" className="w-full max-w-md rounded-xl bg-white p-6 text-[#151515] shadow-xl"><h2 id="publicacao-confirmada" className="text-xl font-bold">Editorial publicado com sucesso!</h2><p className="mt-3 font-semibold">{publicadoAgora.titulo}</p><p className="mt-2 text-sm text-black/65">Disponível no ForaDaPauta.org. Selecione o canal no WhatsApp e confirme o envio.</p><a href={linkWhatsApp(publicadoAgora)} target="_blank" rel="noopener noreferrer" className="mt-5 flex min-h-12 items-center justify-center rounded-lg bg-[#168C46] px-4 py-3 font-bold text-white">Compartilhar no WhatsApp</a><button type="button" onClick={()=>setPublicadoAgora(null)} className="mt-3 w-full rounded-lg border border-black/20 px-4 py-3 font-semibold">Fechar</button></section></div>}
       {modo==="todos"&&<><h2 className="text-2xl font-bold">Redação e preparação</h2><p className="mt-3 text-sm leading-6 text-black/65">Escreva e salve seus textos. Os rascunhos ficam no banco de dados e não aparecem no site público.</p></>}
       {modo!=="publicados"&&<div className="sticky top-0 z-10 bg-[#eeeee9] py-3">
         <div className="flex flex-wrap gap-2">
@@ -221,7 +225,7 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
       </div>}
       {(modo==="publicados"||listaAberta)&&<div className="mt-6 space-y-3">
         <h3 className="text-xl font-bold">{modo==="publicados"?"Acervo de editoriais":"Abrir editorial"}</h3>
-        {loading?<p>Carregando…</p>:!grupo.length?<p>Nenhum editorial disponível.</p>:grupo.map(item=><div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border border-black/10 bg-white p-4"><div><p className="font-semibold">{item.titulo}</p><p className="text-xs text-black/60">{item.resumo}</p></div>{modo==="publicados"?<Link className={btn} href={`/admin/editoriais/${item.id}/comentarios`}>Abrir</Link>:<button type="button" className={btn} disabled={ocupado} onClick={()=>edit(item)}>Abrir</button>}</div>)}
+        {loading?<p>Carregando…</p>:!grupo.length?<p>Nenhum editorial disponível.</p>:grupo.map(item=><div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border border-black/10 bg-white p-4"><div><p className="font-semibold">{item.titulo}</p><p className="text-xs text-black/60">{item.resumo}</p></div>{modo==="publicados"?<div className="flex flex-wrap justify-end gap-2">{item.status==="publicado"&&<a href={linkWhatsApp(item)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#168C46] px-3 py-3 text-sm font-semibold text-white">Compartilhar no WhatsApp</a>}<Link className={btn} href={`/admin/editoriais/${item.id}/comentarios`}>Abrir</Link></div>:<button type="button" className={btn} disabled={ocupado} onClick={()=>edit(item)}>Abrir</button>}</div>)}
       </div>}
     </section>
   );
