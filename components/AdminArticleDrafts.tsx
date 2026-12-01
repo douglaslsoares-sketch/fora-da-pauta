@@ -72,7 +72,15 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
   const [gerando,setGerando]=useState(false);
   const [publicando,setPublicando]=useState(false);
   const [publicadoAgora,setPublicadoAgora]=useState<Draft|null>(null);
-  const linkWhatsApp=(item:Draft)=>"https://api.whatsapp.com/send?text="+encodeURIComponent("https://www.foradapauta.org/editoriais/"+encodeURIComponent(item.slug||item.id)+"?utm_source=whatsapp&v=2");
+  const canalWhatsApp="https://whatsapp.com/channel/0029VbDnV1V8aKvH9yaMRY13";
+  const linkEditorial=(item:Draft)=>"https://www.foradapauta.org/editoriais/"+encodeURIComponent(item.slug||item.id)+"?utm_source=whatsapp&v=2";
+  const [avisoCanal,setAvisoCanal]=useState<{texto:string;link:string;copiado:boolean}|null>(null);
+  function prepararCanal(item:Draft){
+    const link=linkEditorial(item);
+    setAvisoCanal({texto:"Copiando o link…",link,copiado:false});
+    if(!navigator.clipboard?.writeText){setAvisoCanal({texto:"Copie o endereço abaixo e cole no canal.",link,copiado:false});return;}
+    navigator.clipboard.writeText(link).then(()=>setAvisoCanal({texto:"Link copiado. Cole no campo de atualização do canal e publique.",link,copiado:true})).catch(()=>setAvisoCanal({texto:"Não foi possível copiar automaticamente. Copie o endereço abaixo e cole no canal.",link,copiado:false}));
+  }
   async function reload() {
     try {
       const response = await fetch("/api/admin/artigos", { cache: "no-store", credentials: "same-origin" });
@@ -167,7 +175,7 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
   const btn="rounded-lg border border-black/25 bg-white px-3 py-3 text-sm font-semibold whitespace-nowrap disabled:opacity-40";
   return (
     <section className="mt-10 border-t border-black/15 pt-8">
-      {publicadoAgora&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-5"><section role="dialog" aria-modal="true" aria-labelledby="publicacao-confirmada" className="w-full max-w-md rounded-xl bg-white p-6 text-[#151515] shadow-xl"><h2 id="publicacao-confirmada" className="text-xl font-bold">Editorial publicado com sucesso!</h2><p className="mt-3 font-semibold">{publicadoAgora.titulo}</p><p className="mt-2 text-sm text-black/65">Disponível no ForaDaPauta.org. Selecione o canal no WhatsApp e confirme o envio.</p><a href={linkWhatsApp(publicadoAgora)} target="_blank" rel="noopener noreferrer" className="mt-5 flex min-h-12 items-center justify-center rounded-lg bg-[#168C46] px-4 py-3 font-bold text-white">Compartilhar no WhatsApp</a><button type="button" onClick={()=>setPublicadoAgora(null)} className="mt-3 w-full rounded-lg border border-black/20 px-4 py-3 font-semibold">Fechar</button></section></div>}
+      {publicadoAgora&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-5"><section role="dialog" aria-modal="true" aria-labelledby="publicacao-confirmada" className="w-full max-w-md rounded-xl bg-white p-6 text-[#151515] shadow-xl"><h2 id="publicacao-confirmada" className="text-xl font-bold">Editorial publicado com sucesso!</h2><p className="mt-3 font-semibold">{publicadoAgora.titulo}</p><p className="mt-2 text-sm text-black/65">Disponível no ForaDaPauta.org. O botão copia o link do editorial e abre o canal oficial. Cole o link no campo de atualização e publique.</p><a href={canalWhatsApp} onClick={()=>prepararCanal(publicadoAgora)} target="_blank" rel="noopener noreferrer" className="mt-5 flex min-h-12 items-center justify-center rounded-lg bg-[#168C46] px-4 py-3 font-bold text-white">Publicar no canal do WhatsApp</a>{avisoCanal&&<div role="status" className="mt-3 rounded-lg border border-black/15 p-3 text-sm"><p>{avisoCanal.texto}</p>{!avisoCanal.copiado&&<input aria-label="Link do editorial" readOnly value={avisoCanal.link} onFocus={e=>e.target.select()} className="mt-2 w-full rounded border p-2"/>}</div>}<button type="button" onClick={()=>{setPublicadoAgora(null);setAvisoCanal(null)}} className="mt-3 w-full rounded-lg border border-black/20 px-4 py-3 font-semibold">Fechar</button></section></div>}
       {modo==="todos"&&<><h2 className="text-2xl font-bold">Redação e preparação</h2><p className="mt-3 text-sm leading-6 text-black/65">Escreva e salve seus textos. Os rascunhos ficam no banco de dados e não aparecem no site público.</p></>}
       {modo!=="publicados"&&<div className="sticky top-0 z-10 bg-[#eeeee9] py-3">
         <div className="flex flex-wrap gap-2">
@@ -185,6 +193,7 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
         {ouvindo&&salvo&&audio?.atual&&<audio autoPlay controls preload="none" className="mt-2 w-full" src={"/api/artigos/audio/"+id+"?v="+encodeURIComponent(audio.gerado_em||"")}/>}
       </div>}
       {modo!=="publicados"&&!aberto&&!listaAberta&&<p className="mt-6 rounded-lg border border-black/10 bg-white p-5">Clique em Novo para iniciar um editorial ou em Abrir para continuar um documento salvo.</p>}
+      {modo==="publicados"&&avisoCanal&&<div role="status" className="mt-3 rounded-lg border border-black/15 p-3 text-sm"><p>{avisoCanal.texto}</p>{!avisoCanal.copiado&&<input aria-label="Link do editorial" readOnly value={avisoCanal.link} onFocus={e=>e.target.select()} className="mt-2 w-full rounded border p-2"/>}</div>}
       {notice&&modo==="publicados"&&<p role="status" className="mt-4 text-sm">{notice}</p>}
       {modo!=="publicados"&&aberto&&<div id="editor-rascunho" className="mt-6 rounded-xl border border-black/10 bg-white p-5">
         <h3 className="text-lg font-semibold">{id ? "Editorial aberto" : "Novo editorial"}</h3>
@@ -225,7 +234,7 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
       </div>}
       {(modo==="publicados"||listaAberta)&&<div className="mt-6 space-y-3">
         <h3 className="text-xl font-bold">{modo==="publicados"?"Acervo de editoriais":"Abrir editorial"}</h3>
-        {loading?<p>Carregando…</p>:!grupo.length?<p>Nenhum editorial disponível.</p>:grupo.map(item=><div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border border-black/10 bg-white p-4"><div><p className="font-semibold">{item.titulo}</p><p className="text-xs text-black/60">{item.resumo}</p></div>{modo==="publicados"?<div className="flex flex-wrap justify-end gap-2">{item.status==="publicado"&&<a href={linkWhatsApp(item)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#168C46] px-3 py-3 text-sm font-semibold text-white">Compartilhar no WhatsApp</a>}<Link className={btn} href={`/admin/editoriais/${item.id}/comentarios`}>Abrir</Link></div>:<button type="button" className={btn} disabled={ocupado} onClick={()=>edit(item)}>Abrir</button>}</div>)}
+        {loading?<p>Carregando…</p>:!grupo.length?<p>Nenhum editorial disponível.</p>:grupo.map(item=><div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border border-black/10 bg-white p-4"><div><p className="font-semibold">{item.titulo}</p><p className="text-xs text-black/60">{item.resumo}</p></div>{modo==="publicados"?<div className="flex flex-wrap justify-end gap-2">{item.status==="publicado"&&<a href={canalWhatsApp} onClick={()=>prepararCanal(item)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#168C46] px-3 py-3 text-sm font-semibold text-white">Publicar no canal do WhatsApp</a>}<Link className={btn} href={`/admin/editoriais/${item.id}/comentarios`}>Abrir</Link></div>:<button type="button" className={btn} disabled={ocupado} onClick={()=>edit(item)}>Abrir</button>}</div>)}
       </div>}
     </section>
   );
