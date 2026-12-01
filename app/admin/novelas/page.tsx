@@ -9,6 +9,114 @@ const base="/admin/novelas";
 const novela="brasil-uma-novela-da-vida-real";
 type Personagem={nome:string;perfil:string;voz:string};
 type Pauta={id:string;titulo:string;referencia:string;contexto:string;verificacao:string};
+const lote0112=[
+  {
+    "id": "20261201-0000-4000-8000-000000000001",
+    "titulo": "Poder político e interesses econômicos",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=0s",
+    "contexto": "José interpreta a relação entre Bolsonaro e Paulo Guedes como convergência de interesses políticos e econômicos.",
+    "verificacao": "Interpretação atribuída ao apresentador. Não inferir intenções pessoais como fatos."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000002",
+    "titulo": "Privatizações, autonomia do Banco Central e Previdência",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=68s",
+    "contexto": "O apresentador relaciona as reformas do governo Bolsonaro aos interesses econômicos.",
+    "verificacao": "Conferir atos legais e efeitos de cada reforma separadamente."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000003",
+    "titulo": "Operação Iznop e Paulo Guedes",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=99s\nhttps://www.youtube.com/watch?v=hfaECpSAzBg&t=145s",
+    "contexto": "Investigação de suspeitas de fraude com criptoativos; a segunda transmissão acrescenta informações sobre o contrato da consultoria e diligências.",
+    "verificacao": "PF confirma 65 mandados de busca e apreensão e um de prisão preventiva. Reportagens mencionam contrato de R$ 10,8 milhões. A defesa afirma legalidade dos serviços. Investigação não comprova culpa.\nhttps://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-combate-organizacao-criminosa-suspeita-de-fraudes-com-criptoativos\nhttps://c-level.folha.uol.com.br/financas/2026/12/pf-faz-operacao-sobre-suspeitas-de-fraudes-em-criptomoedas-e-paulo-guedes-e-investigado.shtml"
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000004",
+    "titulo": "Passaportes de Flávio Bolsonaro",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=187s",
+    "contexto": "O apresentador noticia manutenção do cancelamento de passaportes pelo STF e comenta eventual retorno ao país.",
+    "verificacao": "Conferir decisão judicial, data, alcance e manifestação da defesa antes de usar."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000005",
+    "titulo": "Dívidas eleitorais e financiamento de viagem",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=227s\nhttps://www.youtube.com/watch?v=FGARvJGPwVE&t=259s",
+    "contexto": "Relato de débito com agência de publicidade e perguntas sobre origem dos recursos da viagem.",
+    "verificacao": "Conferir prestação de contas no TSE, valores e documentos. Não reproduzir suspeitas de origem ilícita sem provas."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000006",
+    "titulo": "Repercussões eleitorais dentro do PL",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=323s",
+    "contexto": "Comentários sobre declaração atribuída a Valdemar Costa Neto e liderança partidária.",
+    "verificacao": "Conferir entrevista original; avaliações políticas devem ser atribuídas."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000007",
+    "titulo": "Segurança pública",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=398s",
+    "contexto": "Referências a possíveis mudanças ministeriais, combate a facções e roubos de celulares.",
+    "verificacao": "Conferir anúncios oficiais e distinguir indicação de especulação."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000008",
+    "titulo": "Dívida pública e juros",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=429s\nhttps://www.youtube.com/watch?v=hfaECpSAzBg&t=527s",
+    "contexto": "Crítica à cobertura da dívida e ao enfoque em cortes de gastos.",
+    "verificacao": "Em outubro: dívida bruta 83,7% do PIB; superávit primário R$ 49,1 bi; déficit nominal R$ 75,9 bi. Não confundir déficit primário com gastos totais em saúde e educação nem proporção do déficit nominal com parcela dos impostos.\nhttps://agenciabrasil.ebc.com.br/economia/noticia/2026-11/setor-publico-tem-superavit-primario-de-r-491-bilhoes-em-outubro"
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000009",
+    "titulo": "Nova equipe econômica e escolas em tempo integral",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=733s\nhttps://www.youtube.com/watch?v=hfaECpSAzBg&t=587s",
+    "contexto": "Comentários sobre ajuste fiscal, desindexação, crescimento e financiamento da educação integral.",
+    "verificacao": "Conferir pronunciamento e propostas concretas. Projeções do apresentador não são medidas aprovadas."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000010",
+    "titulo": "Incêndios no Pará e função social da propriedade",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=698s\nhttps://www.youtube.com/watch?v=FGARvJGPwVE&t=797s",
+    "contexto": "José menciona atuação do MPF e defende desapropriações e responsabilização.",
+    "verificacao": "Conferir ação do MPF e fundamentos legais. Distinguir proposta do apresentador de decisão judicial."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000011",
+    "titulo": "IDH e qualidade de vida",
+    "referencia": "https://www.youtube.com/watch?v=hfaECpSAzBg&t=74s",
+    "contexto": "O vídeo informa avanço no índice e discute renda, educação, expectativa de vida e cobertura jornalística.",
+    "verificacao": "Conferir relatório do PNUD, ano-base, posição e metodologia antes de publicar números."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000012",
+    "titulo": "Fundos de pensão e Greenfield",
+    "referencia": "https://www.youtube.com/watch?v=hfaECpSAzBg&t=249s",
+    "contexto": "Referência a uma entrevista antiga e a apurações envolvendo fundos de pensão.",
+    "verificacao": "Conferir processos, desfechos, partes e defesa; não confundir investigação antiga com o caso atual."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000013",
+    "titulo": "Notícias antigas fora de contexto",
+    "referencia": "https://www.youtube.com/watch?v=hfaECpSAzBg&t=762s",
+    "contexto": "O apresentador menciona episódio de atleta e circulação de conteúdo antigo.",
+    "verificacao": "Identificar vídeo e notícia originais, data e contexto. Não reproduzir identificação ou acusação sem comprovação."
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000014",
+    "titulo": "Plano Clima: carne e insetos",
+    "referencia": "https://www.youtube.com/watch?v=hfaECpSAzBg&t=780s",
+    "contexto": "José comenta mensagens que associam incentivo à produção de insetos à substituição da carne.",
+    "verificacao": "Reportagens esclarecem que a medida é proposta de diversificação de proteínas na agricultura familiar, não obrigação de trocar carne por insetos. Conferir documento oficial antes da publicação.\nhttps://www.infomoney.com.br/politica/governo-vai-incentivar-producao-de-insetos-comestiveis-entenda-o-plano-clima/"
+  },
+  {
+    "id": "20261201-0000-4000-8000-000000000015",
+    "titulo": "Seleção de notícias pela imprensa",
+    "referencia": "https://www.youtube.com/watch?v=FGARvJGPwVE&t=429s\nhttps://www.youtube.com/watch?v=hfaECpSAzBg&t=128s",
+    "contexto": "O apresentador questiona o espaço dado a indicadores sociais e econômicos nos noticiários.",
+    "verificacao": "Distinguir crítica editorial de afirmações sobre omissão. Comparar cobertura efetiva de diferentes veículos."
+  }
+];
+const estreia0112={"titulo":"Em quem acreditar?","roteiro":"[Som de panela, talheres e televisão ao fundo. Uma notificação de celular.]\n\nJOÃO: Maria, você comprou carne hoje?\n\nMARIA: Comprei um pouquinho. Por quê?\n\nJOÃO: Olha isso que mandaram no grupo. Diz que querem trocar a carne da gente por inseto.\n\nMARIA: Inseto? De onde saiu essa história?\n\nJOÃO: Não sei. Mandaram um vídeo. Um monte de gente já comentou.\n\nMARIA: Mas o vídeo mostra o documento? Deixa eu ver.\n\n[Som de celular sendo manuseado.]\n\nNARRADORA: A mensagem se refere a uma proposta do Plano Clima, que inclui alternativas de produção de proteínas na agricultura familiar. Entre elas, insetos comestíveis. Isso não significa que exista uma determinação para substituir a carne no prato dos brasileiros.\n\nJOÃO: Então a mensagem pegou uma coisa que existe e contou de outro jeito?\n\nMARIA: Parece que sim. Ainda bem que você não repassou.\n\n[Breve som de notificação.]\n\nJOÃO: Ih, falando em acreditar nas coisas... lembra daquele investimento que o meu colega queria fazer? Prometia um rendimento danado.\n\nMARIA: Aquele das moedas digitais?\n\nJOÃO: É. Ele dizia que tinha gente importante envolvida. Eu quase entrei nessa.\n\nMARIA: E você chegou a conferir quem estava oferecendo o investimento?\n\nJOÃO: Não. Acabei deixando pra lá.\n\nNARRADORA: Neste primeiro de dezembro, a Polícia Federal iniciou a Operação Iznop, para investigar suspeitas de fraude com criptoativos. Segundo reportagens, uma consultoria do ex-ministro Paulo Guedes firmou contrato de 10,8 milhões de reais com uma empresa investigada. A defesa afirma que os serviços foram legais. A investigação ainda está em andamento.\n\nMARIA: Então não dá pra dizer que alguém é culpado só porque está sendo investigado.\n\nJOÃO: E também não dá pra confiar num investimento só porque tem um nome conhecido por trás.\n\n[Som de televisão ao fundo.]\n\nRÁDIO: O Banco Central divulgou que a dívida bruta do governo geral chegou a 83,7 por cento do PIB em outubro.\n\nJOÃO: Lá vem a dívida de novo. Será que o governo gastou mais do que recebeu?\n\nMARIA: Espera. É isso mesmo que esse número quer dizer?\n\nNARRADORA: Em outubro, descontados os juros, o setor público registrou um saldo positivo de 49,1 bilhões de reais. Ao incluir os juros, o resultado ficou negativo em 75,9 bilhões. São medidas diferentes. A dívida bruta, por sua vez, é o estoque de obrigações do governo geral.\n\nJOÃO: Quer dizer que eu preciso entender quais contas estão sendo comparadas?\n\nMARIA: Exatamente. Amanhã a gente podia procurar esses números com calma.\n\nJOÃO: Combinado. Mas agora vamos jantar, que a comida tá esfriando.\n\nMARIA: Vai lá pegar os pratos. E nada de mandar mensagem sem conferir, hein?\n\n[Som de risos discretos. Trilha de encerramento.]\n\nNARRADORA: Brasil — Uma novela da vida real. Os personagens são fictícios. Os acontecimentos são reais. Uma produção ForaDaPauta.org.","fontes":"https://www.youtube.com/watch?v=FGARvJGPwVE\nhttps://www.youtube.com/watch?v=hfaECpSAzBg\nhttps://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-combate-organizacao-criminosa-suspeita-de-fraudes-com-criptoativos\nhttps://c-level.folha.uol.com.br/financas/2026/12/pf-faz-operacao-sobre-suspeitas-de-fraudes-em-criptomoedas-e-paulo-guedes-e-investigado.shtml\nhttps://agenciabrasil.ebc.com.br/economia/noticia/2026-11/setor-publico-tem-superavit-primario-de-r-491-bilhoes-em-outubro\nhttps://www.infomoney.com.br/politica/governo-vai-incentivar-producao-de-insetos-comestiveis-entenda-o-plano-clima/","notas":"Proposta de estreia, ainda não aprovada. Cena fictícia no jantar. Vozes: Maria, João, narradora e notícia dramatizada (TV). Conferir documento oficial do Plano Clima e revisar todas as referências antes da publicação. Trilha e efeitos ainda não produzidos."};
 const elencoInicial:Personagem[]=[
 {nome:"Maria",perfil:"Curiosa, observadora e questionadora. Procura compreender como os acontecimentos afetam a vida cotidiana.",voz:"A definir"},
 {nome:"João",perfil:"Cidadão comum. Recebe informações de diferentes meios, tem dúvidas e pode mudar de opinião.",voz:"A definir"},
@@ -97,6 +205,23 @@ async function prepararEstudio(){
 await sql`CREATE TABLE IF NOT EXISTS public.admin_novelas_elenco(novela text NOT NULL,nome text NOT NULL,perfil text NOT NULL,voz text NOT NULL DEFAULT '',PRIMARY KEY(novela,nome))`;
 await sql`CREATE TABLE IF NOT EXISTS public.admin_novelas_pautas(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),novela text NOT NULL,titulo text NOT NULL,referencia text NOT NULL DEFAULT '',contexto text NOT NULL DEFAULT '',verificacao text NOT NULL DEFAULT '',created_at timestamptz NOT NULL DEFAULT now())`;
 }
+async function importar0112(){
+"use server";
+await autorizar();
+let aviso="importado";
+try{
+await prepararEstudio();await prepararTabela();
+await sql`CREATE TABLE IF NOT EXISTS public.admin_novelas_importacoes(novela text NOT NULL,lote text NOT NULL,PRIMARY KEY(novela,lote))`;
+await sql.begin(async tx=>{
+const novo=await tx`INSERT INTO public.admin_novelas_importacoes(novela,lote) VALUES(${novela},'portal-jose-2026-12-01') ON CONFLICT DO NOTHING RETURNING lote`;
+if(!novo.length){aviso="jaimportado";return;}
+for(const p of lote0112)await tx`INSERT INTO public.admin_novelas_pautas(id,novela,titulo,referencia,contexto,verificacao) VALUES(${p.id}::uuid,${novela},${p.titulo},${p.referencia},${p.contexto},${p.verificacao}) ON CONFLICT(id) DO NOTHING`;
+await tx`LOCK TABLE public.admin_novelas_capitulos IN SHARE ROW EXCLUSIVE MODE`;
+await tx`INSERT INTO public.admin_novelas_capitulos(novela,numero,titulo,roteiro,fontes,notas) SELECT ${novela},GREATEST(3,COALESCE(MAX(numero),0))+1,${estreia0112.titulo},${estreia0112.roteiro},${estreia0112.fontes},${estreia0112.notas} FROM public.admin_novelas_capitulos WHERE novela=${novela}`;
+});
+}catch{aviso="erro";}
+redirect(base+"?aviso="+aviso+"#pautas");
+}
 async function salvarPersonagem(form:FormData){
 "use server";
 await autorizar();
@@ -164,7 +289,7 @@ let erroEstudio=false;
 try{await prepararEstudio();const registrados=await sql<Personagem[]>`SELECT nome,perfil,voz FROM public.admin_novelas_elenco WHERE novela=${novela} ORDER BY nome`;elenco=[...elencoInicial.map(p=>registrados.find(r=>r.nome===p.nome)??p),...registrados.filter(r=>!elencoInicial.some(p=>p.nome===r.nome))];pautas=await sql<Pauta[]>`SELECT id::text,titulo,referencia,contexto,verificacao FROM public.admin_novelas_pautas WHERE novela=${novela} ORDER BY created_at DESC`;}catch{erroEstudio=true;}
 const capitulos=[...iniciais.filter(i=>!salvos.some(s=>s.numero===i.numero)),...salvos].sort((a,b)=>a.numero-b.numero);
 const proximo=Math.max(0,...capitulos.map(c=>c.numero))+1;
-const mensagens:Record<string,string>={salvo:"Rascunho salvo no banco de dados. Nada foi publicado.",elenco:"Personagem salvo.",pauta:"Pauta salva.",invalido:"Revise os campos obrigatórios e os limites de tamanho.",conflito:"O capítulo foi alterado em outra sessão. Abra novamente antes de salvar.",erro:"Não foi possível salvar o rascunho."};
+const mensagens:Record<string,string>={salvo:"Rascunho salvo no banco de dados. Nada foi publicado.",elenco:"Personagem salvo.",pauta:"Pauta salva.",importado:"Material de 01/12 importado: 15 pautas e roteiro de estreia. Nada publicado.",jaimportado:"O material de 01/12 já foi importado.",invalido:"Revise os campos obrigatórios e os limites de tamanho.",conflito:"O capítulo foi alterado em outra sessão. Abra novamente antes de salvar.",erro:"Não foi possível salvar o rascunho."};
 return <main className="min-h-screen bg-[#eeeee9] px-8 py-10 text-[#151515]">
 <section className="mx-auto max-w-5xl">
 <h1 className="text-3xl font-bold">Novelas</h1>
@@ -177,7 +302,7 @@ return <main className="min-h-screen bg-[#eeeee9] px-8 py-10 text-[#151515]">
 <nav aria-label="Etapas de produção" className="mt-5 flex flex-wrap gap-2">{[["pautas","Pautas"],["elenco","Personagens e vozes"],["roteiros","Roteiros"],["audio","Produção sonora"]].map(([id,nome])=><a key={id} href={"#"+id} className="rounded-lg border border-black/15 bg-white px-4 py-3 text-sm font-semibold">{nome}</a>)}</nav>
 {aviso&&mensagens[aviso]&&<p role="status" className="mt-4 rounded-lg border bg-white p-4 font-semibold">{mensagens[aviso]}</p>}
 {erroEstudio?<p role="alert" className="mt-5 rounded-lg border bg-white p-4">Banco de pautas e elenco indisponível. Recarregue antes de editar.</p>:<>
-<section id="pautas" className="mt-8 scroll-mt-6 space-y-3"><h2 className="text-xl font-bold">Pautas</h2><p className="text-sm text-black/65">Registre acontecimentos, referências e verificações antes de desenvolver diálogos originais.</p><PautaEditor p={{id:"",titulo:"",referencia:"",contexto:"",verificacao:""}}/>{pautas.map(p=><PautaEditor key={p.id} p={p}/>)}</section>
+<section id="pautas" className="mt-8 scroll-mt-6 space-y-3"><h2 className="text-xl font-bold">Pautas</h2><p className="text-sm text-black/65">Registre acontecimentos, referências e verificações antes de desenvolver diálogos originais.</p><div className="rounded-xl border border-black/10 bg-white p-5"><h3 className="font-semibold">Portal do José — 01/12/2026</h3><p className="mt-2 text-sm text-black/65">Duas transcrições consolidadas: 15 pautas e a proposta de estreia “Em quem acreditar?”. Inclui referências, marcações de tempo e verificações pendentes. A importação não sobrescreve registros nem publica conteúdo.</p><form action={importar0112} className="mt-4"><button type="submit" className="rounded-lg bg-[#0E1A29] px-4 py-3 font-semibold text-white">Importar material de 01/12</button></form></div><PautaEditor p={{id:"",titulo:"",referencia:"",contexto:"",verificacao:""}}/>{pautas.map(p=><PautaEditor key={p.id} p={p}/>)}</section>
 <section id="elenco" className="mt-8 scroll-mt-6 space-y-3"><h2 className="text-xl font-bold">Personagens e vozes</h2><p className="text-sm text-black/65">Perfis permanentes para manter a continuidade da história. A voz é uma referência textual; ainda não há síntese sonora.</p>{elenco.map(p=><ElencoEditor key={p.nome} p={p}/>)}<ElencoEditor p={{nome:"",perfil:"",voz:""}}/></section>
 </>}
 <section id="roteiros" className="mt-8 scroll-mt-6 space-y-3"><h2 className="text-xl font-bold">Roteiros</h2><p className="text-sm text-black/65">Rascunhos privados, sem numeração oficial de capítulos publicados.</p>{indisponivel?<p role="alert" className="rounded-lg border bg-white p-4">Banco de rascunhos indisponível.</p>:<>{proximo<=9999&&<Editor novo capitulo={{numero:proximo,titulo:"",roteiro:"",fontes:"",notas:"",versao:""}}/>}{capitulos.filter(c=>c.numero>3).map(c=><Editor key={c.numero+":"+c.versao} capitulo={c}/>)}<details className="rounded-xl border border-black/10 bg-white/50 p-4"><summary className="cursor-pointer font-semibold">Exercícios iniciais de dramaturgia</summary><div className="mt-3 space-y-3">{capitulos.filter(c=>c.numero<=3).map(c=><Editor exercicio key={c.numero+":"+c.versao} capitulo={c}/>)}</div></details></>}</section>
