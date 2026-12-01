@@ -7,6 +7,14 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Novelas | Administração",robots:{index:false,follow:false}};
 const base="/admin/novelas";
 const novela="brasil-uma-novela-da-vida-real";
+type Personagem={nome:string;perfil:string;voz:string};
+type Pauta={id:string;titulo:string;referencia:string;contexto:string;verificacao:string};
+const elencoInicial:Personagem[]=[
+{nome:"Maria",perfil:"Curiosa, observadora e questionadora. Procura compreender como os acontecimentos afetam a vida cotidiana.",voz:"A definir"},
+{nome:"João",perfil:"Cidadão comum. Recebe informações de diferentes meios, tem dúvidas e pode mudar de opinião.",voz:"A definir"},
+{nome:"Narradora",perfil:"Contextualiza os fatos, distingue interpretações e explica informações verificáveis.",voz:"A definir"},
+{nome:"Rádio",perfil:"Voz de apoio para notícias e cenas ficcionais, quando necessário.",voz:"A definir"}
+];
 type Capitulo={numero:number;titulo:string;roteiro:string;fontes:string;notas:string;versao:string};
 const iniciais:Capitulo[]=[
 {numero:1,titulo:"Afinal, quem está aumentando a dívida?",versao:"",fontes:"https://www.bcb.gov.br/estatisticas/estatisticasfiscais",notas:"Ambiente: cozinha, rádio ligado, café sendo servido. Trilha de encerramento.",roteiro:`RÁDIO: O mercado financeiro manifesta preocupação com o crescimento da dívida pública e cobra do governo medidas para conter os gastos.
@@ -85,6 +93,28 @@ async function prepararTabela(){await sql`CREATE TABLE IF NOT EXISTS public.admi
 novela text NOT NULL, numero integer NOT NULL CHECK(numero BETWEEN 1 AND 9999),
 titulo text NOT NULL, roteiro text NOT NULL, fontes text NOT NULL DEFAULT '', notas text NOT NULL DEFAULT '',
 updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(novela,numero))`;}
+async function prepararEstudio(){
+await sql`CREATE TABLE IF NOT EXISTS public.admin_novelas_elenco(novela text NOT NULL,nome text NOT NULL,perfil text NOT NULL,voz text NOT NULL DEFAULT '',PRIMARY KEY(novela,nome))`;
+await sql`CREATE TABLE IF NOT EXISTS public.admin_novelas_pautas(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),novela text NOT NULL,titulo text NOT NULL,referencia text NOT NULL DEFAULT '',contexto text NOT NULL DEFAULT '',verificacao text NOT NULL DEFAULT '',created_at timestamptz NOT NULL DEFAULT now())`;
+}
+async function salvarPersonagem(form:FormData){
+"use server";
+await autorizar();
+const nome=String(form.get("nome")??"").trim(),perfil=String(form.get("perfil")??"").trim(),voz=String(form.get("voz")??"").trim();
+if(!nome||nome.length>100||!perfil||perfil.length>10000||voz.length>500)redirect(base+"?aviso=invalido");
+let aviso="elenco";
+try{await prepararEstudio();await sql`INSERT INTO public.admin_novelas_elenco(novela,nome,perfil,voz) VALUES(${novela},${nome},${perfil},${voz}) ON CONFLICT(novela,nome) DO UPDATE SET perfil=excluded.perfil,voz=excluded.voz`;}catch{aviso="erro";}
+redirect(base+"?aviso="+aviso+"#elenco");
+}
+async function salvarPauta(form:FormData){
+"use server";
+await autorizar();
+const titulo=String(form.get("titulo")??"").trim(),referencia=String(form.get("referencia")??"").trim(),contexto=String(form.get("contexto")??"").trim(),verificacao=String(form.get("verificacao")??"").trim(),id=String(form.get("id")??"").trim();
+if(!titulo||titulo.length>200||referencia.length>10000||contexto.length>20000||verificacao.length>20000||(id&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))redirect(base+"?aviso=invalido");
+let aviso="pauta";
+try{await prepararEstudio();if(id){const rows=await sql`UPDATE public.admin_novelas_pautas SET titulo=${titulo},referencia=${referencia},contexto=${contexto},verificacao=${verificacao} WHERE id=${id}::uuid AND novela=${novela} RETURNING id`;if(!rows.length)aviso="erro";}else{await sql`INSERT INTO public.admin_novelas_pautas(novela,titulo,referencia,contexto,verificacao) VALUES(${novela},${titulo},${referencia},${contexto},${verificacao})`;}}catch{aviso="erro";}
+redirect(base+"?aviso="+aviso+"#pautas");
+}
 async function salvar(form:FormData){
 "use server";
 await autorizar();
@@ -104,9 +134,9 @@ if(!resultado.length)aviso="conflito";
 redirect(base+"?aviso="+aviso+"#capitulo-"+numero);
 }
 const campoCss="mt-2 block w-full rounded-lg border border-black/20 p-3 font-normal";
-function Editor({capitulo,novo=false}:{capitulo:Capitulo;novo?:boolean}){
+function Editor({capitulo,novo=false,exercicio=false}:{capitulo:Capitulo;novo?:boolean;exercicio?:boolean}){
 return <details id={"capitulo-"+capitulo.numero} className="rounded-xl border border-black/10 bg-white p-5">
-<summary className="cursor-pointer font-semibold">{novo?"Novo capítulo":"Capítulo "+String(capitulo.numero).padStart(2,"0")+" — "+capitulo.titulo}<span className="ml-3 text-xs font-normal text-black/55">{novo?"":capitulo.versao?"Rascunho salvo":"Roteiro inicial — não salvo"}</span></summary>
+<summary className="cursor-pointer font-semibold">{novo?"Novo roteiro":(exercicio?"Exercício — ":"Roteiro — ")+capitulo.titulo}<span className="ml-3 text-xs font-normal text-black/55">{novo?"":capitulo.versao?"Rascunho salvo":"Roteiro de teste — não salvo"}</span></summary>
 <form action={salvar} className="mt-5 space-y-4">
 <input type="hidden" name="numero" value={capitulo.numero}/><input type="hidden" name="versao" value={capitulo.versao}/>
 <label className="block text-sm font-semibold">Título<input name="titulo" defaultValue={capitulo.titulo} required maxLength={200} className={campoCss}/></label>
@@ -116,14 +146,42 @@ return <details id={"capitulo-"+capitulo.numero} className="rounded-xl border bo
 <button type="submit" className="rounded-lg bg-[#0E1A29] px-5 py-3 font-bold text-white">Salvar rascunho</button>
 </form></details>;
 }
+function ElencoEditor({p}:{p:Personagem}){
+return <details className="rounded-xl border border-black/10 bg-white p-4"><summary className="cursor-pointer font-semibold">{p.nome||"+ Novo personagem"} <span className="ml-2 text-xs font-normal text-black/60">{p.voz}</span></summary><form action={salvarPersonagem} className="mt-4 space-y-3">{p.nome?<input type="hidden" name="nome" value={p.nome}/>:<label className="block text-sm font-semibold">Nome<input name="nome" required maxLength={100} className={campoCss}/></label>}<label className="block text-sm font-semibold">Perfil e continuidade<textarea name="perfil" defaultValue={p.perfil} required maxLength={10000} rows={4} className={campoCss}/></label><label className="block text-sm font-semibold">Referência da voz (a definir)<input name="voz" defaultValue={p.voz} maxLength={500} className={campoCss}/></label><button type="submit" className="rounded-lg bg-[#0E1A29] px-4 py-2 font-semibold text-white">Salvar personagem</button></form></details>;
+}
+function PautaEditor({p}:{p:Pauta}){
+return <details className="rounded-xl border border-black/10 bg-white p-4"><summary className="cursor-pointer font-semibold">{p.titulo||"+ Nova pauta"}</summary><form action={salvarPauta} className="mt-4 space-y-3"><input type="hidden" name="id" value={p.id}/><label className="block text-sm font-semibold">Assunto<input name="titulo" defaultValue={p.titulo} required maxLength={200} className={campoCss}/></label><label className="block text-sm font-semibold">Referências de pauta — Portal do José ou outras fontes<textarea name="referencia" defaultValue={p.referencia} maxLength={10000} rows={3} className={campoCss}/></label><label className="block text-sm font-semibold">O que aconteceu? Contexto e ligação com o cotidiano<textarea name="contexto" defaultValue={p.contexto} maxLength={20000} rows={5} className={campoCss}/></label><label className="block text-sm font-semibold">Verificação — fontes originais, fatos, interpretações e pontos a conferir<textarea name="verificacao" defaultValue={p.verificacao} maxLength={20000} rows={5} className={campoCss}/></label><button type="submit" className="rounded-lg bg-[#0E1A29] px-4 py-2 font-semibold text-white">Salvar pauta</button></form></details>;
+}
 export default async function Page({searchParams}:{searchParams:Promise<{aviso?:string}>}){
 await autorizar();
 const {aviso}=await searchParams;
 let salvos:Capitulo[]=[];
 let indisponivel=false;
 try{await prepararTabela();salvos=await sql<Capitulo[]>`SELECT numero,titulo,roteiro,fontes,notas,updated_at::text AS versao FROM public.admin_novelas_capitulos WHERE novela=${novela} ORDER BY numero`;}catch{indisponivel=true;}
+let elenco:Personagem[]=elencoInicial;
+let pautas:Pauta[]=[];
+let erroEstudio=false;
+try{await prepararEstudio();const registrados=await sql<Personagem[]>`SELECT nome,perfil,voz FROM public.admin_novelas_elenco WHERE novela=${novela} ORDER BY nome`;elenco=[...elencoInicial.map(p=>registrados.find(r=>r.nome===p.nome)??p),...registrados.filter(r=>!elencoInicial.some(p=>p.nome===r.nome))];pautas=await sql<Pauta[]>`SELECT id::text,titulo,referencia,contexto,verificacao FROM public.admin_novelas_pautas WHERE novela=${novela} ORDER BY created_at DESC`;}catch{erroEstudio=true;}
 const capitulos=[...iniciais.filter(i=>!salvos.some(s=>s.numero===i.numero)),...salvos].sort((a,b)=>a.numero-b.numero);
 const proximo=Math.max(0,...capitulos.map(c=>c.numero))+1;
-const mensagens:Record<string,string>={salvo:"Rascunho salvo no banco de dados. Nada foi publicado.",invalido:"Revise os campos obrigatórios e os limites de tamanho.",conflito:"O capítulo foi alterado em outra sessão. Abra novamente antes de salvar.",erro:"Não foi possível salvar o rascunho."};
-return <main className="min-h-screen bg-[#eeeee9] px-8 py-10 text-[#151515]"><section className="mx-auto max-w-5xl"><h1 className="text-3xl font-bold">Novelas</h1><header className="mt-6 rounded-xl bg-[#0E1A29] p-6 text-white"><p className="text-xs font-semibold uppercase tracking-widest text-[#F4C64D]">Produção de radionovela</p><h2 className="mt-2 text-2xl font-bold">Brasil — Uma novela da vida real</h2><p className="mt-2 text-sm text-slate-200">Personagens: Maria, João e narradora. Voz de rádio quando prevista no roteiro.</p></header><p className="mt-5 text-sm text-black/65">Área privada para escrever, revisar e salvar capítulos. A geração de áudio e a publicação ainda não estão habilitadas.</p>{aviso&&mensagens[aviso]&&<p role="status" className="mt-4 rounded-lg border bg-white p-4 font-semibold">{mensagens[aviso]}</p>}{indisponivel?<p role="alert" className="mt-5 rounded-lg border bg-white p-4">Banco de rascunhos indisponível. Recarregue a página antes de editar.</p>:<div className="mt-6 space-y-3"><h3 className="text-xl font-bold">Capítulos</h3>{capitulos.map(c=><Editor key={c.numero+":"+c.versao} capitulo={c}/>)}{proximo<=9999&&<Editor novo capitulo={{numero:proximo,titulo:"",roteiro:"",fontes:"",notas:"",versao:""}}/>}</div>}<Link href="/admin" className="mt-8 inline-block rounded-lg bg-[#0E1A29] px-5 py-3 font-semibold text-white">× Fechar</Link></section></main>;
+const mensagens:Record<string,string>={salvo:"Rascunho salvo no banco de dados. Nada foi publicado.",elenco:"Personagem salvo.",pauta:"Pauta salva.",invalido:"Revise os campos obrigatórios e os limites de tamanho.",conflito:"O capítulo foi alterado em outra sessão. Abra novamente antes de salvar.",erro:"Não foi possível salvar o rascunho."};
+return <main className="min-h-screen bg-[#eeeee9] px-8 py-10 text-[#151515]">
+<section className="mx-auto max-w-5xl">
+<h1 className="text-3xl font-bold">Novelas</h1>
+<header className="mt-6 rounded-xl bg-[#0E1A29] p-6 text-white">
+<p className="text-xs font-semibold uppercase tracking-widest text-[#F4C64D]">Estúdio de produção</p>
+<h2 className="mt-2 text-2xl font-bold">Brasil — Uma novela da vida real</h2>
+<p className="mt-3 text-sm text-slate-200">Os personagens são fictícios. Os acontecimentos são reais.</p>
+</header>
+<p className="mt-5 text-sm leading-6 text-black/65">Dramaturgia do cotidiano brasileiro, com histórias contínuas, diálogos populares e contextualização de fatos. Os assuntos surgem conforme os acontecimentos, sem temporadas temáticas obrigatórias.</p>
+<nav aria-label="Etapas de produção" className="mt-5 flex flex-wrap gap-2">{[["pautas","Pautas"],["elenco","Personagens e vozes"],["roteiros","Roteiros"],["audio","Produção sonora"]].map(([id,nome])=><a key={id} href={"#"+id} className="rounded-lg border border-black/15 bg-white px-4 py-3 text-sm font-semibold">{nome}</a>)}</nav>
+{aviso&&mensagens[aviso]&&<p role="status" className="mt-4 rounded-lg border bg-white p-4 font-semibold">{mensagens[aviso]}</p>}
+{erroEstudio?<p role="alert" className="mt-5 rounded-lg border bg-white p-4">Banco de pautas e elenco indisponível. Recarregue antes de editar.</p>:<>
+<section id="pautas" className="mt-8 scroll-mt-6 space-y-3"><h2 className="text-xl font-bold">Pautas</h2><p className="text-sm text-black/65">Registre acontecimentos, referências e verificações antes de desenvolver diálogos originais.</p><PautaEditor p={{id:"",titulo:"",referencia:"",contexto:"",verificacao:""}}/>{pautas.map(p=><PautaEditor key={p.id} p={p}/>)}</section>
+<section id="elenco" className="mt-8 scroll-mt-6 space-y-3"><h2 className="text-xl font-bold">Personagens e vozes</h2><p className="text-sm text-black/65">Perfis permanentes para manter a continuidade da história. A voz é uma referência textual; ainda não há síntese sonora.</p>{elenco.map(p=><ElencoEditor key={p.nome} p={p}/>)}<ElencoEditor p={{nome:"",perfil:"",voz:""}}/></section>
+</>}
+<section id="roteiros" className="mt-8 scroll-mt-6 space-y-3"><h2 className="text-xl font-bold">Roteiros</h2><p className="text-sm text-black/65">Rascunhos privados, sem numeração oficial de capítulos publicados.</p>{indisponivel?<p role="alert" className="rounded-lg border bg-white p-4">Banco de rascunhos indisponível.</p>:<>{proximo<=9999&&<Editor novo capitulo={{numero:proximo,titulo:"",roteiro:"",fontes:"",notas:"",versao:""}}/>}{capitulos.filter(c=>c.numero>3).map(c=><Editor key={c.numero+":"+c.versao} capitulo={c}/>)}<details className="rounded-xl border border-black/10 bg-white/50 p-4"><summary className="cursor-pointer font-semibold">Exercícios iniciais de dramaturgia</summary><div className="mt-3 space-y-3">{capitulos.filter(c=>c.numero<=3).map(c=><Editor exercicio key={c.numero+":"+c.versao} capitulo={c}/>)}</div></details></>}</section>
+<section id="audio" className="mt-8 rounded-xl border border-black/10 bg-white p-5"><h2 className="text-xl font-bold">Produção sonora</h2><p className="mt-2 text-sm leading-6 text-black/65">Próxima etapa: selecionar e testar vozes, produzir diálogos, inserir ambientes, trilha e efeitos, revisar o áudio. Nenhuma geração ou publicação automática está habilitada.</p></section>
+<Link href="/admin" className="mt-8 inline-block rounded-lg bg-[#0E1A29] px-5 py-3 font-semibold text-white">× Fechar</Link>
+</section></main>;
 }
