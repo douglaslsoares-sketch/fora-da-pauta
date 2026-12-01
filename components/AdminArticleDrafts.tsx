@@ -73,7 +73,7 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
   const [publicando,setPublicando]=useState(false);
   const [publicadoAgora,setPublicadoAgora]=useState<Draft|null>(null);
   const canalWhatsApp="https://whatsapp.com/channel/0029VbDnV1V8aKvH9yaMRY13";
-  const linkEditorial=(item:Draft)=>"https://www.foradapauta.org/editoriais/"+encodeURIComponent(item.slug||item.id)+"?utm_source=whatsapp&v=2";
+  const linkEditorial=(item:Draft)=>"https://www.foradapauta.org/editoriais/"+encodeURIComponent(item.slug||item.id)+"?utm_source=whatsapp&v="+Date.now().toString(36);
   const [avisoCanal,setAvisoCanal]=useState<{texto:string;link:string;copiado:boolean}|null>(null);
   function prepararCanal(item:Draft){
     const link=linkEditorial(item);
