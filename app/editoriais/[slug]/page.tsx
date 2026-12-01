@@ -13,8 +13,10 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  const {slug}=await params;
  const artigo=await carregarEditorial(slug);
  if(!artigo)return {title:"Editorial não encontrado",robots:{index:false,follow:false}};
- const url="https://foradapauta.org/editoriais/"+encodeURIComponent(artigo.slug);
+ const url="https://www.foradapauta.org/editoriais/"+encodeURIComponent(artigo.slug);
  const description=artigo.resumo.trim();
+ const social="https://www.foradapauta.org/api/artigos/capa/"+encodeURIComponent(artigo.id)+"?social=1";
+ const imagem=artigo.capa.includes("/api/artigos/capa/")?{url:social,width:1200,height:675,type:"image/jpeg",alt:artigo.titulo}:{url:artigo.capa,alt:artigo.titulo};
  return {
    title:{absolute:artigo.titulo+" | ForaDaPauta.org"},
    description,
@@ -23,9 +25,9 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
      type:"article",title:artigo.titulo,description,url,
      siteName:"Fora da Pauta",locale:"pt_BR",
      publishedTime:new Date(artigo.publicadoEm).toISOString(),
-     images:[{url:artigo.capa,alt:artigo.titulo}]
+     images:[imagem]
    },
-   twitter:{card:"summary_large_image",title:artigo.titulo,description,images:[artigo.capa]}
+   twitter:{card:"summary_large_image",title:artigo.titulo,description,images:[imagem.url]}
  };
 }
 export default async function Page({params}:{params:Promise<{slug:string}>}){
