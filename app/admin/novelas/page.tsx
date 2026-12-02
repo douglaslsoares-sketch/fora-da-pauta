@@ -1,5 +1,6 @@
 import Link from "next/link";
 import NovelaVoz from "@/components/NovelaVoz";
+import NovelaAudio from "@/components/NovelaAudio";
 import {cookies} from "next/headers";
 import {redirect} from "next/navigation";
 import {sql} from "@/lib/interesses/db";
@@ -270,7 +271,7 @@ return <details id={"capitulo-"+capitulo.numero} className="rounded-xl border bo
 <label className="block text-sm font-semibold">Fontes e referências<textarea name="fontes" defaultValue={capitulo.fontes} maxLength={20000} rows={3} className={campoCss}/></label>
 <label className="block text-sm font-semibold">Notas de produção, vozes, trilha e efeitos<textarea name="notas" defaultValue={capitulo.notas} maxLength={20000} rows={4} className={campoCss}/></label>
 <button type="submit" className="rounded-lg bg-[#0E1A29] px-5 py-3 font-bold text-white">Salvar rascunho</button>
-</form></details>;
+</form>{!novo&&!exercicio&&capitulo.versao&&<NovelaAudio key={capitulo.versao} numero={capitulo.numero} titulo={capitulo.titulo}/>}</details>;
 }
 function ElencoEditor({p}:{p:Personagem}){
 return <details className="rounded-xl border border-black/10 bg-white p-4"><summary className="cursor-pointer font-semibold">{p.nome||"+ Novo personagem"} <span className="ml-2 text-xs font-normal text-black/60">{p.voz}</span></summary><form action={salvarPersonagem} className="mt-4 space-y-3">{p.nome?<input type="hidden" name="nome" value={p.nome}/>:<label className="block text-sm font-semibold">Nome<input name="nome" required maxLength={100} className={campoCss}/></label>}<label className="block text-sm font-semibold">Perfil e continuidade<textarea name="perfil" defaultValue={p.perfil} required maxLength={10000} rows={4} className={campoCss}/></label><NovelaVoz nome={p.nome} valor={p.voz}/><button type="submit" className="rounded-lg bg-[#0E1A29] px-4 py-2 font-semibold text-white">Salvar personagem</button></form></details>;
@@ -307,7 +308,7 @@ return <main className="min-h-screen bg-[#eeeee9] px-8 py-10 text-[#151515]">
 <section id="elenco" className="mt-8 scroll-mt-6 space-y-3"><h2 className="text-xl font-bold">Personagens e vozes</h2><p className="text-sm text-black/65">Perfis permanentes para manter a continuidade da história. Experimente as vozes com falas de cada personagem e salve a opção escolhida.</p>{elenco.map(p=><ElencoEditor key={p.nome} p={p}/>)}<ElencoEditor p={{nome:"",perfil:"",voz:""}}/></section>
 </>}
 <section id="roteiros" className="mt-8 scroll-mt-6 space-y-3"><h2 className="text-xl font-bold">Roteiros</h2><p className="text-sm text-black/65">Rascunhos privados, sem numeração oficial de capítulos publicados.</p>{indisponivel?<p role="alert" className="rounded-lg border bg-white p-4">Banco de rascunhos indisponível.</p>:<>{proximo<=9999&&<Editor novo capitulo={{numero:proximo,titulo:"",roteiro:"",fontes:"",notas:"",versao:""}}/>}{capitulos.filter(c=>c.numero>3).map(c=><Editor key={c.numero+":"+c.versao} capitulo={c}/>)}<details className="rounded-xl border border-black/10 bg-white/50 p-4"><summary className="cursor-pointer font-semibold">Exercícios iniciais de dramaturgia</summary><div className="mt-3 space-y-3">{capitulos.filter(c=>c.numero<=3).map(c=><Editor exercicio key={c.numero+":"+c.versao} capitulo={c}/>)}</div></details></>}</section>
-<section id="audio" className="mt-8 rounded-xl border border-black/10 bg-white p-5"><h2 className="text-xl font-bold">Produção sonora</h2><p className="mt-2 text-sm leading-6 text-black/65">Os testes individuais de voz estão disponíveis na seção Personagens e vozes. A montagem do capítulo completo, ambientes, trilha e efeitos ainda não está habilitada. Nada será publicado automaticamente.</p></section>
+<section id="audio" className="mt-8 rounded-xl border border-black/10 bg-white p-5"><h2 className="text-xl font-bold">Produção sonora</h2><p className="mt-2 text-sm leading-6 text-black/65">Abra um roteiro salvo para gerar, ouvir e aprovar a montagem de diálogos com as vozes selecionadas. As indicações de cena são substituídas por pausas nesta etapa. Trilha e efeitos reais serão acrescentados posteriormente. Nada é publicado automaticamente.</p></section>
 <Link href="/admin" className="mt-8 inline-block rounded-lg bg-[#0E1A29] px-5 py-3 font-semibold text-white">× Fechar</Link>
 </section></main>;
 }
