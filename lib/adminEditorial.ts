@@ -45,9 +45,9 @@ export async function importarPautasIniciais(){
  }
  }
  await tx`INSERT INTO public.admin_pautas(id,titulo,contexto,destinos,verificacao)
- SELECT id,titulo,contexto,destinos,verificacao FROM jsonb_to_recordset(${JSON.stringify(pautas)}::jsonb) AS x(id uuid,titulo text,contexto text,destinos text,verificacao text) ON CONFLICT(id) DO NOTHING`;
+ SELECT id,titulo,contexto,destinos,verificacao FROM jsonb_to_recordset(${JSON.stringify(pautas)}::text::jsonb) AS x(id uuid,titulo text,contexto text,destinos text,verificacao text) ON CONFLICT(id) DO NOTHING`;
  await tx`INSERT INTO public.admin_pautas_origens(pauta_id,chave,referencia,contexto,notas)
- SELECT pauta_id,chave,referencia,contexto,notas FROM jsonb_to_recordset(${JSON.stringify(origens)}::jsonb) AS x(pauta_id uuid,chave text,referencia text,contexto text,notas text) ON CONFLICT DO NOTHING`;
+ SELECT pauta_id,chave,referencia,contexto,notas FROM jsonb_to_recordset(${JSON.stringify(origens)}::text::jsonb) AS x(pauta_id uuid,chave text,referencia text,contexto text,notas text) ON CONFLICT DO NOTHING`;
  // Rascunhos prioritários. Nenhuma afirmação é marcada como verificada.
  const rascunhos=[];
  for(const n of [7,8,2]){
@@ -63,6 +63,6 @@ export async function importarPautasIniciais(){
  rascunhos.push({pauta_id:id,titulo:p[2],...rascunho,pendencias:p[5]});
  }
  await tx`INSERT INTO public.admin_contrapontos(pauta_id,titulo,declaracao,documento,contraponto,conclusao,fontes,pessoas,pendencias)
- SELECT pauta_id,titulo,declaracao,documento,contraponto,conclusao,fontes,pessoas,pendencias FROM jsonb_to_recordset(${JSON.stringify(rascunhos)}::jsonb) AS x(pauta_id uuid,titulo text,declaracao text,documento text,contraponto text,conclusao text,fontes text,pessoas text,pendencias text) ON CONFLICT(pauta_id) DO NOTHING`;
+ SELECT pauta_id,titulo,declaracao,documento,contraponto,conclusao,fontes,pessoas,pendencias FROM jsonb_to_recordset(${JSON.stringify(rascunhos)}::text::jsonb) AS x(pauta_id uuid,titulo text,declaracao text,documento text,contraponto text,conclusao text,fontes text,pessoas text,pendencias text) ON CONFLICT(pauta_id) DO NOTHING`;
  });
 }
