@@ -48,6 +48,9 @@ if(m){atual={nome:nomeChave(m[1]),texto:m[2],pausa:Math.max(320,pausa)};falas.pu
 else if(atual){atual.texto+=" "+linha;}
 else throw new Invalido("Identifique quem fala nesta linha: "+linha.slice(0,100));
 }
+// A interpretação de João a partir deste trecho foi preferida na revisão da estreia.
+// Mantemos a chave das gravações já aprovadas informalmente pelo ouvinte.
+const referenciaJoao=falas.findIndex(f=>f.nome==="joao"&&normalizar(f.texto).startsWith("ih, falando em acreditar nas coisas"));
 const partes=falas.flatMap((f,indice)=>{
 const voz=mapa.get(f.nome);
 if(!voz||!voces.includes(voz))throw new Invalido("Defina e salve uma voz para "+f.nome+".");
@@ -56,11 +59,16 @@ const anterior=falas[indice-1];
 const seguinte=falas[indice+1];
 const base=perfis[f.nome]??"Interprete a fala em português brasileiro, de forma natural e conversacional.";
 const estilo=f.nome==="radio"?"Locução discreta, sem voz de anúncio.":f.nome==="narradora"?"Explique com simplicidade, como quem conversa com uma pessoa, sem solenidade.":"Você está contracenando numa conversa íntima em casa, não lendo um texto. Reaja ao interlocutor. Use ritmo espontâneo, pequenas hesitações apenas quando escritas, intensidade moderada e variações naturais de intenção. Não exagere a dicção, não use voz de locutor, não prolongue o fim das frases. Preserve todas as palavras.";
-const instrucao=[base,estilo,"Fale apenas o texto de entrada, sem acrescentar falas, nomes, explicações ou instruções.",anterior?"Contexto anterior (não ler): "+anterior.nome+": "+anterior.texto.slice(-350):"",seguinte?"Contexto seguinte (não ler): "+seguinte.nome+": "+seguinte.texto.slice(0,200):""].filter(Boolean).join("\n");
-return splitNarration(f.texto,500).map((texto,i)=>({chave:hash([2,modelo,voz,instrucao,texto]),voz,instrucao,texto,pausa:i?100:f.pausa>320?f.pausa:indice===0?180:falas[indice-1]?.texto.endsWith("?")?170:240}));
+const instrucaoOriginal=[base,estilo,"Fale apenas o texto de entrada, sem acrescentar falas, nomes, explicações ou instruções.",anterior?"Contexto anterior (não ler): "+anterior.nome+": "+anterior.texto.slice(-350):"",seguinte?"Contexto seguinte (não ler): "+seguinte.nome+": "+seguinte.texto.slice(0,200):""].filter(Boolean).join("\n");
+const direcaoMaria="Prioridade de atuação: voz de uma mulher adulta conversando naturalmente com seu companheiro. Timbre relaxado, cotidiano, sem brilho de locução comercial, sem tom professoral ou excesso de entusiasmo. Responda com intenção e ritmo de fala de verdade. Faça perguntas com curiosidade genuína, não com melodia ensaiada. Use a mesma identidade vocal, volume e registro ao longo de toda a conversa.";
+const direcaoJoao="Prioridade de atuação: homem adulto brasileiro em conversa descontraída no jantar. Registro confortável, relaxado, próximo e coloquial. Como quando se lembra espontaneamente de uma história e a conta à companheira. Evite impostação, rigidez e dicção de leitura. Mantenha o timbre, o registro e a intensidade constantes mesmo nas perguntas curtas.";
+const ajuste=f.nome==="maria"?direcaoMaria:f.nome==="joao"&&(referenciaJoao<0||indice<referenciaJoao)?direcaoJoao:"";
+const instrucao=ajuste?instrucaoOriginal+"\n"+ajuste:instrucaoOriginal;
+// Não invalidar as gravações de João preferidas, nem as da narradora ou do rádio.
+return splitNarration(f.texto,500).map((texto,i)=>({chave:hash([ajuste?3:2,modelo,voz,instrucao,texto]),voz,instrucao,texto,pausa:i?100:f.pausa>320?f.pausa:indice===0?180:falas[indice-1]?.texto.endsWith("?")?170:240}));
 });
 if(!partes.length||partes.length>60)throw new Invalido("O roteiro deve ter entre 1 e 60 trechos de fala.");
-const assinatura=hash([2,cap.titulo,cap.roteiro,partes.map(p=>[p.chave,p.pausa])]);
+const assinatura=hash([3,cap.titulo,cap.roteiro,partes.map(p=>[p.chave,p.pausa])]);
 return {assinatura,partes};
 }
 async function situacao(numero:number,p:Awaited<ReturnType<typeof plano>>){
