@@ -38,6 +38,8 @@ async function contarEscuta(): Promise<Indicador> {
 }
 const modulos = [
   { nome: "Espaço de escuta", descricao: "Consultar e organizar manifestações privadas por assunto.", href: "/admin/espaco-de-escuta" },
+  { nome: "Pautas", descricao: "Central de assuntos, fontes e verificações.", href: "/admin/pautas" },
+  { nome: "Contraponto", descricao: "Preparar e revisar contrapontos vinculados às pautas.", href: "/admin/contraponto" },
   { nome: "Editoriais", descricao: "Criar, revisar, publicar e arquivar artigos.", href: "/admin/editoriais" },
   { nome: "Transcrições", descricao: "Extrair legendas do YouTube, copiar e baixar textos com ou sem horários.", href: "/admin/transcricoes" },
   { nome: "Novelas", descricao: "Produzir, revisar e salvar roteiros e capítulos.", href: "/admin/novelas" },
