@@ -48,15 +48,19 @@ if(m){atual={nome:nomeChave(m[1]),texto:m[2],pausa:Math.max(320,pausa)};falas.pu
 else if(atual){atual.texto+=" "+linha;}
 else throw new Invalido("Identifique quem fala nesta linha: "+linha.slice(0,100));
 }
-const partes=falas.flatMap(f=>{
+const partes=falas.flatMap((f,indice)=>{
 const voz=mapa.get(f.nome);
 if(!voz||!voces.includes(voz))throw new Invalido("Defina e salve uma voz para "+f.nome+".");
 if(!f.texto.trim())throw new Invalido("Há uma fala vazia no roteiro.");
-const instrucao=perfis[f.nome]??"Interprete a fala em português brasileiro, de forma natural e conversacional.";
-return splitNarration(f.texto,500).map((texto,i)=>({chave:hash([1,modelo,voz,instrucao,texto]),voz,instrucao,texto,pausa:i?120:f.pausa}));
+const anterior=falas[indice-1];
+const seguinte=falas[indice+1];
+const base=perfis[f.nome]??"Interprete a fala em português brasileiro, de forma natural e conversacional.";
+const estilo=f.nome==="radio"?"Locução discreta, sem voz de anúncio.":f.nome==="narradora"?"Explique com simplicidade, como quem conversa com uma pessoa, sem solenidade.":"Você está contracenando numa conversa íntima em casa, não lendo um texto. Reaja ao interlocutor. Use ritmo espontâneo, pequenas hesitações apenas quando escritas, intensidade moderada e variações naturais de intenção. Não exagere a dicção, não use voz de locutor, não prolongue o fim das frases. Preserve todas as palavras.";
+const instrucao=[base,estilo,"Fale apenas o texto de entrada, sem acrescentar falas, nomes, explicações ou instruções.",anterior?"Contexto anterior (não ler): "+anterior.nome+": "+anterior.texto.slice(-350):"",seguinte?"Contexto seguinte (não ler): "+seguinte.nome+": "+seguinte.texto.slice(0,200):""].filter(Boolean).join("\n");
+return splitNarration(f.texto,500).map((texto,i)=>({chave:hash([2,modelo,voz,instrucao,texto]),voz,instrucao,texto,pausa:i?100:f.pausa>320?f.pausa:indice===0?180:falas[indice-1]?.texto.endsWith("?")?170:240}));
 });
 if(!partes.length||partes.length>60)throw new Invalido("O roteiro deve ter entre 1 e 60 trechos de fala.");
-const assinatura=hash([1,cap.titulo,cap.roteiro,partes.map(p=>[p.chave,p.pausa])]);
+const assinatura=hash([2,cap.titulo,cap.roteiro,partes.map(p=>[p.chave,p.pausa])]);
 return {assinatura,partes};
 }
 async function situacao(numero:number,p:Awaited<ReturnType<typeof plano>>){
