@@ -32,23 +32,24 @@ const lote=[
 export async function importarPautasIniciais(){
  await prepararEditorial();
  await sql.begin(async tx=>{
- for(const [n,t,titulo,dest,contexto,verificacao] of lote){
-  const id=idD(n);
-  await tx`INSERT INTO public.admin_pautas(id,titulo,contexto,destinos,verificacao) VALUES(${id}::uuid,${titulo},${contexto},${dest},${verificacao}) ON CONFLICT(id) DO NOTHING`;
-  await tx`INSERT INTO public.admin_pautas_origens(pauta_id,chave,referencia,contexto,notas) VALUES(${id}::uuid,${"desmascarando:"+t},${video+t+"s"},${contexto},${verificacao}) ON CONFLICT DO NOTHING`;
- }
- // Copia as pautas anteriormente cadastradas em Novelas; não altera o estúdio.
+ const pautas:{id:string;titulo:string;contexto:string;destinos:string;verificacao:string}[]=lote.map(([n,t,titulo,dest,contexto,verificacao])=>({id:idD(n),titulo,contexto,destinos:dest,verificacao}));
+ const origens:{pauta_id:string;chave:string;referencia:string;contexto:string;notas:string}[]=lote.map(([n,t,titulo,dest,contexto,verificacao])=>({pauta_id:idD(n),chave:"desmascarando:"+t,referencia:video+t+"s",contexto,notas:verificacao}));
  const [existe]=await tx<{existe:boolean}[]>`SELECT to_regclass('public.admin_novelas_pautas') IS NOT NULL AS existe`;
  if(existe?.existe){
  const antigas=await tx<{id:string;titulo:string;referencia:string;contexto:string;verificacao:string}[]>`SELECT id::text,titulo,referencia,contexto,verificacao FROM public.admin_novelas_pautas WHERE novela='brasil-uma-novela-da-vida-real'`;
  const aliases:Record<string,string>={"20261201-0000-4000-8000-000000000003":idD(6),"20261201-0000-4000-8000-000000000011":idD(1),"20261201-0000-4000-8000-000000000014":idD(7)};
  for(const p of antigas){
  const id=aliases[p.id]??p.id;
- await tx`INSERT INTO public.admin_pautas(id,titulo,contexto,verificacao) VALUES(${id}::uuid,${p.titulo},${p.contexto},'Revisar as notas de origem e conferir documentos antes de publicar.') ON CONFLICT(id) DO NOTHING`;
- await tx`INSERT INTO public.admin_pautas_origens(pauta_id,chave,referencia,contexto,notas) VALUES(${id}::uuid,${"estudio:"+p.id},${p.referencia},${p.contexto},${p.verificacao}) ON CONFLICT DO NOTHING`;
+ if(!pautas.some(x=>x.id===id))pautas.push({id,titulo:p.titulo,contexto:p.contexto,destinos:"",verificacao:"Revisar as notas de origem e conferir documentos antes de publicar."});
+ origens.push({pauta_id:id,chave:"estudio:"+p.id,referencia:p.referencia,contexto:p.contexto,notas:p.verificacao});
  }
  }
+ await tx`INSERT INTO public.admin_pautas(id,titulo,contexto,destinos,verificacao)
+ SELECT id,titulo,contexto,destinos,verificacao FROM jsonb_to_recordset(${JSON.stringify(pautas)}::jsonb) AS x(id uuid,titulo text,contexto text,destinos text,verificacao text) ON CONFLICT(id) DO NOTHING`;
+ await tx`INSERT INTO public.admin_pautas_origens(pauta_id,chave,referencia,contexto,notas)
+ SELECT pauta_id,chave,referencia,contexto,notas FROM jsonb_to_recordset(${JSON.stringify(origens)}::jsonb) AS x(pauta_id uuid,chave text,referencia text,contexto text,notas text) ON CONFLICT DO NOTHING`;
  // Rascunhos prioritários. Nenhuma afirmação é marcada como verificada.
+ const rascunhos=[];
  for(const n of [7,8,2]){
  const p=lote.find(x=>x[0]===n)!;
  const id=idD(n);
@@ -59,7 +60,9 @@ export async function importarPautasIniciais(){
  conclusao:"Hipótese de conclusão, sujeita à conferência das fontes: a menção aos insetos é verdadeira; a alegação de substituição obrigatória da carne não encontra respaldo no documento descrito.",
  fontes:"https://www.gov.br/mma/pt-br/composicao/smc/plano-clima/psm-agricultura-e-pecuaria-documento-na-integra.pdf\nhttps://www.metropoles.com/distrito-federal/projeto-nefasto-diz-bia-kicis-sobre-mencao-de-insetos-no-plano-do-clima\nhttps://www.metropoles.com/brasil/alvo-da-oposicao-entenda-o-plano-clima-que-cita-insetos-comestiveis",
  pessoas:"Bia Kicis — conferir fala original.\nNikolas Ferreira — atribuição ainda pendente."}:{declaracao:"",documento:"",contraponto:"",conclusao:"",fontes:"",pessoas:n===8?"Tarcísio de Freitas — localizar entrevista original.":""};
- await tx`INSERT INTO public.admin_contrapontos(pauta_id,titulo,declaracao,documento,contraponto,conclusao,fontes,pessoas,pendencias) VALUES(${id}::uuid,${p[2]},${rascunho.declaracao},${rascunho.documento},${rascunho.contraponto},${rascunho.conclusao},${rascunho.fontes},${rascunho.pessoas},${p[5]}) ON CONFLICT(pauta_id) DO NOTHING`;
+ rascunhos.push({pauta_id:id,titulo:p[2],...rascunho,pendencias:p[5]});
  }
+ await tx`INSERT INTO public.admin_contrapontos(pauta_id,titulo,declaracao,documento,contraponto,conclusao,fontes,pessoas,pendencias)
+ SELECT pauta_id,titulo,declaracao,documento,contraponto,conclusao,fontes,pessoas,pendencias FROM jsonb_to_recordset(${JSON.stringify(rascunhos)}::jsonb) AS x(pauta_id uuid,titulo text,declaracao text,documento text,contraponto text,conclusao text,fontes text,pessoas text,pendencias text) ON CONFLICT(pauta_id) DO NOTHING`;
  });
 }
