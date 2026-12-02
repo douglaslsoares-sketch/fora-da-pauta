@@ -3,13 +3,14 @@ import {redirect} from "next/navigation";
 import {sql} from "@/lib/interesses/db";
 import {autorizarEditorial,prepararEditorial,importarPautasIniciais,campo,uuid,destinos,estados,type Pauta,type Origem} from "@/lib/adminEditorial";
 export const dynamic="force-dynamic";
+export const maxDuration=60;
 export const metadata={title:"Pautas | Administração",robots:{index:false,follow:false}};
 const base="/admin/pautas";
 async function importar(){
 "use server";
 await autorizarEditorial();
 let aviso="importado";
-try{await importarPautasIniciais();}catch{aviso="erro";}
+try{await importarPautasIniciais();}catch(e){console.error("Falha na importação editorial",e instanceof Error?e.name:"Erro",typeof e==="object"&&e&&"code" in e?e.code:"");aviso="erro";}
 redirect(base+"?aviso="+aviso);
 }
 async function salvar(f:FormData){
