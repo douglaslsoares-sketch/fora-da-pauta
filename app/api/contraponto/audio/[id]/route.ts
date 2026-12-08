@@ -9,6 +9,6 @@ export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){
  let r=await sql<{audio:Buffer}[]>`SELECT audio FROM public.contrapontos_publicados WHERE id=${id}::uuid`;
  if(!r.length&&admin)r=await sql<{audio:Buffer}[]>`SELECT a.audio FROM public.admin_contraponto_audio a JOIN public.admin_contrapontos p ON p.id=a.contraponto_id WHERE p.id=${id}::uuid AND a.texto_hash=md5(jsonb_build_array(p.titulo,p.declaracao,p.documento,p.contraponto,p.conclusao)::text)`;
  if(!r.length)return new Response("Não encontrado",{status:404});
- return new Response(new Uint8Array(r[0].audio),{headers:{"Content-Type":"audio/wav","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+ return new Response(new Uint8Array(r[0].audio),{headers:{"Content-Type":r[0].audio.subarray(0,4).toString("ascii")==="RIFF"?"audio/wav":"audio/mpeg","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
  }catch{return new Response("Áudio indisponível",{status:503});}
 }
