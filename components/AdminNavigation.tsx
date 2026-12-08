@@ -9,7 +9,7 @@ const itens: { href: string; nome: string; icone: IconName }[] = [
   { href: "/admin/recados", nome: "Recados", icone: "mail" },
   { href: "/admin/perguntas", nome: "Perguntas", icone: "help" },
   { href: "/admin/pautas", nome: "Pautas", icone: "file" },
-  { href: "/admin/contraponto", nome: "Contraponto", icone: "file" },
+  { href: "/admin/contraponto", nome: "Mentira!", icone: "file" },
   { href: "/admin/editoriais", nome: "Editoriais", icone: "file" },
   { href: "/admin/transcricoes", nome: "Transcrições", icone: "file" },
   { href: "/admin/novelas", nome: "Novelas", icone: "file" },
