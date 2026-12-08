@@ -1,6 +1,6 @@
 import {sql} from "@/lib/interesses/db";
 export const partesContraponto=[["declaracao","O que foi declarado"],["documento","O que dizem os documentos"],["contraponto","O contraponto"],["conclusao","Conclusão"]] as const;
-export type TextoContraponto={id:string;titulo:string;declaracao:string;documento:string;contraponto:string;conclusao:string;fontes:string};
+export type TextoContraponto={id:string;titulo:string;principal?:string;declaracao:string;documento:string;contraponto:string;conclusao:string;fontes:string};
 export type Publicado=TextoContraponto&{publicado_em:string};
 export async function prepararPublicacaoContraponto(){
  await sql`CREATE TABLE IF NOT EXISTS public.admin_contraponto_audio(contraponto_id uuid PRIMARY KEY REFERENCES public.admin_contrapontos(id),audio bytea NOT NULL,texto_hash text NOT NULL,gerado_em timestamptz NOT NULL DEFAULT now())`;
