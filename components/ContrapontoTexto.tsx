@@ -2,7 +2,7 @@ import type {TextoContraponto} from "@/lib/contrapontoPublicacao";
 export default function ContrapontoTexto({p,audio}:{p:TextoContraponto;audio?:string}){
  const fontes=p.fontes.split("\n").map(s=>s.trim()).filter(Boolean);
  return <article className="mx-auto max-w-xl overflow-hidden rounded-2xl bg-[#0C192B] p-6 text-white">
- <header className="border-b border-white/20 pb-5 text-center"><p className="text-5xl font-extrabold tracking-tight">Mentira<span className="text-[#EF4444]">!</span></p><p className="mt-1 text-sm">O que dizem. O que é fato.</p></header>
+ <header className="border-b border-white/20 pb-5 text-center"><p className="text-5xl font-extrabold tracking-tight">Mentira<span className="text-[#EF4444]">!</span></p><p className="mt-1 text-sm">Aqui a mentira não se cria.</p></header>
  <h1 className="mt-6 text-2xl font-bold leading-tight">{p.titulo}</h1>
  {audio&&<div className="mt-5"><p className="text-sm font-semibold text-[#F4C64D]">Ouvir publicação</p><audio controls preload="none" src={audio} className="mt-2 w-full"/><p className="mt-1 text-xs text-white/65">Narração sintetizada por IA.</p></div>}
  {p.principal?.trim()?<div className="mt-5 space-y-4 text-lg leading-relaxed">{p.principal.split(/\n\s*\n/).filter(Boolean).map((s,i)=><p key={i} className={"whitespace-pre-wrap"+(i===0?" font-semibold":"")}>{s}</p>)}</div>:<p className="mt-5 rounded-lg border border-white/20 p-4 text-sm">Texto principal ainda não redigido.</p>}
