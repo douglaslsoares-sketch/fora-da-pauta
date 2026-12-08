@@ -21,7 +21,7 @@ if(params.get("acao")==="conexao"){
 const id=params.get("id")??"";
 if(!uuid(id))return reply({erro:"Identificador inválido."},400);
 try{await prepararEditorial();await prepararPublicacaoContraponto();
-const [r]=await sql<{atual:boolean;gerado_em:string;roberta:boolean}[]>`SELECT a.texto_hash=md5(jsonb_build_array('mentira-v1',p.titulo,p.principal)::text) AS atual,a.gerado_em::text,substring(a.audio from 1 for 4)<>decode('52494646','hex') AS roberta FROM public.admin_contraponto_audio a JOIN public.admin_contrapontos p ON p.id=a.contraponto_id WHERE p.id=${id}::uuid`;
+const [r]=await sql<{atual:boolean;gerado_em:string;roberta:boolean}[]>`SELECT a.texto_hash=md5(jsonb_build_array('mentira-v2',p.titulo,p.principal)::text) AS atual,a.gerado_em::text,substring(a.audio from 1 for 4)<>decode('52494646','hex') AS roberta FROM public.admin_contraponto_audio a JOIN public.admin_contrapontos p ON p.id=a.contraponto_id WHERE p.id=${id}::uuid`;
 return reply({existe:!!r,atual:r?.atual??false,voz:r?(r.roberta?"Roberta":"Marin"):null,gerado_em:r?.gerado_em??null});
 }catch{return reply({erro:"Não foi possível consultar o áudio."},503);}
 }
@@ -32,12 +32,12 @@ if(typeof b?.id!=="string"||!uuid(b.id)||b.acao!=="gerar"||b.confirmacao!=="GERA
 const id=b.id as string;
 try{
 await prepararEditorial();await prepararPublicacaoContraponto();
-const [p]=await sql<(TextoContraponto&{estado:string;versao:string;texto_hash:string})[]>`SELECT id::text,titulo,principal,declaracao,documento,contraponto,conclusao,fontes,estado,updated_at::text AS versao,md5(jsonb_build_array('mentira-v1',titulo,principal)::text) AS texto_hash FROM public.admin_contrapontos WHERE id=${id}::uuid`;
+const [p]=await sql<(TextoContraponto&{estado:string;versao:string;texto_hash:string})[]>`SELECT id::text,titulo,principal,declaracao,documento,contraponto,conclusao,fontes,estado,updated_at::text AS versao,md5(jsonb_build_array('mentira-v2',titulo,principal)::text) AS texto_hash FROM public.admin_contrapontos WHERE id=${id}::uuid`;
 if(!p||p.estado==="Publicado"||p.versao!==b.versao)return reply({erro:"Abra a versão salva e não publicada."},409);
 if(!p.principal?.trim())return reply({erro:"Complete o texto antes de gerar."},400);
 const [existente]=await sql<{atual:boolean}[]>`SELECT texto_hash=${p.texto_hash} AND substring(audio from 1 for 4)<>decode('52494646','hex') AS atual FROM public.admin_contraponto_audio WHERE contraponto_id=${id}::uuid`;
 if(existente?.atual)return reply({ok:true,reutilizado:true});
-const script=[p.principal,"Mentira! O que dizem. O que é fato. Fora da Pauta ponto org."].join("\\n\\n");
+const script=[p.principal,"Mentira! Aqui a mentira não se cria. Fora da Pauta ponto org."].join("\n\n");
 if(script.length>14000)return reply({erro:"Texto acima de 14 mil caracteres."},400);
 const voz=await localizarRoberta();
 const limite=await consumeRateLimit({request:req,scope:"admin:contraponto:audio",limit:3,windowSeconds:3600});if(!limite.allowed)return reply({erro:"Limite de gerações atingido."},429);
