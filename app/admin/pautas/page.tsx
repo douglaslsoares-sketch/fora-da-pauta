@@ -39,7 +39,7 @@ return <details className="rounded-xl border border-black/10 bg-white p-5"><summ
 <label className="block text-sm font-semibold">Verificações e pendências<textarea name="verificacao" rows={4} maxLength={20000} defaultValue={p.verificacao} className={input}/></label>
 <label className="block text-sm font-semibold">Pessoas citadas / vínculos a verificar<textarea name="pessoas" rows={2} maxLength={20000} defaultValue={p.pessoas} className={input}/></label>
 <button className={button}>Salvar pauta</button>
-{p.id&&<Link className="ml-4 text-sm font-semibold underline" href={"/admin/contraponto?pauta="+p.id}>Preparar Contraponto</Link>}
+{p.id&&<Link className="ml-4 text-sm font-semibold underline" href={"/admin/contraponto?pauta="+p.id}>Preparar Mentira!</Link>}
 </form>
 {origens.length>0&&<div className="mt-5 border-t border-black/10 pt-4 space-y-3"><h3 className="font-semibold">Registros de origem</h3>{origens.map(o=><div key={o.chave} className="rounded-lg bg-[#eeeee9] p-3 text-sm"><p className="font-semibold">{o.chave.startsWith("desmascarando:")?"Desmascarando":"Estúdio anterior"}</p><p className="mt-1 whitespace-pre-wrap break-all">{o.referencia}</p><p className="mt-2">{o.contexto}</p><p className="mt-2 whitespace-pre-wrap break-words text-black/65">{o.notas}</p></div>)}</div>}
 </details>;
