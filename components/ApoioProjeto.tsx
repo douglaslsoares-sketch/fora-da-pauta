@@ -13,7 +13,9 @@ export default function ApoioProjeto({voltar}:{voltar:string}){
       </div>
     </header>
     <section className="mx-auto max-w-md space-y-4 border-t border-slate-600 pt-5 text-center">
-      <p className="text-base leading-6 text-slate-200">Ajude a manter o Fora da Pauta independente e gratuito.</p>
+      <p className="text-base leading-6 text-slate-200">Ajude a manter o Fora da Pauta independente e gratuito. Você pode apoiar de duas maneiras.</p>
+      <div className="space-y-3 rounded-xl border border-slate-600 p-4"><h2 className="text-xl font-bold">Compartilhe nossa iniciativa</h2><p className="text-slate-200">Ajude-nos a chegar a mais pessoas, sem gastar nada.</p><a href="https://wa.me/?text=Conhe%C3%A7a%20o%20ForaDaPauta.org%20%E2%80%94%20um%20projeto%20de%20conscientiza%C3%A7%C3%A3o%20cr%C3%ADtica.%20https%3A%2F%2Fforadapauta.org" target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-[#15803D] px-5 py-4 font-bold text-white">Compartilhar pelo WhatsApp</a></div>
+      <h2 className="border-t border-slate-600 pt-5 text-xl font-bold">Adquira nossa camiseta oficial</h2>
       <img src={foto} width={470} height={517} alt="Camiseta azul-marinho com a logomarca ForaDaPauta.org e frase institucional" className="mx-auto block h-auto w-full max-w-[340px] rounded-xl"/>
       <h2 className="text-xl font-bold">Camiseta Oficial ForaDaPauta.org</h2>
       <p className="text-slate-200">Vista essa ideia. Ao adquirir a camiseta oficial, você contribui para que nosso projeto continue gratuito e acessível a todos.</p>
