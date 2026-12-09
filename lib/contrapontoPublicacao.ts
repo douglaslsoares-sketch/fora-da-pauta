@@ -5,6 +5,7 @@ export type Publicado=TextoContraponto&{publicado_em:string};
 export async function prepararPublicacaoContraponto(){
  await sql`CREATE TABLE IF NOT EXISTS public.admin_contraponto_audio(contraponto_id uuid PRIMARY KEY REFERENCES public.admin_contrapontos(id),audio bytea NOT NULL,texto_hash text NOT NULL,gerado_em timestamptz NOT NULL DEFAULT now())`;
  await sql`CREATE TABLE IF NOT EXISTS public.contrapontos_publicados(id uuid PRIMARY KEY REFERENCES public.admin_contrapontos(id),titulo text NOT NULL,declaracao text NOT NULL,documento text NOT NULL,contraponto text NOT NULL,conclusao text NOT NULL,fontes text NOT NULL,audio bytea NOT NULL,principal text NOT NULL DEFAULT '',publicado_em timestamptz NOT NULL DEFAULT now())`;
+ await sql`CREATE TABLE IF NOT EXISTS public.admin_contraponto_audio_partes(contraponto_id uuid NOT NULL REFERENCES public.admin_contrapontos(id),parte text NOT NULL CHECK(parte IN ('declaracao','documento')),audio bytea NOT NULL,texto_hash text NOT NULL,gerado_em timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(contraponto_id,parte))`;
  await sql`ALTER TABLE public.contrapontos_publicados ADD COLUMN IF NOT EXISTS principal text NOT NULL DEFAULT ''`;
 }
 export async function listarContrapontos(){
