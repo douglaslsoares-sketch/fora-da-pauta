@@ -37,6 +37,7 @@ async function contarEscuta(): Promise<Indicador> {
   try { await prepararEscuta(); const rows = await sql`SELECT count(*)::int AS total FROM public.espaco_escuta WHERE NOT analisado`; return Number(rows[0]?.total ?? 0); } catch { return null; }
 }
 const modulos = [
+  { nome: "Comentários", descricao: "Moderar comentários públicos e denúncias.", href: "/admin/comentarios" },
   { nome: "Espaço de escuta", descricao: "Consultar e organizar manifestações privadas por assunto.", href: "/admin/espaco-de-escuta" },
   { nome: "Pautas", descricao: "Central de assuntos, fontes e verificações.", href: "/admin/pautas" },
   { nome: "Mentira!", descricao: "Preparar desmentidos fundamentados em fontes e evidências.", href: "/admin/contraponto" },
