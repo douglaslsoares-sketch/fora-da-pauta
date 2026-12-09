@@ -33,7 +33,7 @@ if(req.headers.get("origin")!==new URL(req.url).origin||!await autorizado())retu
 const b=await req.json().catch(()=>null);
 if(typeof b?.id!=="string"||!uuid(b.id)||b.acao!=="gerar"||b.confirmacao!=="GERAR AUDIO"||typeof b.versao!=="string")return reply({erro:"Solicitação inválida."},400);
 const id=b.id as string;
-const parte=b.parte;
+const parte:unknown=b.parte;
 if(parte!=null&&parte!=="declaracao"&&parte!=="documento")return reply({erro:"Parte inválida."},400);
 try{
 await prepararEditorial();await prepararPublicacaoContraponto();
