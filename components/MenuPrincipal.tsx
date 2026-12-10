@@ -19,6 +19,7 @@ export function MenuPrincipal() {
         <header className="flex justify-center pt-5 pb-8 sm:pt-8 sm:pb-10">
           <h1 className="w-full max-w-[340px]"><LogoForaDaPauta className="block w-full h-auto"/></h1>
         </header>
+        <div className="mb-6 space-y-3 text-center"><p className="text-base font-semibold">Conhecer é importante.<br/>Entender é fundamental.</p><p className="text-lg font-bold">O que existe por trás das notícias que chegam até nós?</p><p className="text-sm text-slate-300">Um projeto de combate à desinformação, de conscientização crítica e de participação da sociedade.</p></div>
         <nav className="grid grid-cols-2 gap-3 [&>*:only-child]:col-span-2" aria-label="Iniciativas">
           {iniciativas.filter(item => item.href !== null && item.nome !== "Políticos").map(({nome,href,desenho}) => {
             const conteudo = <><svg viewBox="0 0 24 24" className="h-8 w-8 sm:h-10 sm:w-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{desenho}</svg><span className="text-lg font-bold sm:text-2xl">{nome}</span></>;
@@ -26,6 +27,7 @@ export function MenuPrincipal() {
           })}
         </nav>
         <Link href="/espaco-de-escuta" className="mt-4 flex flex-col items-center justify-center gap-1 rounded-xl border border-[#536579] px-4 py-3 text-center hover:bg-[#18283A] focus-visible:outline focus-visible:outline-[#F4C64D]"><span className="inline-flex w-fit flex-col items-center justify-center gap-1.5 font-semibold"><svg viewBox="0 0 24 24" width="30" height="30" className="shrink-0" fill="none" stroke="#F4C64D" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span>Espaço de fala</span></span><span className="text-sm text-slate-300">Diga o que você pensa.</span></Link>
+        <div className="mt-5 space-y-3 border-t border-white/20 pt-5 text-center"><p className="text-sm">Receba avisos de novas publicações.</p><a href="https://whatsapp.com/channel/0029VbDnV1V8aKvH9yaMRY13" target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-[#15803D] p-3 font-bold text-white">Receber avisos</a><Link href="/loja" className="block rounded-xl border border-[#536579] p-3 font-semibold">Quero apoiar</Link></div>
         <div className="text-center [&_button]:!text-[#F4C64D]"><InstalarAplicativo tema="escuro" /></div>
       </div>
       <footer className="mt-auto pt-8"><HomeQr/></footer>
