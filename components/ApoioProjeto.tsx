@@ -13,8 +13,9 @@ export default function ApoioProjeto({voltar}:{voltar:string}){
       </div>
     </header>
     <section className="mx-auto max-w-md space-y-4 border-t border-slate-600 pt-5 text-center">
-      <p className="text-base leading-6 text-slate-200">Ajude a manter o Fora da Pauta independente e gratuito. Você pode apoiar de duas maneiras.</p>
+      <p className="text-base leading-6 text-slate-200">Ajude a manter o Fora da Pauta independente e gratuito. Escolha como deseja contribuir.</p>
       <div className="space-y-3 rounded-xl border border-slate-600 p-4"><h2 className="text-xl font-bold">Compartilhe nossa iniciativa</h2><p className="text-slate-200">Ajude-nos a chegar a mais pessoas, sem gastar nada.</p><a href="https://wa.me/?text=Conhe%C3%A7a%20o%20ForaDaPauta.org%20%E2%80%94%20um%20projeto%20de%20conscientiza%C3%A7%C3%A3o%20cr%C3%ADtica.%20https%3A%2F%2Fforadapauta.org" target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-[#15803D] px-5 py-4 font-bold text-white">Compartilhar pelo WhatsApp</a></div>
+      <div className="space-y-3 rounded-xl border border-slate-600 p-4"><h2 className="text-xl font-bold">Faça uma contribuição voluntária</h2><p className="text-slate-200">Ajude a custear a manutenção do projeto. Nossa campanha no Vakinha tem uma meta de R$ 6.000,00 para apoiar um ano de funcionamento e desenvolvimento.</p><a href="https://www.vakinha.com.br/6529859" target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-[#F4C64D] px-5 py-4 font-bold text-[#0C192B]">Contribuir pelo Vakinha <span aria-hidden="true">↗</span></a><p className="text-xs text-slate-300">As doações são voluntárias e não condicionam o acesso às publicações.</p></div>
       <h2 className="border-t border-slate-600 pt-5 text-xl font-bold">Adquira nossa camiseta oficial</h2>
       <img src={foto} width={470} height={517} alt="Camiseta azul-marinho com a logomarca ForaDaPauta.org e frase institucional" className="mx-auto block h-auto w-full max-w-[340px] rounded-xl"/>
       <h2 className="text-xl font-bold">Camiseta Oficial ForaDaPauta.org</h2>
@@ -22,6 +23,7 @@ export default function ApoioProjeto({voltar}:{voltar:string}){
       <p className="text-2xl font-bold">R$ 64,90 <span className="text-sm font-normal text-slate-300">+ frete</span></p>
       <a href={compra} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-[#F4C64D] px-5 py-4 font-bold text-[#0C192B]">Adquirir camiseta <span aria-hidden="true">↗</span></a>
       <p className="text-xs leading-5 text-slate-300">A compra, o pagamento e a entrega são realizados pela loja Montink. O botão abre a loja em outra aba.</p>
+      <Link href="/prestacao-de-contas" className="block rounded-xl border border-slate-400 p-4 font-semibold">Prestação de contas</Link>
       <Link href={voltar} className="inline-flex min-h-12 items-center font-semibold text-[#F4C64D]">← Voltar</Link>
     </section>
  </main>;
