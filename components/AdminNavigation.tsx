@@ -17,6 +17,7 @@ const itens: { href: string; nome: string; icone: IconName }[] = [
   { href: "/admin/notificacoes", nome: "Notificações", icone: "bell" },
   { href: "/admin/inscricoes", nome: "Inscrições", icone: "users" },
   { href: "/admin/politicos", nome: "Políticos", icone: "landmark" },
+  { href: "/admin/financeiro", nome: "Financeiro", icone: "landmark" },
   { href: "/admin/configuracoes", nome: "Configurações", icone: "settings" },
 ];
 const desenhos: Record<IconName, React.ReactNode> = {
