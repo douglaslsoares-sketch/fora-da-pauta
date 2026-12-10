@@ -39,8 +39,16 @@ export async function prepararPrestacaoDoacoes(){
  atualizado_em timestamptz NOT NULL DEFAULT now()
  )`;
 }
-export async function financeiroPublico(){
+async function consultarDoacoesAprovadas(){
  return sql<PrestacaoDoacao[]>`SELECT l.id::text,l.data::text,p.natureza,p.descricao,p.centavos FROM public.fdp_prestacao_doacoes p JOIN public.fdp_financeiro l ON l.id=p.lancamento_id WHERE p.ativo AND NOT l.anulado AND p.centavos<=l.centavos AND ((l.tipo='receita' AND l.categoria='Doações' AND p.natureza='entrada' AND p.centavos=l.centavos) OR (l.tipo='despesa' AND l.categoria IN ('Serviços e ferramentas','Domínio','Taxas e impostos','Outras') AND p.natureza='uso') OR (l.tipo='despesa' AND l.categoria='Taxas e impostos' AND p.natureza='taxa')) ORDER BY l.data DESC,l.id`;
+}
+export async function financeiroPublico(){
+ try{return await consultarDoacoesAprovadas();}
+ catch(e){
+  if((e as {code?:string})?.code!=="42P01")throw e;
+  await prepararPrestacaoDoacoes();
+  return consultarDoacoesAprovadas();
+ }
 }
 export function resumoDoacoes(rows:PrestacaoDoacao[]){
  const entrada=rows.filter(r=>r.natureza==="entrada").reduce((s,r)=>s+r.centavos,0);
