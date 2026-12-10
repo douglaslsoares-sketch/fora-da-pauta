@@ -26,3 +26,13 @@ export function centavosValor(valor:string){
  const n=Number(inteiro)*100+Number(decimal.padEnd(2,"0"));
  return Number.isSafeInteger(n)&&n>0?n:null;
 }
+
+export function elegivelPrestacao(r:Pick<Lancamento,"tipo"|"categoria">){
+ return r.tipo==="receita"?r.categoria==="Doações":["Serviços e ferramentas","Domínio","Taxas e impostos","Outras"].includes(r.categoria);
+}
+export async function resumoDoacoesPublico(){
+ return sql<{tipo:"receita"|"despesa";categoria:string;centavos:string}[]>`SELECT tipo,categoria,SUM(centavos)::text AS centavos FROM public.fdp_financeiro WHERE publicado AND NOT anulado AND ((tipo='receita' AND categoria='Doações') OR (tipo='despesa' AND categoria IN ('Serviços e ferramentas','Domínio','Taxas e impostos','Outras'))) GROUP BY tipo,categoria ORDER BY tipo,categoria`;
+}
+export async function previsaoPublica(){
+ return sql<{anual:string;pendente:boolean}[]>`SELECT COALESCE(SUM(centavos::bigint * CASE WHEN periodicidade='mensal' THEN 12 ELSE 1 END),0)::text AS anual,COALESCE(bool_or(NOT confirmado),false) AS pendente FROM public.fdp_financeiro_recorrentes WHERE ativo`;
+}
