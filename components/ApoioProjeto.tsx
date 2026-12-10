@@ -22,6 +22,7 @@ export default function ApoioProjeto({voltar}:{voltar:string}){
       <p className="text-2xl font-bold">R$ 64,90 <span className="text-sm font-normal text-slate-300">+ frete</span></p>
       <a href={compra} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-[#F4C64D] px-5 py-4 font-bold text-[#0C192B]">Adquirir camiseta <span aria-hidden="true">↗</span></a>
       <p className="text-xs leading-5 text-slate-300">A compra, o pagamento e a entrega são realizados pela loja Montink. O botão abre a loja em outra aba.</p>
+      <div className="space-y-3 rounded-xl border border-slate-600 p-4"><h2 className="text-xl font-bold">Transparência nas doações</h2><p className="text-slate-200">Acompanhe as contribuições voluntárias registradas e a utilização dos recursos doados.</p><Link href="/prestacao-de-contas" className="block rounded-xl border border-slate-400 p-4 font-semibold">Prestação de contas das doações</Link></div>
       <Link href={voltar} className="inline-flex min-h-12 items-center font-semibold text-[#F4C64D]">← Voltar</Link>
     </section>
  </main>;
