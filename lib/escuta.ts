@@ -13,5 +13,5 @@ export function prepararEscuta(){
 }
 export function origemEscuta(v:unknown):string {
  if(typeof v!=="string"||v.length>160)return "/";
- return /^\/(?:editoriais(?:\/[a-z0-9-]+)?|politicos(?:\/[a-z0-9-]+){0,3})?$/i.test(v)?v:"/";
+ return /^\/(?:editoriais(?:\/[a-z0-9-]+)?|mentira(?:\/[a-z0-9-]+)?|politicos(?:\/[a-z0-9-]+){0,3})?$/i.test(v)?v:"/";
 }
