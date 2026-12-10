@@ -1,0 +1,28 @@
+import {sql} from "@/lib/interesses/db";
+export const categorias=["Doações","Camisetas","Aporte próprio","Serviços e ferramentas","Domínio","Taxas e impostos","Outras"] as const;
+export type Lancamento={id:string;data:string;tipo:"receita"|"despesa";categoria:string;descricao:string;centavos:number;referencia:string;publicado:boolean;anulado:boolean};
+export const moeda=(centavos:number)=>(centavos/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+export async function prepararFinanceiro(){
+ await sql`CREATE TABLE IF NOT EXISTS public.fdp_financeiro (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), data date NOT NULL,
+ tipo text NOT NULL CHECK(tipo IN ('receita','despesa')), categoria text NOT NULL,
+ descricao text NOT NULL CHECK(length(descricao) BETWEEN 1 AND 160),
+ centavos integer NOT NULL CHECK(centavos>0), referencia text NOT NULL DEFAULT '',
+ publicado boolean NOT NULL DEFAULT false, anulado boolean NOT NULL DEFAULT false,
+ criado_em timestamptz NOT NULL DEFAULT now()
+ )`;
+}
+export async function listarFinanceiro(){
+ await prepararFinanceiro();
+ return sql<Lancamento[]>`SELECT id::text,data::text,tipo,categoria,descricao,centavos,referencia,publicado,anulado FROM public.fdp_financeiro ORDER BY data DESC,criado_em DESC`;
+}
+export async function financeiroPublico(){
+ return sql<Pick<Lancamento,"id"|"data"|"tipo"|"categoria"|"descricao"|"centavos">[]>`SELECT id::text,data::text,tipo,categoria,descricao,centavos FROM public.fdp_financeiro WHERE publicado AND NOT anulado ORDER BY data DESC,criado_em DESC`;
+}
+export function centavosValor(valor:string){
+ const s=valor.trim().replace(",",".");
+ if(!/^\d{1,7}(\.\d{1,2})?$/.test(s))return null;
+ const [inteiro,decimal=""]=s.split(".");
+ const n=Number(inteiro)*100+Number(decimal.padEnd(2,"0"));
+ return Number.isSafeInteger(n)&&n>0?n:null;
+}
