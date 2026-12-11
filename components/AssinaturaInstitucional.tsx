@@ -8,6 +8,7 @@ export default function AssinaturaInstitucional({origem="/"}:{origem?:string}){
  <Link href="/" className={botao+" border border-slate-400"}>Conhecer o Fora da Pauta</Link>
  <Link href={"/espaco-de-escuta?origem="+encodeURIComponent(origem)} className={botao+" bg-[#F4C64D] text-[#0C192B]"}>Quero me manifestar</Link>
  <div className="space-y-3 border-t border-white/20 pt-4"><p>Receba avisos de novas publicações pelo nosso canal do WhatsApp.</p><a href={canalWhatsApp} target="_blank" rel="noopener noreferrer" className={botao+" bg-[#15803D] text-white"}>Receber avisos</a></div>
+ <Link href="/loja" className={botao+" border border-slate-400"}>Quero apoiar</Link>
  <p className="border-t border-white/20 pt-4 text-center font-medium">Conhecer é importante.<br/>Entender é fundamental.</p>
  </section>;
 }
