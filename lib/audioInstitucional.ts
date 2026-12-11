@@ -24,10 +24,10 @@ export const textoInstitucional=[tituloInstitucional,...paragrafosInstitucionais
 // Instruções de interpretação exclusivas desta gravação (Eleven v4).
 export const roteiroNarracaoInstitucional=[tituloInstitucional,...paragrafosInstitucionais].map((texto,i)=>{
  if(i===0)return "[clear, firm documentary narration, natural question, measured pace] "+texto;
- if(i===1)return "[short pause] [matter-of-fact narrative delivery] "+texto;
- if(i===2)return "[thoughtful documentary narration, clear and steady, not breathy] "+texto;
+ if(i===1)return "[short pause] [firmly, confidently] "+texto;
+ if(i===2)return "[steady, natural documentary narration] "+texto;
  if(i===paragrafosInstitucionais.length)return "[long pause] [firm and sincere] "+texto.replace("Nosso país é nossa casa. ","Nosso país é nossa casa. [pause] ");
- return "[pause] "+texto;
+ return texto;
 }).join("\n\n");
 export const hashInstitucional=createHash("sha256").update(roteiroNarracaoInstitucional).digest("hex");
 export async function audioInstitucionalDisponivel(){
