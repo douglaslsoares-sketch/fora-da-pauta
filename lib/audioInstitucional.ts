@@ -1,7 +1,25 @@
 import "server-only";
 import {createHash} from "node:crypto";
 import {sql} from "@/lib/interesses/db";
-export const textoInstitucional="Por que estamos aqui?\n\nEstamos aqui porque acreditamos que podemos contribuir para melhorar a sociedade em que vivemos.\n\nPorque algumas coisas nos inquietam.\n\nPorque não queremos ficar apenas na condição de espectadores diante dos acontecimentos que afetam nossas vidas.\n\nE porque acreditamos que a comunicação pode ser um importante instrumento de transformação da sociedade.\n\nFoi a partir dessa convicção que nasceu o Fora da Pauta.\n\nTodos os dias recebemos uma enorme quantidade de informações. Mas será que recebemos todas as informações de que precisamos para compreender o que acontece à nossa volta?\n\nPor que determinados assuntos ganham tanto destaque enquanto outros são ignorados? Que interesses podem existir por trás da maneira como as notícias são apresentadas?\n\nSomos um projeto de comunicação popular e independente, comprometido com três objetivos fundamentais:\n\nCombater a desinformação.\n\nPromover a conscientização crítica.\n\nAmpliar a participação da sociedade.\n\nNão queremos dizer às pessoas o que devem pensar. Queremos contribuir para que tenham condições de formar suas próprias opiniões.\n\nTambém acreditamos que a comunicação não deve acontecer apenas de cima para baixo. A própria sociedade precisa ter voz e participar da construção das pautas.\n\nNão temos a pretensão de mudar o mundo sozinhos. Mas acreditamos que podemos contribuir para essa transformação.\n\nÉ por isso que estamos aqui.\n\nConhecer é importante.\nEntender é fundamental.";
+export const tituloInstitucional="Por que estamos aqui?";
+export const paragrafosInstitucionais=[
+  "Será que conhecemos verdadeiramente o país em que vivemos?",
+  "Conhecemos nossas riquezas, nossa história, nossas capacidades e nossas potencialidades?",
+  "Compreendemos o que o Brasil representa para o mundo e os interesses econômicos que existem sobre nossas riquezas?",
+  "Como podemos desenvolver nossa autoestima se não conhecemos nosso próprio valor?",
+  "Como podemos conquistar nossa autonomia se não compreendemos os interesses que influenciam os destinos do nosso país?",
+  "Precisamos conhecer a terra em que pisamos.",
+  "Precisamos questionar a maneira como as informações chegam até nós, compreender os interesses presentes nos grandes meios de comunicação e perceber também aquilo que deixa de ser noticiado.",
+  "Desde o período colonial, as riquezas brasileiras despertam interesses econômicos dentro e fora do país. Conhecer essa história e compreender como esses interesses se manifestam no presente é fundamental para avaliarmos as decisões que afetam nossas vidas.",
+  "Não queremos alimentar um sentimento de superioridade em relação a outros povos. Queremos superar o sentimento de inferioridade em relação a eles.",
+  "Não queremos ficar esperando por um salvador da pátria. Queremos assumir nossa responsabilidade na construção do nosso futuro.",
+  "Ou assumimos as rédeas do nosso país, ou deixamos que outros decidam por nós.",
+  "Acreditamos em uma sociedade consciente de seu valor, de sua força e de sua capacidade de transformação.",
+  "Foi dessa inquietação que nasceu o Fora da Pauta.",
+  "Um projeto de comunicação popular e independente, comprometido com o combate à desinformação, a conscientização crítica e a participação da sociedade.",
+  "Queremos o Brasil em nossas próprias mãos."
+];
+export const textoInstitucional=[tituloInstitucional,...paragrafosInstitucionais].join("\n\n");
 export const hashInstitucional=createHash("sha256").update(textoInstitucional).digest("hex");
 export async function audioInstitucionalDisponivel(){
  try{const [r]=await sql<{existe:boolean}[]>`SELECT EXISTS(SELECT 1 FROM public.fdp_audio_institucional WHERE texto_hash=${hashInstitucional}) AS existe`;return r?.existe===true;}catch{return false;}
