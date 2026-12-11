@@ -1,9 +1,8 @@
 import "server-only";
 import {createHash} from "node:crypto";
 import {sql} from "@/lib/interesses/db";
-export const tituloInstitucional="Por que estamos aqui?";
+export const tituloInstitucional="O que nos levou a criar o Fora da Pauta?";
 export const paragrafosInstitucionais=[
-  "O que nos levou a criar o Fora da Pauta?",
   "Algumas inquietações.",
   "Será que conhecemos verdadeiramente o país em que vivemos?",
   "Conhecemos nossas riquezas, nossa história, nossas capacidades e nossas potencialidades?",

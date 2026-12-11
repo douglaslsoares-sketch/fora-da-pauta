@@ -33,7 +33,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{aviso?:
  const pronto=await audioInstitucionalDisponivel(),aviso=(await searchParams).aviso;
  return <main className="mx-auto max-w-3xl space-y-5 px-5 py-8 text-[#151515]">
  <h1 className="text-3xl font-bold">Narração institucional</h1>
- <p>Por que estamos aqui? — voz Roberta, com leitura pausada. A geração tem custo de créditos. Uma gravação é reutilizada para todos os visitantes.</p>
+ <p>O que nos levou a criar o Fora da Pauta? — voz Roberta, com leitura pausada. A geração tem custo de créditos. Uma gravação é reutilizada para todos os visitantes.</p>
  <Link href="/por-que-estamos-aqui" target="_blank" rel="noopener noreferrer" className="underline">Abrir apresentação pública</Link>
  {aviso&&<p role="status">{aviso==="salvo"?"Narração salva e disponível.":aviso==="confirmacao"?"Digite GERAR para confirmar.":aviso==="voz"?"Falha no serviço de voz. Confira a configuração e os créditos da ElevenLabs.": "Não foi possível salvar a narração."}</p>}
  {pronto?<audio controls preload="none" src="/api/institucional/audio" className="w-full"/>:<form action={gerar} className="space-y-3 rounded-xl border bg-white p-5"><p>Digite GERAR para autorizar uma única geração.</p><input name="confirmacao" required pattern="GERAR" autoComplete="off" aria-label="Confirmação" className="block rounded border p-3"/><button className="rounded-lg bg-[#0C192B] px-5 py-3 font-bold text-white">Gerar narração da Roberta</button></form>}
