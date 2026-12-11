@@ -1,10 +1,8 @@
 import Link from "next/link";
-import {LogoForaDaPauta} from "@/components/LogoForaDaPauta";
 import type {Metadata} from "next";
 export const metadata:Metadata={title:"Por que estamos aqui? | ForaDaPauta.org",description:"Conheça a motivação do Fora da Pauta, um projeto de comunicação popular, independente e participativa."};
 export default function Page(){
  return <main className="min-h-[100dvh] bg-[#0C192B] px-5 py-8 text-white"><article className="mx-auto max-w-xl space-y-5 text-base leading-relaxed">
- <header className="mx-auto max-w-[300px] pb-3"><LogoForaDaPauta className="block h-auto w-full"/></header>
  <h1 className="border-b border-white/20 pb-4 text-center text-3xl font-bold">Por que estamos aqui?</h1>
  <p>Estamos aqui porque acreditamos que podemos contribuir para melhorar a sociedade em que vivemos.</p>
  <p>Porque algumas coisas nos inquietam.</p>
