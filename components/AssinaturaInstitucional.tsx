@@ -5,7 +5,7 @@ export default function AssinaturaInstitucional({origem="/"}:{origem?:string}){
  return <section aria-label="Participe do Fora da Pauta" className="mx-auto mt-8 max-w-xl space-y-4 rounded-2xl border border-slate-600 bg-[#0C192B] p-5 text-white">
  <h2 className="text-center text-2xl font-extrabold tracking-tight">ForaDaPauta<span className="text-[#F4C64D]">.org</span></h2>
  <p>Somos um projeto de combate à desinformação, de conscientização crítica e de participação da sociedade.</p>
- <Link href="/" className={botao+" border border-slate-400"}>Conhecer o Fora da Pauta</Link>
+ <Link href="/por-que-estamos-aqui" className={botao+" border border-slate-400"}>Conhecer o Fora da Pauta</Link>
  <Link href={"/espaco-de-escuta?origem="+encodeURIComponent(origem)} className={botao+" bg-[#F4C64D] text-[#0C192B]"}>Quero me manifestar</Link>
  <div className="space-y-3 border-t border-white/20 pt-4"><p>Receba avisos de novas publicações pelo nosso canal do WhatsApp.</p><a href={canalWhatsApp} target="_blank" rel="noopener noreferrer" className={botao+" bg-[#15803D] text-white"}>Receber avisos</a></div>
  <Link href="/loja" className={botao+" border border-slate-400"}>Quero apoiar</Link>
