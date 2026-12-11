@@ -3,6 +3,8 @@ import {createHash} from "node:crypto";
 import {sql} from "@/lib/interesses/db";
 export const tituloInstitucional="Por que estamos aqui?";
 export const paragrafosInstitucionais=[
+  "O que nos levou a criar o Fora da Pauta?",
+  "Algumas inquietações.",
   "Será que conhecemos verdadeiramente o país em que vivemos?",
   "Conhecemos nossas riquezas, nossa história, nossas capacidades e nossas potencialidades?",
   "Compreendemos o que o Brasil representa para o mundo e os interesses econômicos que existem sobre nossas riquezas?",
@@ -20,7 +22,13 @@ export const paragrafosInstitucionais=[
   "Nosso país é nossa casa. E é assim que deve permanecer."
 ];
 export const textoInstitucional=[tituloInstitucional,...paragrafosInstitucionais].join("\n\n");
-export const hashInstitucional=createHash("sha256").update(textoInstitucional).digest("hex");
+// Instruções de interpretação exclusivas desta gravação (Eleven v4).
+export const roteiroNarracaoInstitucional=[tituloInstitucional,...paragrafosInstitucionais].map((texto,i)=>{
+ if(i===0)return "[slowly] "+texto;
+ if(i===paragrafosInstitucionais.length)return "[long pause] [slowly] "+texto.replace("Nosso país é nossa casa. ","Nosso país é nossa casa. [pause] ");
+ return "[pause] "+(i<=7||i%3===0?"[slowly] ":"")+texto;
+}).join("\n\n");
+export const hashInstitucional=createHash("sha256").update(roteiroNarracaoInstitucional).digest("hex");
 export async function audioInstitucionalDisponivel(){
  try{const [r]=await sql<{existe:boolean}[]>`SELECT EXISTS(SELECT 1 FROM public.fdp_audio_institucional WHERE texto_hash=${hashInstitucional}) AS existe`;return r?.existe===true;}catch{return false;}
 }

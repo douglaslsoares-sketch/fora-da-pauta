@@ -4,7 +4,7 @@ import {redirect} from "next/navigation";
 import {QUESTIONS_ADMIN_COOKIE,verifyQuestionsAdminSessionToken} from "@/lib/questionsAdminAuth";
 import {AdminLogin} from "@/components/AdminLogin";
 import {sql} from "@/lib/interesses/db";
-import {audioInstitucionalDisponivel,hashInstitucional,textoInstitucional} from "@/lib/audioInstitucional";
+import {audioInstitucionalDisponivel,hashInstitucional,textoInstitucional,roteiroNarracaoInstitucional} from "@/lib/audioInstitucional";
 import {localizarRoberta,narrarRoberta,ErroVoz} from "@/lib/elevenlabsNarracao";
 export const dynamic="force-dynamic";
 export const maxDuration=300;
@@ -22,7 +22,7 @@ async function gerar(f:FormData){
  const [r]=await tx`SELECT texto_hash FROM public.fdp_audio_institucional WHERE texto_hash=${hashInstitucional}`;
  if(r)return;
  const voz=await localizarRoberta();
- const audio=(await narrarRoberta(textoInstitucional,voz)).toString("hex");
+ const audio=(await narrarRoberta(roteiroNarracaoInstitucional,voz)).toString("hex");
  await tx`INSERT INTO public.fdp_audio_institucional(texto_hash,audio) VALUES(${hashInstitucional},decode(${audio},'hex'))`;
  });
  }catch(e){console.error("Narração institucional",e instanceof Error?e.name:"erro");aviso=e instanceof ErroVoz?"voz":"erro";}
@@ -33,7 +33,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{aviso?:
  const pronto=await audioInstitucionalDisponivel(),aviso=(await searchParams).aviso;
  return <main className="mx-auto max-w-3xl space-y-5 px-5 py-8 text-[#151515]">
  <h1 className="text-3xl font-bold">Narração institucional</h1>
- <p>Por que estamos aqui? — voz Roberta. A geração tem custo de créditos. Uma gravação é reutilizada para todos os visitantes.</p>
+ <p>Por que estamos aqui? — voz Roberta, com leitura pausada. A geração tem custo de créditos. Uma gravação é reutilizada para todos os visitantes.</p>
  <Link href="/por-que-estamos-aqui" target="_blank" rel="noopener noreferrer" className="underline">Abrir apresentação pública</Link>
  {aviso&&<p role="status">{aviso==="salvo"?"Narração salva e disponível.":aviso==="confirmacao"?"Digite GERAR para confirmar.":aviso==="voz"?"Falha no serviço de voz. Confira a configuração e os créditos da ElevenLabs.": "Não foi possível salvar a narração."}</p>}
  {pronto?<audio controls preload="none" src="/api/institucional/audio" className="w-full"/>:<form action={gerar} className="space-y-3 rounded-xl border bg-white p-5"><p>Digite GERAR para autorizar uma única geração.</p><input name="confirmacao" required pattern="GERAR" autoComplete="off" aria-label="Confirmação" className="block rounded border p-3"/><button className="rounded-lg bg-[#0C192B] px-5 py-3 font-bold text-white">Gerar narração da Roberta</button></form>}
