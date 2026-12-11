@@ -9,7 +9,14 @@ export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{id:string}>}){
  const {id}=await params;
  const p=await buscarContraponto(id);
- return p?{title:p.titulo+" | Mentira! | ForaDaPauta.org",description:p.principal?.slice(0,160),alternates:{canonical:"https://www.foradapauta.org/mentira/"+id}}:{title:"Mentira!",robots:{index:false,follow:false}};
+ if(!p)return {title:"Mentira!",robots:{index:false,follow:false}};
+ const url="https://www.foradapauta.org/mentira/"+p.id;
+ const description="Conheça os fatos, consulte as fontes e tire suas próprias conclusões.";
+ const image=url+"/capa.png?v=1";
+ return {title:{absolute:p.titulo+" | Mentira! | ForaDaPauta.org"},description,alternates:{canonical:url},
+ openGraph:{title:p.titulo,description,url,siteName:"ForaDaPauta.org",locale:"pt_BR",type:"article",images:[{url:image,width:1200,height:630,type:"image/png",alt:"Mentira! — "+p.titulo}]},
+ twitter:{card:"summary_large_image",title:p.titulo,description,images:[image]}};
+
 }
 export default async function Page({params}:{params:Promise<{id:string}>}){
  const {id}=await params;const p=await buscarContraponto(id);if(!p)notFound();
