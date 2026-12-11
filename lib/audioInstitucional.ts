@@ -17,7 +17,7 @@ export const paragrafosInstitucionais=[
   "Acreditamos em uma sociedade consciente de seu valor, de sua força e de sua capacidade de transformação.",
   "Foi dessa inquietação que nasceu o Fora da Pauta.",
   "Um projeto de comunicação popular e independente, comprometido com o combate à desinformação, a conscientização crítica e a participação da sociedade.",
-  "Queremos o Brasil em nossas próprias mãos."
+  "Nosso país é nossa casa. E é assim que deve permanecer."
 ];
 export const textoInstitucional=[tituloInstitucional,...paragrafosInstitucionais].join("\n\n");
 export const hashInstitucional=createHash("sha256").update(textoInstitucional).digest("hex");
