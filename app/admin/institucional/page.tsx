@@ -35,8 +35,15 @@ export default async function Page({searchParams}:{searchParams:Promise<{aviso?:
  <h1 className="text-3xl font-bold">Narração institucional</h1>
  <p>O que nos levou a criar o Fora da Pauta? — voz Roberta, com leitura pausada. A geração tem custo de créditos. Uma gravação é reutilizada para todos os visitantes.</p>
  <Link href="/por-que-estamos-aqui" target="_blank" rel="noopener noreferrer" className="underline">Abrir apresentação pública</Link>
- {aviso&&<p role="status">{aviso==="salvo"?"Narração salva e disponível.":aviso==="confirmacao"?"Digite GERAR para confirmar.":aviso==="voz"?"Falha no serviço de voz. Confira a configuração e os créditos da ElevenLabs.": "Não foi possível salvar a narração."}</p>}
+ {aviso&&<p role="status">{aviso==="importado"?"Gravação aprovada publicada sem gerar novos créditos.":aviso==="arquivo"?"Selecione um MP3 válido de até 4 MB.":aviso==="versao"?"O roteiro mudou. Recarregue a página.":aviso==="salvo"?"Narração salva e disponível.":aviso==="confirmacao"?"Digite GERAR para confirmar.":aviso==="voz"?"Falha no serviço de voz. Confira a configuração e os créditos da ElevenLabs.": "Não foi possível salvar a narração."}</p>}
  {pronto?<audio controls preload="none" src="/api/institucional/audio" className="w-full"/>:<form action={gerar} className="space-y-3 rounded-xl border bg-white p-5"><p>Digite GERAR para autorizar uma única geração.</p><input name="confirmacao" required pattern="GERAR" autoComplete="off" aria-label="Confirmação" className="block rounded border p-3"/><button className="rounded-lg bg-[#0C192B] px-5 py-3 font-bold text-white">Gerar narração da Roberta</button></form>}
+ <form method="post" action="/api/institucional/audio/aprovado" encType="multipart/form-data" className="space-y-3 rounded-xl border bg-white p-5">
+ <h2 className="text-lg font-bold">Publicar gravação aprovada</h2>
+ <p>Selecione o MP3 aprovado para substituir a narração deste roteiro sem consumir créditos.</p>
+ <input type="hidden" name="hash" value={hashInstitucional}/>
+ <input type="file" name="audio" accept=".mp3,audio/mpeg" required className="block w-full rounded border p-3"/>
+ <button type="submit" className="rounded-lg bg-[#0C192B] px-5 py-3 font-bold text-white">Publicar áudio aprovado</button>
+ </form>
  <details><summary className="font-semibold">Texto da narração</summary><p className="mt-3 whitespace-pre-line">{textoInstitucional}</p></details>
  <Link href="/admin" className="underline">Voltar à administração</Link>
  </main>;
