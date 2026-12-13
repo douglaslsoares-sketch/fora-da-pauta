@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/interesses/db";
 import { ensureArticleAudioTable } from "@/lib/articleAudio";
+import { localizarRoberta, narrarRoberta, ErroVoz } from "@/lib/elevenlabsNarracao";
 import { splitNarration, combinePcmToWav } from "@/lib/narrationWav";
 import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/questionsAdminAuth";
 import { consumeRateLimit } from "@/lib/rateLimit";
@@ -37,13 +38,19 @@ export async function POST(request: Request) {
     await ensureArticleAudioTable();
     const limit = await consumeRateLimit({ request, scope: "admin:artigos:audio-completo", limit: 3, windowSeconds: 3600 });
     if (!limit.allowed) return reply("Limite de gerações atingido. Aguarde.", 429);
-    const rows = await sql<{ titulo: string; resumo: string; conteudo: string; status: string; texto_hash:string }[]>`
-      SELECT titulo, resumo, conteudo, status, md5(jsonb_build_array(titulo,resumo,conteudo)::text) AS texto_hash FROM public.admin_artigos WHERE id = ${id}::uuid LIMIT 1
+    const rows = await sql<{ titulo: string; resumo: string; conteudo: string; status: string; slug:string|null; texto_hash:string }[]>`
+      SELECT titulo, resumo, conteudo, status, slug, md5(jsonb_build_array(titulo,resumo,conteudo)::text) AS texto_hash FROM public.admin_artigos WHERE id = ${id}::uuid LIMIT 1
     `;
     const article = rows[0];
     if (!article || !["rascunho","revisao"].includes(article.status)) return reply("Somente rascunhos podem gerar narração.", 409);
     const script = [article.titulo, article.resumo, article.conteudo].filter(Boolean).join("\n\n").replace(/^#{1,3} +/gm,"").replace(/\*\*([^*\n]+)\*\*/g,"$1").replace(/\*([^*\n]+)\*/g,"$1");
     if (!script.trim() || script.length > 14000) return reply("A geração aceita textos de até 14.000 caracteres nesta etapa.", 400);
+    let bytes: Uint8Array;
+    let formato = "audio/wav";
+    if(article.slug==="o-poder-de-informar"){
+      try { bytes=await narrarRoberta(script,await localizarRoberta()); formato="audio/mpeg"; }
+      catch(e){ return reply(e instanceof ErroVoz?e.message:"Não foi possível gerar a voz Roberta.",502); }
+    }else{
     const chunks = splitNarration(script);
     if (chunks.length > 4) return reply("O texto exige muitas partes para esta geração. Reduza-o.", 400);
     const key = process.env.OPENAI_API_KEY;
@@ -62,14 +69,15 @@ export async function POST(request: Request) {
       if (!pcm.length || pcm.length % 2 !== 0) return reply("Trecho de áudio inválido.", 502);
       pcmChunks.push(pcm);
     }
-    const bytes = combinePcmToWav(pcmChunks);
+    bytes = combinePcmToWav(pcmChunks);
+    }
     const hex = Buffer.from(bytes).toString("hex");
     const salvo=await sql.begin(async tx=>{
       const [latest]=await tx<{status:string;texto_hash:string}[]>`SELECT status,md5(jsonb_build_array(titulo,resumo,conteudo)::text) AS texto_hash FROM public.admin_artigos WHERE id=${id}::uuid FOR UPDATE`;
       if(!latest||!["rascunho","revisao"].includes(latest.status)||latest.texto_hash!==article.texto_hash)return false;
       await tx`
         INSERT INTO public.admin_artigos_audio (artigo_id,audio,aprovado,aprovado_em,formato,texto_hash)
-        VALUES (${id}::uuid,decode(${hex},'hex'),false,null,'audio/wav',${article.texto_hash})
+        VALUES (${id}::uuid,decode(${hex},'hex'),false,null,${formato},${article.texto_hash})
         ON CONFLICT (artigo_id) DO UPDATE SET audio=EXCLUDED.audio,formato=EXCLUDED.formato,texto_hash=EXCLUDED.texto_hash,aprovado=false,aprovado_em=null,gerado_em=now()
       `;
       return true;
