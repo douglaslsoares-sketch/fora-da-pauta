@@ -7,6 +7,8 @@ import json
 import re
 import secrets
 import hmac
+import os
+from pathlib import Path
 from html import unescape
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -21,7 +23,19 @@ except ImportError:
 ORIGINS = {"https://foradapauta.org", "https://www.foradapauta.org"}
 HOST = "127.0.0.1"
 PORT = 18765
-TOKEN = secrets.token_urlsafe(24)
+def carregar_token():
+    pasta = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "ForaDaPauta" / "Extrator"
+    pasta.mkdir(parents=True, exist_ok=True)
+    arquivo = pasta / "codigo-local.txt"
+    if arquivo.exists():
+        codigo = arquivo.read_text(encoding="ascii").strip()
+        if re.fullmatch(r"[A-Za-z0-9_-]{32,128}", codigo):
+            return codigo
+    codigo = secrets.token_urlsafe(24)
+    arquivo.write_text(codigo + "\n", encoding="ascii")
+    return codigo
+
+TOKEN = carregar_token()
 
 def identificar_video(endereco):
     s = endereco.strip()
@@ -87,14 +101,16 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
     def do_OPTIONS(self):
-        self.responder(204 if self.origem_valida() and self.path == "/extrair" else 403)
+        self.responder(204 if self.origem_valida() and self.path in {"/extrair", "/status"} else 403)
     def do_POST(self):
         self.connection.settimeout(10)
-        if not self.origem_valida() or self.path != "/extrair":
+        if not self.origem_valida() or self.path not in {"/extrair", "/status"}:
             return self.responder(403, {"erro": "Origem não autorizada."})
         token = self.headers.get("X-FDP-Token", "")
         if not hmac.compare_digest(token.encode(), TOKEN.encode()):
             return self.responder(403, {"erro": "Código local inválido. Copie o código mostrado no programa."})
+        if self.path == "/status":
+            return self.responder(200, {"conectado": True, "versao": 2})
         try:
             tamanho = int(self.headers.get("Content-Length", "0"))
             if not 0 < tamanho <= 4096 or self.headers.get("Content-Type", "").split(";")[0] != "application/json":
@@ -122,9 +138,9 @@ def main():
         input("Pressione Enter para fechar.")
         return
     print("\nFORA DA PAUTA — EXTRATOR LOCAL")
-    print("Copie o código abaixo para o campo Código local no painel Transcrições:")
+    print("Na primeira conexão, copie o código abaixo para o painel Transcrições:")
     print("\n" + TOKEN + "\n")
-    print("Mantenha esta janela aberta. Para encerrar, pressione Ctrl+C.")
+    print("O painel lembrará o código neste navegador. Mantenha esta janela aberta (pode minimizar).")
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:
