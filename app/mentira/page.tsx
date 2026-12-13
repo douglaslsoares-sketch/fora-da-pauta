@@ -12,6 +12,5 @@ export default async function Page(){
  {falha?<p role="alert" className="rounded-xl border border-white/25 p-5 text-center">Acervo temporariamente indisponível.</p>:ultimo?<section className="rounded-2xl border border-white/25 bg-[#18283A] p-5"><p className="text-sm font-semibold text-[#F4C64D]">Última publicação</p><h2 className="mt-3 text-2xl font-bold">{ultimo.titulo}</h2><Link href={"/mentira/"+ultimo.id} className="mt-5 block rounded-xl bg-[#F4C64D] p-4 text-center font-bold text-[#0C192B]">Ler e ouvir</Link></section>:<p className="rounded-2xl border border-white/25 p-5 text-center">Em breve, nossa primeira publicação.</p>}
  <Link href="/mentira/publicados" className="mt-3 block rounded-xl bg-[#F4C64D] p-4 text-center font-bold text-[#0C192B]">Todas as publicações</Link>
  <Link href="/" className="mt-7 block p-3 text-center font-semibold text-[#F4C64D]">Fechar</Link>
- <footer className="mt-6 border-t border-white/20 pt-5 text-center text-xl font-bold">ForaDaPauta<span className="text-[#F4C64D]">.org</span></footer>
  </div></main>;
 }
