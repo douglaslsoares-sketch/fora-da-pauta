@@ -11,6 +11,5 @@ export default async function Page(){
  <h2 className="mb-4 text-xl font-bold">Todas as publicações</h2>
  {falha?<p role="alert">Acervo temporariamente indisponível.</p>:itens.length?<ul className="space-y-3">{itens.map(p=><li key={p.id}><Link href={"/mentira/"+p.id} className="block rounded-xl border border-white/20 bg-[#18283A] p-4 hover:border-[#F4C64D]"><p className="font-bold">{p.titulo}</p><p className="mt-2 text-xs text-white/70">{new Date(p.publicado_em).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})}</p><span className="mt-2 inline-block text-sm font-semibold text-[#F4C64D]">Ler e ouvir</span></Link></li>)}</ul>:<p className="rounded-xl border border-white/25 p-5 text-center">Ainda não há publicações.</p>}
  <Link href="/mentira" className="mt-6 block rounded-xl bg-[#F4C64D] p-4 text-center font-bold text-[#0C192B]">Voltar</Link>
- <footer className="mt-7 text-center text-xl font-bold">ForaDaPauta<span className="text-[#F4C64D]">.org</span></footer>
  </div></main>;
 }
