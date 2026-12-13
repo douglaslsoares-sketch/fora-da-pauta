@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {HomeQr} from "@/components/HomeQr";
+import {RodapeEcossistema} from "@/components/RodapeEcossistema";
 import { InstalarAplicativo } from "@/components/InstalarAplicativo";
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
 
@@ -14,7 +14,7 @@ const iniciativas = [
 const cartao = "flex min-h-[100px] flex-col items-center justify-center gap-3 rounded-2xl bg-[#18283A] px-2 py-5 text-center text-white sm:min-h-[140px]";
 export function MenuPrincipal() {
   return (
-    <section id="menu" className="flex flex-col min-h-screen min-h-[100dvh] bg-[#0E1A29] text-white pb-[calc(1.5rem+env(safe-area-inset-bottom))]" aria-label="Menu do Fora da Pauta">
+    <section id="menu" className="flex flex-col min-h-screen min-h-[100dvh] bg-[#0E1A29] text-white pb-[calc(120px+env(safe-area-inset-bottom))]" aria-label="Menu do Fora da Pauta">
       <div className="mx-auto w-full max-w-xl px-4 sm:px-6">
         <header className="flex justify-center pt-5 pb-8 sm:pt-8 sm:pb-10">
           <h1 className="w-full max-w-[340px]"><LogoForaDaPauta className="block w-full h-auto"/></h1>
@@ -31,7 +31,7 @@ export function MenuPrincipal() {
         <div className="mt-5 space-y-3 border-t border-white/20 pt-5 text-center"><p className="text-sm">Receba avisos de novas publicações.</p><a href="https://whatsapp.com/channel/0029VbDnV1V8aKvH9yaMRY13" target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-[#15803D] p-3 font-bold text-white">Receber avisos</a><Link href="/loja" className="block rounded-xl border border-[#536579] p-3 font-semibold">Quero apoiar</Link></div>
         <div className="text-center [&_button]:!text-[#F4C64D]"><InstalarAplicativo tema="escuro" /></div>
       </div>
-      <footer className="mt-auto pt-8"><HomeQr/></footer>
+      <RodapeEcossistema base=""/>
     </section>
   );
 }
