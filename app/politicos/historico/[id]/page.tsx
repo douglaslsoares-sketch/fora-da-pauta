@@ -21,6 +21,7 @@ type Registro = {
   chave: string;
   data: string;
   rotulo: string;
+  tipo?: string;
   categoria: string;
   titulo: string;
   resumo: string;
@@ -48,13 +49,14 @@ export default async function HistoricoDeUmPolitico({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ordem?: string | string[]; origem?: string | string[] }>;
+  searchParams: Promise<{ ordem?: string | string[]; origem?: string | string[]; ano?: string; tipo?: string; assunto?: string }>;
 }) {
   const { id } = await params;
-  const { ordem: ordemSolicitada, origem } = await searchParams;
+  const consulta = await searchParams;
+  const { ordem: ordemSolicitada, origem } = consulta;
   const ordem = ordemSolicitada === "asc" ? "asc" : "desc";
   const veioDosAcompanhados = origem === "acompanhados";
-  const contextoOrigem = veioDosAcompanhados ? "&origem=acompanhados" : "";
+
   if (!/^\d{8,20}$/.test(id)) notFound();
 
   const politico = candidaturas.find(candidato => candidato.id === id);
@@ -95,6 +97,7 @@ export default async function HistoricoDeUmPolitico({
       chave: `evento-${evento.id}`,
       data: evento.data.inicio,
       rotulo: evento.data.rotulo || rotuloData(evento.data.inicio),
+      tipo: evento.tema === "Eleições" || evento.tema === "Projeto de lei" ? evento.tema : "Outros registros públicos",
       categoria: evento.natureza.join(" · ") || "Registro público",
       titulo: evento.titulo,
       resumo: evento.resumo,
@@ -133,18 +136,31 @@ export default async function HistoricoDeUmPolitico({
       : b.data.localeCompare(a.data)) || a.chave.localeCompare(b.chave)
   ));
 
+  const anos = [...new Set(registros.map(r => r.data.slice(0, 4)).filter(a => /^[12]\d{3}$/.test(a)))].sort().reverse();
+  const atividade = (r: Registro) => r.tipo ?? r.categoria;
+  const tipos = [...new Set(registros.map(atividade))].sort();
+  const ano = anos.find(a => a === consulta.ano) ?? "";
+  const tipo = tipos.find(t => t === consulta.tipo) ?? "";
+  const assunto = typeof consulta.assunto === "string" ? consulta.assunto.trim().slice(0, 100) : "";
+  const normalizar = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const busca = normalizar(assunto);
+  const resultados = registros.filter(r =>
+    (!ano || r.data.startsWith(ano)) && (!tipo || atividade(r) === tipo) &&
+    (!busca || normalizar([r.titulo, r.resumo, atividade(r), ...(r.detalhes ?? []).map(d => d.texto)].join(" ")).includes(busca))
+  );
+  const origemLista = veioDosAcompanhados ? "acompanhados" : "escolher";
+  const contextoOrigem = "&" + new URLSearchParams({ origem: origemLista, ano, tipo, assunto }).toString();
   return (
-    <PaginaPoliticos titulo="Conhecer" voltarHref={veioDosAcompanhados ? "/politicos/acompanhados" : "/politicos/historico"}>
+    <PaginaPoliticos titulo="Conhecer" voltarHref={veioDosAcompanhados ? "/politicos/acompanhados" : "/politicos"}>
       <div className="flex items-center gap-4 rounded-2xl border border-[#30455d] bg-[#152d45] p-4">
         <CandidatePhoto id={politico.id} name={politico.nomeUrna} />
         <div className="min-w-0">
           <h2 className="text-xl font-extrabold leading-tight text-white">{politico.nomeUrna}</h2>
-          <p className="mt-1 text-sm text-slate-300">Eleições {politico.eleicao} · {politico.siglaPartido} · {politico.uf}</p>
         </div>
       </div>
 
       <Link
-        href={veioDosAcompanhados ? "/politicos/acompanhados" : "/politicos/historico"}
+        href={veioDosAcompanhados ? "/politicos/acompanhados" : "/politicos"}
         className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#ffd333] underline underline-offset-4"
       >
         {veioDosAcompanhados ? "← Voltar aos políticos que eu acompanho" : "← Pesquisar outro político"}
@@ -160,20 +176,20 @@ export default async function HistoricoDeUmPolitico({
           O que essa pessoa tem feito?
         </a>
       </nav>
-      <p className="mt-3 text-sm text-slate-300">Você pode consultar as duas seções sem seguir essa pessoa.</p>
 
       <section aria-labelledby="ficha-politica" className="mt-8 space-y-4 break-words">
         <h2 id="ficha-politica" tabIndex={-1} className="text-2xl font-extrabold">Ficha Política</h2>
         <p className="font-semibold">{politico.nomeCompleto || politico.nomeUrna}</p>
         {dossie?.biografia?.paragrafos?.length ? (
-          <div className="space-y-3 leading-6 text-slate-200">
+          <details className="space-y-3 leading-6 text-slate-200">
+            <summary className="cursor-pointer font-bold text-[#F4C64D]">Biografia e fontes</summary>
             {dossie.biografia.paragrafos.map((texto, i) => <p key={i}>{texto}</p>)}
             {dossie.biografia.fontes.filter(f => /^https?:\/\//.test(f.url)).map((f, i) => (
               <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="block text-sm text-[#F4C64D] underline">
                 Fonte da biografia: {f.titulo}
               </a>
             ))}
-          </div>
+          </details>
         ) : <p className="text-sm text-slate-300">Ainda não há biografia disponível. Veja os registros eleitorais e a cronologia.</p>}
         <div className="rounded-xl border border-[#30455d] p-4">
           <h3 className="font-bold">Candidatura de {politico.eleicao}</h3>
@@ -191,10 +207,28 @@ export default async function HistoricoDeUmPolitico({
 
       <section aria-labelledby="cronologia-titulo" className="mt-8">
         <h2 id="cronologia-titulo" tabIndex={-1} className="text-2xl font-extrabold text-white">Cronologia</h2>
-        <div className="mt-5 rounded-xl border border-[#30455d] p-4 text-sm leading-6 text-slate-300">
-          Os registros abaixo são apresentados {ordem === "asc" ? "dos mais antigos para os mais recentes" : "dos mais recentes para os mais antigos"} e mantêm as respectivas fontes. Alegações, respostas e decisões não são equivalentes: cada informação deve ser interpretada conforme sua natureza. Este histórico não pretende ser completo.
-        </div>
-        <p className="mt-2 text-sm text-slate-300">{registros.length} {registros.length === 1 ? "registro encontrado" : "registros encontrados"} na base consultada.</p>
+        <form action={`/politicos/historico/${id}#cronologia-titulo`} method="get" className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-[#152d45] p-4 text-sm">
+          <input type="hidden" name="origem" value={origemLista} />
+          <input type="hidden" name="ordem" value={ordem} />
+          <label>Ano
+            <select name="ano" defaultValue={ano} className="mt-1 block min-h-11 w-full rounded-lg bg-[#24364B] px-2">
+              <option value="">Todos</option>
+              {anos.map(a => <option key={a}>{a}</option>)}
+            </select>
+          </label>
+          <label>Atividade
+            <select name="tipo" defaultValue={tipo} className="mt-1 block min-h-11 w-full rounded-lg bg-[#24364B] px-2">
+              <option value="">Todas</option>
+              {tipos.map(t => <option key={t}>{t}</option>)}
+            </select>
+          </label>
+          <label className="col-span-2">Assunto
+            <input name="assunto" type="search" maxLength={100} defaultValue={assunto} placeholder="Ex. saúde, moradia, cultura" className="mt-1 block min-h-11 w-full rounded-lg bg-[#24364B] px-3" />
+          </label>
+          <button className="min-h-11 rounded-lg bg-[#F4C64D] font-bold text-[#0C192B]">Filtrar</button>
+          <Link className="my-auto text-center underline" href={`?origem=${origemLista}&ordem=${ordem}#cronologia-titulo`}>Limpar filtros</Link>
+        </form>
+        <p className="mt-3 text-sm text-slate-300">Exibindo {resultados.length} de {registros.length} registros. O histórico é parcial. Uma alegação não equivale a uma decisão.</p>
         <nav aria-label="Ordenar histórico por data" className="mt-6 flex flex-wrap gap-3">
           <Link
             href={`?ordem=desc${contextoOrigem}#cronologia-titulo`}
@@ -213,14 +247,16 @@ export default async function HistoricoDeUmPolitico({
         </nav>
         {registros.length === 0 ? (
           <p className="mt-5 rounded-xl bg-[#152d45] p-5 leading-7 text-slate-200">Ainda não há registros históricos suficientes para apresentar uma cronologia deste político.</p>
+        ) : resultados.length === 0 ? (
+          <p className="mt-4">Nenhum registro corresponde aos filtros. Tente outro assunto ou limpe os filtros.</p>
         ) : (
           <ol className="mt-7 space-y-4 border-l-2 border-[#d7b43a] pl-5">
-            {registros.map(registro => (
+            {resultados.map(registro => (
               <li key={registro.chave} className="relative rounded-xl border border-[#30455d] bg-[#152d45] p-5">
                 <span aria-hidden="true" className="absolute -left-[29px] top-5 h-3 w-3 rounded-full bg-[#ffd333]" />
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="text-sm font-bold text-[#ffd333]">{registro.rotulo}</span>
-                  <span className="text-xs font-medium text-slate-400">{registro.categoria}</span>
+                  <span className="text-xs font-medium text-slate-400">{registro.tipo ? `${registro.tipo} · ` : ""}{registro.categoria}</span>
                 </div>
                 <h3 className="mt-3 text-lg font-bold leading-6 text-white">{registro.titulo}</h3>
                 {registro.resumo && <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-200">{registro.resumo}</p>}
