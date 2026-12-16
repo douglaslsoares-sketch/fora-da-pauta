@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { canalWhatsApp } from "@/components/AssinaturaInstitucional";
 import Link from "next/link";
 import { CandidateSelector } from "@/components/CandidateSelector";
 import { CandidateFollowLiveSearch } from "@/components/CandidateFollowLiveSearch";
 import { CandidatePhoto } from "@/components/CandidatePhoto";
 import { CabecalhoInterno } from "@/components/CabecalhoInterno";
 import { CabecalhoPoliticos } from "@/components/CabecalhoPoliticos";
+
+const chaveConvite = "fdp:politicos:convite-whatsapp";
 
 type Pessoa = {
   id: string;
@@ -26,6 +29,8 @@ export function AcompanhamentoSite({ modo, voltarPara = "/central", incorporado 
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
+  const [convite, setConvite] = useState<Pessoa | null>(null);
+  const [jaConvidou, setJaConvidou] = useState(false);
   const [aviso, setAviso] = useState("");
 
   useEffect(() => { if (modo !== "escolher" || voltarPara !== "/politicos") return; const u = new URL(window.location.href); if (aberto) u.searchParams.set("perfil", aberto.id); else if (!u.searchParams.has("perfil")) return; else return; window.history.replaceState(null,"",u); window.dispatchEvent(new Event("contexto-publico")); }, [aberto, modo, voltarPara]);
@@ -81,6 +86,7 @@ export function AcompanhamentoSite({ modo, voltarPara = "/central", incorporado 
 
   async function alterar(method: "POST" | "DELETE", pessoa: Pessoa) {
     if (salvando) return;
+    setConvite(null);
     setSalvando(true);
     setErro("");
     setAviso("");
@@ -93,6 +99,20 @@ export function AcompanhamentoSite({ modo, voltarPara = "/central", incorporado 
       if (!resposta.ok) throw Error(dados.erro || "Não foi possível salvar.");
       setPessoas(atuais => ({ ...atuais, [pessoa.id]: { ...atuais[pessoa.id], ...pessoa } }));
       await consultar();
+      if (method === "POST" && !jaConvidou) {
+        let mostrar = true;
+        try {
+          mostrar = !window.sessionStorage.getItem(chaveConvite);
+          if (mostrar) window.sessionStorage.setItem(chaveConvite, "1");
+        } catch {
+          // Sem armazenamento local, limitar o convite à primeira escolha nesta tela.
+        }
+        setJaConvidou(true);
+        if (mostrar) {
+          setConvite(pessoa);
+          return;
+        }
+      }
       setAviso(method === "POST"
         ? `Você começou a acompanhar ${pessoa.nomeUrna}.`
         : `Você deixou de acompanhar ${pessoa.nomeUrna}.`);
@@ -103,6 +123,21 @@ export function AcompanhamentoSite({ modo, voltarPara = "/central", incorporado 
     }
   }
 
+  const conviteCanal = convite && (
+    <aside aria-label="Convite para o canal" className="my-4 rounded-2xl border border-[#344760] bg-[#152d45] p-4 text-left text-white">
+      <p role="status" className="font-bold text-[#F4C64D]">Você está seguindo {convite.nomeUrna}.</p>
+      <p className="mt-2 leading-6">Como as decisões dos nossos representantes afetam a nossa vida?</p>
+      <p className="mt-2 text-sm leading-6 text-slate-200">Receba as publicações do Fora da Pauta no WhatsApp. É gratuito e opcional. Sua escolha aqui já está salva.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <a href={canalWhatsApp} target="_blank" rel="noopener noreferrer" onClick={() => setConvite(null)}
+          className="inline-flex min-h-11 items-center rounded-xl bg-[#F4C64D] px-4 text-sm font-bold text-[#0C192B]">
+          Abrir canal no WhatsApp
+        </a>
+        <button type="button" onClick={() => setConvite(null)} className="min-h-11 px-2 text-sm underline underline-offset-4">Agora não</button>
+      </div>
+    </aside>
+  );
+
   function cartao(pessoa: Pessoa) {
     const seguindo = ids.includes(pessoa.id);
     const id = encodeURIComponent(pessoa.id);
@@ -112,11 +147,12 @@ export function AcompanhamentoSite({ modo, voltarPara = "/central", incorporado 
     {!incorporado && (voltarPara === "/politicos"
       ? <CabecalhoPoliticos titulo={modo === "recado" ? "Escolha o destinatário" : ""} />
       : <CabecalhoInterno titulo={modo === "escolher" ? "Escolher um político" : modo === "recado" ? "Escolha o destinatário" : "Políticos que eu acompanho"} />)}
+    {!(aberto && voltarPara === "/politicos" && modo === "escolher") && conviteCanal}
     {erro && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-red-800">{erro}</p>}
     {aviso && <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-green-800">{aviso}</p>}
     {carregando && !incorporado ? <p role="status">Carregando acompanhamentos...</p> : modo === "escolher" ? (
       <div aria-busy={salvando}>
-        {aberto && voltarPara === "/politicos" && <>{cartao(aberto)}<button type="button" className="mx-auto mt-5 block min-h-11 text-[#F4C64D]" onClick={() => { const u = new URL(window.location.href); u.searchParams.delete("perfil"); window.history.replaceState(null,"",u); window.dispatchEvent(new Event("contexto-publico")); setAberto(null); setPesquisaVersao(v => v + 1); setAviso(""); setErro(""); onPerfilChange?.(false); window.scrollTo(0, 0); }}>← Voltar</button></>}
+        {aberto && voltarPara === "/politicos" && <>{cartao(aberto)}{conviteCanal}<button type="button" className="mx-auto mt-5 block min-h-11 text-[#F4C64D]" onClick={() => { const u = new URL(window.location.href); u.searchParams.delete("perfil"); window.history.replaceState(null,"",u); window.dispatchEvent(new Event("contexto-publico")); setAberto(null); setConvite(null); setPesquisaVersao(v => v + 1); setAviso(""); setErro(""); onPerfilChange?.(false); window.scrollTo(0, 0); }}>← Voltar</button></>}
         <div hidden={!!aberto}>
         {voltarPara === "/politicos" ? (
           <CandidateFollowLiveSearch
