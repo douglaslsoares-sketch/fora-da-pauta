@@ -1,4 +1,5 @@
 ﻿$ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "importar-camara-anual.ps1")
 
 [Net.ServicePointManager]::SecurityProtocol =
   [Net.SecurityProtocolType]::Tls12
@@ -159,16 +160,10 @@ Write-Host ""
 Write-Host "1. Lendo bases..." -ForegroundColor Yellow
 
 $proposicoes =
-  Import-Csv `
-    -LiteralPath $arquivoProposicoes `
-    -Delimiter ";" `
-    -Encoding UTF8
+  @(Importar-CamaraAnual $arquivoProposicoes)
 
 $autores =
-  Import-Csv `
-    -LiteralPath $arquivoAutores `
-    -Delimiter ";" `
-    -Encoding UTF8
+  @(Importar-CamaraAnual $arquivoAutores)
 
 $vinculosRaw =
   Get-Content `
@@ -273,7 +268,7 @@ foreach ($prop in $proposicoes) {
       descricaoTipo = ""
       ementa = [string]$prop.$colPropEmenta
       uri = [string]$prop.$colPropUri
-      origem = "csv-2026"
+      origem = "csv-$($prop.anoArquivoCamara)"
     }
 }
 
@@ -964,7 +959,7 @@ foreach ($autor in $autores) {
               "Camara dos Deputados - Base oficial de autoria de proposicoes"
 
             url =
-              "https://dadosabertos.camara.leg.br/arquivos/proposicoesAutores/csv/proposicoesAutores-2026.csv"
+              "https://dadosabertos.camara.leg.br/arquivos/proposicoesAutores/csv/proposicoesAutores-$($autor.anoArquivoCamara).csv"
           }
       }
     )

@@ -1,4 +1,5 @@
 ﻿$ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "importar-camara-anual.ps1")
 
 $raiz =
   Resolve-Path (Join-Path $PSScriptRoot "..")
@@ -47,8 +48,8 @@ foreach ($item in $vinculosRaw) {
 
 Write-Host "Vinculos: $($vinculos.Count)"
 
-if ($vinculos.Count -ne 566) {
-  throw "Esperava 566 vinculos. Encontrei $($vinculos.Count)."
+if ($vinculos.Count -lt 566) {
+  throw "Esperava ao menos 566 vinculos. Encontrei $($vinculos.Count)."
 }
 
 # ------------------------------------------------------------
@@ -66,6 +67,7 @@ foreach ($vinculo in $vinculos) {
   $pessoaPoliticaId =
     [string]$vinculo.pessoaPoliticaId
 
+  if ($deputadoId -notmatch "^\d+$" -or [string]::IsNullOrWhiteSpace($pessoaPoliticaId)) { throw "Vinculo incompleto." }
   if ($pessoaPorDeputado.ContainsKey($deputadoId)) {
     throw "DeputadoId duplicado nos vinculos: $deputadoId"
   }
@@ -75,13 +77,10 @@ foreach ($vinculo in $vinculos) {
 }
 
 Write-Host ""
-Write-Host "2. Lendo votacoes nominais de 2026..." -ForegroundColor Yellow
+Write-Host "2. Lendo votacoes nominais desde 2026..." -ForegroundColor Yellow
 
 $votos =
-  Import-Csv `
-    -LiteralPath $arquivoVotos `
-    -Delimiter ";" `
-    -Encoding UTF8
+  @(Importar-CamaraAnual $arquivoVotos)
 
 Write-Host "Linhas de voto: $($votos.Count)"
 

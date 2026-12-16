@@ -26,6 +26,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Testar continuidade do histórico
+        shell: pwsh
+        run: |
+          node --test tests/camara-anos.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw "Falha nos testes anuais." }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/camara-anos.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Falha na leitura dos CSV anuais." }
+
       - name: Atualizar dados da Câmara
         shell: powershell
         run: |
