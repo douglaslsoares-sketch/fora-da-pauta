@@ -204,6 +204,9 @@ export type EventoDossie = {
 };
 
 export type BiografiaDossie = {
+  naturalidade?: string;
+  formacao?: string;
+  atividadeProfissional?: string;
   paragrafos: string[];
   fontes: FonteDossie[];
   ultimaVerificacao: string;

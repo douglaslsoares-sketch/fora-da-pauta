@@ -16,6 +16,9 @@ export const dossieRenatoFreitas: DossieCandidato = {
     "está prevista para 2027.",
 
   biografia: {
+    naturalidade: "Sorocaba (SP)",
+    formacao: "Graduação e mestrado em Direito pela Universidade Federal do Paraná (UFPR).",
+    atividadeProfissional: "Atuou como advogado popular e professor universitário e trabalhou na Defensoria Pública do Estado.",
     paragrafos: [
       "Renato de Almeida Freitas Júnior nasceu em Sorocaba, no interior de São Paulo, e cresceu na Região Metropolitana de Curitiba. É graduado e mestre em Direito pela Universidade Federal do Paraná (UFPR), com atuação nas áreas de Direito Penal, Criminologia e Sociologia da Violência.",
       "Segundo o perfil institucional da Assembleia Legislativa do Paraná, trabalhou na Defensoria Pública do Estado, atuou como professor universitário e advogado popular. O perfil institucional informa que suas principais áreas de atuação são educação, segurança e moradia. A Assembleia ressalva que os dados biográficos de seu perfil são fornecidos pela assessoria parlamentar.",

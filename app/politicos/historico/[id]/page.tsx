@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { PaginaPoliticos } from "@/components/PaginaPoliticos";
+import styles from "./conhecer.module.css";
 import { CandidatePhoto } from "@/components/CandidatePhoto";
 import { candidaturas } from "@/data/eleicoes/candidaturas";
 import { buscarHistoricoPolitico } from "@/data/eleicoes/historico-politico";
@@ -150,8 +150,22 @@ export default async function HistoricoDeUmPolitico({
   );
   const origemLista = veioDosAcompanhados ? "acompanhados" : "escolher";
   const contextoOrigem = "&" + new URLSearchParams({ origem: origemLista, ano, tipo, assunto }).toString();
+  const bio = dossie?.biografia;
+  const perfil = [
+    ["Naturalidade", bio?.naturalidade],
+    ["Formação", bio?.formacao],
+    ["Atuação profissional", bio?.atividadeProfissional],
+  ].filter(([, valor]) => valor);
+  const marcos = registros.filter(r => r.tipo === "Eleições" || r.categoria === "Trajetória")
+    .sort((a, b) => a.data.localeCompare(b.data));
+  const comFiltros = consulta.ordem || ano || tipo || assunto;
   return (
-    <PaginaPoliticos titulo="Conhecer" voltarHref={veioDosAcompanhados ? "/politicos/acompanhados" : "/politicos"}>
+    <main className={styles.pagina} aria-label="Conhecer" tabIndex={0}>
+      <div className="mx-auto max-w-2xl">
+      <header className="mb-5 text-center">
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl"><Link href="/politicos">Políticos</Link></h1>
+        <p className="mt-1 text-lg font-bold">Conhecer</p>
+      </header>
       <div className="flex items-center gap-4 rounded-2xl border border-[#30455d] bg-[#152d45] p-4">
         <CandidatePhoto id={politico.id} name={politico.nomeUrna} />
         <div className="min-w-0">
@@ -167,19 +181,40 @@ export default async function HistoricoDeUmPolitico({
       </Link>
 
       <nav aria-label="Conhecer" className="mt-4 grid gap-3 sm:grid-cols-2">
-        <a href="#ficha-politica" className="rounded-xl bg-[#24364B] p-4 text-sm">
+        <a href="#ficha-politica" className={`${styles.linkFicha} rounded-xl bg-[#24364B] p-4 text-sm`}>
           <strong className="block text-lg text-[#F4C64D]">Ficha Política</strong>
           Quem é essa pessoa?
         </a>
-        <a href="#cronologia-titulo" className="rounded-xl bg-[#24364B] p-4 text-sm">
+        <a href="#cronologia-titulo" className={`${styles.linkCronologia} rounded-xl bg-[#24364B] p-4 text-sm`}>
           <strong className="block text-lg text-[#F4C64D]">Cronologia</strong>
           O que essa pessoa tem feito?
         </a>
       </nav>
 
-      <section aria-labelledby="ficha-politica" className="mt-8 space-y-4 break-words">
-        <h2 id="ficha-politica" tabIndex={-1} className="text-2xl font-extrabold">Ficha Política</h2>
+      <section id="ficha-politica" tabIndex={-1} aria-labelledby="titulo-ficha" className={`${styles.painel} ${styles.ficha} mt-6 space-y-4 break-words`}>
+        <h2 id="titulo-ficha" className="text-2xl font-extrabold">Ficha Política</h2>
         <p className="font-semibold">{politico.nomeCompleto || politico.nomeUrna}</p>
+        {perfil.length > 0 ? (
+          <dl className="space-y-3 leading-6">
+            {perfil.map(([rotulo, valor]) => <div key={rotulo}>
+              <dt className="font-semibold text-[#F4C64D]">{rotulo}</dt>
+              <dd>{valor}</dd>
+            </div>)}
+          </dl>
+        ) : (dossie?.emPoucasLinhas || bio?.paragrafos?.[0]) && (
+          <p className="leading-6">{dossie?.emPoucasLinhas || bio?.paragrafos?.[0]}</p>
+        )}
+        {marcos.length > 0 && (
+          <div>
+            <h3 className="text-lg font-bold">Trajetória política</h3>
+            <ol className="mt-2 divide-y divide-slate-700">
+              {marcos.map(m => <li key={m.chave} className="flex flex-wrap gap-x-4 py-2">
+                <span className="font-bold text-[#F4C64D]">{m.rotulo}</span>
+                {m.titulo}
+              </li>)}
+            </ol>
+          </div>
+        )}
         {dossie?.biografia?.paragrafos?.length ? (
           <details className="space-y-3 leading-6 text-slate-200">
             <summary className="cursor-pointer font-bold text-[#F4C64D]">Biografia e fontes</summary>
@@ -205,8 +240,8 @@ export default async function HistoricoDeUmPolitico({
         </div>
       </section>
 
-      <section aria-labelledby="cronologia-titulo" className="mt-8">
-        <h2 id="cronologia-titulo" tabIndex={-1} className="text-2xl font-extrabold text-white">Cronologia</h2>
+      <section id="cronologia-titulo" tabIndex={-1} aria-labelledby="titulo-atividades" className={`${styles.painel} ${styles.cronologia} ${comFiltros ? styles.padrao : ""} mt-6 break-words`}>
+        <h2 id="titulo-atividades" className="text-2xl font-extrabold text-white">Cronologia</h2>
         <form action={`/politicos/historico/${id}#cronologia-titulo`} method="get" className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-[#152d45] p-4 text-sm">
           <input type="hidden" name="origem" value={origemLista} />
           <input type="hidden" name="ordem" value={ordem} />
@@ -285,6 +320,7 @@ export default async function HistoricoDeUmPolitico({
           </ol>
         )}
       </section>
-    </PaginaPoliticos>
+          </div>
+    </main>
   );
 }

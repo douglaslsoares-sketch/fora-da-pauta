@@ -1,0 +1,27 @@
+.pagina {
+  background: #0c192b;
+  color: white;
+  box-shadow: 0 6rem #0c192b;
+  height: calc(100vh - 6rem);
+  height: calc(100dvh - 6rem - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  scroll-padding-block: 1rem;
+  padding: 1.25rem 1rem 3rem;
+}
+.painel {
+  display: none;
+  scroll-margin-top: 6rem;
+}
+.painel:target,
+.pagina:not(:has(.painel:target)) .padrao {
+  display: block;
+}
+.pagina:has(.ficha:target) .linkFicha,
+.pagina:has(.cronologia:target) .linkCronologia,
+.pagina:not(:has(.painel:target)):has(.padrao) .linkCronologia {
+  outline: 2px solid #f4c64d;
+}
+@media (max-width: 420px) {
+  .pagina { padding-inline: .875rem; }
+  .painel { scroll-margin-top: 4rem; }
+}
