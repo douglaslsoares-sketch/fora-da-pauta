@@ -1,3 +1,4 @@
+import { formatarCargo } from "@/lib/eleicoes/formatar-cargo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -10,7 +11,7 @@ import { buscarAtuacaoPolitica } from "@/data/eleicoes/atuacao-politica";
 import { buscarDossiePorCandidaturaId } from "@/data/eleicoes/dossies";
 
 export const metadata: Metadata = {
-  title: "Histórico documentado de um político",
+  title: "Conhecer | Ficha Política e Cronologia",
   description: "Consulta cronológica dos registros documentados de políticos, com datas, fontes e contexto.",
 };
 
@@ -133,12 +134,12 @@ export default async function HistoricoDeUmPolitico({
   ));
 
   return (
-    <PaginaPoliticos titulo="Histórico de um político" voltarHref={veioDosAcompanhados ? "/politicos/acompanhados" : "/politicos/historico"}>
+    <PaginaPoliticos titulo="Conhecer" voltarHref={veioDosAcompanhados ? "/politicos/acompanhados" : "/politicos/historico"}>
       <div className="flex items-center gap-4 rounded-2xl border border-[#30455d] bg-[#152d45] p-4">
         <CandidatePhoto id={politico.id} name={politico.nomeUrna} />
         <div className="min-w-0">
           <h2 className="text-xl font-extrabold leading-tight text-white">{politico.nomeUrna}</h2>
-          <p className="mt-1 text-sm text-slate-300">{politico.cargo.replaceAll("-", " ")} · {politico.siglaPartido} · {politico.uf}</p>
+          <p className="mt-1 text-sm text-slate-300">Eleições {politico.eleicao} · {politico.siglaPartido} · {politico.uf}</p>
         </div>
       </div>
 
@@ -149,12 +150,50 @@ export default async function HistoricoDeUmPolitico({
         {veioDosAcompanhados ? "← Voltar aos políticos que eu acompanho" : "← Pesquisar outro político"}
       </Link>
 
-      <div className="mt-5 rounded-xl border border-[#30455d] p-4 text-sm leading-6 text-slate-300">
-        Os registros abaixo são apresentados {ordem === "asc" ? "dos mais antigos para os mais recentes" : "dos mais recentes para os mais antigos"} e mantêm as respectivas fontes. Alegações, respostas e decisões não são equivalentes: cada informação deve ser interpretada conforme sua natureza. Este histórico não pretende ser completo.
-      </div>
+      <nav aria-label="Conhecer" className="mt-4 grid gap-3 sm:grid-cols-2">
+        <a href="#ficha-politica" className="rounded-xl bg-[#24364B] p-4 text-sm">
+          <strong className="block text-lg text-[#F4C64D]">Ficha Política</strong>
+          Quem é essa pessoa?
+        </a>
+        <a href="#cronologia-titulo" className="rounded-xl bg-[#24364B] p-4 text-sm">
+          <strong className="block text-lg text-[#F4C64D]">Cronologia</strong>
+          O que essa pessoa tem feito?
+        </a>
+      </nav>
+      <p className="mt-3 text-sm text-slate-300">Você pode consultar as duas seções sem seguir essa pessoa.</p>
+
+      <section aria-labelledby="ficha-politica" className="mt-8 space-y-4 break-words">
+        <h2 id="ficha-politica" tabIndex={-1} className="text-2xl font-extrabold">Ficha Política</h2>
+        <p className="font-semibold">{politico.nomeCompleto || politico.nomeUrna}</p>
+        {dossie?.biografia?.paragrafos?.length ? (
+          <div className="space-y-3 leading-6 text-slate-200">
+            {dossie.biografia.paragrafos.map((texto, i) => <p key={i}>{texto}</p>)}
+            {dossie.biografia.fontes.filter(f => /^https?:\/\//.test(f.url)).map((f, i) => (
+              <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="block text-sm text-[#F4C64D] underline">
+                Fonte da biografia: {f.titulo}
+              </a>
+            ))}
+          </div>
+        ) : <p className="text-sm text-slate-300">Ainda não há biografia disponível. Veja os registros eleitorais e a cronologia.</p>}
+        <div className="rounded-xl border border-[#30455d] p-4">
+          <h3 className="font-bold">Candidatura de {politico.eleicao}</h3>
+          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+            <div><dt className="text-slate-300">Cargo disputado</dt><dd>{formatarCargo(politico.cargo)}</dd></div>
+            <div><dt className="text-slate-300">Partido na eleição</dt><dd>{politico.partido || politico.siglaPartido || "Não informado"}</dd></div>
+            <div><dt className="text-slate-300">Nome na urna</dt><dd>{politico.nomeUrna}</dd></div>
+            {politico.resultadoEleitoral?.situacaoTse && <div><dt className="text-slate-300">Resultado eleitoral</dt><dd>{politico.resultadoEleitoral.situacaoTse}</dd></div>}
+          </dl>
+          {/^https?:\/\//.test(politico.fonteOficial) && (
+            <a className="mt-3 inline-block text-sm text-[#F4C64D] underline" href={politico.fonteOficial} target="_blank" rel="noopener noreferrer">Consultar fonte eleitoral</a>
+          )}
+        </div>
+      </section>
 
       <section aria-labelledby="cronologia-titulo" className="mt-8">
-        <h2 id="cronologia-titulo" className="text-2xl font-extrabold text-white">Trajetória e acontecimentos</h2>
+        <h2 id="cronologia-titulo" tabIndex={-1} className="text-2xl font-extrabold text-white">Cronologia</h2>
+        <div className="mt-5 rounded-xl border border-[#30455d] p-4 text-sm leading-6 text-slate-300">
+          Os registros abaixo são apresentados {ordem === "asc" ? "dos mais antigos para os mais recentes" : "dos mais recentes para os mais antigos"} e mantêm as respectivas fontes. Alegações, respostas e decisões não são equivalentes: cada informação deve ser interpretada conforme sua natureza. Este histórico não pretende ser completo.
+        </div>
         <p className="mt-2 text-sm text-slate-300">{registros.length} {registros.length === 1 ? "registro encontrado" : "registros encontrados"} na base consultada.</p>
         <nav aria-label="Ordenar histórico por data" className="mt-6 flex flex-wrap gap-3">
           <Link
