@@ -158,27 +158,23 @@ export default async function HistoricoDeUmPolitico({
   ].filter(([, valor]) => valor);
   const marcos = registros.filter(r => r.tipo === "Eleições" || r.categoria === "Trajetória")
     .sort((a, b) => a.data.localeCompare(b.data));
-  const comFiltros = consulta.ordem || ano || tipo || assunto;
+  const filtrando = Boolean(ano || tipo || assunto);
+  const comFiltros = consulta.ordem || filtrando;
   return (
-    <main className={styles.pagina} aria-label="Conhecer" tabIndex={0}>
+    <main className={styles.pagina} aria-label="Conhecer">
       <div className="mx-auto max-w-2xl">
       <header className="mb-5 text-center">
         <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl"><Link href="/politicos">Políticos</Link></h1>
         <p className="mt-1 text-lg font-bold">Conhecer</p>
       </header>
-      <div className="flex items-center gap-4 rounded-2xl border border-[#30455d] bg-[#152d45] p-4">
-        <CandidatePhoto id={politico.id} name={politico.nomeUrna} />
-        <div className="min-w-0">
-          <h2 className="text-xl font-extrabold leading-tight text-white">{politico.nomeUrna}</h2>
-        </div>
+      <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-[#30455d] bg-[#0C192B] py-2">
+        <div className={styles.foto}><CandidatePhoto id={politico.id} name={politico.nomeUrna} /></div>
+        <h2 className="min-w-0 flex-1 break-words font-extrabold leading-tight sm:text-xl">{politico.nomeUrna}</h2>
+        <Link
+          href={veioDosAcompanhados ? "/politicos/acompanhados" : `/politicos?perfil=${politico.id}`}
+          className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-[#F4C64D] hover:underline"
+        >← Voltar</Link>
       </div>
-
-      <Link
-        href={veioDosAcompanhados ? "/politicos/acompanhados" : "/politicos"}
-        className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#ffd333] underline underline-offset-4"
-      >
-        {veioDosAcompanhados ? "← Voltar aos políticos que eu acompanho" : "← Pesquisar outro político"}
-      </Link>
 
       <nav aria-label="Conhecer" className="mt-4 grid gap-3 sm:grid-cols-2">
         <a href="#ficha-politica" className={`${styles.linkFicha} rounded-xl bg-[#24364B] p-4 text-sm`}>
@@ -209,7 +205,7 @@ export default async function HistoricoDeUmPolitico({
             <h3 className="text-lg font-bold">Trajetória política</h3>
             <ol className="mt-2 divide-y divide-slate-700">
               {marcos.map(m => <li key={m.chave} className="flex flex-wrap gap-x-4 py-2">
-                <span className="font-bold text-[#F4C64D]">{m.rotulo}</span>
+                <span className="font-bold text-[#F4C64D]">{/^\d{4}-\d{2}-\d{2}$/.test(m.data) && m.data !== "0000-00-00" ? dataPortugues(m.data) : m.rotulo}</span>
                 {m.titulo}
               </li>)}
             </ol>
@@ -242,6 +238,18 @@ export default async function HistoricoDeUmPolitico({
 
       <section id="cronologia-titulo" tabIndex={-1} aria-labelledby="titulo-atividades" className={`${styles.painel} ${styles.cronologia} ${comFiltros ? styles.padrao : ""} mt-6 break-words`}>
         <h2 id="titulo-atividades" className="text-2xl font-extrabold text-white">Cronologia</h2>
+        <p className="mt-2 text-sm text-slate-300" aria-live="polite">
+          <strong className="text-white">{resultados.length} {resultados.length === 1 ? "registro encontrado" : "registros encontrados"}{filtrando ? ` de ${registros.length}` : ""}.</strong>{" "}
+          Esta cronologia está em construção. Consulte as fontes de cada registro.
+        </p>
+        {filtrando && (
+          <p className="mt-2 text-sm">
+            {[ano, tipo, assunto].filter(Boolean).join(" · ")}{" "}
+            <Link className="ml-2 text-[#F4C64D] underline" href={`?origem=${origemLista}&ordem=${ordem}#cronologia-titulo`}>Limpar filtros</Link>
+          </p>
+        )}
+        <details className="mt-3" key={contextoOrigem}>
+          <summary className="w-fit cursor-pointer py-3 text-sm font-bold text-[#F4C64D]">Filtrar registros</summary>
         <form action={`/politicos/historico/${id}#cronologia-titulo`} method="get" className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-[#152d45] p-4 text-sm">
           <input type="hidden" name="origem" value={origemLista} />
           <input type="hidden" name="ordem" value={ordem} />
@@ -263,21 +271,21 @@ export default async function HistoricoDeUmPolitico({
           <button className="min-h-11 rounded-lg bg-[#F4C64D] font-bold text-[#0C192B]">Filtrar</button>
           <Link className="my-auto text-center underline" href={`?origem=${origemLista}&ordem=${ordem}#cronologia-titulo`}>Limpar filtros</Link>
         </form>
-        <p className="mt-3 text-sm text-slate-300">Exibindo {resultados.length} de {registros.length} registros. O histórico é parcial. Uma alegação não equivale a uma decisão.</p>
-        <nav aria-label="Ordenar histórico por data" className="mt-6 flex flex-wrap gap-3">
+        </details>
+        <nav aria-label="Ordenar histórico por data" className="mt-1 flex gap-2">
           <Link
             href={`?ordem=desc${contextoOrigem}#cronologia-titulo`}
             aria-current={ordem === "desc" ? "page" : undefined}
-            className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border px-4 py-3 text-center text-sm font-semibold transition-colors sm:flex-none ${ordem === "desc" ? "border-[#ffd333] bg-[#ffd333] text-[#071827]" : "border-[#4a6178] bg-[#152d45] text-white hover:border-[#ffd333]"}`}
+            className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border px-3 py-2 text-center text-sm font-semibold transition-colors sm:flex-none ${ordem === "desc" ? "border-[#ffd333] bg-[#ffd333] text-[#071827]" : "border-[#4a6178] bg-[#152d45] text-white hover:border-[#ffd333]"}`}
           >
-            ↓ Mais recentes primeiro
+            ↓ Mais recentes
           </Link>
           <Link
             href={`?ordem=asc${contextoOrigem}#cronologia-titulo`}
             aria-current={ordem === "asc" ? "page" : undefined}
-            className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border px-4 py-3 text-center text-sm font-semibold transition-colors sm:flex-none ${ordem === "asc" ? "border-[#ffd333] bg-[#ffd333] text-[#071827]" : "border-[#4a6178] bg-[#152d45] text-white hover:border-[#ffd333]"}`}
+            className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border px-3 py-2 text-center text-sm font-semibold transition-colors sm:flex-none ${ordem === "asc" ? "border-[#ffd333] bg-[#ffd333] text-[#071827]" : "border-[#4a6178] bg-[#152d45] text-white hover:border-[#ffd333]"}`}
           >
-            ↑ Mais antigos primeiro
+            ↑ Mais antigos
           </Link>
         </nav>
         {registros.length === 0 ? (
@@ -285,7 +293,7 @@ export default async function HistoricoDeUmPolitico({
         ) : resultados.length === 0 ? (
           <p className="mt-4">Nenhum registro corresponde aos filtros. Tente outro assunto ou limpe os filtros.</p>
         ) : (
-          <ol className="mt-7 space-y-4 border-l-2 border-[#d7b43a] pl-5">
+          <ol className="mt-4 space-y-4 border-l-2 border-[#d7b43a] pl-5">
             {resultados.map(registro => (
               <li key={registro.chave} className="relative rounded-xl border border-[#30455d] bg-[#152d45] p-5">
                 <span aria-hidden="true" className="absolute -left-[29px] top-5 h-3 w-3 rounded-full bg-[#ffd333]" />

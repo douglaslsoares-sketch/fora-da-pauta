@@ -1,16 +1,26 @@
 .pagina {
   background: #0c192b;
   color: white;
-  box-shadow: 0 6rem #0c192b;
-  height: calc(100vh - 6rem);
-  height: calc(100dvh - 6rem - env(safe-area-inset-bottom, 0px));
-  overflow-y: auto;
-  scroll-padding-block: 1rem;
-  padding: 1.25rem 1rem 3rem;
+  min-height: 100dvh;
+  padding: 1.25rem 1rem calc(8rem + env(safe-area-inset-bottom, 0px));
+}
+.foto > div {
+  width: 38px !important;
+  height: 52px !important;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.pagina :is(a, button, input, select, summary) {
+  scroll-margin-block: 6rem 8rem;
+}
+.painel:focus { outline: none; }
+.painel:focus-visible > h2 {
+  border-left: 3px solid #f4c64d;
+  padding-left: .6rem;
 }
 .painel {
   display: none;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 12rem;
 }
 .painel:target,
 .pagina:not(:has(.painel:target)) .padrao {
@@ -23,5 +33,5 @@
 }
 @media (max-width: 420px) {
   .pagina { padding-inline: .875rem; }
-  .painel { scroll-margin-top: 4rem; }
+  .painel { scroll-margin-top: 6rem; }
 }
