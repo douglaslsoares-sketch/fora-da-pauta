@@ -28,7 +28,7 @@ export default function ColetaAutomatica() {
       const resposta = await fetch("/api/admin/coleta-publica",{method:"POST",cache:"no-store"});
       const dados = await resposta.json();
       if (!resposta.ok) throw new Error(dados.erro ?? "Falha na coleta.");
-      setMensagem(dados.estado === "em-andamento" ? "Já existe uma coleta em andamento. Atualize a fila depois." : "Coleta concluída. "+dados.novas+" novas referências armazenadas para revisão.");
+      setMensagem(dados.estado === "em-andamento" ? "Já existe uma coleta em andamento. Atualize a fila depois." : Array.isArray(dados.fontes) && dados.fontes.every((f: Fonte)=>f.estado!=="consultada") ? "Execução registrada, mas nenhuma fonte pôde ser consultada. Veja os detalhes abaixo." : "Coleta concluída. "+dados.novas+" novas referências armazenadas para revisão.");
       setPagina(0); setVersao(v=>v+1);
     } catch(e) {setErro(e instanceof Error ? e.message : "Falha na coleta.");}
     finally {setCarregando(false);}
