@@ -93,6 +93,23 @@ export default async function HistoricoDeUmPolitico({
     for (const desdobramento of evento.desdobramentos ?? []) {
       detalhes.push({ titulo: "Desdobramento", texto: desdobramento });
     }
+    if (evento.contextoAtuacao) {
+      const contexto = evento.contextoAtuacao;
+      detalhes.push({ titulo: "Ambiente da atividade", texto: ({ institucional: "Institucional", externo: "Externo ao ambiente institucional", "nao-confirmado": "Não confirmado" })[contexto.ambiente] });
+      detalhes.push({ titulo: "Mandato na data do fato", texto: ({ "em-exercicio": "Em exercício", "sem-mandato": "Sem mandato", "nao-confirmada": "Situação não confirmada" })[contexto.situacaoMandato] });
+      if (contexto.cargoNaData) detalhes.push({ titulo: "Cargo na data", texto: contexto.cargoNaData });
+    }
+    if (evento.condutaPublica) {
+      detalhes.push({ titulo: "Relevância pública", texto: evento.condutaPublica.relevanciaPublica });
+      detalhes.push({ titulo: "Contexto da conduta pública", texto: evento.condutaPublica.contexto });
+    }
+    if (evento.verificacaoDocumental) {
+      const v = evento.verificacaoDocumental;
+      detalhes.push({ titulo: "Verificação documental", texto: v.sintese });
+      for (const texto of v.evidenciasQueSustentam ?? []) detalhes.push({ titulo: "Evidência de apoio", texto });
+      for (const texto of v.evidenciasQueLimitamOuContrariam ?? []) detalhes.push({ titulo: "Evidência que limita ou contraria", texto });
+      for (const texto of v.naoFoiPossivelConfirmar ?? []) detalhes.push({ titulo: "Não confirmado", texto });
+    }
     registros.push({
       chave: `evento-${evento.id}`,
       data: evento.data.inicio,
@@ -115,7 +132,12 @@ export default async function HistoricoDeUmPolitico({
       categoria: evento.natureza.join(" · ") || "Registro público",
       titulo: evento.titulo,
       resumo: [evento.resumo, evento.tema ? `Tema: ${evento.tema}` : "", evento.contextoManifestacao].filter(Boolean).join("\n\n"),
-      fontes: evento.fontes.map(fonte => ({ titulo: fonte.titulo, url: fonte.url })),
+      fontes: [...new Map([
+        ...evento.fontes,
+        ...(evento.contextoAtuacao?.fontes ?? []),
+        ...(evento.condutaPublica?.fontes ?? []),
+        ...(evento.verificacaoDocumental?.fontes ?? []),
+      ].map(fonte => [fonte.url, { titulo: fonte.titulo, url: fonte.url }] as const)).values()],
       detalhes,
     });
   }
@@ -197,7 +219,7 @@ export default async function HistoricoDeUmPolitico({
         </a>
         <a href="#cronologia-titulo" className={`${styles.linkCronologia} rounded-xl bg-[#24364B] p-4 text-sm`}>
           <strong className="block text-lg text-[#F4C64D]">Cronologia</strong>
-          O que essa pessoa tem feito?
+          O que essa pessoa tem feito e como tem atuado publicamente?
         </a>
       </nav>
 
@@ -254,7 +276,7 @@ export default async function HistoricoDeUmPolitico({
         <h2 id="titulo-atividades" className="text-2xl font-extrabold text-white">Cronologia</h2>
         <p className="mt-2 text-sm text-slate-300" aria-live="polite">
           <strong className="text-white">{resultados.length} {resultados.length === 1 ? "registro encontrado" : "registros encontrados"}{filtrando ? ` de ${registros.length}` : ""}.</strong>{" "}
-          Esta cronologia está em construção. Consulte as fontes de cada registro.
+          Atividades e conduta pública, dentro e fora dos mandatos. A cobertura ainda é parcial. Consulte as fontes de cada registro.
         </p>
         {filtrando && (
           <p className="mt-2 text-sm">
