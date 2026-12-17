@@ -11,7 +11,7 @@ export default function Politicos() {
   return <main className="bg-[#0C192B] px-5 pt-5 pb-2 text-white">
     <div className="mx-auto w-full max-w-xl">
       <header className="flex flex-col items-center justify-center pb-5">
-        <h1 className="text-center text-5xl font-extrabold tracking-tight sm:text-6xl">Políticos</h1>{!perfilAberto && <p className="mt-1 text-center text-sm font-medium text-white">Seguir <span className="text-red-500">•</span> Fiscalizar <span className="text-red-500">•</span> Cobrar</p>}
+        <h1 className="text-center text-5xl font-extrabold tracking-tight sm:text-6xl">Políticos</h1>{!perfilAberto && <p className="mt-1 text-center text-sm font-medium text-white">Seguir <span className="text-red-500">•</span> Conhecer <span className="text-red-500">•</span> Cobrar</p>}
       </header>
       <h2 hidden={perfilAberto} className="text-center text-sm font-medium text-slate-300">Escolha um político</h2>
       <AcompanhamentoSite modo="escolher" voltarPara="/politicos" incorporado onPerfilChange={setPerfilAberto} />

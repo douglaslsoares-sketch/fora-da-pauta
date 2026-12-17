@@ -170,6 +170,21 @@ export type EventoDossie = {
 
   contextoManifestacao?: string;
 
+  // Contexto da atividade na data do fato, não na data da consulta.
+  // Atividade externa não implica ausência de mandato.
+  contextoAtuacao?: {
+    ambiente: "institucional" | "externo" | "nao-confirmado";
+    situacaoMandato: "em-exercicio" | "sem-mandato" | "nao-confirmada";
+    cargoNaData?: string;
+    fontes: FonteDossie[];
+  };
+
+  // Classificação editorial independente do assunto e da natureza do registro.
+  tipoAtividade?: "atividade-partidaria" | "movimento-social" |
+    "debate-publico" | "iniciativa-publica" | "compromisso-publico" |
+    "ato-administrativo" | "acontecimento-publico";
+
+
   /*
    * Preenchido apenas quando a manifestação contém
    * afirmações factuais passíveis de verificação.
@@ -178,6 +193,22 @@ export type EventoDossie = {
    * recebem avaliação factual artificial.
    */
   verificacaoDocumental?: VerificacaoDocumental;
+
+  // Dimensões documentais de conduta pública, sem notas ou juízos morais.
+  // Aplicar os mesmos critérios a todas as pessoas, dentro e fora do mandato.
+  // Não incluir vida privada sem relevância pública demonstrável.
+  condutaPublica?: {
+    dimensoes: (
+      "declaracoes-e-atos" | "trato-publico" | "afirmacoes-e-correcoes" |
+      "compromissos" | "conflitos-de-interesses" |
+      "direitos-e-instituicoes" | "prestacao-de-contas"
+    )[];
+    relevanciaPublica: string;
+    contexto: string;
+    fontes: FonteDossie[];
+    // Referências a outros eventos documentados, sem inferir intenção.
+    eventosRelacionados?: string[];
+  };
 
   eixos: EixoDossie[];
   natureza: NaturezaRegistro[];
@@ -204,6 +235,9 @@ export type EventoDossie = {
 };
 
 export type BiografiaDossie = {
+  naturalidade?: string;
+  formacao?: string;
+  atividadeProfissional?: string;
   paragrafos: string[];
   fontes: FonteDossie[];
   ultimaVerificacao: string;

@@ -1,0 +1,37 @@
+.pagina {
+  background: #0c192b;
+  color: white;
+  min-height: 100dvh;
+  padding: 1.25rem 1rem calc(8rem + env(safe-area-inset-bottom, 0px));
+}
+.foto > div {
+  width: 38px !important;
+  height: 52px !important;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.pagina :is(a, button, input, select, summary) {
+  scroll-margin-block: 6rem 8rem;
+}
+.painel:focus { outline: none; }
+.painel:focus-visible > h2 {
+  border-left: 3px solid #f4c64d;
+  padding-left: .6rem;
+}
+.painel {
+  display: none;
+  scroll-margin-top: 12rem;
+}
+.painel:target,
+.pagina:not(:has(.painel:target)) .padrao {
+  display: block;
+}
+.pagina:has(.ficha:target) .linkFicha,
+.pagina:has(.cronologia:target) .linkCronologia,
+.pagina:not(:has(.painel:target)):has(.padrao) .linkCronologia {
+  outline: 2px solid #f4c64d;
+}
+@media (max-width: 420px) {
+  .pagina { padding-inline: .875rem; }
+  .painel { scroll-margin-top: 6rem; }
+}

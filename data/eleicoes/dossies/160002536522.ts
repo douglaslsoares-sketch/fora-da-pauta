@@ -16,6 +16,9 @@ export const dossieRenatoFreitas: DossieCandidato = {
     "está prevista para 2027.",
 
   biografia: {
+    naturalidade: "Sorocaba (SP)",
+    formacao: "Graduação e mestrado em Direito pela Universidade Federal do Paraná (UFPR).",
+    atividadeProfissional: "Atuou como advogado popular e professor universitário e trabalhou na Defensoria Pública do Estado.",
     paragrafos: [
       "Renato de Almeida Freitas Júnior nasceu em Sorocaba, no interior de São Paulo, e cresceu na Região Metropolitana de Curitiba. É graduado e mestre em Direito pela Universidade Federal do Paraná (UFPR), com atuação nas áreas de Direito Penal, Criminologia e Sociologia da Violência.",
       "Segundo o perfil institucional da Assembleia Legislativa do Paraná, trabalhou na Defensoria Pública do Estado, atuou como professor universitário e advogado popular. O perfil institucional informa que suas principais áreas de atuação são educação, segurança e moradia. A Assembleia ressalva que os dados biográficos de seu perfil são fornecidos pela assessoria parlamentar.",
@@ -52,6 +55,7 @@ export const dossieRenatoFreitas: DossieCandidato = {
   eventos: [
     {
       id: "2026-10-04-eleito-deputado-federal-parana",
+      tema: "Eleições",
       data: {
         inicio: "2026-10-04",
         rotulo: "4 de outubro de 2026",
@@ -89,6 +93,7 @@ export const dossieRenatoFreitas: DossieCandidato = {
     },
     {
       id: "2026-06-08-pl23-sarau-periferico-comissao-cultura",
+      tema: "Projeto de lei",
       data: {
         inicio: "2026-06-08",
         rotulo: "8 de junho de 2026",
@@ -145,6 +150,40 @@ export const dossieRenatoFreitas: DossieCandidato = {
       ],
       ultimaVerificacao: "2026-10-16",
       // O fato é histórico; nenhum aviso editorial está habilitado.
+    },
+    {
+      id: "2022-10-02-eleicao-renato-freitas",
+      data: { inicio: "2022-10-02", rotulo: "2 de outubro de 2022" },
+      titulo: "Eleito deputado estadual do Paraná",
+      resumo: "Renato Freitas recebeu 57.880 votos na eleição para deputado estadual do Paraná.",
+      tema: "Eleições",
+      eixos: ["caminho-politica", "linha-do-tempo"],
+      natureza: ["documentado"],
+      fontes: [{
+        id: "eleicao-renato-2022",
+        titulo: "Assembleia Legislativa do Paraná — eleição de 2022",
+        veiculoOuInstituicao: "Assembleia Legislativa do Paraná",
+        url: "https://www.assembleia.pr.leg.br/index.php/comunicacao/noticias/renato-freitas-um-rapaz-comum-batalhador-e-politico-por-acidente",
+        tipo: "fonte-oficial",
+      }],
+      ultimaVerificacao: "2026-12-16",
+    },
+    {
+      id: "2020-11-15-eleicao-renato-freitas",
+      data: { inicio: "2020-11-15", rotulo: "15 de novembro de 2020" },
+      titulo: "Eleito vereador de Curitiba",
+      resumo: "Renato Freitas recebeu 5.097 votos na eleição para vereador de Curitiba.",
+      tema: "Eleições",
+      eixos: ["caminho-politica", "linha-do-tempo"],
+      natureza: ["documentado"],
+      fontes: [{
+        id: "eleicao-renato-2020",
+        titulo: "Câmara Municipal de Curitiba — eleição de 2020",
+        veiculoOuInstituicao: "Câmara Municipal de Curitiba",
+        url: "https://legado.curitiba.pr.leg.br/informacao/noticias/conheca-os-38-vereadores-eleitos-para-a-camara-de-curitiba",
+        tipo: "fonte-oficial",
+      }],
+      ultimaVerificacao: "2026-12-16",
     },
   ],
 };

@@ -1,8 +1,9 @@
+import { formatarCargo } from "@/lib/eleicoes/formatar-cargo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { PaginaPoliticos } from "@/components/PaginaPoliticos";
+import styles from "./conhecer.module.css";
 import { CandidatePhoto } from "@/components/CandidatePhoto";
 import { candidaturas } from "@/data/eleicoes/candidaturas";
 import { buscarHistoricoPolitico } from "@/data/eleicoes/historico-politico";
@@ -10,7 +11,7 @@ import { buscarAtuacaoPolitica } from "@/data/eleicoes/atuacao-politica";
 import { buscarDossiePorCandidaturaId } from "@/data/eleicoes/dossies";
 
 export const metadata: Metadata = {
-  title: "Histórico documentado de um político",
+  title: "Conhecer | Ficha Política e Cronologia",
   description: "Consulta cronológica dos registros documentados de políticos, com datas, fontes e contexto.",
 };
 
@@ -20,6 +21,7 @@ type Registro = {
   chave: string;
   data: string;
   rotulo: string;
+  tipo?: string;
   categoria: string;
   titulo: string;
   resumo: string;
@@ -47,13 +49,14 @@ export default async function HistoricoDeUmPolitico({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ordem?: string | string[]; origem?: string | string[] }>;
+  searchParams: Promise<{ ordem?: string | string[]; origem?: string | string[]; ano?: string; tipo?: string; assunto?: string }>;
 }) {
   const { id } = await params;
-  const { ordem: ordemSolicitada, origem } = await searchParams;
+  const consulta = await searchParams;
+  const { ordem: ordemSolicitada, origem } = consulta;
   const ordem = ordemSolicitada === "asc" ? "asc" : "desc";
   const veioDosAcompanhados = origem === "acompanhados";
-  const contextoOrigem = veioDosAcompanhados ? "&origem=acompanhados" : "";
+
   if (!/^\d{8,20}$/.test(id)) notFound();
 
   const politico = candidaturas.find(candidato => candidato.id === id);
@@ -90,14 +93,51 @@ export default async function HistoricoDeUmPolitico({
     for (const desdobramento of evento.desdobramentos ?? []) {
       detalhes.push({ titulo: "Desdobramento", texto: desdobramento });
     }
+    if (evento.contextoAtuacao) {
+      const contexto = evento.contextoAtuacao;
+      detalhes.push({ titulo: "Ambiente da atividade", texto: ({ institucional: "Institucional", externo: "Externo ao ambiente institucional", "nao-confirmado": "Não confirmado" })[contexto.ambiente] });
+      detalhes.push({ titulo: "Mandato na data do fato", texto: ({ "em-exercicio": "Em exercício", "sem-mandato": "Sem mandato", "nao-confirmada": "Situação não confirmada" })[contexto.situacaoMandato] });
+      if (contexto.cargoNaData) detalhes.push({ titulo: "Cargo na data", texto: contexto.cargoNaData });
+    }
+    if (evento.condutaPublica) {
+      detalhes.push({ titulo: "Relevância pública", texto: evento.condutaPublica.relevanciaPublica });
+      detalhes.push({ titulo: "Contexto da conduta pública", texto: evento.condutaPublica.contexto });
+    }
+    if (evento.verificacaoDocumental) {
+      const v = evento.verificacaoDocumental;
+      detalhes.push({ titulo: "Verificação documental", texto: v.sintese });
+      for (const texto of v.evidenciasQueSustentam ?? []) detalhes.push({ titulo: "Evidência de apoio", texto });
+      for (const texto of v.evidenciasQueLimitamOuContrariam ?? []) detalhes.push({ titulo: "Evidência que limita ou contraria", texto });
+      for (const texto of v.naoFoiPossivelConfirmar ?? []) detalhes.push({ titulo: "Não confirmado", texto });
+    }
     registros.push({
       chave: `evento-${evento.id}`,
       data: evento.data.inicio,
       rotulo: evento.data.rotulo || rotuloData(evento.data.inicio),
+      tipo: evento.tipoManifestacao
+        ? ({
+            plenario: "Manifestação em plenário",
+            comissao: "Manifestação em comissão",
+            "cpi-cpmi": "Manifestação em CPI ou CPMI",
+            "audiencia-publica": "Audiência pública",
+            "pronunciamento-oficial": "Pronunciamento oficial",
+            entrevista: "Entrevista",
+            coletiva: "Coletiva de imprensa",
+            "rede-social": "Manifestação em rede social",
+            outro: "Outra manifestação pública",
+          } as const)[evento.tipoManifestacao]
+        : evento.tema === "Eleições" || evento.tema === "Projeto de lei"
+          ? evento.tema
+          : "Outros registros públicos",
       categoria: evento.natureza.join(" · ") || "Registro público",
       titulo: evento.titulo,
-      resumo: evento.resumo,
-      fontes: evento.fontes.map(fonte => ({ titulo: fonte.titulo, url: fonte.url })),
+      resumo: [evento.resumo, evento.tema ? `Tema: ${evento.tema}` : "", evento.contextoManifestacao].filter(Boolean).join("\n\n"),
+      fontes: [...new Map([
+        ...evento.fontes,
+        ...(evento.contextoAtuacao?.fontes ?? []),
+        ...(evento.condutaPublica?.fontes ?? []),
+        ...(evento.verificacaoDocumental?.fontes ?? []),
+      ].map(fonte => [fonte.url, { titulo: fonte.titulo, url: fonte.url }] as const)).values()],
       detalhes,
     });
   }
@@ -132,56 +172,170 @@ export default async function HistoricoDeUmPolitico({
       : b.data.localeCompare(a.data)) || a.chave.localeCompare(b.chave)
   ));
 
+  const anos = [...new Set(registros.map(r => r.data.slice(0, 4)).filter(a => /^[12]\d{3}$/.test(a)))].sort().reverse();
+  const atividade = (r: Registro) => r.tipo ?? r.categoria;
+  const tipos = [...new Set(registros.map(atividade))].sort();
+  const ano = anos.find(a => a === consulta.ano) ?? "";
+  const tipo = tipos.find(t => t === consulta.tipo) ?? "";
+  const assunto = typeof consulta.assunto === "string" ? consulta.assunto.trim().slice(0, 100) : "";
+  const normalizar = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const busca = normalizar(assunto);
+  const resultados = registros.filter(r =>
+    (!ano || r.data.startsWith(ano)) && (!tipo || atividade(r) === tipo) &&
+    (!busca || normalizar([r.titulo, r.resumo, atividade(r), ...(r.detalhes ?? []).map(d => d.texto)].join(" ")).includes(busca))
+  );
+  const origemLista = veioDosAcompanhados ? "acompanhados" : "escolher";
+  const contextoOrigem = "&" + new URLSearchParams({ origem: origemLista, ano, tipo, assunto }).toString();
+  const bio = dossie?.biografia;
+  const perfil = [
+    ["Naturalidade", bio?.naturalidade],
+    ["Formação", bio?.formacao],
+    ["Atuação profissional", bio?.atividadeProfissional],
+  ].filter(([, valor]) => valor);
+  const marcos = registros.filter(r => r.tipo === "Eleições" || r.categoria === "Trajetória")
+    .sort((a, b) => a.data.localeCompare(b.data));
+  const filtrando = Boolean(ano || tipo || assunto);
+  const comFiltros = consulta.ordem || filtrando;
   return (
-    <PaginaPoliticos titulo="Histórico de um político" voltarHref={veioDosAcompanhados ? "/politicos/acompanhados" : "/politicos/historico"}>
-      <div className="flex items-center gap-4 rounded-2xl border border-[#30455d] bg-[#152d45] p-4">
-        <CandidatePhoto id={politico.id} name={politico.nomeUrna} />
-        <div className="min-w-0">
-          <h2 className="text-xl font-extrabold leading-tight text-white">{politico.nomeUrna}</h2>
-          <p className="mt-1 text-sm text-slate-300">{politico.cargo.replaceAll("-", " ")} · {politico.siglaPartido} · {politico.uf}</p>
+    <main className={styles.pagina} aria-label="Conhecer">
+      <div className="mx-auto max-w-2xl">
+      <header className="mb-5 text-center">
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl"><Link href="/politicos">Políticos</Link></h1>
+        <p className="mt-1 text-lg font-bold">Conhecer</p>
+      </header>
+      <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-[#30455d] bg-[#0C192B] py-2">
+        <div className={styles.foto}><CandidatePhoto id={politico.id} name={politico.nomeUrna} /></div>
+        <h2 className="min-w-0 flex-1 break-words font-extrabold leading-tight sm:text-xl">{politico.nomeUrna}</h2>
+        <Link
+          href={veioDosAcompanhados ? "/politicos/acompanhados" : `/politicos?perfil=${politico.id}`}
+          className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-[#F4C64D] hover:underline"
+        >← Voltar</Link>
+      </div>
+
+      <nav aria-label="Conhecer" className="mt-4 grid gap-3 sm:grid-cols-2">
+        <a href="#ficha-politica" className={`${styles.linkFicha} rounded-xl bg-[#24364B] p-4 text-sm`}>
+          <strong className="block text-lg text-[#F4C64D]">Ficha Política</strong>
+          Quem é essa pessoa?
+        </a>
+        <a href="#cronologia-titulo" className={`${styles.linkCronologia} rounded-xl bg-[#24364B] p-4 text-sm`}>
+          <strong className="block text-lg text-[#F4C64D]">Cronologia</strong>
+          O que essa pessoa tem feito e como tem atuado publicamente?
+        </a>
+      </nav>
+
+      <section id="ficha-politica" tabIndex={-1} aria-labelledby="titulo-ficha" className={`${styles.painel} ${styles.ficha} mt-6 space-y-4 break-words`}>
+        <h2 id="titulo-ficha" className="text-2xl font-extrabold">Ficha Política</h2>
+        <p className="font-semibold">{politico.nomeCompleto || politico.nomeUrna}</p>
+        {perfil.length > 0 ? (
+          <dl className="space-y-3 leading-6">
+            {perfil.map(([rotulo, valor]) => <div key={rotulo}>
+              <dt className="font-semibold text-[#F4C64D]">{rotulo}</dt>
+              <dd>{valor}</dd>
+            </div>)}
+          </dl>
+        ) : (dossie?.emPoucasLinhas || bio?.paragrafos?.[0]) && (
+          <p className="leading-6">{dossie?.emPoucasLinhas || bio?.paragrafos?.[0]}</p>
+        )}
+        {marcos.length > 0 && (
+          <div>
+            <h3 className="text-lg font-bold">Trajetória política</h3>
+            <ol className="mt-2 divide-y divide-slate-700">
+              {marcos.map(m => <li key={m.chave} className="flex flex-wrap gap-x-4 py-2">
+                <span className="font-bold text-[#F4C64D]">{/^\d{4}-\d{2}-\d{2}$/.test(m.data) && m.data !== "0000-00-00" ? dataPortugues(m.data) : m.rotulo}</span>
+                {m.titulo}
+              </li>)}
+            </ol>
+          </div>
+        )}
+        {dossie?.biografia?.paragrafos?.length ? (
+          <details className="space-y-3 leading-6 text-slate-200">
+            <summary className="cursor-pointer font-bold text-[#F4C64D]">Biografia e fontes</summary>
+            {dossie.biografia.paragrafos.map((texto, i) => <p key={i}>{texto}</p>)}
+            {dossie.biografia.fontes.filter(f => /^https?:\/\//.test(f.url)).map((f, i) => (
+              <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="block text-sm text-[#F4C64D] underline">
+                Fonte da biografia: {f.titulo}
+              </a>
+            ))}
+          </details>
+        ) : <p className="text-sm text-slate-300">Ainda não há biografia disponível. Veja os registros eleitorais e a cronologia.</p>}
+        <div className="rounded-xl border border-[#30455d] p-4">
+          <h3 className="font-bold">Candidatura de {politico.eleicao}</h3>
+          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+            <div><dt className="text-slate-300">Cargo disputado</dt><dd>{formatarCargo(politico.cargo)}</dd></div>
+            <div><dt className="text-slate-300">Partido na eleição</dt><dd>{politico.partido || politico.siglaPartido || "Não informado"}</dd></div>
+            <div><dt className="text-slate-300">Nome na urna</dt><dd>{politico.nomeUrna}</dd></div>
+            {politico.resultadoEleitoral?.situacaoTse && <div><dt className="text-slate-300">Resultado eleitoral</dt><dd>{politico.resultadoEleitoral.situacaoTse}</dd></div>}
+          </dl>
+          {/^https?:\/\//.test(politico.fonteOficial) && (
+            <a className="mt-3 inline-block text-sm text-[#F4C64D] underline" href={politico.fonteOficial} target="_blank" rel="noopener noreferrer">Consultar fonte eleitoral</a>
+          )}
         </div>
-      </div>
+      </section>
 
-      <Link
-        href={veioDosAcompanhados ? "/politicos/acompanhados" : "/politicos/historico"}
-        className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#ffd333] underline underline-offset-4"
-      >
-        {veioDosAcompanhados ? "← Voltar aos políticos que eu acompanho" : "← Pesquisar outro político"}
-      </Link>
-
-      <div className="mt-5 rounded-xl border border-[#30455d] p-4 text-sm leading-6 text-slate-300">
-        Os registros abaixo são apresentados {ordem === "asc" ? "dos mais antigos para os mais recentes" : "dos mais recentes para os mais antigos"} e mantêm as respectivas fontes. Alegações, respostas e decisões não são equivalentes: cada informação deve ser interpretada conforme sua natureza. Este histórico não pretende ser completo.
-      </div>
-
-      <section aria-labelledby="cronologia-titulo" className="mt-8">
-        <h2 id="cronologia-titulo" className="text-2xl font-extrabold text-white">Trajetória e acontecimentos</h2>
-        <p className="mt-2 text-sm text-slate-300">{registros.length} {registros.length === 1 ? "registro encontrado" : "registros encontrados"} na base consultada.</p>
-        <nav aria-label="Ordenar histórico por data" className="mt-6 flex flex-wrap gap-3">
+      <section id="cronologia-titulo" tabIndex={-1} aria-labelledby="titulo-atividades" className={`${styles.painel} ${styles.cronologia} ${comFiltros ? styles.padrao : ""} mt-6 break-words`}>
+        <h2 id="titulo-atividades" className="text-2xl font-extrabold text-white">Cronologia</h2>
+        <p className="mt-2 text-sm text-slate-300" aria-live="polite">
+          <strong className="text-white">{resultados.length} {resultados.length === 1 ? "registro encontrado" : "registros encontrados"}{filtrando ? ` de ${registros.length}` : ""}.</strong>{" "}
+          Atividades e conduta pública, dentro e fora dos mandatos. A cobertura ainda é parcial. Consulte as fontes de cada registro.
+        </p>
+        {filtrando && (
+          <p className="mt-2 text-sm">
+            {[ano, tipo, assunto].filter(Boolean).join(" · ")}{" "}
+            <Link className="ml-2 text-[#F4C64D] underline" href={`?origem=${origemLista}&ordem=${ordem}#cronologia-titulo`}>Limpar filtros</Link>
+          </p>
+        )}
+        <details className="mt-3" key={contextoOrigem}>
+          <summary className="w-fit cursor-pointer py-3 text-sm font-bold text-[#F4C64D]">Filtrar registros</summary>
+        <form action={`/politicos/historico/${id}#cronologia-titulo`} method="get" className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-[#152d45] p-4 text-sm">
+          <input type="hidden" name="origem" value={origemLista} />
+          <input type="hidden" name="ordem" value={ordem} />
+          <label>Ano
+            <select name="ano" defaultValue={ano} className="mt-1 block min-h-11 w-full rounded-lg bg-[#24364B] px-2">
+              <option value="">Todos</option>
+              {anos.map(a => <option key={a}>{a}</option>)}
+            </select>
+          </label>
+          <label>Atividade
+            <select name="tipo" defaultValue={tipo} className="mt-1 block min-h-11 w-full rounded-lg bg-[#24364B] px-2">
+              <option value="">Todas</option>
+              {tipos.map(t => <option key={t}>{t}</option>)}
+            </select>
+          </label>
+          <label className="col-span-2">Assunto
+            <input name="assunto" type="search" maxLength={100} defaultValue={assunto} placeholder="Ex. saúde, moradia, cultura" className="mt-1 block min-h-11 w-full rounded-lg bg-[#24364B] px-3" />
+          </label>
+          <button className="min-h-11 rounded-lg bg-[#F4C64D] font-bold text-[#0C192B]">Filtrar</button>
+          <Link className="my-auto text-center underline" href={`?origem=${origemLista}&ordem=${ordem}#cronologia-titulo`}>Limpar filtros</Link>
+        </form>
+        </details>
+        <nav aria-label="Ordenar histórico por data" className="mt-1 flex gap-2">
           <Link
             href={`?ordem=desc${contextoOrigem}#cronologia-titulo`}
             aria-current={ordem === "desc" ? "page" : undefined}
-            className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border px-4 py-3 text-center text-sm font-semibold transition-colors sm:flex-none ${ordem === "desc" ? "border-[#ffd333] bg-[#ffd333] text-[#071827]" : "border-[#4a6178] bg-[#152d45] text-white hover:border-[#ffd333]"}`}
+            className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border px-3 py-2 text-center text-sm font-semibold transition-colors sm:flex-none ${ordem === "desc" ? "border-[#ffd333] bg-[#ffd333] text-[#071827]" : "border-[#4a6178] bg-[#152d45] text-white hover:border-[#ffd333]"}`}
           >
-            ↓ Mais recentes primeiro
+            ↓ Mais recentes
           </Link>
           <Link
             href={`?ordem=asc${contextoOrigem}#cronologia-titulo`}
             aria-current={ordem === "asc" ? "page" : undefined}
-            className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border px-4 py-3 text-center text-sm font-semibold transition-colors sm:flex-none ${ordem === "asc" ? "border-[#ffd333] bg-[#ffd333] text-[#071827]" : "border-[#4a6178] bg-[#152d45] text-white hover:border-[#ffd333]"}`}
+            className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border px-3 py-2 text-center text-sm font-semibold transition-colors sm:flex-none ${ordem === "asc" ? "border-[#ffd333] bg-[#ffd333] text-[#071827]" : "border-[#4a6178] bg-[#152d45] text-white hover:border-[#ffd333]"}`}
           >
-            ↑ Mais antigos primeiro
+            ↑ Mais antigos
           </Link>
         </nav>
         {registros.length === 0 ? (
           <p className="mt-5 rounded-xl bg-[#152d45] p-5 leading-7 text-slate-200">Ainda não há registros históricos suficientes para apresentar uma cronologia deste político.</p>
+        ) : resultados.length === 0 ? (
+          <p className="mt-4">Nenhum registro corresponde aos filtros. Tente outro assunto ou limpe os filtros.</p>
         ) : (
-          <ol className="mt-7 space-y-4 border-l-2 border-[#d7b43a] pl-5">
-            {registros.map(registro => (
+          <ol className="mt-4 space-y-4 border-l-2 border-[#d7b43a] pl-5">
+            {resultados.map(registro => (
               <li key={registro.chave} className="relative rounded-xl border border-[#30455d] bg-[#152d45] p-5">
                 <span aria-hidden="true" className="absolute -left-[29px] top-5 h-3 w-3 rounded-full bg-[#ffd333]" />
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="text-sm font-bold text-[#ffd333]">{registro.rotulo}</span>
-                  <span className="text-xs font-medium text-slate-400">{registro.categoria}</span>
+                  <span className="text-xs font-medium text-slate-400">{registro.tipo ? `${registro.tipo} · ` : ""}{registro.categoria}</span>
                 </div>
                 <h3 className="mt-3 text-lg font-bold leading-6 text-white">{registro.titulo}</h3>
                 {registro.resumo && <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-200">{registro.resumo}</p>}
@@ -210,6 +364,7 @@ export default async function HistoricoDeUmPolitico({
           </ol>
         )}
       </section>
-    </PaginaPoliticos>
+          </div>
+    </main>
   );
 }

@@ -1,4 +1,5 @@
 ﻿$ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "importar-camara-anual.ps1")
 
 [Net.ServicePointManager]::SecurityProtocol =
   [Net.SecurityProtocolType]::Tls12
@@ -189,16 +190,10 @@ Write-Host ""
 Write-Host "3. Lendo proposicoes..." -ForegroundColor Yellow
 
 $proposicoes =
-  Import-Csv `
-    -LiteralPath $arquivoProposicoes `
-    -Delimiter ";" `
-    -Encoding UTF8
+  @(Importar-CamaraAnual $arquivoProposicoes)
 
 $autores =
-  Import-Csv `
-    -LiteralPath $arquivoAutores `
-    -Delimiter ";" `
-    -Encoding UTF8
+  @(Importar-CamaraAnual $arquivoAutores)
 
 Write-Host "Proposicoes: $($proposicoes.Count)"
 Write-Host "Relacoes de autoria: $($autores.Count)"

@@ -1,4 +1,5 @@
 ﻿$ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "importar-camara-anual.ps1")
 
 [Net.ServicePointManager]::SecurityProtocol =
   [Net.SecurityProtocolType]::Tls12
@@ -167,16 +168,10 @@ Write-Host ""
 Write-Host "2. Lendo metadados das votacoes..." -ForegroundColor Yellow
 
 $votacoes =
-  Import-Csv `
-    -LiteralPath $arquivoVotacoes `
-    -Delimiter ";" `
-    -Encoding UTF8
+  @(Importar-CamaraAnual $arquivoVotacoes)
 
 $objetos =
-  Import-Csv `
-    -LiteralPath $arquivoObjetos `
-    -Delimiter ";" `
-    -Encoding UTF8
+  @(Importar-CamaraAnual $arquivoObjetos)
 
 Write-Host "Votacoes: $($votacoes.Count)"
 Write-Host "Relacoes com possiveis objetos: $($objetos.Count)"

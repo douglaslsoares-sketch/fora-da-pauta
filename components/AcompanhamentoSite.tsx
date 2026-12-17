@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { canalWhatsApp } from "@/components/AssinaturaInstitucional";
 import Link from "next/link";
 import { CandidateSelector } from "@/components/CandidateSelector";
 import { CandidateFollowLiveSearch } from "@/components/CandidateFollowLiveSearch";
 import { CandidatePhoto } from "@/components/CandidatePhoto";
 import { CabecalhoInterno } from "@/components/CabecalhoInterno";
 import { CabecalhoPoliticos } from "@/components/CabecalhoPoliticos";
+
+const chaveConvite = "fdp:politicos:convite-whatsapp";
 
 type Pessoa = {
   id: string;
@@ -26,6 +29,8 @@ export function AcompanhamentoSite({ modo, voltarPara = "/central", incorporado 
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
+  const [convite, setConvite] = useState<Pessoa | null>(null);
+  const [jaConvidou, setJaConvidou] = useState(false);
   const [aviso, setAviso] = useState("");
 
   useEffect(() => { if (modo !== "escolher" || voltarPara !== "/politicos") return; const u = new URL(window.location.href); if (aberto) u.searchParams.set("perfil", aberto.id); else if (!u.searchParams.has("perfil")) return; else return; window.history.replaceState(null,"",u); window.dispatchEvent(new Event("contexto-publico")); }, [aberto, modo, voltarPara]);
@@ -81,6 +86,7 @@ export function AcompanhamentoSite({ modo, voltarPara = "/central", incorporado 
 
   async function alterar(method: "POST" | "DELETE", pessoa: Pessoa) {
     if (salvando) return;
+    setConvite(null);
     setSalvando(true);
     setErro("");
     setAviso("");
@@ -93,6 +99,20 @@ export function AcompanhamentoSite({ modo, voltarPara = "/central", incorporado 
       if (!resposta.ok) throw Error(dados.erro || "Não foi possível salvar.");
       setPessoas(atuais => ({ ...atuais, [pessoa.id]: { ...atuais[pessoa.id], ...pessoa } }));
       await consultar();
+      if (method === "POST" && !jaConvidou) {
+        let mostrar = true;
+        try {
+          mostrar = !window.sessionStorage.getItem(chaveConvite);
+          if (mostrar) window.sessionStorage.setItem(chaveConvite, "1");
+        } catch {
+          // Sem armazenamento local, limitar o convite à primeira escolha nesta tela.
+        }
+        setJaConvidou(true);
+        if (mostrar) {
+          setConvite(pessoa);
+          return;
+        }
+      }
       setAviso(method === "POST"
         ? `Você começou a acompanhar ${pessoa.nomeUrna}.`
         : `Você deixou de acompanhar ${pessoa.nomeUrna}.`);
@@ -103,20 +123,36 @@ export function AcompanhamentoSite({ modo, voltarPara = "/central", incorporado 
     }
   }
 
+  const conviteCanal = convite && (
+    <aside aria-label="Convite para o canal" className="my-4 rounded-2xl border border-[#344760] bg-[#152d45] p-4 text-left text-white">
+      <p role="status" className="font-bold text-[#F4C64D]">Você está seguindo {convite.nomeUrna}.</p>
+      <p className="mt-2 leading-6">Como as decisões dos nossos representantes afetam a nossa vida?</p>
+      <p className="mt-2 text-sm leading-6 text-slate-200">Receba as publicações do Fora da Pauta no WhatsApp. É gratuito e opcional. Sua escolha aqui já está salva.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <a href={canalWhatsApp} target="_blank" rel="noopener noreferrer" onClick={() => setConvite(null)}
+          className="inline-flex min-h-11 items-center rounded-xl bg-[#F4C64D] px-4 text-sm font-bold text-[#0C192B]">
+          Abrir canal no WhatsApp
+        </a>
+        <button type="button" onClick={() => setConvite(null)} className="min-h-11 px-2 text-sm underline underline-offset-4">Agora não</button>
+      </div>
+    </aside>
+  );
+
   function cartao(pessoa: Pessoa) {
     const seguindo = ids.includes(pessoa.id);
     const id = encodeURIComponent(pessoa.id);
-    return <article className="rounded-2xl border border-[#344760] p-4 text-center"><div className="flex flex-col items-center gap-2"><CandidatePhoto id={pessoa.id} name={pessoa.nomeUrna}/><h2 className="text-xl font-bold">{pessoa.nomeUrna}</h2><p className="text-sm text-slate-300">{[pessoa.cargoLabel,pessoa.siglaPartido,pessoa.uf].filter(Boolean).join(" · ")}</p></div><div className="mt-5 grid grid-cols-3 gap-2 text-center text-sm font-semibold"><button type="button" aria-pressed={seguindo} disabled={salvando || carregando} onClick={() => void alterar(seguindo ? "DELETE" : "POST", pessoa)} className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 ${seguindo ? "bg-green-700 text-white" : "bg-[#F4C64D] text-[#0C192B]"}`}>{seguindo ? <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> : <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M19 8v8m-4-4h8"/></svg>}<span>{seguindo ? "Seguindo" : "Seguir"}</span></button><Link className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-[#24364B] py-2" href={`/politicos/historico/${id}?origem=${modo === "lista" ? "acompanhados" : "escolher"}`}><span className="text-[#F4C64D]"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 4v8h8M12 7v5l3 2"/></svg></span>Fiscalizar</Link><Link className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-[#24364B] py-2" href={`/mandar-recado/politico/${id}`}><span className="text-[#F4C64D]"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M7 8h10M7 12h7"/></svg></span>Cobrar</Link></div></article>;
+    return <article className="rounded-2xl border border-[#344760] p-4 text-center"><div className="flex flex-col items-center gap-2"><CandidatePhoto id={pessoa.id} name={pessoa.nomeUrna}/><h2 className="text-xl font-bold">{pessoa.nomeUrna}</h2><p className="text-sm text-slate-300">{[pessoa.cargoLabel && `Candidatura a ${pessoa.cargoLabel}`,pessoa.siglaPartido,pessoa.uf].filter(Boolean).join(" · ")}</p></div><div className="mt-5 grid grid-cols-3 gap-2 text-center text-sm font-semibold"><button type="button" aria-pressed={seguindo} disabled={salvando || carregando} onClick={() => void alterar(seguindo ? "DELETE" : "POST", pessoa)} className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 ${seguindo ? "bg-green-700 text-white" : "bg-[#F4C64D] text-[#0C192B]"}`}>{seguindo ? <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> : <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M19 8v8m-4-4h8"/></svg>}<span>{seguindo ? "Seguindo" : "Seguir"}</span></button><Link className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-[#24364B] py-2" href={`/politicos/historico/${id}?origem=${modo === "lista" ? "acompanhados" : "escolher"}`}><span className="text-[#F4C64D]"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM14 9h4m-4 4h4M5 16a4 4 0 0 1 8 0M11 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></span>Conhecer</Link><Link className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-[#24364B] py-2" href={`/mandar-recado/politico/${id}`}><span className="text-[#F4C64D]"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M7 8h10M7 12h7"/></svg></span>Cobrar</Link></div></article>;
   }
   return <section className={incorporado ? "w-full text-white" : "mx-auto w-full max-w-3xl px-5 py-5 text-white"}>
     {!incorporado && (voltarPara === "/politicos"
       ? <CabecalhoPoliticos titulo={modo === "recado" ? "Escolha o destinatário" : ""} />
       : <CabecalhoInterno titulo={modo === "escolher" ? "Escolher um político" : modo === "recado" ? "Escolha o destinatário" : "Políticos que eu acompanho"} />)}
+    {!(aberto && voltarPara === "/politicos" && modo === "escolher") && conviteCanal}
     {erro && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-red-800">{erro}</p>}
     {aviso && <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-green-800">{aviso}</p>}
     {carregando && !incorporado ? <p role="status">Carregando acompanhamentos...</p> : modo === "escolher" ? (
       <div aria-busy={salvando}>
-        {aberto && voltarPara === "/politicos" && <>{cartao(aberto)}<button type="button" className="mx-auto mt-5 block min-h-11 text-[#F4C64D]" onClick={() => { const u = new URL(window.location.href); u.searchParams.delete("perfil"); window.history.replaceState(null,"",u); window.dispatchEvent(new Event("contexto-publico")); setAberto(null); setPesquisaVersao(v => v + 1); setAviso(""); setErro(""); onPerfilChange?.(false); window.scrollTo(0, 0); }}>← Voltar</button></>}
+        {aberto && voltarPara === "/politicos" && <>{cartao(aberto)}{conviteCanal}<button type="button" className="mx-auto mt-5 block min-h-11 text-[#F4C64D]" onClick={() => { const u = new URL(window.location.href); u.searchParams.delete("perfil"); window.history.replaceState(null,"",u); window.dispatchEvent(new Event("contexto-publico")); setAberto(null); setConvite(null); setPesquisaVersao(v => v + 1); setAviso(""); setErro(""); onPerfilChange?.(false); window.scrollTo(0, 0); }}>← Voltar</button></>}
         <div hidden={!!aberto}>
         {voltarPara === "/politicos" ? (
           <CandidateFollowLiveSearch

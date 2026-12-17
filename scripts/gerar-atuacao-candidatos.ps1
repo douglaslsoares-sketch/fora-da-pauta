@@ -578,17 +578,22 @@ $metadataJson =
 Write-Host ""
 Write-Host "7. Publicando conjunto compacto..." -ForegroundColor Yellow
 
+& node (Join-Path $PSScriptRoot "camara-anos.cjs") conferir $saidaFinal $saidaTemporaria
+if ($LASTEXITCODE -ne 0) { throw "Historico anterior preservado. Revise os registros antes de publicar." }
+
+$reserva = "$saidaFinal.reserva-$timestamp"
 if (Test-Path -LiteralPath $saidaFinal) {
-
-    Remove-Item `
-        -LiteralPath $saidaFinal `
-        -Recurse `
-        -Force
+    Move-Item -LiteralPath $saidaFinal -Destination $reserva -ErrorAction Stop
 }
-
-Move-Item `
-    -LiteralPath $saidaTemporaria `
-    -Destination $saidaFinal
+try {
+    Move-Item -LiteralPath $saidaTemporaria -Destination $saidaFinal -ErrorAction Stop
+} catch {
+    if (Test-Path -LiteralPath $reserva) {
+        Move-Item -LiteralPath $reserva -Destination $saidaFinal -ErrorAction Stop
+    }
+    throw
+}
+if (Test-Path -LiteralPath $reserva) { Remove-Item -LiteralPath $reserva -Recurse -Force }
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green

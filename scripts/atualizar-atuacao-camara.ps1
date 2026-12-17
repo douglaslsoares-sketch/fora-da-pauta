@@ -175,6 +175,13 @@ Write-Host "Bytes:" `
 # 2. VOTAÇÕES POR PESSOA
 # ============================================================
 
+$antes = $env:FDP_CAMARA_ANUAIS
+$pastaAnual = Join-Path ([IO.Path]::GetTempPath()) ("fdp-camara-" + [guid]::NewGuid().ToString("N"))
+try {
+    & node (Join-Path $PSScriptRoot "camara-anos.cjs") preparar $pastaAnual
+    if ($LASTEXITCODE -ne 0) { throw "Falha ao carregar fontes anuais da Camara." }
+    $env:FDP_CAMARA_ANUAIS = $pastaAnual
+
 Etapa "2/6 - Processando votações"
 
 Executar-Script `
@@ -275,3 +282,7 @@ Write-Host "Verificação:" `
 Write-Host (
     "Duração: {0:hh\:mm\:ss}" -f $duracao
 )
+} finally {
+    $env:FDP_CAMARA_ANUAIS = $antes
+    if (Test-Path -LiteralPath $pastaAnual) { Remove-Item -LiteralPath $pastaAnual -Recurse -Force }
+}
