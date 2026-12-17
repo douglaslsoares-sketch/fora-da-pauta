@@ -204,7 +204,7 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
       contagens,total:contagens[situacao] ?? 0,
       referencias: referencias.map(r => {
         const p=candidaturasPorId.get(r.candidatura_id);
-        return {...r,nome:p?.nomeUrna ?? r.candidatura_id,nomeCompleto:p?.nomeCompleto ?? null,uf:p?.uf ?? null};
+        return {...r,chave:String(r.chave),nome:p?.nomeUrna ?? r.candidatura_id,nomeCompleto:p?.nomeCompleto ?? null,uf:p?.uf ?? null};
       })};
   } catch (erro) {
     if ((erro as {code?: string})?.code === "42P01") return {estado: "ainda-nao-iniciada", referencias: [], total: 0, ultima: null, contagens:{}};

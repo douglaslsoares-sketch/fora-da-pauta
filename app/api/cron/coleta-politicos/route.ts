@@ -2,6 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { executarColetaPublica } from "@/lib/eleicoes/coleta-publica";
 
+import { analisarReferenciasPoliticas } from "@/lib/eleicoes/analise-referencias";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -17,6 +19,9 @@ export async function GET(request: Request) {
   if (process.env.VERCEL_ENV !== "production") return json({erro:"Disponível somente em produção."},403);
   try {
     const resultado = await executarColetaPublica();
+    if(resultado.estado==="concluida") {
+      try {await analisarReferenciasPoliticas();} catch {console.warn("Análise complementar indisponível; coleta preservada.");}
+    }
     return json(resultado, resultado.estado === "concluida" && resultado.fontes.every(f => f.estado !== "consultada") ? 502 : 200);
   } catch {
     console.error("Falha na coleta de referências políticas.");

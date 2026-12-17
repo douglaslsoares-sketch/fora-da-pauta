@@ -4,6 +4,8 @@ import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/
 import { consumeRateLimit } from "@/lib/rateLimit";
 import { executarColetaPublica, consultarFilaPublica, mensagemFalhaColeta, registrarTriagemPublica, validarDecisaoTriagem, SITUACOES_TRIAGEM, type SituacaoTriagem } from "@/lib/eleicoes/coleta-publica";
 
+import { consultarAnalisesReferencias, analisarReferenciasPoliticas } from "@/lib/eleicoes/analise-referencias";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -20,7 +22,12 @@ export async function GET(request: Request) {
   if (!Number.isInteger(pagina) || pagina < 0 || pagina > 10000) return json({erro:"Página inválida."},400);
   const situacao = new URL(request.url).searchParams.get("situacao") ?? "aguardando-revisao";
   if (!SITUACOES_TRIAGEM.includes(situacao as SituacaoTriagem)) return json({erro:"Situação inválida."},400);
-  try { return json(await consultarFilaPublica(pagina, situacao as SituacaoTriagem)); }
+  try {
+    const fila=await consultarFilaPublica(pagina,situacao as SituacaoTriagem);
+    let analises:Awaited<ReturnType<typeof consultarAnalisesReferencias>>={};
+    try {analises=await consultarAnalisesReferencias(fila.referencias.map(r=>r.chave));} catch {console.warn("Não foi possível consultar análises de atividade.");}
+    return json({...fila,referencias:fila.referencias.map(r=>({...r,analise:analises[r.chave]??null}))});
+  }
   catch { return json({erro:"Não foi possível consultar a fila."},503); }
 }
 export async function POST(request: Request) {
@@ -30,7 +37,11 @@ export async function POST(request: Request) {
   try {
     const limite = await consumeRateLimit({request, scope:"admin:coleta-publica", limit:4, windowSeconds:3600});
     if (!limite.allowed) return json({erro:"Limite de consultas manuais atingido. A coleta diária continua."},429);
-    return json(await executarColetaPublica());
+    const resultado=await executarColetaPublica();
+    if(resultado.estado==="concluida") {
+      try {await analisarReferenciasPoliticas();} catch {console.warn("Análise complementar indisponível; coleta preservada.");}
+    }
+    return json(resultado);
   } catch (erro) {
     console.error("Coleta política: falha na solicitação administrativa");
     return json({erro:mensagemFalhaColeta(erro)},503);

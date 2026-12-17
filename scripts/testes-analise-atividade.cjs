@@ -1,0 +1,62 @@
+// Node 24+; testes de regras, leitura e limites sem rede ou banco real.
+const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+const {stripTypeScriptTypes}=require("node:module"),{pathToFileURL}=require("node:url");
+test("atividade: evidência, menções, contexto de grupo, fontes e segurança",async()=>{
+ const pasta=fs.mkdtempSync(path.join(os.tmpdir(),"fdp-evidencia-"));
+ try {
+  fs.writeFileSync(path.join(pasta,"package.json"),'{"type":"module"}');
+  for(const nome of ["evidencia-atividade","rss-piloto","localizar-publicacoes","pesquisa-publica"]){
+    const fonte=fs.readFileSync(path.join(__dirname,"..","lib","eleicoes",nome+".ts"),"utf8").replace(/"\.\/([a-z-]+)"/g,'"./$1.js"');
+    fs.writeFileSync(path.join(pasta,nome+".js"),stripTypeScriptTypes(fonte,{mode:"transform"}));
+  }
+  const m=await import(pathToFileURL(path.join(pasta,"evidencia-atividade.js")));
+  const nomes=["José Exemplo","José Exemplo da Silva"];
+  const analise=frase=>m.analisarAtividade([frase],nomes);
+  assert.equal(analise("O deputado José Exemplo apresentou um projeto de lei.").estado,"possivel-atividade");
+  assert.match(analise("José Exemplo votou contra a proposta.").atividade,/votação/);
+  assert.equal(analise("José Exemplo não apresentou um projeto.").estado,"somente-mencao");
+  assert.equal(analise("A deputada citou José Exemplo ao apresentar um projeto.").estado,"somente-mencao");
+  assert.equal(analise("O repórter perguntou se José Exemplo participou do ato.").estado,"somente-mencao");
+  assert.equal(analise("José Exemplo participou de um ato?").estado,"somente-mencao");
+  assert.equal(analise("José ExemploX apresentou um projeto.").estado,"texto-indisponivel");
+  const grupo=analise("Durante o dia, autoridades estiveram na comunidade para prestar homenagens ao líder. Entre elas, a deputada Ana Modelo e o deputado José Exemplo.");
+  assert.match(grupo.atividade,/homenagem/);
+  assert.match(grupo.evidencia,/José Exemplo/);
+  assert.equal(analise("Autoridades discutiram propostas. Entre elas, José Exemplo.").estado,"somente-mencao");
+  assert.equal(m.analisarAtividade([],nomes).estado,"texto-indisponivel");
+  const fonte="Agência Brasil — Política",url="https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo";
+  assert.equal(m.urlArtigoPermitida(url,fonte),url);
+  assert.equal(m.urlArtigoPermitida("https://agenciabrasil.ebc.com.br/redirect?url=https://example.org",fonte),null);
+  assert.equal(m.urlArtigoPermitida("https://external.example/politica/noticia/2026-12/exemplo",fonte),null);
+  assert.equal(m.urlArtigoPermitida(url,"não cadastrada"),null);
+  const html='<html><nav><p>José Exemplo inventou um fato</p></nav><article><p>José Exemplo apresentou uma emenda.</p><script>Fake</script><p>Texto &amp; exemplo</p></article></html>';
+  assert.deepEqual(m.extrairParagrafos(html),["José Exemplo apresentou uma emenda.","Texto & exemplo"]);
+  assert.deepEqual(m.extrairParagrafos("<main><p>José Exemplo afirmou algo</p></main>"),[]);
+  assert.deepEqual(await m.obterParagrafosArtigo(url,fonte,async(_,opts)=>{assert.equal(opts.redirect,"error");return new Response(html,{headers:{"content-type":"text/html"}})}),m.extrairParagrafos(html));
+  assert.deepEqual(await m.obterParagrafosArtigo(url,fonte,async()=>new Response("x".repeat(1500001),{headers:{"content-type":"text/html"}})),[]);
+ }finally{fs.rmSync(pasta,{recursive:true,force:true});}
+});
+
+test("análise em lote, separação da triagem, repetição e consulta persistida simuladas",async()=>{
+ const pasta=fs.mkdtempSync(path.join(os.tmpdir(),"fdp-analise-db-"));
+ const env=process.env.VERCEL_ENV,fetchAnterior=global.fetch;
+ try{
+  fs.writeFileSync(path.join(pasta,"package.json"),'{"type":"module"}');
+  for(const nome of ["analise-referencias","evidencia-atividade","rss-piloto","localizar-publicacoes","pesquisa-publica"]){
+    const fonte=fs.readFileSync(path.join(__dirname,"..","lib","eleicoes",nome+".ts"),"utf8").replace('import "server-only";','').replace(/@\/lib\/eleicoes\//g,"./").replace(/@\/lib\/interesses\/db/g,"./db").replace(/"\.\/([a-z-]+)"/g,'"./$1.js"');
+    fs.writeFileSync(path.join(pasta,nome+".js"),stripTypeScriptTypes(fonte,{mode:"transform"}));
+  }
+  fs.writeFileSync(path.join(pasta,"acompanhamento-politico.js"),'export const candidaturasPorId=new Map([["1",{nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}],["2",{nomeCompleto:"Ana Modelo",nomeUrna:"Ana Modelo"}]]);');
+  const chave1="a".repeat(64),chave2="b".repeat(64);
+  fs.writeFileSync(path.join(pasta,"db.js"),'export const resultados=new Map();const refs='+JSON.stringify([{chave:chave1,candidatura_id:"1",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"},{chave:chave2,candidatura_id:"2",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"}])+';export async function sql(strings,...v){const q=strings.join("?");if(q.includes("pg_try_advisory"))return [{adquirida:true}];if(q.startsWith("SELECT to_regclass"))return [{existe:true}];if(q.startsWith("CREATE"))return [];if(q.startsWith("SELECT r.chave"))return q.includes("r.chave=?")?refs.filter(r=>r.chave===v[0]):refs.filter(r=>!resultados.has(r.chave));if(q.startsWith("INSERT INTO public.politicos_analise_referencia")){for(const r of JSON.parse(v[0]))resultados.set(r.chave,r);return [];}if(q.startsWith("SELECT chave,estado"))return JSON.parse(v[0]).map(k=>resultados.get(k)).filter(Boolean);throw Error("SQL inesperado");} sql.begin=async fn=>fn(sql);');
+  process.env.VERCEL_ENV="production";let requisicoes=0;
+  global.fetch=async()=>{requisicoes++;return new Response("<article><p>José Exemplo apresentou um projeto. A proposta mencionou Ana Modelo.</p></article>",{headers:{"Content-Type":"text/html"}});};
+  const m=await import(pathToFileURL(path.join(pasta,"analise-referencias.js")));
+  const r=await m.analisarReferenciasPoliticas();assert.equal(r.analisadas,2);assert.equal(r.possiveis,1);assert.equal(requisicoes,1);
+  const a=await m.consultarAnalisesReferencias([chave1,chave2]);assert.equal(a[chave1].estado,"possivel-atividade");assert.equal(a[chave2].estado,"somente-mencao");
+  assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);assert.equal(requisicoes,1);
+  assert.equal((await m.analisarReferenciasPoliticas(chave1)).analisadas,1);
+  await assert.rejects(m.analisarReferenciasPoliticas("inválida"));
+  process.env.VERCEL_ENV="preview";await assert.rejects(m.analisarReferenciasPoliticas());
+ }finally{if(env===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=env;global.fetch=fetchAnterior;fs.rmSync(pasta,{recursive:true,force:true});}
+});
