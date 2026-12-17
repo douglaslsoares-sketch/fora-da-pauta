@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 
 type Fonte = {nome: string; estado: string; publicacoes: number; referencias: number};
 type Situacao = "aguardando-revisao" | "selecionada" | "descartada";
-type Referencia = { chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null };
+type Analise = {estado:"possivel-atividade"|"somente-mencao"|"texto-indisponivel";atividade:string|null;evidencia:string|null};
+type Referencia = { analise?:Analise|null; chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null };
 type Decisao = { chave:string; situacao:Situacao; motivo?:string; mandato?:string; ambiente?:string };
 const rotulos: Record<Situacao,string> = {"aguardando-revisao":"Pendentes","selecionada":"Para apuração","descartada":"Descartadas"};
 const motivos = {homonimo:"Homônimo", "sem-relevancia":"Sem relevância pública",duplicada:"Referência repetida",outro:"Outro motivo"};
@@ -18,6 +19,7 @@ export default function ColetaAutomatica() {
   const [pagina, setPagina] = useState(0);
   const [situacao, setSituacao] = useState<Situacao>("aguardando-revisao");
   const [salvando, setSalvando] = useState(false);
+  const [analisando,setAnalisando]=useState(false);
   const [versao, setVersao] = useState(0);
   const [carregando, setCarregando] = useState(false);
   const [mensagem, setMensagem] = useState("");
@@ -41,6 +43,17 @@ export default function ColetaAutomatica() {
     } catch(e) {setErro(e instanceof Error ? e.message : "Falha na coleta.");}
     finally {setCarregando(false);}
   }
+  async function analisar(chave?:string) {
+    setAnalisando(true);setErro("");setMensagem("");
+    try {
+      const resposta=await fetch("/api/admin/coleta-publica/atividade",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(chave?{chave}:{})});
+      const dados=await resposta.json();
+      if(!resposta.ok) throw new Error(dados.estado==="ocupada"?"Já existe uma coleta ou análise em andamento.":dados.erro??"Não foi possível analisar.");
+      setMensagem(dados.analisadas===0?"Nenhuma referência nova para analisar no lote.":"Análise concluída: "+dados.analisadas+" referências, "+dados.possiveis+" com possível atividade. Nenhum fato confirmado ou publicado.");
+      setVersao(v=>v+1);
+    } catch(e) {setErro(e instanceof Error?e.message:"Falha na análise.");}
+    finally {setAnalisando(false);}
+  }
   async function revisar(decisao:Decisao) {
     setSalvando(true);setErro("");setMensagem("");
     try {
@@ -56,7 +69,7 @@ export default function ColetaAutomatica() {
     <h2 className="text-xl font-bold">Coleta automática</h2>
     <p className="mt-2 text-sm leading-6 text-black/70">A consulta diária cruza as publicações recentes das fontes cadastradas com a base eleitoral de 2026. Eleitos aparecem primeiro na fila, sem excluir os demais. As referências são possíveis menções, não fatos confirmados nem registros da cronologia.</p>
     <div className="mt-4 flex flex-wrap items-center gap-3">
-      <button type="button" disabled={carregando||salvando||fila?.estado==="preview"} onClick={coletar} className="rounded-lg bg-blue-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{carregando?"Consultando fontes…":"Executar coleta agora"}</button>
+      <button type="button" disabled={carregando||salvando||analisando||fila?.estado==="preview"} onClick={coletar} className="rounded-lg bg-blue-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{carregando?"Consultando fontes…":"Executar coleta agora"}</button>
       <button type="button" onClick={()=>setVersao(v=>v+1)} className="font-semibold text-blue-800 underline">Atualizar fila</button>
     </div>
     {mensagem && <p role="status" className="mt-3 text-sm text-green-800">{mensagem}</p>}
@@ -72,11 +85,12 @@ export default function ColetaAutomatica() {
     {fila && fila.estado!=="preview" && <div className="mt-5">
       <h3 className="font-bold">Central de referências</h3>
       <p className="mt-1 text-sm text-black/70">A coleta é automática. Selecione o que merece apuração; confirme identidade, data, contexto e fontes antes de publicar. Descartes podem ser reabertos.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={analisando||carregando||salvando} onClick={()=>analisar()} className="rounded-lg border border-blue-700 px-3 py-2 text-sm font-semibold text-blue-800 disabled:opacity-50">{analisando?"Analisando fontes…":"Analisar atividades (lote)"}</button><span className="text-xs text-black/60">Até 24 referências por lote, também na coleta diária.</span></div>
       <div className="mt-4 flex flex-wrap gap-2" aria-label="Situação da triagem">
         {(Object.keys(rotulos) as Situacao[]).map(s=><button type="button" key={s} aria-pressed={situacao===s} disabled={salvando} onClick={()=>{if(s!==situacao){setFila(null);setPagina(0);setSituacao(s);}}} className={"rounded-lg px-3 py-2 text-sm font-semibold "+(s===situacao?"bg-[#152238] text-white":"border border-black/15 bg-white text-black/75")}>{rotulos[s]} ({fila.contagens?.[s] ?? (s===situacao?fila.total:0)})</button>)}
       </div>
       {fila.referencias.length===0 && <p className="mt-3 text-sm">Nenhuma referência nesta situação. A cobertura ainda é parcial.</p>}
-      <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><ItemTriagem key={r.chave+":"+r.situacao} r={r} ocupado={salvando||carregando} revisar={revisar}/>)}</ul>
+      <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><ItemTriagem key={r.chave+":"+r.situacao} r={r} ocupado={salvando||carregando||analisando} revisar={revisar} analisar={analisar}/>)}</ul>
       {fila.total>30 && <div className="mt-3 flex items-center gap-4">
         <button type="button" disabled={pagina===0} onClick={()=>setPagina(p=>p-1)} className="font-semibold text-blue-800 disabled:text-black/30">Anterior</button>
         <span className="text-sm">Página {pagina+1}</span>
@@ -86,13 +100,19 @@ export default function ColetaAutomatica() {
   </section>;
 }
 
-function ItemTriagem({r, ocupado, revisar}: {r:Referencia; ocupado:boolean; revisar:(d:Decisao)=>Promise<void>}) {
+function ItemTriagem({r, ocupado, revisar, analisar}: {r:Referencia; ocupado:boolean; revisar:(d:Decisao)=>Promise<void>; analisar:(chave:string)=>Promise<void>}) {
   const [motivo,setMotivo]=useState("");
   const [mandato,setMandato]=useState(r.mandato??"nao-confirmado");
   const [ambiente,setAmbiente]=useState(r.ambiente??"nao-confirmado");
   return <li className="py-4">
     <p className="text-xs text-black/70">{r.nome}{r.nomeCompleto&&r.nomeCompleto!==r.nome?" — "+r.nomeCompleto:""}{r.uf?" · "+r.uf:""}{r.eleito_2026?" · eleito em 2026":""} · {r.fonte}{r.publicada_em?" · "+new Date(r.publicada_em).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"}):""}</p>
     <a href={r.fonte_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-blue-800 underline">{r.titulo}</a>
+    {r.analise && <div className="mt-3 rounded-lg border border-black/10 bg-[#f1f3f5] p-3 text-sm">
+      <p className="font-semibold">{r.analise.estado==="possivel-atividade"?r.analise.atividade:r.analise.estado==="somente-mencao"?"Menção localizada; atividade não identificada":"Texto insuficiente ou fonte indisponível"}</p>
+      {r.analise.evidencia&&<p className="mt-1 text-xs text-black/75">Trecho da fonte: “{r.analise.evidencia}”</p>}
+      <p className="mt-2 text-xs text-black/65">Análise automática preliminar. Consulte a fonte e confirme identidade, data e ação. Não é um registro da cronologia.</p>
+    </div>}
+    {r.situacao!=="descartada" && (!r.analise||r.analise.estado==="texto-indisponivel") && <button type="button" disabled={ocupado} onClick={()=>analisar(r.chave)} className="mt-2 block text-xs font-semibold text-blue-800 underline disabled:opacity-50">{r.analise?"Tentar analisar novamente":"Analisar fonte original"}</button>}
     {r.situacao==="descartada" && r.motivo && <p className="mt-1 text-xs text-black/65">Motivo: {motivos[r.motivo as keyof typeof motivos]??r.motivo}</p>}
     <div className="mt-3 flex flex-wrap items-center gap-3">
       {r.situacao!=="selecionada" && <button type="button" disabled={ocupado} onClick={()=>revisar({chave:r.chave,situacao:"selecionada"})} className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Selecionar para apuração</button>}
