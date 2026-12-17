@@ -35,6 +35,7 @@ export default async function AdminPoliticosPage() {
         <h1 className="mt-3 text-3xl font-bold">Políticos acompanhados</h1>
         <p className="mt-4 leading-7 text-black/65">Consulta histórica dos acompanhamentos registrados no Telegram. Estes totais não medem os participantes atuais do WhatsApp. Os nomes vêm da base eleitoral do projeto.</p>
         <Link href="/admin/politicos/contatos" className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-[#075cf0] px-5 py-3 font-semibold text-white">Verificar contatos oficiais</Link>
+        <Link href="/admin/politicos/pesquisa" className="mt-3 inline-flex min-h-12 items-center rounded-lg bg-[#075cf0] px-5 py-3 font-semibold text-white sm:ml-3">Pesquisar informações públicas</Link>
         {rows === null ? (
           <p className="mt-8 rounded-lg bg-white p-5">Não foi possível consultar os acompanhamentos agora.</p>
         ) : rows.length === 0 ? (
