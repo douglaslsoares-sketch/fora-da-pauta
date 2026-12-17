@@ -27,7 +27,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       'export const candidaturasPorId=new Map([["1",{id:"1",nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}]]);export const idsEleitosEm2026=new Set(["1"]);');
     fs.writeFileSync(path.join(pasta,"db.js"),`
       import assert from "node:assert/strict";
-      export const referencias=new Map(),historico=[];
+      export const referencias=new Map(),historico=[],triagem=new Map();
       export let falhar=false;
       export function falharGravacao(){falhar=true;}
       export async function sql(strings,...valores){
@@ -49,8 +49,18 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
           return [];
         }
         if(query.startsWith("SELECT concluida_em"))return historico.slice(-1);
-        if(query.startsWith("SELECT count"))return [{total:referencias.size}];
-        if(query.startsWith("SELECT chave"))return [...referencias.values()];
+        if(query.startsWith("SELECT to_regclass"))return [{existe:true}];
+        const linhas=[...referencias.values()].map(r=>({...r,situacao:"aguardando-revisao",...triagem.get(r.chave)}));
+        if(query.includes("GROUP BY COALESCE")) {
+          const contagens={};for(const r of linhas)contagens[r.situacao]=(contagens[r.situacao]||0)+1;
+          return Object.entries(contagens).map(([situacao,total])=>({situacao,total}));
+        }
+        if(query.startsWith("SELECT r.chave"))return linhas.filter(r=>r.situacao===valores[0]);
+        if(query.startsWith("INSERT INTO public.politicos_triagem_pesquisa")){
+          const [situacao,motivo,mandato,ambiente,chave]=valores;
+          if(!referencias.has(chave))return [];
+          triagem.set(chave,{situacao,motivo,mandato,ambiente});return [{chave}];
+        }
         throw new Error("Consulta inesperada");
       }
       sql.begin=async fn=>fn(sql);
@@ -61,12 +71,32 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     const db=await import(pathToFileURL(path.join(pasta,"db.js")));
     const primeira=await modulo.executarColetaPublica();
     assert.equal(primeira.novas,1);
-    assert.equal(primeira.fontes.length,2);
+    assert.equal(primeira.fontes.length,6);
     const segunda=await modulo.executarColetaPublica();
     assert.equal(segunda.novas,0);
     const fila=await modulo.consultarFilaPublica(0);
     assert.equal(fila.total,1);assert.equal(fila.referencias[0].nome,"José Exemplo");
     assert.ok(Array.isArray(fila.ultima.fontes));
+    const chave=fila.referencias[0].chave;
+    assert.equal(modulo.validarDecisaoTriagem({chave:"invalida",situacao:"selecionada"}),null);
+    assert.equal(modulo.validarDecisaoTriagem({chave,situacao:"descartada"}),null);
+    assert.equal(modulo.validarDecisaoTriagem({chave,situacao:"selecionada",mandato:"invalido"}),null);
+    const salvar=async campos=>modulo.registrarTriagemPublica(modulo.validarDecisaoTriagem({chave,...campos}));
+    assert.equal(await salvar({situacao:"selecionada",mandato:"sem-mandato",ambiente:"externo"}),"salva");
+    assert.equal((await modulo.consultarFilaPublica(0)).total,0);
+    const selecionada=await modulo.consultarFilaPublica(0,"selecionada");
+    assert.equal(selecionada.total,1);
+    assert.equal(selecionada.referencias[0].mandato,"sem-mandato");
+    assert.equal(selecionada.referencias[0].ambiente,"externo");
+    assert.equal(await salvar({situacao:"descartada",motivo:"homonimo"}),"salva");
+    assert.equal((await modulo.consultarFilaPublica(0,"descartada")).total,1);
+    assert.equal(await salvar({situacao:"aguardando-revisao"}),"salva");
+    assert.equal((await modulo.consultarFilaPublica(0)).total,1);
+    const rss=await import(pathToFileURL(path.join(pasta,"rss-piloto.js")));
+    assert.equal(rss.urlPublicacaoDaFonte("http://agenciabrasil.ebc.com.br/noticia/exemplo",rss.FONTE_PILOTO),"https://agenciabrasil.ebc.com.br/noticia/exemplo");
+    assert.equal(rss.urlPublicacaoDaFonte("https://externo.example/noticia",rss.FONTE_PILOTO),null);
+    assert.equal(rss.urlPublicacaoDaFonte("https://agenciabrasil.ebc.com.br:444/noticia",rss.FONTE_PILOTO),null);
+    assert.equal(rss.lerRssPiloto('<rss><channel><item><title>Debate</title><link>https://agenciabrasil.ebc.com.br/noticia</link><content:encoded><![CDATA[<p>José Exemplo</p>]]></content:encoded></item></channel></rss>')[0].texto,"José Exemplo");
     db.falharGravacao();
     await assert.rejects(modulo.executarColetaPublica(),erro=>{
       const mensagem=modulo.mensagemFalhaColeta(erro);

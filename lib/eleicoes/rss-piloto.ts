@@ -6,8 +6,26 @@ export const FONTE_PILOTO = "https://agenciabrasil.ebc.com.br/rss/politica/feed.
 export const FONTES_AUTOMATICAS = [
   { nome: "Agência Brasil — Política", url: FONTE_PILOTO },
   { nome: "Agência Brasil — Direitos Humanos", url: "https://agenciabrasil.ebc.com.br/rss/direitos-humanos/feed.xml" },
+  { nome: "Agência Brasil — Economia", url: "https://agenciabrasil.ebc.com.br/rss/economia/feed.xml" },
+  { nome: "Agência Brasil — Últimas notícias", url: "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml" },
+  { nome: "Agência Câmara — Últimas notícias", url: "https://www.camara.leg.br/noticias/rss/ultimas-noticias" },
+  { nome: "Agência Senado — Últimas notícias", url: "https://www12.senado.leg.br/noticias/feed/todasnoticias/RSS" },
 ] as const;
 const LIMITE_BYTES = 1_000_000;
+
+// Somente endereços de artigos do próprio domínio cadastrado. Alguns feeds
+// institucionais ainda anunciam links HTTP; converter apenas esses para HTTPS.
+export function urlPublicacaoDaFonte(url: string, fonteUrl: string): string | null {
+  if (!FONTES_AUTOMATICAS.some(f => f.url === fonteUrl) || url.length > 2000) return null;
+  try {
+    const artigo = new URL(url);
+    if (!["http:", "https:"].includes(artigo.protocol) || artigo.username || artigo.password || artigo.port ||
+        artigo.hostname !== new URL(fonteUrl).hostname) return null;
+    artigo.protocol = "https:";
+    return artigo.href;
+  } catch { return null; }
+}
+
 
 function textoXml(valor: string): string {
   return valor.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -36,7 +54,7 @@ export function lerRssPiloto(xml: string): PublicacaoDeFonte[] {
     const url = campo(m[1], "link");
     if (!titulo || !url) continue;
     const data = Date.parse(campo(m[1], "pubDate"));
-    publicacoes.push({ titulo, url, texto: campo(m[1], "description"), publicadaEm: Number.isFinite(data) ? new Date(data).toISOString() : undefined });
+    publicacoes.push({ titulo, url, texto: [campo(m[1], "description"), campo(m[1], "content:encoded")].filter(Boolean).join(" "), publicadaEm: Number.isFinite(data) ? new Date(data).toISOString() : undefined });
     if (publicacoes.length >= 200) break;
   }
   if (!publicacoes.length && /<item(?:\s|>)/i.test(xml)) throw new Error("Itens RSS não reconhecidos");

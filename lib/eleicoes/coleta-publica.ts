@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { candidaturasPorId, idsEleitosEm2026 } from "@/lib/eleicoes/acompanhamento-politico";
 import { localizarPublicacoes } from "@/lib/eleicoes/localizar-publicacoes";
-import { consultarRss, FONTES_AUTOMATICAS } from "@/lib/eleicoes/rss-piloto";
+import { consultarRss, FONTES_AUTOMATICAS, urlPublicacaoDaFonte } from "@/lib/eleicoes/rss-piloto";
 
 type ResultadoFonte = { nome: string; estado: "consultada" | "erro" | "limite"; publicacoes: number; referencias: number };
 type Registro = { chave: string; candidatura_id: string; fonte_url: string; titulo: string; fonte: string; publicada_em: string | null; localizada_em: string; eleito_2026: boolean };
@@ -55,6 +55,7 @@ export async function executarColetaPublica() {
       concluida_em timestamptz NOT NULL, pessoas integer NOT NULL, eleitos integer NOT NULL,
       fontes jsonb NOT NULL, novas integer NOT NULL
     )`;
+    await prepararTriagem(tx);
     etapa = "consulta";
     const iniciada = new Date().toISOString();
     const resultados = await Promise.all(FONTES_AUTOMATICAS.map(async fonte => {
@@ -63,12 +64,9 @@ export async function executarColetaPublica() {
       try {
         const publicacoes = await consultarRss(fonte.url);
         estado.publicacoes = publicacoes.length;
-        const validas = publicacoes.filter(p => {
-          try {
-            const u = new URL(p.url);
-            return u.protocol === "https:" && u.hostname === new URL(fonte.url).hostname &&
-              !u.username && !u.password && !u.port && p.url.length <= 2000;
-          } catch { return false; }
+        const validas = publicacoes.flatMap(p => {
+          const url = urlPublicacaoDaFonte(p.url, fonte.url);
+          return url ? [{...p, url}] : [];
         });
         const pendencias = localizarPublicacoes(pessoas, validas, iniciada);
         estado.referencias = pendencias.length;
@@ -118,26 +116,98 @@ export async function executarColetaPublica() {
   }
 }
 
-export async function consultarFilaPublica(pagina: number) {
-  if (process.env.VERCEL_ENV !== "production") return {estado: "preview", referencias: [], total: 0, ultima: null};
+// A triagem tem tabela própria para preservar a fila original e não alterar
+// o contrato de deduplicação nem escrever na cronologia pública.
+export const SITUACOES_TRIAGEM = ["aguardando-revisao", "selecionada", "descartada"] as const;
+export type SituacaoTriagem = typeof SITUACOES_TRIAGEM[number];
+export const MOTIVOS_DESCARTE = ["homonimo", "sem-relevancia", "duplicada", "outro"] as const;
+export const CONTEXTOS_MANDATO = ["nao-confirmado", "em-exercicio", "sem-mandato"] as const;
+export const AMBIENTES_ATIVIDADE = ["nao-confirmado", "institucional", "externo"] as const;
+type DecisaoTriagem = { chave: string; situacao: SituacaoTriagem; motivo: string | null; mandato: string; ambiente: string };
+
+export function validarDecisaoTriagem(valor: unknown): DecisaoTriagem | null {
+  if (!valor || typeof valor !== "object") return null;
+  const v = valor as Record<string, unknown>;
+  if (typeof v.chave !== "string" || !/^[a-f0-9]{64}$/.test(v.chave) ||
+      !SITUACOES_TRIAGEM.includes(v.situacao as SituacaoTriagem)) return null;
+  const situacao = v.situacao as SituacaoTriagem;
+  const motivo = situacao === "descartada" ? v.motivo : null;
+  if (situacao === "descartada" && !MOTIVOS_DESCARTE.includes(motivo as typeof MOTIVOS_DESCARTE[number])) return null;
+  const mandato = situacao === "selecionada" ? v.mandato ?? "nao-confirmado" : "nao-confirmado";
+  const ambiente = situacao === "selecionada" ? v.ambiente ?? "nao-confirmado" : "nao-confirmado";
+  if (!CONTEXTOS_MANDATO.includes(mandato as typeof CONTEXTOS_MANDATO[number]) ||
+      !AMBIENTES_ATIVIDADE.includes(ambiente as typeof AMBIENTES_ATIVIDADE[number])) return null;
+  return {chave:v.chave,situacao,motivo:motivo as string | null,mandato:mandato as string,ambiente:ambiente as string};
+}
+
+async function prepararTriagem(tx: import("postgres").TransactionSql) {
+  await tx`CREATE TABLE IF NOT EXISTS public.politicos_triagem_pesquisa (
+    chave text PRIMARY KEY REFERENCES public.politicos_referencias_pesquisa(chave),
+    situacao text NOT NULL CHECK (situacao IN ('aguardando-revisao','selecionada','descartada')),
+    motivo text,
+    mandato text NOT NULL DEFAULT 'nao-confirmado' CHECK (mandato IN ('nao-confirmado','em-exercicio','sem-mandato')),
+    ambiente text NOT NULL DEFAULT 'nao-confirmado' CHECK (ambiente IN ('nao-confirmado','institucional','externo')),
+    revisada_em timestamptz NOT NULL DEFAULT now()
+  )`;
+}
+
+export async function registrarTriagemPublica(decisao: DecisaoTriagem) {
+  if (process.env.VERCEL_ENV !== "production") throw new Error("Somente em produção.");
+  const {sql} = await import("@/lib/interesses/db");
+  return sql.begin(async tx => {
+    // Não executar migração em paralelo com outra coleta ou triagem.
+    const trava = await tx`SELECT pg_try_advisory_xact_lock(713028, 20261217) AS adquirida`;
+    if (!trava[0]?.adquirida) return "ocupada" as const;
+    await prepararTriagem(tx);
+    const linhas = await tx`INSERT INTO public.politicos_triagem_pesquisa
+      (chave,situacao,motivo,mandato,ambiente)
+      SELECT chave,${decisao.situacao}::text,${decisao.motivo}::text,${decisao.mandato}::text,${decisao.ambiente}::text
+      FROM public.politicos_referencias_pesquisa WHERE chave=${decisao.chave}::text
+      ON CONFLICT (chave) DO UPDATE SET situacao=EXCLUDED.situacao,motivo=EXCLUDED.motivo,
+        mandato=EXCLUDED.mandato,ambiente=EXCLUDED.ambiente,revisada_em=now()
+      RETURNING chave`;
+    return linhas.length ? "salva" as const : "nao-encontrada" as const;
+  });
+}
+
+export async function consultarFilaPublica(pagina: number, situacao: SituacaoTriagem = "aguardando-revisao") {
+  if (process.env.VERCEL_ENV !== "production") return {estado: "preview", referencias: [], total: 0, ultima: null, contagens:{}};
   const { sql } = await import("@/lib/interesses/db");
   try {
-    const [ultima, total, referencias] = await Promise.all([
+    // A coleta anterior já pode ter referências antes da migração da triagem.
+    // GET continua somente leitura; a primeira coleta ou decisão cria a tabela nova.
+    const existe = await sql`SELECT to_regclass('public.politicos_triagem_pesquisa') IS NOT NULL AS existe`;
+    const temTriagem = existe[0]?.existe === true;
+    const [ultima, contagem, referencias] = await Promise.all([
       sql`SELECT concluida_em, pessoas, eleitos, fontes, novas FROM public.politicos_coleta_execucoes ORDER BY id DESC LIMIT 1`,
-      sql`SELECT count(*)::integer AS total FROM public.politicos_referencias_pesquisa WHERE estado = 'aguardando-revisao'`,
-      sql`SELECT chave, candidatura_id, fonte_url, titulo, fonte, publicada_em, localizada_em, eleito_2026
-        FROM public.politicos_referencias_pesquisa WHERE estado = 'aguardando-revisao'
-        ORDER BY eleito_2026 DESC, localizada_em DESC, chave LIMIT 30 OFFSET ${pagina * 30}`,
+      temTriagem
+        ? sql`SELECT COALESCE(t.situacao,r.estado) AS situacao,count(*)::integer AS total
+          FROM public.politicos_referencias_pesquisa r LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
+          GROUP BY COALESCE(t.situacao,r.estado)`
+        : sql`SELECT estado AS situacao,count(*)::integer AS total FROM public.politicos_referencias_pesquisa GROUP BY estado`,
+      temTriagem
+        ? sql`SELECT r.chave,r.candidatura_id,r.fonte_url,r.titulo,r.fonte,r.publicada_em,r.localizada_em,r.eleito_2026,
+          COALESCE(t.situacao,r.estado) AS situacao,t.motivo,t.mandato,t.ambiente,t.revisada_em
+          FROM public.politicos_referencias_pesquisa r LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
+          WHERE COALESCE(t.situacao,r.estado)=${situacao}::text
+          ORDER BY r.eleito_2026 DESC,r.localizada_em DESC,r.chave LIMIT 30 OFFSET ${pagina * 30}`
+        : sql`SELECT chave,candidatura_id,fonte_url,titulo,fonte,publicada_em,localizada_em,eleito_2026,estado AS situacao
+          FROM public.politicos_referencias_pesquisa WHERE estado=${situacao}::text
+          ORDER BY eleito_2026 DESC,localizada_em DESC,chave LIMIT 30 OFFSET ${pagina * 30}`,
     ]);
-    // Compatibilidade com eventuais execuções antigas que tenham armazenado JSON como string.
     let fontes: unknown = ultima[0]?.fontes;
     if (typeof fontes === "string") {
       try { fontes = JSON.parse(fontes); } catch { fontes = []; }
     }
-    return {estado: "disponivel", ultima: ultima[0] ? {...ultima[0], fontes: Array.isArray(fontes) ? fontes : []} : null, total: total[0]?.total ?? 0,
-      referencias: referencias.map(r => ({...r, nome: candidaturasPorId.get(r.candidatura_id)?.nomeUrna ?? r.candidatura_id}))};
+    const contagens = Object.fromEntries(contagem.map(r=>[r.situacao,Number(r.total)]));
+    return {estado: "disponivel", ultima: ultima[0] ? {...ultima[0], fontes: Array.isArray(fontes) ? fontes : []} : null,
+      contagens,total:contagens[situacao] ?? 0,
+      referencias: referencias.map(r => {
+        const p=candidaturasPorId.get(r.candidatura_id);
+        return {...r,nome:p?.nomeUrna ?? r.candidatura_id,nomeCompleto:p?.nomeCompleto ?? null,uf:p?.uf ?? null};
+      })};
   } catch (erro) {
-    if ((erro as {code?: string})?.code === "42P01") return {estado: "ainda-nao-iniciada", referencias: [], total: 0, ultima: null};
+    if ((erro as {code?: string})?.code === "42P01") return {estado: "ainda-nao-iniciada", referencias: [], total: 0, ultima: null, contagens:{}};
     throw erro;
   }
 }
