@@ -2,26 +2,34 @@
 import { useEffect, useState } from "react";
 
 type Fonte = {nome: string; estado: string; publicacoes: number; referencias: number};
+type Situacao = "aguardando-revisao" | "selecionada" | "descartada";
+type Referencia = { chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null };
+type Decisao = { chave:string; situacao:Situacao; motivo?:string; mandato?:string; ambiente?:string };
+const rotulos: Record<Situacao,string> = {"aguardando-revisao":"Pendentes","selecionada":"Para apuração","descartada":"Descartadas"};
+const motivos = {homonimo:"Homônimo", "sem-relevancia":"Sem relevância pública",duplicada:"Referência repetida",outro:"Outro motivo"};
 type Fila = {
   estado: string; total: number;
   ultima: {concluida_em: string; pessoas: number; eleitos: number; novas: number; fontes: Fonte[]} | null;
-  referencias: {chave: string; nome: string; titulo: string; fonte: string; fonte_url: string; publicada_em: string | null; eleito_2026: boolean}[];
+  referencias: Referencia[];
+  contagens?: Partial<Record<Situacao,number>>;
 };
 export default function ColetaAutomatica() {
   const [fila, setFila] = useState<Fila|null>(null);
   const [pagina, setPagina] = useState(0);
+  const [situacao, setSituacao] = useState<Situacao>("aguardando-revisao");
+  const [salvando, setSalvando] = useState(false);
   const [versao, setVersao] = useState(0);
   const [carregando, setCarregando] = useState(false);
   const [mensagem, setMensagem] = useState("");
   const [erro, setErro] = useState("");
   useEffect(() => {
     const controle = new AbortController();
-    fetch("/api/admin/coleta-publica?pagina="+pagina, {cache:"no-store", signal:controle.signal})
+    fetch("/api/admin/coleta-publica?"+new URLSearchParams({pagina:String(pagina),situacao}), {cache:"no-store", signal:controle.signal})
       .then(async r => { const dados = await r.json(); if (!r.ok) throw new Error(dados.erro ?? "Falha na consulta."); return dados as Fila; })
       .then(dados => {setFila(dados);setErro("");})
       .catch(e => {if (!controle.signal.aborted) setErro(e.message);});
     return () => controle.abort();
-  }, [pagina, versao]);
+  }, [pagina, versao, situacao]);
   async function coletar() {
     setCarregando(true); setMensagem(""); setErro("");
     try {
@@ -33,11 +41,22 @@ export default function ColetaAutomatica() {
     } catch(e) {setErro(e instanceof Error ? e.message : "Falha na coleta.");}
     finally {setCarregando(false);}
   }
+  async function revisar(decisao:Decisao) {
+    setSalvando(true);setErro("");setMensagem("");
+    try {
+      const r=await fetch("/api/admin/coleta-publica",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(decisao)});
+      const dados=await r.json();
+      if (!r.ok) throw new Error(dados.erro ?? "Falha ao salvar triagem.");
+      setMensagem("Triagem salva. Nenhuma informação foi publicada.");
+      setFila(null);setPagina(0);setVersao(v=>v+1);
+    } catch(e) {setErro(e instanceof Error ? e.message : "Falha ao salvar triagem.");}
+    finally {setSalvando(false);}
+  }
   return <section className="mt-6 rounded-xl border border-black/10 bg-white p-5">
     <h2 className="text-xl font-bold">Coleta automática</h2>
     <p className="mt-2 text-sm leading-6 text-black/70">A consulta diária cruza as publicações recentes das fontes cadastradas com a base eleitoral de 2026. Eleitos aparecem primeiro na fila, sem excluir os demais. As referências são possíveis menções, não fatos confirmados nem registros da cronologia.</p>
     <div className="mt-4 flex flex-wrap items-center gap-3">
-      <button type="button" disabled={carregando||fila?.estado==="preview"} onClick={coletar} className="rounded-lg bg-blue-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{carregando?"Consultando fontes…":"Executar coleta agora"}</button>
+      <button type="button" disabled={carregando||salvando||fila?.estado==="preview"} onClick={coletar} className="rounded-lg bg-blue-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{carregando?"Consultando fontes…":"Executar coleta agora"}</button>
       <button type="button" onClick={()=>setVersao(v=>v+1)} className="font-semibold text-blue-800 underline">Atualizar fila</button>
     </div>
     {mensagem && <p role="status" className="mt-3 text-sm text-green-800">{mensagem}</p>}
@@ -51,13 +70,13 @@ export default function ColetaAutomatica() {
       <ul className="mt-3 space-y-2">{fila.ultima.fontes.map(f=><li key={f.nome}><strong>{f.nome}</strong>: {f.estado==="consultada"?f.publicacoes+" publicações, "+f.referencias+" possíveis referências":f.estado==="limite"?"Limite de referências excedido; fonte não armazenada.":"Falha na consulta; não significa ausência de atividades."}</li>)}</ul>
     </div>}
     {fila && fila.estado!=="preview" && <div className="mt-5">
-      <h3 className="font-bold">Fila para revisão ({fila.total.toLocaleString("pt-BR")})</h3>
-      <p className="mt-1 text-sm text-black/70">Confirme a identidade, a data do fato, o contexto, as fontes e os desdobramentos antes de qualquer publicação.</p>
-      {fila.referencias.length===0 && <p className="mt-3 text-sm">Nenhuma referência pendente nesta página. A cobertura ainda é parcial.</p>}
-      <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><li key={r.chave} className="py-4">
-        <p className="text-xs text-black/70">{r.nome}{r.eleito_2026?" · eleito em 2026":""} · {r.fonte}{r.publicada_em?" · "+new Date(r.publicada_em).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"}):""}</p>
-        <a href={r.fonte_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-blue-800 underline">{r.titulo}</a>
-      </li>)}</ul>
+      <h3 className="font-bold">Central de referências</h3>
+      <p className="mt-1 text-sm text-black/70">A coleta é automática. Selecione o que merece apuração; confirme identidade, data, contexto e fontes antes de publicar. Descartes podem ser reabertos.</p>
+      <div className="mt-4 flex flex-wrap gap-2" aria-label="Situação da triagem">
+        {(Object.keys(rotulos) as Situacao[]).map(s=><button type="button" key={s} aria-pressed={situacao===s} disabled={salvando} onClick={()=>{if(s!==situacao){setFila(null);setPagina(0);setSituacao(s);}}} className={"rounded-lg px-3 py-2 text-sm font-semibold "+(s===situacao?"bg-[#152238] text-white":"border border-black/15 bg-white text-black/75")}>{rotulos[s]} ({fila.contagens?.[s] ?? (s===situacao?fila.total:0)})</button>)}
+      </div>
+      {fila.referencias.length===0 && <p className="mt-3 text-sm">Nenhuma referência nesta situação. A cobertura ainda é parcial.</p>}
+      <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><ItemTriagem key={r.chave+":"+r.situacao} r={r} ocupado={salvando||carregando} revisar={revisar}/>)}</ul>
       {fila.total>30 && <div className="mt-3 flex items-center gap-4">
         <button type="button" disabled={pagina===0} onClick={()=>setPagina(p=>p-1)} className="font-semibold text-blue-800 disabled:text-black/30">Anterior</button>
         <span className="text-sm">Página {pagina+1}</span>
@@ -65,4 +84,37 @@ export default function ColetaAutomatica() {
       </div>}
     </div>}
   </section>;
+}
+
+function ItemTriagem({r, ocupado, revisar}: {r:Referencia; ocupado:boolean; revisar:(d:Decisao)=>Promise<void>}) {
+  const [motivo,setMotivo]=useState("");
+  const [mandato,setMandato]=useState(r.mandato??"nao-confirmado");
+  const [ambiente,setAmbiente]=useState(r.ambiente??"nao-confirmado");
+  return <li className="py-4">
+    <p className="text-xs text-black/70">{r.nome}{r.nomeCompleto&&r.nomeCompleto!==r.nome?" — "+r.nomeCompleto:""}{r.uf?" · "+r.uf:""}{r.eleito_2026?" · eleito em 2026":""} · {r.fonte}{r.publicada_em?" · "+new Date(r.publicada_em).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"}):""}</p>
+    <a href={r.fonte_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-blue-800 underline">{r.titulo}</a>
+    {r.situacao==="descartada" && r.motivo && <p className="mt-1 text-xs text-black/65">Motivo: {motivos[r.motivo as keyof typeof motivos]??r.motivo}</p>}
+    <div className="mt-3 flex flex-wrap items-center gap-3">
+      {r.situacao!=="selecionada" && <button type="button" disabled={ocupado} onClick={()=>revisar({chave:r.chave,situacao:"selecionada"})} className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Selecionar para apuração</button>}
+      {r.situacao!=="aguardando-revisao" && <button type="button" disabled={ocupado} onClick={()=>revisar({chave:r.chave,situacao:"aguardando-revisao"})} className="text-xs font-semibold text-blue-800 underline">Reabrir</button>}
+      {r.situacao!=="descartada" && <details className="text-xs">
+        <summary className="cursor-pointer font-semibold text-black/70">Descartar</summary>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <select aria-label="Motivo do descarte" value={motivo} onChange={e=>setMotivo(e.target.value)} className="rounded border border-black/20 bg-white p-2">
+            <option value="">Motivo do descarte</option>{Object.entries(motivos).map(([v,l])=><option key={v} value={v}>{l}</option>)}
+          </select>
+          <button type="button" disabled={!motivo||ocupado} onClick={()=>revisar({chave:r.chave,situacao:"descartada",motivo})} className="rounded bg-gray-700 px-3 py-2 font-semibold text-white disabled:opacity-50">Confirmar</button>
+        </div>
+      </details>}
+    </div>
+    {r.situacao==="selecionada" && <details className="mt-3 text-xs">
+      <summary className="cursor-pointer font-semibold text-blue-800">Classificar contexto da atividade (opcional)</summary>
+      <p className="mt-2 text-black/65">Informe apenas o contexto verificado em fonte pública; deixe como não confirmado quando houver dúvida.</p>
+      <div className="mt-2 flex flex-wrap items-end gap-2">
+        <label>Mandato na data do fato<select value={mandato} onChange={e=>setMandato(e.target.value)} className="mt-1 block rounded border border-black/20 bg-white p-2"><option value="nao-confirmado">Não confirmado</option><option value="em-exercicio">Em exercício</option><option value="sem-mandato">Sem mandato</option></select></label>
+        <label>Ambiente da atividade<select value={ambiente} onChange={e=>setAmbiente(e.target.value)} className="mt-1 block rounded border border-black/20 bg-white p-2"><option value="nao-confirmado">Não confirmado</option><option value="institucional">Institucional</option><option value="externo">Externo</option></select></label>
+        <button type="button" disabled={ocupado} onClick={()=>revisar({chave:r.chave,situacao:"selecionada",mandato,ambiente})} className="rounded bg-blue-700 px-3 py-2 text-white disabled:opacity-50">Salvar contexto</button>
+      </div>
+    </details>}
+  </li>;
 }

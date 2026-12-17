@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/questionsAdminAuth";
 import { consumeRateLimit } from "@/lib/rateLimit";
-import { executarColetaPublica, consultarFilaPublica, mensagemFalhaColeta } from "@/lib/eleicoes/coleta-publica";
+import { executarColetaPublica, consultarFilaPublica, mensagemFalhaColeta, registrarTriagemPublica, validarDecisaoTriagem, SITUACOES_TRIAGEM, type SituacaoTriagem } from "@/lib/eleicoes/coleta-publica";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +18,9 @@ export async function GET(request: Request) {
   if (!await autorizado()) return json({erro:"Não autorizado."},401);
   const pagina = Number(new URL(request.url).searchParams.get("pagina") ?? "0");
   if (!Number.isInteger(pagina) || pagina < 0 || pagina > 10000) return json({erro:"Página inválida."},400);
-  try { return json(await consultarFilaPublica(pagina)); }
+  const situacao = new URL(request.url).searchParams.get("situacao") ?? "aguardando-revisao";
+  if (!SITUACOES_TRIAGEM.includes(situacao as SituacaoTriagem)) return json({erro:"Situação inválida."},400);
+  try { return json(await consultarFilaPublica(pagina, situacao as SituacaoTriagem)); }
   catch { return json({erro:"Não foi possível consultar a fila."},503); }
 }
 export async function POST(request: Request) {
@@ -32,5 +34,29 @@ export async function POST(request: Request) {
   } catch (erro) {
     console.error("Coleta política: falha na solicitação administrativa");
     return json({erro:mensagemFalhaColeta(erro)},503);
+  }
+}
+
+export async function PATCH(request: Request) {
+  if (!await autorizado()) return json({erro:"Não autorizado."},401);
+  if (request.headers.get("origin") !== new URL(request.url).origin) return json({erro:"Origem inválida."},403);
+  if (process.env.VERCEL_ENV !== "production") return json({erro:"Triagem disponível somente em produção."},403);
+  if (!request.headers.get("content-type")?.startsWith("application/json")) return json({erro:"Formato inválido."},415);
+  try {
+    const texto = await request.text();
+    if (texto.length > 4096) return json({erro:"Dados excessivos."},413);
+    let valor:unknown;
+    try { valor=JSON.parse(texto); } catch {return json({erro:"Dados inválidos."},400);}
+    const decisao=validarDecisaoTriagem(valor);
+    if (!decisao) return json({erro:"Decisão inválida. Confira os campos."},400);
+    const limite=await consumeRateLimit({request,scope:"admin:triagem-politicos",limit:120,windowSeconds:3600});
+    if (!limite.allowed) return json({erro:"Limite temporário de revisões."},429);
+    const estado=await registrarTriagemPublica(decisao);
+    if (estado==="ocupada") return json({erro:"Há uma coleta em andamento. Tente novamente depois."},409);
+    if (estado==="nao-encontrada") return json({erro:"Referência não encontrada."},404);
+    return json({estado:"salva"});
+  } catch {
+    console.error("Falha ao salvar triagem política.");
+    return json({erro:"Não foi possível salvar a triagem."},503);
   }
 }
