@@ -194,6 +194,22 @@ export type EventoDossie = {
    */
   verificacaoDocumental?: VerificacaoDocumental;
 
+  // Dimensões documentais de conduta pública, sem notas ou juízos morais.
+  // Aplicar os mesmos critérios a todas as pessoas, dentro e fora do mandato.
+  // Não incluir vida privada sem relevância pública demonstrável.
+  condutaPublica?: {
+    dimensoes: (
+      "declaracoes-e-atos" | "trato-publico" | "afirmacoes-e-correcoes" |
+      "compromissos" | "conflitos-de-interesses" |
+      "direitos-e-instituicoes" | "prestacao-de-contas"
+    )[];
+    relevanciaPublica: string;
+    contexto: string;
+    fontes: FonteDossie[];
+    // Referências a outros eventos documentados, sem inferir intenção.
+    eventosRelacionados?: string[];
+  };
+
   eixos: EixoDossie[];
   natureza: NaturezaRegistro[];
 
