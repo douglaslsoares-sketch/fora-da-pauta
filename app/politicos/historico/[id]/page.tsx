@@ -97,10 +97,24 @@ export default async function HistoricoDeUmPolitico({
       chave: `evento-${evento.id}`,
       data: evento.data.inicio,
       rotulo: evento.data.rotulo || rotuloData(evento.data.inicio),
-      tipo: evento.tema === "Eleições" || evento.tema === "Projeto de lei" ? evento.tema : "Outros registros públicos",
+      tipo: evento.tipoManifestacao
+        ? ({
+            plenario: "Manifestação em plenário",
+            comissao: "Manifestação em comissão",
+            "cpi-cpmi": "Manifestação em CPI ou CPMI",
+            "audiencia-publica": "Audiência pública",
+            "pronunciamento-oficial": "Pronunciamento oficial",
+            entrevista: "Entrevista",
+            coletiva: "Coletiva de imprensa",
+            "rede-social": "Manifestação em rede social",
+            outro: "Outra manifestação pública",
+          } as const)[evento.tipoManifestacao]
+        : evento.tema === "Eleições" || evento.tema === "Projeto de lei"
+          ? evento.tema
+          : "Outros registros públicos",
       categoria: evento.natureza.join(" · ") || "Registro público",
       titulo: evento.titulo,
-      resumo: evento.resumo,
+      resumo: [evento.resumo, evento.tema ? `Tema: ${evento.tema}` : "", evento.contextoManifestacao].filter(Boolean).join("\n\n"),
       fontes: evento.fontes.map(fonte => ({ titulo: fonte.titulo, url: fonte.url })),
       detalhes,
     });
