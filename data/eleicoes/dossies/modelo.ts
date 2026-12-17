@@ -170,6 +170,21 @@ export type EventoDossie = {
 
   contextoManifestacao?: string;
 
+  // Contexto da atividade na data do fato, não na data da consulta.
+  // Atividade externa não implica ausência de mandato.
+  contextoAtuacao?: {
+    ambiente: "institucional" | "externo" | "nao-confirmado";
+    situacaoMandato: "em-exercicio" | "sem-mandato" | "nao-confirmada";
+    cargoNaData?: string;
+    fontes: FonteDossie[];
+  };
+
+  // Classificação editorial independente do assunto e da natureza do registro.
+  tipoAtividade?: "atividade-partidaria" | "movimento-social" |
+    "debate-publico" | "iniciativa-publica" | "compromisso-publico" |
+    "ato-administrativo" | "acontecimento-publico";
+
+
   /*
    * Preenchido apenas quando a manifestação contém
    * afirmações factuais passíveis de verificação.
