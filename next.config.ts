@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   },
 
   outputFileTracingIncludes: {
+    "/api/admin/coleta-publica": ["./data/eleicoes/gerado/candidaturas-2026.json", "./data/eleicoes/gerado/eleitos-2026.json"],
+    "/api/cron/coleta-politicos": ["./data/eleicoes/gerado/candidaturas-2026.json", "./data/eleicoes/gerado/eleitos-2026.json"],
     "/api/candidatos/*": [
       "./data/eleicoes/gerado/candidaturas-2026.json",
       "./data/eleicoes/gerado/identidades-politicas.json",

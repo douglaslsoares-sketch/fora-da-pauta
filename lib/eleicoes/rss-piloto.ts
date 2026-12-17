@@ -3,6 +3,10 @@ import { localizarPublicacoes, type PessoaParaPesquisa, type PublicacaoDeFonte }
 // Fonte publicada no catálogo https://agenciabrasil.ebc.com.br/feed/.
 // Não aceitar URLs de visitantes nem seguir redirecionamentos.
 export const FONTE_PILOTO = "https://agenciabrasil.ebc.com.br/rss/politica/feed.xml";
+export const FONTES_AUTOMATICAS = [
+  { nome: "Agência Brasil — Política", url: FONTE_PILOTO },
+  { nome: "Agência Brasil — Direitos Humanos", url: "https://agenciabrasil.ebc.com.br/rss/direitos-humanos/feed.xml" },
+] as const;
 const LIMITE_BYTES = 1_000_000;
 
 function textoXml(valor: string): string {
@@ -40,8 +44,9 @@ export function lerRssPiloto(xml: string): PublicacaoDeFonte[] {
 }
 
 // Somente chamada explícita de servidor. Sem agendamento, persistência ou publicação.
-export async function consultarFontePiloto(pessoas: readonly PessoaParaPesquisa[], fetcher: typeof fetch = fetch) {
-  const resposta = await fetcher(FONTE_PILOTO, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(12000), headers: { Accept: "application/rss+xml, application/xml, text/xml" } });
+export async function consultarRss(url: string, fetcher: typeof fetch = fetch) {
+  if (!FONTES_AUTOMATICAS.some(fonte => fonte.url === url)) throw new Error("Fonte não cadastrada");
+  const resposta = await fetcher(url, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(12000), headers: { Accept: "application/rss+xml, application/xml, text/xml" } });
   if (!resposta.ok || !resposta.body) throw new Error("Fonte RSS indisponível");
   const reader = resposta.body.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -59,5 +64,9 @@ export async function consultarFontePiloto(pessoas: readonly PessoaParaPesquisa[
   } finally {
     await reader.cancel();
   }
-  return localizarPublicacoes(pessoas, lerRssPiloto(xml), new Date().toISOString());
+  return lerRssPiloto(xml);
+}
+
+export async function consultarFontePiloto(pessoas: readonly PessoaParaPesquisa[], fetcher: typeof fetch = fetch) {
+  return localizarPublicacoes(pessoas, await consultarRss(FONTE_PILOTO, fetcher), new Date().toISOString());
 }
