@@ -19,3 +19,13 @@ test("rejeita DTD e HTML",()=>{assert.throws(()=>lerRssPiloto("<!DOCTYPE rss>"+x
 test("rejeita arquivo excessivo",()=>{assert.throws(()=>lerRssPiloto(rss("a".repeat(1000001))))});
 test("coleta simulada do início ao fim",async()=>{const p=await consultarFontePiloto(pessoas,async(url,opts)=>{assert.equal(url,FONTE_PILOTO);assert.equal(opts.redirect,"error");return new Response(xml)});assert.equal(p.length,2)});
 test("falha HTTP não significa ausência de fatos",async()=>{await assert.rejects(consultarFontePiloto(pessoas,async()=>new Response("Erro",{status:503})))});
+
+test("base de 20 mil pessoas, aliases e limites de palavras",()=>{
+  const base=Array.from({length:20000},(_,i)=>({id:String(i),nomeCompleto:"Pessoa Cadastro "+i,nomePublico:"Nome "+i}));
+  const p=localizarPublicacoes(base,[{titulo:"Pessoa Cadastro 12345 e Nome 12345",url:"https://example.org/a"},{titulo:"Pessoa Cadastro 123456",url:"https://example.org/b"}],"2026-12-17");
+  assert.equal(p.length,1);assert.equal(p[0].descoberta.pessoaId,"12345");
+});
+test("RSS só aceita fontes cadastradas",async()=>{
+  const {consultarRss}=require(path.join(dir,"rss-piloto.js"));
+  await assert.rejects(consultarRss("https://example.org",async()=>{throw Error("não chamar")}),/Fonte não cadastrada/);
+});

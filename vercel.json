@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/contato-governador-pr",
       "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/coleta-politicos",
+      "schedule": "15 12 * * *"
     }
   ]
 }
