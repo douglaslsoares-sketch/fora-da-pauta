@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/questionsAdminAuth";
 import { consumeRateLimit } from "@/lib/rateLimit";
-import { executarColetaPublica, consultarFilaPublica } from "@/lib/eleicoes/coleta-publica";
+import { executarColetaPublica, consultarFilaPublica, mensagemFalhaColeta } from "@/lib/eleicoes/coleta-publica";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,8 +25,12 @@ export async function POST(request: Request) {
   if (!await autorizado()) return json({erro:"Não autorizado."},401);
   if (request.headers.get("origin") !== new URL(request.url).origin) return json({erro:"Origem inválida."},403);
   if (process.env.VERCEL_ENV !== "production") return json({erro:"Coleta disponível somente em produção."},403);
-  const limite = await consumeRateLimit({request, scope:"admin:coleta-publica", limit:2, windowSeconds:3600});
-  if (!limite.allowed) return json({erro:"Limite de consultas manuais atingido. A coleta diária continua."},429);
-  try { return json(await executarColetaPublica()); }
-  catch { return json({erro:"Não foi possível concluir a coleta."},503); }
+  try {
+    const limite = await consumeRateLimit({request, scope:"admin:coleta-publica", limit:4, windowSeconds:3600});
+    if (!limite.allowed) return json({erro:"Limite de consultas manuais atingido. A coleta diária continua."},429);
+    return json(await executarColetaPublica());
+  } catch (erro) {
+    console.error("Coleta política: falha na solicitação administrativa");
+    return json({erro:mensagemFalhaColeta(erro)},503);
+  }
 }
