@@ -23,9 +23,15 @@ test("atividade: evidência, menções, contexto de grupo, fontes e segurança",
   const pedido=analise("Durante a votação, o relator da matéria na Câmara, deputado José Exemplo (MDB-GO), pediu a rejeição das alterações aprovadas.");
   assert.match(pedido.atividade,/pedido/);
   assert.match(pedido.evidencia,/José Exemplo.*pediu a rejeição/);
+  assert.equal(pedido.sugestao,"Segundo a reportagem, José Exemplo pediu a rejeição das alterações aprovadas.");
   const declaracao=analise("O relator do Orçamento, senador José Exemplo (MDB-AM), disse que foram incluídas despesas no texto.");
   assert.match(declaracao.atividade,/declaração/);
   assert.match(declaracao.evidencia,/José Exemplo.*disse que/);
+  assert.equal(declaracao.sugestao,"Segundo a reportagem, José Exemplo disse que foram incluídas despesas no texto.");
+  assert.equal(analise("José Exemplo disse que Ana Modelo votou contra a proposta.").sugestao,"Segundo a reportagem, José Exemplo disse que Ana Modelo votou contra a proposta.");
+  assert.equal(analise("José Exemplo pediu a rejeição das alterações").sugestao,null);
+  assert.equal(analise("José Exemplo declarou: “A proposta precisa mudar”.").sugestao,null);
+  assert.equal(analise("José Exemplo pediu "+("detalhes adicionais ".repeat(15))+"sobre a proposta.").sugestao,null);
   assert.match(analise("Na Câmara, deputado José Exemplo (PT-PR) solicitou informações.").atividade,/pedido/);
   assert.match(analise("Nesta quarta-feira (16), durante a audiência pública, José Exemplo pediu melhorias.").atividade,/pedido/);
   assert.match(analise("Durante a discussão da proposta, José Exemplo apresentou uma emenda.").atividade,/iniciativa/);
@@ -54,6 +60,8 @@ test("atividade: evidência, menções, contexto de grupo, fontes e segurança",
   const grupo=analise("Durante o dia, autoridades estiveram na comunidade para prestar homenagens ao líder. Entre elas, a deputada Ana Modelo e o deputado José Exemplo.");
   assert.match(grupo.atividade,/homenagem/);
   assert.match(grupo.evidencia,/José Exemplo/);
+  assert.equal(grupo.sugestao,"A reportagem inclui José Exemplo entre as autoridades presentes na homenagem ao líder.");
+  assert.equal(analise("Durante o dia, autoridades estiveram na comunidade para prestar homenagens ao líder. Entre elas, pessoas protestaram contra José Exemplo.").sugestao,null);
   assert.equal(analise("Autoridades discutiram propostas. Entre elas, José Exemplo.").estado,"somente-mencao");
   assert.equal(m.analisarAtividade([],nomes).estado,"texto-indisponivel");
   const fonte="Agência Brasil — Política",url="https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo";
@@ -89,7 +97,7 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
   }
   fs.writeFileSync(path.join(pasta,"acompanhamento-politico.js"),'export const candidaturasPorId=new Map([["1",{nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}],["2",{nomeCompleto:"Ana Modelo",nomeUrna:"Ana Modelo"}]]);');
   const chave1="a".repeat(64),chave2="b".repeat(64);
-  fs.writeFileSync(path.join(pasta,"db.js"),'export const resultados=new Map();const refs='+JSON.stringify([{chave:chave1,candidatura_id:"1",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"},{chave:chave2,candidatura_id:"2",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"}])+';export async function sql(strings,...v){const q=strings.join("?");if(q.includes("pg_try_advisory"))return [{adquirida:true}];if(q.startsWith("SELECT to_regclass"))return [{existe:true}];if(q.startsWith("CREATE")||q.startsWith("ALTER"))return [];if(q.startsWith("SELECT r.chave"))return q.includes("r.chave=?")?refs.filter(r=>r.chave===v[0]):refs.filter(r=>!resultados.has(r.chave)||(resultados.get(r.chave).estado!=="possivel-atividade"&&(resultados.get(r.chave).versao<v[0]||(resultados.get(r.chave).estado==="texto-indisponivel"&&v[1]===true))));if(q.startsWith("INSERT INTO public.politicos_analise_referencia")){for(const r of JSON.parse(v[1]))resultados.set(r.chave,{...r,versao:v[0]});return [];}if(q.startsWith("SELECT chave,estado"))return JSON.parse(v[0]).map(k=>resultados.get(k)).filter(Boolean);throw Error("SQL inesperado");} sql.begin=async fn=>fn(sql);');
+  fs.writeFileSync(path.join(pasta,"db.js"),'export const resultados=new Map();const refs='+JSON.stringify([{chave:chave1,candidatura_id:"1",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"},{chave:chave2,candidatura_id:"2",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"}])+';export async function sql(strings,...v){const q=strings.join("?");if(q.includes("pg_try_advisory"))return [{adquirida:true}];if(q.startsWith("SELECT to_regclass"))return [{existe:true}];if(q.startsWith("CREATE")||q.startsWith("ALTER"))return [];if(q.startsWith("SELECT r.chave"))return q.includes("r.chave=?")?refs.filter(r=>r.chave===v[0]):refs.filter(r=>!resultados.has(r.chave)||(resultados.get(r.chave).versao<v[0]||(resultados.get(r.chave).estado==="texto-indisponivel"&&v[1]===true)));if(q.startsWith("INSERT INTO public.politicos_analise_referencia")){for(const r of JSON.parse(v[1])){const anterior=resultados.get(r.chave);resultados.set(r.chave,r.estado==="texto-indisponivel"&&anterior?.estado==="possivel-atividade"?{...anterior,versao:v[0],diagnostico:"Fonte indisponível na atualização; análise anterior preservada."}:{...r,versao:v[0]});}return [];}if(q.startsWith("SELECT chave,estado"))return JSON.parse(v[0]).map(k=>resultados.get(k)).filter(Boolean);throw Error("SQL inesperado");} sql.begin=async fn=>fn(sql);');
   process.env.VERCEL_ENV="production";let requisicoes=0;
   global.fetch=async()=>{requisicoes++;return new Response("<article><p>José Exemplo apresentou um projeto. A proposta mencionou Ana Modelo.</p></article>",{headers:{"Content-Type":"text/html"}});};
   const m=await import(pathToFileURL(path.join(pasta,"analise-referencias.js")));
@@ -97,14 +105,18 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
   db.resultados.set(chave1,{chave:chave1,estado:"texto-indisponivel",versao:1});
   db.resultados.set(chave2,{chave:chave2,estado:"somente-mencao",versao:3});
   const r=await m.analisarReferenciasPoliticas();assert.equal(r.analisadas,2);assert.equal(r.possiveis,1);assert.equal(requisicoes,1);
-  const a=await m.consultarAnalisesReferencias([chave1,chave2]);assert.equal(a[chave1].estado,"possivel-atividade");assert.equal(a[chave2].estado,"somente-mencao");
+  const a=await m.consultarAnalisesReferencias([chave1,chave2]);assert.equal(a[chave1].estado,"possivel-atividade");assert.equal(a[chave1].sugestao,"Segundo a reportagem, José Exemplo apresentou um projeto.");assert.equal(a[chave2].estado,"somente-mencao");
   assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);assert.equal(requisicoes,1);
-  db.resultados.set(chave1,{chave:chave1,estado:"possivel-atividade",versao:2});
-  assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
+  db.resultados.set(chave1,{chave:chave1,estado:"possivel-atividade",versao:4});
+  assert.equal((await m.analisarReferenciasPoliticas()).analisadas,1);
   assert.equal((await m.analisarReferenciasPoliticas(chave1)).analisadas,1);
-  db.resultados.set(chave2,{chave:chave2,estado:"texto-indisponivel",versao:4});
+  db.resultados.set(chave2,{chave:chave2,estado:"texto-indisponivel",versao:5});
   assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
   assert.equal((await m.analisarReferenciasPoliticas(undefined,true)).analisadas,1);
+  global.fetch=async()=>new Response("Erro",{status:503});
+  const anterior=db.resultados.get(chave1).sugestao;
+  await m.analisarReferenciasPoliticas(chave1);
+  assert.equal(db.resultados.get(chave1).estado,"possivel-atividade");assert.equal(db.resultados.get(chave1).sugestao,anterior);
   await assert.rejects(m.analisarReferenciasPoliticas("inválida"));
   process.env.VERCEL_ENV="preview";await assert.rejects(m.analisarReferenciasPoliticas());
  }finally{if(env===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=env;global.fetch=fetchAnterior;fs.rmSync(pasta,{recursive:true,force:true});}

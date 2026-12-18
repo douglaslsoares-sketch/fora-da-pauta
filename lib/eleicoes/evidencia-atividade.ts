@@ -4,6 +4,7 @@ export type ResultadoAnalise = {
   estado: "possivel-atividade" | "somente-mencao" | "texto-indisponivel";
   atividade: string | null;
   evidencia: string | null;
+  sugestao?: string | null;
 };
 
 const semTexto: ResultadoAnalise = {estado:"texto-indisponivel",atividade:null,evidencia:null};
@@ -63,6 +64,42 @@ function sujeitoExplicito(alternativa:string) {
   const partido="(?:\\s*\\((?:[a-z][a-z0-9]{1,14}|sem partido)(?:\\s*[-/]\\s*[a-z]{2})?\\))?";
   return "^"+contexto+aposto+identificacao+"(?:"+alternativa+")"+partido+"(?:\\s*,\\s*|\\s+)";
 }
+// Sínteses conservadoras e atribuídas à fonte. Não completam frases truncadas,
+// não inferem datas, mandatos, motivações ou a veracidade de declarações.
+function nomeNaFrase(frase:string,nomes:string[]):string|null {
+  const original=frase.trim().replace(/\s+/g," "), texto=normalizar(original);
+  if(original.length!==texto.length) return null;
+  const m=new RegExp("(?:^|[^\\p{L}\\p{N}])("+nomes.map(escapar).join("|")+")(?=$|[^\\p{L}\\p{N}])","u").exec(texto);
+  if(!m) return null;
+  const inicio=m.index+m[0].length-m[1].length;
+  return original.slice(inicio,inicio+m[1].length);
+}
+function sugestaoIndividual(frase:string,nomes:string[],inicioSujeito:string,atividade:string):string|null {
+  const original=frase.trim().replace(/\s+/g," "), texto=normalizar(original);
+  // A frase precisa terminar no próprio texto. Não copiar uma citação nem
+  // transformar um trecho interrompido em afirmação.
+  if(original.length!==texto.length||!/\.$/.test(original)||/[“”"«»;]|\[…\]|\.\.\./.test(original)) return null;
+  const prefixo=new RegExp(inicioSujeito,"u").exec(texto)?.[0];
+  if(!prefixo) return null;
+  const nome=nomeNaFrase(original.slice(0,prefixo.length),nomes);
+  const predicado=original.slice(prefixo.length).trim();
+  if(!nome||predicado.split(/\s+/).length>18||predicado.length>180||
+     !/^[\p{L}]/u.test(predicado)||/\b(?:supostamente|alegadamente|teria|talvez|segundo)\b/.test(normalizar(predicado))) return null;
+  // Para declarações, conservar o verbo declarativo; nunca atribuir a ação
+  // relatada à pessoa que apenas a comunicou.
+  if(atividade==="Possível declaração pública"&&!/\b(?:declarou|afirmou|disse|anunciou|explicou|informou|relatou|argumentou|destacou|ressaltou|negou|respondeu|acrescentou)\b/.test(normalizar(predicado))) return null;
+  return "Segundo a reportagem, "+nome+" "+predicado;
+}
+function sugestaoGrupo(frase:string,anterior:string,nomes:string[]):string|null {
+  const nome=nomeNaFrase(frase,nomes);
+  if(!nome||/[“”"«»]/.test(frase)||/\b(?:nao|ausente|ausencia|exceto|contra|teria)\b/.test(normalizar(frase))) return null;
+  const texto=normalizar(frase);
+  // Exigir nome no início de um item da enumeração, com função opcional.
+  const lista=new RegExp("(?:^entre el[ae]s[,:]\\s*|,\\s*|\\be\\s+)(?:(?:a|o) )?(?:(?:deputad[oa](?: federal| estadual)?|senador(?:a)?|ministr[oa]|prefeit[oa]|governador(?:a)?|vereador(?:a)?|lider|presidente|ativista) )?(?:"+nomes.map(escapar).join("|")+")(?=\\s*\\(|\\s*[,.;]|\\s+e\\s|$)","u");
+  if(!lista.test(texto)) return null;
+  const alusao=/\b(?:ao|a|aos|as) (?:cacique|lider)\b/.exec(normalizar(anterior));
+  return "A reportagem inclui "+nome+" entre as autoridades presentes na homenagem"+(alusao?" "+alusao[0].replace("lider","líder"):"")+".";
+}
 export function analisarAtividade(paragrafos: readonly string[], nomesOriginais: readonly string[]): ResultadoAnalise {
   const nomes=nomesParaBusca(nomesOriginais);
   if(!nomes.length || !paragrafos.length) return semTexto;
@@ -77,22 +114,22 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
       const frase=frases[i], texto=normalizar(frase);
       if(!mencao.test(texto)) continue;
       evidenciaMencao??=trechoDoNome(frase,nomes);
-      // A participação em lista é inferida somente quando há uma atribuição explícita
-      // no período anterior e o próximo período identifica os integrantes da lista.
-      if(i>0 && /^entre el[ae]s[,:]/.test(texto) &&
-         /^(?:durante o dia,\s*)?autoridades (?:estiveram|compareceram) [^.!?]{1,120} para prestar homenagens?\b/.test(normalizar(frases[i-1]))) {
-        return {estado:"possivel-atividade",atividade:"Possível participação em homenagem pública",
-          evidencia:limitarTrecho(frases[i-1],14)+" […] "+trechoDoNome(frase,nomes,10)};
-      }
       // Não atribuir perguntas ou frases iniciadas dentro de uma citação.
       // Uma citação completa após o verbo pode ser o conteúdo de uma declaração.
       const anterior=frases.slice(0,i).join(" ");
       const conta=(s:string,c:string)=>s.split(c).length-1;
       if(/[?]/.test(frase)||conta(anterior,'"')%2!==0||conta(anterior,"“")>conta(anterior,"”")||conta(anterior,"«")>conta(anterior,"»")) continue;
+      // A participação em lista é inferida somente quando há uma atribuição explícita
+      // no período anterior e o próximo período identifica os integrantes da lista.
+      if(i>0 && /^entre el[ae]s[,:]/.test(texto) &&
+         /^(?:durante o dia,\s*)?autoridades (?:estiveram|compareceram) [^.!?]{1,120} para prestar homenagens?\b/.test(normalizar(frases[i-1]))) {
+        return {estado:"possivel-atividade",atividade:"Possível participação em homenagem pública",
+          evidencia:limitarTrecho(frases[i-1],14)+" […] "+trechoDoNome(frase,nomes,10),sugestao:sugestaoGrupo(frase,frases[i-1],nomes)};
+      }
       const citacao=/[“”"«»]/.test(frase);
       for(const regra of atribuicoes) {
         if(citacao&&(regra.categoria!=="Possível declaração pública"||!/(?:“[^“”]+”|«[^«»]+»|"[^"]+")/.test(frase))) continue;
-        if(regra.regex.test(texto)) return {estado:"possivel-atividade",atividade:regra.categoria,evidencia:trechoDoNome(frase,nomes)};
+        if(regra.regex.test(texto)) return {estado:"possivel-atividade",atividade:regra.categoria,evidencia:trechoDoNome(frase,nomes),sugestao:sugestaoIndividual(frase,nomes,inicioSujeito,regra.categoria)};
       }
     }
   }
