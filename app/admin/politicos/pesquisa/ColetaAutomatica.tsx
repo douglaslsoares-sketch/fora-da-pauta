@@ -4,7 +4,7 @@ import { NATUREZAS_APURACAO, type RascunhoAtividade, type RascunhoSalvo, type Na
 
 type Fonte = {nome: string; estado: string; publicacoes: number; referencias: number};
 type Situacao = "aguardando-revisao" | "selecionada" | "descartada";
-type Analise = {estado:"possivel-atividade"|"somente-mencao"|"texto-indisponivel";atividade:string|null;evidencia:string|null;diagnostico?:string|null};
+type Analise = {estado:"possivel-atividade"|"somente-mencao"|"texto-indisponivel";atividade:string|null;evidencia:string|null;sugestao?:string|null;diagnostico?:string|null};
 type Referencia = { rascunho?:RascunhoSalvo|null; analise?:Analise|null; chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null };
 type Decisao = { chave:string; situacao:Situacao; motivo?:string; mandato?:string; ambiente?:string };
 const rotulos: Record<Situacao,string> = {"aguardando-revisao":"Pendentes","selecionada":"Para apuração","descartada":"Descartadas"};
@@ -100,7 +100,7 @@ export default function ColetaAutomatica() {
     {fila && fila.estado!=="preview" && <div className="mt-5">
       <h3 className="font-bold">Central de referências</h3>
       <p className="mt-1 text-sm text-black/70">A coleta é automática. Selecione o que merece apuração; confirme identidade, data, contexto e fontes antes de publicar. Descartes podem ser reabertos.</p>
-      <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={analisando||carregando||salvando} onClick={()=>analisar()} className="rounded-lg border border-blue-700 px-3 py-2 text-sm font-semibold text-blue-800 disabled:opacity-50">{analisando?"Analisando fontes…":"Analisar atividades (lote)"}</button><span className="text-xs text-black/60">Até 24 referências por lote; reavalia menções antigas com as novas regras e tenta novamente as fontes insuficientes.</span></div>
+      <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={analisando||carregando||salvando} onClick={()=>analisar()} className="rounded-lg border border-blue-700 px-3 py-2 text-sm font-semibold text-blue-800 disabled:opacity-50">{analisando?"Analisando fontes…":"Analisar atividades (lote)"}</button><span className="text-xs text-black/60">Até 24 referências por lote; as novas regras também preparam sugestões de síntese para revisão.</span></div>
       <div className="mt-4 flex flex-wrap gap-2" aria-label="Situação da triagem">
         {(Object.keys(rotulos) as Situacao[]).map(s=><button type="button" key={s} aria-pressed={situacao===s} disabled={salvando} onClick={()=>{if(s!==situacao){setFila(null);setPagina(0);setSituacao(s);}}} className={"rounded-lg px-3 py-2 text-sm font-semibold "+(s===situacao?"bg-[#152238] text-white":"border border-black/15 bg-white text-black/75")}>{rotulos[s]} ({fila.contagens?.[s] ?? (s===situacao?fila.total:0)})</button>)}
       </div>
@@ -129,10 +129,11 @@ function ItemTriagem({r, ocupado, revisar, analisar, salvarRascunho, rascunhosDi
     {r.analise && <div className="mt-3 rounded-lg border border-black/10 bg-[#f1f3f5] p-3 text-sm">
       <p className="font-semibold">{r.analise.estado==="possivel-atividade"?r.analise.atividade:r.analise.estado==="somente-mencao"?"Menção localizada; atividade não identificada":"Texto insuficiente ou fonte indisponível"}</p>
       {r.analise.diagnostico&&<p className="mt-1 text-xs text-black/75">{r.analise.diagnostico}</p>}
+      {r.analise.sugestao&&<p className="mt-2 text-sm"><strong>Síntese sugerida:</strong> {r.analise.sugestao}</p>}
       {r.analise.evidencia&&<p className="mt-1 text-xs text-black/75">Trecho da fonte: “{r.analise.evidencia}”</p>}
       <p className="mt-2 text-xs text-black/65">Análise automática preliminar. Consulte a fonte e confirme identidade, data e ação. Não é um registro da cronologia.</p>
     </div>}
-    {r.situacao!=="descartada" && (!r.analise||r.analise.estado!=="possivel-atividade") && <button type="button" disabled={ocupado} onClick={()=>analisar(r.chave)} className="mt-2 block text-xs font-semibold text-blue-800 underline disabled:opacity-50">{r.analise?"Tentar analisar novamente":"Analisar fonte original"}</button>}
+    {r.situacao!=="descartada" && (!r.analise||r.analise.estado!=="possivel-atividade"||!r.analise.sugestao) && <button type="button" disabled={ocupado} onClick={()=>analisar(r.chave)} className="mt-2 block text-xs font-semibold text-blue-800 underline disabled:opacity-50">{r.analise?"Tentar analisar novamente":"Analisar fonte original"}</button>}
     {r.situacao==="descartada" && r.motivo && <p className="mt-1 text-xs text-black/65">Motivo: {motivos[r.motivo as keyof typeof motivos]??r.motivo}</p>}
     <div className="mt-3 flex flex-wrap items-center gap-3">
       {r.situacao!=="selecionada" && <button type="button" disabled={ocupado} onClick={()=>revisar({chave:r.chave,situacao:"selecionada"})} className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Selecionar para apuração</button>}
@@ -170,7 +171,7 @@ function RascunhoEditorial({r,ocupado,salvar}:{r:Referencia;ocupado:boolean;salv
       dataConferida:s.dataConferida,contextoConferido:s.contextoConferido};
     const sugestao=r.analise?.atividade?.replace(/^Possível /i,"");
     const titulo=sugestao?sugestao[0].toUpperCase()+sugestao.slice(1):"Atividade a verificar";
-    return {chave:r.chave,titulo,resumo:r.analise?.evidencia??"",dataFato:null,natureza:"nao-classificada",notas:"",
+    return {chave:r.chave,titulo,resumo:r.analise?.sugestao??"",dataFato:null,natureza:"nao-classificada",notas:"",
       identidadeConferida:false,fonteConferida:false,dataConferida:false,contextoConferido:false};
   });
   const campo="mt-1 block w-full rounded-md border border-black/20 bg-white p-2 text-sm";
@@ -180,11 +181,16 @@ function RascunhoEditorial({r,ocupado,salvar}:{r:Referencia;ocupado:boolean;salv
       {r.rascunho?"Rascunho editorial salvo — revisar":"Preparar rascunho editorial"}
     </summary>
     <form className="mt-3 space-y-3" onSubmit={e=>{e.preventDefault();void salvar(v);}}>
-      <p className="text-xs text-black/70">A pessoa, a fonte e a evidência já estão vinculadas. O trecho inicial é apenas uma base: confira a reportagem, complete a síntese e não atribua à pessoa fatos que ela apenas relatou. Nada será publicado nesta etapa.</p>
+      <p className="text-xs text-black/70">A pessoa, a fonte e a evidência já estão vinculadas. A síntese automática é uma sugestão atribuída à fonte, não uma conclusão verificada. Confira a reportagem, a data e o contexto. Nada será publicado nesta etapa.</p>
       <label className="block text-sm font-medium">Título provisório
         <input className={campo} value={v.titulo} required minLength={3} maxLength={200} disabled={ocupado}
           onChange={e=>alterar({titulo:e.target.value,fonteConferida:false})}/>
       </label>
+      {r.analise?.sugestao && v.resumo!==r.analise.sugestao && <div className="rounded-md border border-blue-100 bg-white p-3 text-sm">
+        <p><strong>Sugestão automática:</strong> {r.analise.sugestao}</p>
+        <button type="button" disabled={ocupado} className="mt-2 text-xs font-semibold text-blue-800 underline disabled:opacity-50" onClick={()=>alterar({resumo:r.analise?.sugestao??"",fonteConferida:false,contextoConferido:false})}>{v.resumo.trim()?"Substituir síntese pela sugestão":"Usar síntese sugerida"}</button>
+      </div>}
+      {!r.analise?.sugestao&&<p className="text-xs text-black/70">Ainda não há uma síntese segura sugerida para esta referência. Consulte a fonte ou tente analisar novamente.</p>}
       <label className="block text-sm font-medium">Síntese da atividade a revisar
         <textarea className={campo+" min-h-24"} value={v.resumo} maxLength={2400} disabled={ocupado}
           placeholder="O que aconteceu? Em que contexto? O que a fonte sustenta?"
