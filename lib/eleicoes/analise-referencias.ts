@@ -4,6 +4,7 @@ import { analisarAtividade, obterConteudoArtigo, type LeituraArtigo } from "@/li
 
 type Referencia = {chave:string;candidatura_id:string;fonte:string;fonte_url:string};
 const LOTE=24;
+const VERSAO_ANALISE=3;
 const PARALELAS=6;
 export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuficientes=false) {
   if(process.env.VERCEL_ENV!=="production") throw new Error("Somente em produção.");
@@ -21,7 +22,8 @@ export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuf
     )`;
     await tx`ALTER TABLE public.politicos_analise_referencia ADD COLUMN IF NOT EXISTS diagnostico text, ADD COLUMN IF NOT EXISTS versao integer NOT NULL DEFAULT 1`;
     // A fila nunca publica nem altera a situação editorial. Os registros já
-    // analisados não são repetidos automaticamente; a ação manual pode revisar os insuficientes.
+    // positivos não são repetidos automaticamente. A cada nova versão, revisamos
+    // uma vez as menções e os textos insuficientes das versões anteriores.
     const linhas=chave
       ? await tx<Referencia[]>`SELECT r.chave,r.candidatura_id,r.fonte,r.fonte_url
         FROM public.politicos_referencias_pesquisa r LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
@@ -30,7 +32,7 @@ export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuf
         FROM public.politicos_referencias_pesquisa r
         LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
         LEFT JOIN public.politicos_analise_referencia a ON a.chave=r.chave
-        WHERE (a.chave IS NULL OR (a.estado='texto-indisponivel' AND (a.versao<2 OR ${reanalisarInsuficientes}::boolean)))
+        WHERE (a.chave IS NULL OR (a.estado<>'possivel-atividade' AND (a.versao<${VERSAO_ANALISE} OR (a.estado='texto-indisponivel' AND ${reanalisarInsuficientes}::boolean))))
           AND COALESCE(t.situacao,r.estado)<>'descartada'
         ORDER BY (COALESCE(t.situacao,r.estado)='selecionada') DESC,r.eleito_2026 DESC,a.analisada_em ASC NULLS FIRST,r.localizada_em ASC,r.chave
         LIMIT ${LOTE}`;
@@ -48,7 +50,7 @@ export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuf
       }))) resultados.push(resultado);
     }
     if(resultados.length) await tx`INSERT INTO public.politicos_analise_referencia (chave,estado,atividade,evidencia,diagnostico,versao)
-      SELECT chave,estado,atividade,evidencia,diagnostico,2 FROM jsonb_to_recordset(${JSON.stringify(resultados)}::text::jsonb)
+      SELECT chave,estado,atividade,evidencia,diagnostico,${VERSAO_ANALISE} FROM jsonb_to_recordset(${JSON.stringify(resultados)}::text::jsonb)
       AS a(chave text,estado text,atividade text,evidencia text,diagnostico text)
       WHERE true ON CONFLICT(chave) DO UPDATE SET estado=EXCLUDED.estado,atividade=EXCLUDED.atividade,
         evidencia=EXCLUDED.evidencia,diagnostico=EXCLUDED.diagnostico,versao=EXCLUDED.versao,analisada_em=now()`;

@@ -32,20 +32,38 @@ function trechoDoNome(frase: string, nomes: string[], max=25) {
   return limitarTrecho(frase,max);
 }
 
-// As regras abaixo são propositalmente estreitas. Não fazem avaliação moral,
-// não confirmam identidade nem inferem a data, o mandato ou o ambiente.
+// Regras de atribuição explícita: indicam possíveis atividades, não fatos
+// confirmados. Não inferem voto, culpa, intenção ou qualidade moral.
 const regras = [
-  {verbos:"participou|compareceu|esteve",categoria:"Possível participação em atividade pública"},
-  {verbos:"prestou homenagem|prestou homenagens|homenageou",categoria:"Possível homenagem pública"},
-  {verbos:"apresentou (?:um |uma |o |a )?(?:projeto|proposta|emenda|requerimento)",categoria:"Possível apresentação de iniciativa"},
-  {verbos:"votou (?:a favor|contra)",categoria:"Possível posicionamento em votação"},
-  {verbos:"declarou|afirmou|disse|anunciou",categoria:"Possível declaração pública"},
+  {verbos:"participou|compareceu|esteve|visitou",categoria:"Possível participação em atividade pública"},
+  {verbos:"prestou homenagens?|homenageou",categoria:"Possível homenagem pública"},
+  {verbos:"(?:apresentou|protocolou|assinou|encaminhou) (?:um |uma |o |a )?(?:projeto|proposta|emenda|requerimento)",categoria:"Possível iniciativa pública"},
+  {verbos:"votou (?:a favor|contra)|se absteve (?:na votacao|de votar)",categoria:"Possível posicionamento em votação"},
+  {verbos:"pediu|solicitou|requereu|reivindicou|cobrou",categoria:"Possível pedido ou solicitação pública"},
+  {verbos:"defendeu|criticou|apoiou|contestou|rejeitou|propos|se manifestou",categoria:"Possível manifestação de posição pública"},
+  {verbos:"declarou|afirmou|disse|anunciou|explicou|informou|relatou|argumentou|destacou|ressaltou|negou|respondeu|acrescentou",categoria:"Possível declaração pública"},
+  {verbos:"se reuniu|reuniu-se|recebeu (?:representantes|uma delegacao|autoridades)",categoria:"Possível reunião ou encontro público"},
+  {verbos:"organizou|promoveu|liderou|coordenou",categoria:"Possível organização de atividade pública"},
 ];
+// Títulos, funções e filiação podem intercalar o nome e o verbo. Só aceitamos
+// complementos delimitados por vírgula de funções conhecidas e adjuntos iniciais
+// restritos; nunca procuramos um verbo solto nas proximidades do nome.
+function sujeitoExplicito(alternativa:string) {
+  const cargo="(?:deputad[oa](?: federal| estadual)?|senador(?:a)?|ministr[oa]|prefeit[oa]|governador(?:a)?|vereador(?:a)?|ex-deputad[oa]|ex-ministr[oa]|ex-presidente|ex-vereador(?:a)?|presidente|candidat[oa]|advogad[oa]|ativista)";
+  const funcao="(?:relator(?:a)?|autor(?:a)?|presidente|vice-presidente|lider|coordenador(?:a)?|porta-voz)";
+  const contexto="(?:(?:na camara(?: dos deputados)?|no senado(?: federal)?|no congresso(?: nacional)?|em (?:entrevista|pronunciamento|discurso|nota|sessao|audiencia publica|reuniao)|durante (?:a|o|uma|um) (?:sessao|audiencia|reuniao|debate|evento)),\\s*)?";
+  const aposto="(?:(?:a|o) "+funcao+"(?: (?:d[aoe]s?|n[ao]s?|pel[ao]s?|em|para) [^,;.!?\"“”«»]{1,105})?,\\s*)?";
+  const identificacao="(?:(?:a |o )?"+cargo+" )?";
+  const partido="(?:\\s*\\((?:[a-z][a-z0-9]{1,14}|sem partido)(?:\\s*[-/]\\s*[a-z]{2})?\\))?";
+  return "^"+contexto+aposto+identificacao+"(?:"+alternativa+")"+partido+"(?:\\s*,\\s*|\\s+)";
+}
 export function analisarAtividade(paragrafos: readonly string[], nomesOriginais: readonly string[]): ResultadoAnalise {
   const nomes=nomesParaBusca(nomesOriginais);
   if(!nomes.length || !paragrafos.length) return semTexto;
   const alternativa=nomes.map(escapar).join("|");
   const mencao=new RegExp("(?:^|[^\\p{L}\\p{N}])(?:"+alternativa+")(?=$|[^\\p{L}\\p{N}])","u");
+  const inicioSujeito=sujeitoExplicito(alternativa);
+  const atribuicoes=regras.map(regra=>({...regra,regex:new RegExp(inicioSujeito+"(?:"+regra.verbos+")(?:\\s|[.,;:]|$)","u")}));
   let evidenciaMencao:string|null=null;
   for(const paragrafo of paragrafos.slice(0,150)) {
     const frases=paragrafo.slice(0,12000).split(/(?<=[.!?])\s+(?=[\p{Lu}])/u);
@@ -60,11 +78,15 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
         return {estado:"possivel-atividade",atividade:"Possível participação em homenagem pública",
           evidencia:limitarTrecho(frases[i-1],14)+" […] "+trechoDoNome(frase,nomes,10)};
       }
-      // Sujeito explícito no começo da frase, sem inferir ações apenas por proximidade.
-      if(/[?]/.test(frase) || /[“”"«»]/.test(frase)) continue;
-      for(const regra of regras) {
-        const sujeito=new RegExp("^(?:(?:a|o) (?:deputad[oa](?: federal| estadual)?|senador[ao]?|ministr[oa]|prefeit[oa]|governador[aa]?|veread[oa]r(?:a)?|ex-deputad[oa]|ex-ministr[oa]) )?(?:"+alternativa+")\\s+(?:"+regra.verbos+")(?:\\s|[.,;:]|$)","u");
-        if(sujeito.test(texto)) return {estado:"possivel-atividade",atividade:regra.categoria,evidencia:trechoDoNome(frase,nomes)};
+      // Não atribuir perguntas ou frases iniciadas dentro de uma citação.
+      // Uma citação completa após o verbo pode ser o conteúdo de uma declaração.
+      const anterior=frases.slice(0,i).join(" ");
+      const conta=(s:string,c:string)=>s.split(c).length-1;
+      if(/[?]/.test(frase)||conta(anterior,'"')%2!==0||conta(anterior,"“")>conta(anterior,"”")||conta(anterior,"«")>conta(anterior,"»")) continue;
+      const citacao=/[“”"«»]/.test(frase);
+      for(const regra of atribuicoes) {
+        if(citacao&&(regra.categoria!=="Possível declaração pública"||!/(?:“[^“”]+”|«[^«»]+»|"[^"]+")/.test(frase))) continue;
+        if(regra.regex.test(texto)) return {estado:"possivel-atividade",atividade:regra.categoria,evidencia:trechoDoNome(frase,nomes)};
       }
     }
   }
