@@ -79,12 +79,37 @@ function textoHtml(s:string) {
     return Number.isInteger(n)&&n>0&&n<=0x10ffff&&!(n>=0xd800&&n<=0xdfff)?String.fromCodePoint(n):" ";
   }).replace(/\s+/g," ").trim();
 }
-export function extrairParagrafos(html:string):string[] {
+// A Agência Brasil usa uma DIV de conteúdo editorial, não a tag article.
+// Extrair a área exata e respeitar a profundidade de DIVs (banners, fotos e
+// outros componentes aninhados não determinam o fim do conteúdo).
+function corpoAgenciaBrasil(html:string):string|null {
+  const tags=/<\/?div\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+  let inicio=-1,profundidade=0,corpo:string|null=null;
+  for(const m of html.matchAll(tags)) {
+    const tag=m[0],fechamento=/^<\//.test(tag);
+    if(inicio>=0) {
+      profundidade+=fechamento?-1:1;
+      if(profundidade===0) {
+        if(corpo!==null) return null;
+        corpo=html.slice(inicio,m.index);inicio=-1;
+      }
+      continue;
+    }
+    if(fechamento) continue;
+    const classes=tag.match(/\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    if((classes?.[1]??classes?.[2]??classes?.[3]??"").split(/\s+/).includes("conteudo-noticia")) {
+      inicio=m.index!+tag.length;profundidade=1;
+    }
+  }
+  return inicio<0?corpo:null;
+}
+export function extrairParagrafos(html:string,fonte?:string):string[] {
   // Nunca usar menus, resultados de busca, rodapés ou conteúdo fora do artigo.
   const seguro=html.replace(/<!--[\s\S]*?-->/g,"").replace(/<(script|style|nav|aside|footer|header|form|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
   const artigos=[...seguro.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article\s*>/gi)];
-  if(artigos.length!==1) return [];
-  return [...artigos[0][1].matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0);
+  const corpo=fonte?.startsWith("Agência Brasil —")?corpoAgenciaBrasil(seguro)??(artigos.length===1?artigos[0][1]:null):(artigos.length===1?artigos[0][1]:null);
+  if(!corpo) return [];
+  return [...corpo.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0);
 }
 export function urlArtigoPermitida(url:string,fonte:string):string|null {
   const f=FONTES_AUTOMATICAS.find(f=>f.nome===fonte);
@@ -102,18 +127,26 @@ export function urlArtigoPermitida(url:string,fonte:string):string|null {
   u.search="";u.hash="";
   return u.href;
 }
-export async function obterParagrafosArtigo(url:string,fonte:string,fetcher:typeof fetch=fetch):Promise<string[]> {
+export type LeituraArtigo={paragrafos:string[];diagnostico:string|null};
+export async function obterConteudoArtigo(url:string,fonte:string,fetcher:typeof fetch=fetch):Promise<LeituraArtigo> {
+  const falha=(diagnostico:string):LeituraArtigo=>({paragrafos:[],diagnostico});
   const segura=urlArtigoPermitida(url,fonte);
-  if(!segura) return [];
+  if(!segura) return falha("Endereço da matéria fora do formato cadastrado.");
   try {
-    const r=await fetcher(segura,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(5000),headers:{Accept:"text/html"}});
-    if(!r.ok||!r.body||!r.headers.get("content-type")?.includes("text/html")) return [];
+    const r=await fetcher(segura,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(7000),headers:{Accept:"text/html"}});
+    if(!r.ok) return falha("Consulta à fonte retornou HTTP "+r.status+".");
+    if(!r.body||!r.headers.get("content-type")?.includes("text/html")) return falha("A fonte não retornou conteúdo HTML.");
     const reader=r.body.getReader(); const decoder=new TextDecoder();
     let total=0,html="";
     try {
-      while(true) {const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>1500000)return [];html+=decoder.decode(value,{stream:true});}
+      while(true) {const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>1500000)return falha("O documento excede o limite de leitura.");html+=decoder.decode(value,{stream:true});}
       html+=decoder.decode();
     } finally {await reader.cancel().catch(()=>{});}
-    return extrairParagrafos(html);
-  } catch {return [];}
+    const paragrafos=extrairParagrafos(html,fonte);
+    return {paragrafos,diagnostico:paragrafos.length?null:"A estrutura editorial da página não foi reconhecida."};
+  } catch(e) {return falha(e instanceof Error&&e.name==="TimeoutError"?"Tempo máximo de consulta à fonte excedido.":"Não foi possível acessar a fonte diretamente.");}
+}
+// Mantém o contrato de leitura simples para os testes e consumidores anteriores.
+export async function obterParagrafosArtigo(url:string,fonte:string,fetcher:typeof fetch=fetch):Promise<string[]> {
+  return (await obterConteudoArtigo(url,fonte,fetcher)).paragrafos;
 }
