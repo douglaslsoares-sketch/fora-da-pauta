@@ -159,6 +159,13 @@ export async function registrarTriagemPublica(decisao: DecisaoTriagem) {
     const trava = await tx`SELECT pg_try_advisory_xact_lock(713028, 20261217) AS adquirida`;
     if (!trava[0]?.adquirida) return "ocupada" as const;
     await prepararTriagem(tx);
+    if(decisao.situacao!=="selecionada") {
+      const existe=await tx`SELECT to_regclass('public.politicos_publicacoes_atividade') IS NOT NULL AS publicada`;
+      if(existe[0]?.publicada) {
+        const visivel=await tx`SELECT chave FROM public.politicos_publicacoes_atividade WHERE chave=${decisao.chave}::text AND retirada_em IS NULL`;
+        if(visivel.length) return "publicada" as const;
+      }
+    }
     const linhas = await tx`INSERT INTO public.politicos_triagem_pesquisa
       (chave,situacao,motivo,mandato,ambiente)
       SELECT chave,${decisao.situacao}::text,${decisao.motivo}::text,${decisao.mandato}::text,${decisao.ambiente}::text

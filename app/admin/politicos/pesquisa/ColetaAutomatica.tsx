@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { NATUREZAS_APURACAO, type RascunhoAtividade, type RascunhoSalvo, type NaturezaApuracao } from "@/lib/eleicoes/rascunho-atividade-modelo";
+import { NATUREZAS_APURACAO, impedimentoPublicacao, validarRascunhoAtividade, type ComandoPublicacao, type EstadoPublicacaoAtividade, type RascunhoAtividade, type RascunhoSalvo, type NaturezaApuracao } from "@/lib/eleicoes/rascunho-atividade-modelo";
 
 type Fonte = {nome: string; estado: string; publicacoes: number; referencias: number};
 type Situacao = "aguardando-revisao" | "selecionada" | "descartada";
 type Analise = {estado:"possivel-atividade"|"somente-mencao"|"texto-indisponivel";atividade:string|null;evidencia:string|null;sugestao?:string|null;diagnostico?:string|null};
-type Referencia = { rascunho?:RascunhoSalvo|null; analise?:Analise|null; chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null };
+type Referencia = { publicacao?:EstadoPublicacaoAtividade|null; rascunho?:RascunhoSalvo|null; analise?:Analise|null; chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null; revisada_em?:string|null };
 type Decisao = { chave:string; situacao:Situacao; motivo?:string; mandato?:string; ambiente?:string };
 const rotulos: Record<Situacao,string> = {"aguardando-revisao":"Pendentes","selecionada":"Para apuração","descartada":"Descartadas"};
 const motivos = {homonimo:"Homônimo", "sem-relevancia":"Sem relevância pública",duplicada:"Referência repetida",outro:"Outro motivo"};
@@ -15,6 +15,7 @@ type Fila = {
   referencias: Referencia[];
   contagens?: Partial<Record<Situacao,number>>;
   rascunhosDisponiveis?:boolean;
+  publicacoesDisponiveis?:boolean;
   resumoAnalise?: Partial<Record<Analise["estado"]|"nao-analisada",number>>|null;
 };
 export default function ColetaAutomatica() {
@@ -80,6 +81,17 @@ export default function ColetaAutomatica() {
     } catch(e) {setErro(e instanceof Error?e.message:"Falha ao salvar rascunho.");}
     finally {setSalvando(false);}
   }
+  async function alterarPublicacao(comando:ComandoPublicacao) {
+    setSalvando(true);setErro("");setMensagem("");
+    try {
+      const r=await fetch("/api/admin/coleta-publica/publicacao",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(comando)});
+      const dados=await r.json();
+      if(!r.ok) throw new Error(dados.erro??"Não foi possível concluir a operação.");
+      setMensagem(dados.estado==="retirada"?"Registro retirado da cronologia pública. O rascunho foi preservado.":"Registro publicado na cronologia pública.");
+      setVersao(v=>v+1);
+    }catch(e){setErro(e instanceof Error?e.message:"Falha na operação.");}
+    finally{setSalvando(false);}
+  }
   return <section className="mt-6 rounded-xl border border-black/10 bg-white p-5">
     <h2 className="text-xl font-bold">Coleta automática</h2>
     <p className="mt-2 text-sm leading-6 text-black/70">A consulta diária cruza as publicações recentes das fontes cadastradas com a base eleitoral de 2026. Eleitos aparecem primeiro na fila, sem excluir os demais. As referências são possíveis menções, não fatos confirmados nem registros da cronologia.</p>
@@ -109,7 +121,7 @@ export default function ColetaAutomatica() {
         <p className="mt-1 text-xs text-black/75">Menções sem atividade identificada: {fila.resumoAnalise["somente-mencao"]??0} · Texto insuficiente ou indisponível: {fila.resumoAnalise["texto-indisponivel"]??0} · Aguardam análise: {fila.resumoAnalise["nao-analisada"]??0}</p>
       </div>}
       {fila.referencias.length===0 && <p className="mt-3 text-sm">Nenhuma referência nesta situação. A cobertura ainda é parcial.</p>}
-      <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><ItemTriagem key={r.chave+":"+r.situacao} r={r} ocupado={salvando||carregando||analisando} revisar={revisar} analisar={analisar} salvarRascunho={salvarRascunho} rascunhosDisponiveis={fila.rascunhosDisponiveis===true}/>)}</ul>
+      <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><ItemTriagem key={r.chave+":"+r.situacao} r={r} ocupado={salvando||carregando||analisando} revisar={revisar} analisar={analisar} salvarRascunho={salvarRascunho} rascunhosDisponiveis={fila.rascunhosDisponiveis===true} publicacoesDisponiveis={fila.publicacoesDisponiveis===true} alterarPublicacao={alterarPublicacao}/>)}</ul>
       {fila.total>30 && <div className="mt-3 flex items-center gap-4">
         <button type="button" disabled={pagina===0} onClick={()=>setPagina(p=>p-1)} className="font-semibold text-blue-800 disabled:text-black/30">Anterior</button>
         <span className="text-sm">Página {pagina+1}</span>
@@ -119,13 +131,21 @@ export default function ColetaAutomatica() {
   </section>;
 }
 
-function ItemTriagem({r, ocupado, revisar, analisar, salvarRascunho, rascunhosDisponiveis}: {r:Referencia; ocupado:boolean; revisar:(d:Decisao)=>Promise<void>; analisar:(chave:string)=>Promise<void>; salvarRascunho:(v:RascunhoAtividade)=>Promise<void>; rascunhosDisponiveis:boolean}) {
+function ItemTriagem({r, ocupado, revisar, analisar, salvarRascunho, rascunhosDisponiveis,publicacoesDisponiveis,alterarPublicacao}: {r:Referencia; ocupado:boolean; revisar:(d:Decisao)=>Promise<void>; analisar:(chave:string)=>Promise<void>; salvarRascunho:(v:RascunhoAtividade)=>Promise<void>; rascunhosDisponiveis:boolean;publicacoesDisponiveis:boolean;alterarPublicacao:(v:ComandoPublicacao)=>Promise<void>}) {
   const [motivo,setMotivo]=useState("");
   const [mandato,setMandato]=useState(r.mandato??"nao-confirmado");
   const [ambiente,setAmbiente]=useState(r.ambiente??"nao-confirmado");
+  const visivel=Boolean(r.publicacao&&!r.publicacao.retiradaEm);
   return <li className="py-4">
     <p className="text-xs text-black/70">{r.nome}{r.nomeCompleto&&r.nomeCompleto!==r.nome?" — "+r.nomeCompleto:""}{r.uf?" · "+r.uf:""}{r.eleito_2026?" · eleito em 2026":""} · {r.fonte}{r.publicada_em?" · "+new Date(r.publicada_em).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"}):""}</p>
     <a href={r.fonte_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-blue-800 underline">{r.titulo}</a>
+    {r.publicacao && <div className="mt-3 rounded-lg border border-black/10 bg-white p-3 text-sm">
+      <p className="font-semibold">{visivel?"Publicado na cronologia":"Retirado da cronologia"}</p>
+      {visivel && <div className="mt-2 flex flex-wrap gap-3">
+        <a href={"/politicos/historico/"+r.publicacao.candidaturaId+"?origem=escolher#cronologia-titulo"} target="_blank" rel="noopener noreferrer" className="text-blue-800 underline">Ver cronologia pública</a>
+        <button type="button" disabled={ocupado||!publicacoesDisponiveis} className="text-red-700 underline disabled:opacity-50" onClick={()=>{if(r.publicacao&&window.confirm("Retirar este registro da cronologia pública? O rascunho será preservado."))void alterarPublicacao({acao:"retirar",chave:r.chave,versao:r.publicacao.publicadaEm});}}>Retirar publicação</button>
+      </div>}
+    </div>}
     {r.analise && <div className="mt-3 rounded-lg border border-black/10 bg-[#f1f3f5] p-3 text-sm">
       <p className="font-semibold">{r.analise.estado==="possivel-atividade"?r.analise.atividade:r.analise.estado==="somente-mencao"?"Menção localizada; atividade não identificada":"Texto insuficiente ou fonte indisponível"}</p>
       {r.analise.diagnostico&&<p className="mt-1 text-xs text-black/75">{r.analise.diagnostico}</p>}
@@ -137,8 +157,8 @@ function ItemTriagem({r, ocupado, revisar, analisar, salvarRascunho, rascunhosDi
     {r.situacao==="descartada" && r.motivo && <p className="mt-1 text-xs text-black/65">Motivo: {motivos[r.motivo as keyof typeof motivos]??r.motivo}</p>}
     <div className="mt-3 flex flex-wrap items-center gap-3">
       {r.situacao!=="selecionada" && <button type="button" disabled={ocupado} onClick={()=>revisar({chave:r.chave,situacao:"selecionada"})} className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Selecionar para apuração</button>}
-      {r.situacao!=="aguardando-revisao" && <button type="button" disabled={ocupado} onClick={()=>revisar({chave:r.chave,situacao:"aguardando-revisao"})} className="text-xs font-semibold text-blue-800 underline">Reabrir</button>}
-      {r.situacao!=="descartada" && <details className="text-xs">
+      {r.situacao!=="aguardando-revisao" && !visivel && <button type="button" disabled={ocupado} onClick={()=>revisar({chave:r.chave,situacao:"aguardando-revisao"})} className="text-xs font-semibold text-blue-800 underline">Reabrir</button>}
+      {r.situacao!=="descartada" && !visivel && <details className="text-xs">
         <summary className="cursor-pointer font-semibold text-black/70">Descartar</summary>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <select aria-label="Motivo do descarte" value={motivo} onChange={e=>setMotivo(e.target.value)} className="rounded border border-black/20 bg-white p-2">
@@ -158,12 +178,12 @@ function ItemTriagem({r, ocupado, revisar, analisar, salvarRascunho, rascunhosDi
       </div>
     </details>}
     {r.situacao==="selecionada" && (rascunhosDisponiveis
-      ? <RascunhoEditorial r={r} ocupado={ocupado} salvar={salvarRascunho}/>
+      ? <RascunhoEditorial r={r} ocupado={ocupado} salvar={salvarRascunho} publicacoesDisponiveis={publicacoesDisponiveis} alterarPublicacao={alterarPublicacao}/>
       : <p role="status" className="mt-3 text-xs text-red-700">Rascunhos indisponíveis neste momento. Atualize a fila antes de editar.</p>)}
   </li>;
 }
 
-function RascunhoEditorial({r,ocupado,salvar}:{r:Referencia;ocupado:boolean;salvar:(v:RascunhoAtividade)=>Promise<void>}) {
+function RascunhoEditorial({r,ocupado,salvar,publicacoesDisponiveis,alterarPublicacao}:{r:Referencia;ocupado:boolean;salvar:(v:RascunhoAtividade)=>Promise<void>;publicacoesDisponiveis:boolean;alterarPublicacao:(v:ComandoPublicacao)=>Promise<void>}) {
   const [v,setV]=useState<RascunhoAtividade>(()=>{
     const s=r.rascunho;
     if(s) return {chave:s.chave,titulo:s.titulo,resumo:s.resumo,dataFato:s.dataFato,natureza:s.natureza,
@@ -174,6 +194,11 @@ function RascunhoEditorial({r,ocupado,salvar}:{r:Referencia;ocupado:boolean;salv
     return {chave:r.chave,titulo,resumo:r.analise?.sugestao??"",dataFato:null,natureza:"nao-classificada",notas:"",
       identidadeConferida:false,fonteConferida:false,dataConferida:false,contextoConferido:false};
   });
+  const atual=validarRascunhoAtividade(v),salvo=validarRascunhoAtividade(r.rascunho);
+  const mesmaVersao=!!atual&&!!salvo&&JSON.stringify(atual)===JSON.stringify(salvo);
+  const contextoAlterado=!!r.revisada_em&&!!r.rascunho&&new Date(r.revisada_em).getTime()>new Date(r.rascunho.atualizadoEm).getTime();
+  const impedimento=impedimentoPublicacao(v)??(contextoAlterado?"O contexto mudou. Revise e salve o rascunho novamente.":null);
+  const jaPublicada=!!r.publicacao&&!r.publicacao.retiradaEm&&r.publicacao.versaoRascunho===r.rascunho?.atualizadoEm;
   const campo="mt-1 block w-full rounded-md border border-black/20 bg-white p-2 text-sm";
   const alterar=(parte:Partial<RascunhoAtividade>)=>setV(a=>({...a,...parte}));
   return <details className="mt-3 rounded-lg border border-blue-100 bg-blue-50/40 p-3">
@@ -181,7 +206,7 @@ function RascunhoEditorial({r,ocupado,salvar}:{r:Referencia;ocupado:boolean;salv
       {r.rascunho?"Rascunho editorial salvo — revisar":"Preparar rascunho editorial"}
     </summary>
     <form className="mt-3 space-y-3" onSubmit={e=>{e.preventDefault();void salvar(v);}}>
-      <p className="text-xs text-black/70">A pessoa, a fonte e a evidência já estão vinculadas. A síntese automática é uma sugestão atribuída à fonte, não uma conclusão verificada. Confira a reportagem, a data e o contexto. Nada será publicado nesta etapa.</p>
+      <p className="text-xs text-black/70">A pessoa, a fonte e a evidência já estão vinculadas. A síntese automática é uma sugestão atribuída à fonte, não uma conclusão verificada. Confira a reportagem, a data e o contexto. Salvar o rascunho não publica. A publicação exige uma decisão separada.</p>
       <label className="block text-sm font-medium">Título provisório
         <input className={campo} value={v.titulo} required minLength={3} maxLength={200} disabled={ocupado}
           onChange={e=>alterar({titulo:e.target.value,fonteConferida:false})}/>
@@ -223,6 +248,12 @@ function RascunhoEditorial({r,ocupado,salvar}:{r:Referencia;ocupado:boolean;salv
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={ocupado||v.titulo.trim().length<3} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Salvar rascunho</button>
         {r.rascunho&&<span className="text-xs text-black/65">Último salvamento: {new Date(r.rascunho.atualizadoEm).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})}</span>}
+      </div>
+      <div className="mt-3 border-t border-black/10 pt-3">
+        <h4 className="text-sm font-semibold">Publicação na cronologia</h4>
+        <p className="mt-1 text-xs text-black/70">{!publicacoesDisponiveis?"Estado da publicação indisponível. Atualize a fila.":impedimento??(!mesmaVersao?"Salve a revisão antes de publicar.":jaPublicada?"Esta versão já está publicada.":"Confira se o fato já está na cronologia. Somente título, síntese, data, natureza, fonte e contexto serão públicos.")}</p>
+        <button type="button" disabled={ocupado||!publicacoesDisponiveis||!!impedimento||!mesmaVersao||jaPublicada} className="mt-2 rounded-lg border border-blue-700 px-4 py-2 text-sm font-semibold text-blue-800 disabled:opacity-50"
+          onClick={()=>{if(r.rascunho&&window.confirm("Publicar este rascunho revisado na cronologia pública de "+r.nome+"?"))void alterarPublicacao({acao:"publicar",chave:r.chave,versao:r.rascunho.atualizadoEm});}}>{r.publicacao&&!r.publicacao.retiradaEm?"Atualizar registro público":"Publicar na cronologia"}</button>
       </div>
     </form>
   </details>;

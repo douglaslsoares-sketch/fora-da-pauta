@@ -8,6 +8,7 @@ import { CandidatePhoto } from "@/components/CandidatePhoto";
 import { candidaturas } from "@/data/eleicoes/candidaturas";
 import { buscarHistoricoPolitico } from "@/data/eleicoes/historico-politico";
 import { buscarAtuacaoPolitica } from "@/data/eleicoes/atuacao-politica";
+import { consultarCronologiaEditorial } from "@/lib/eleicoes/publicacao-atividade";
 import { buscarDossiePorCandidaturaId } from "@/data/eleicoes/dossies";
 
 export const metadata: Metadata = {
@@ -166,6 +167,14 @@ export default async function HistoricoDeUmPolitico({
     });
   }
 
+  let registrosEditoriaisIndisponiveis=false;
+  try {
+    for(const r of await consultarCronologiaEditorial(id)) registros.push({...r,rotulo:rotuloData(r.data)});
+  } catch {
+    registrosEditoriaisIndisponiveis=true;
+    console.warn("Consulta da cronologia editorial indisponível.");
+  }
+
   registros.sort((a, b) => (
     (ordem === "asc"
       ? a.data.localeCompare(b.data)
@@ -278,6 +287,7 @@ export default async function HistoricoDeUmPolitico({
           <strong className="text-white">{resultados.length} {resultados.length === 1 ? "registro encontrado" : "registros encontrados"}{filtrando ? ` de ${registros.length}` : ""}.</strong>{" "}
           Atividades e conduta pública, dentro e fora dos mandatos. A cobertura ainda é parcial. Consulte as fontes de cada registro.
         </p>
+        {registrosEditoriaisIndisponiveis && <p role="status" className="mt-2 text-sm text-slate-300">Alguns registros editoriais estão temporariamente indisponíveis.</p>}
         {filtrando && (
           <p className="mt-2 text-sm">
             {[ano, tipo, assunto].filter(Boolean).join(" · ")}{" "}

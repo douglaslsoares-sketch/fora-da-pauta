@@ -5,6 +5,7 @@ import { consumeRateLimit } from "@/lib/rateLimit";
 import { executarColetaPublica, consultarFilaPublica, mensagemFalhaColeta, registrarTriagemPublica, validarDecisaoTriagem, SITUACOES_TRIAGEM, type SituacaoTriagem } from "@/lib/eleicoes/coleta-publica";
 
 import { consultarAnalisesReferencias, analisarReferenciasPoliticas } from "@/lib/eleicoes/analise-referencias";
+import { consultarEstadoPublicacoes } from "@/lib/eleicoes/publicacao-atividade";
 import { consultarRascunhosAtividade } from "@/lib/eleicoes/rascunho-atividade";
 
 export const runtime = "nodejs";
@@ -33,7 +34,11 @@ export async function GET(request: Request) {
       try {rascunhos=await consultarRascunhosAtividade(fila.referencias.map(r=>r.chave));}
       catch {rascunhosDisponiveis=false;console.warn("Não foi possível consultar rascunhos de atividade.");}
     }
-    return json({...fila,rascunhosDisponiveis,referencias:fila.referencias.map(r=>({...r,analise:analises[r.chave]??null,rascunho:rascunhos[r.chave]??null}))});
+    let publicacoes:Awaited<ReturnType<typeof consultarEstadoPublicacoes>>={};
+    let publicacoesDisponiveis=true;
+    try {publicacoes=await consultarEstadoPublicacoes(fila.referencias.map(r=>r.chave));}
+    catch {publicacoesDisponiveis=false;console.warn("Não foi possível consultar publicações de atividade.");}
+    return json({...fila,rascunhosDisponiveis,publicacoesDisponiveis,referencias:fila.referencias.map(r=>({...r,analise:analises[r.chave]??null,rascunho:rascunhos[r.chave]??null,publicacao:publicacoes[r.chave]??null}))});
   }
   catch { return json({erro:"Não foi possível consultar a fila."},503); }
 }
@@ -71,6 +76,7 @@ export async function PATCH(request: Request) {
     if (!limite.allowed) return json({erro:"Limite temporário de revisões."},429);
     const estado=await registrarTriagemPublica(decisao);
     if (estado==="ocupada") return json({erro:"Há uma coleta em andamento. Tente novamente depois."},409);
+    if (estado==="publicada") return json({erro:"Retire o registro da cronologia antes de reabrir ou descartar a referência."},409);
     if (estado==="nao-encontrada") return json({erro:"Referência não encontrada."},404);
     return json({estado:"salva"});
   } catch {
