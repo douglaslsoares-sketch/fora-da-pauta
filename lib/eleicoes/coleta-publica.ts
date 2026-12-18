@@ -176,16 +176,26 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
   try {
     // A coleta anterior já pode ter referências antes da migração da triagem.
     // GET continua somente leitura; a primeira coleta ou decisão cria a tabela nova.
-    const existe = await sql`SELECT to_regclass('public.politicos_triagem_pesquisa') IS NOT NULL AS existe`;
+    const existe = await sql`SELECT to_regclass('public.politicos_triagem_pesquisa') IS NOT NULL AS existe, to_regclass('public.politicos_analise_referencia') IS NOT NULL AS analise`;
     const temTriagem = existe[0]?.existe === true;
-    const [ultima, contagem, referencias] = await Promise.all([
+    const temAnalise = temTriagem && existe[0]?.analise === true;
+    const [ultima, contagem, referencias, resumo] = await Promise.all([
       sql`SELECT concluida_em, pessoas, eleitos, fontes, novas FROM public.politicos_coleta_execucoes ORDER BY id DESC LIMIT 1`,
       temTriagem
         ? sql`SELECT COALESCE(t.situacao,r.estado) AS situacao,count(*)::integer AS total
           FROM public.politicos_referencias_pesquisa r LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
           GROUP BY COALESCE(t.situacao,r.estado)`
         : sql`SELECT estado AS situacao,count(*)::integer AS total FROM public.politicos_referencias_pesquisa GROUP BY estado`,
-      temTriagem
+      temAnalise
+        ? sql`SELECT r.chave,r.candidatura_id,r.fonte_url,r.titulo,r.fonte,r.publicada_em,r.localizada_em,r.eleito_2026,
+          COALESCE(t.situacao,r.estado) AS situacao,t.motivo,t.mandato,t.ambiente,t.revisada_em
+          FROM public.politicos_referencias_pesquisa r
+          LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
+          LEFT JOIN public.politicos_analise_referencia a ON a.chave=r.chave
+          WHERE COALESCE(t.situacao,r.estado)=${situacao}::text
+          ORDER BY CASE WHEN a.estado='possivel-atividade' THEN 0 ELSE 1 END,
+            r.eleito_2026 DESC,r.localizada_em DESC,r.chave LIMIT 30 OFFSET ${pagina * 30}`
+        : temTriagem
         ? sql`SELECT r.chave,r.candidatura_id,r.fonte_url,r.titulo,r.fonte,r.publicada_em,r.localizada_em,r.eleito_2026,
           COALESCE(t.situacao,r.estado) AS situacao,t.motivo,t.mandato,t.ambiente,t.revisada_em
           FROM public.politicos_referencias_pesquisa r LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
@@ -194,6 +204,14 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
         : sql`SELECT chave,candidatura_id,fonte_url,titulo,fonte,publicada_em,localizada_em,eleito_2026,estado AS situacao
           FROM public.politicos_referencias_pesquisa WHERE estado=${situacao}::text
           ORDER BY eleito_2026 DESC,localizada_em DESC,chave LIMIT 30 OFFSET ${pagina * 30}`,
+      temAnalise
+        ? sql`SELECT COALESCE(a.estado,'nao-analisada') AS classificacao,count(*)::integer AS total
+          FROM public.politicos_referencias_pesquisa r
+          LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
+          LEFT JOIN public.politicos_analise_referencia a ON a.chave=r.chave
+          WHERE COALESCE(t.situacao,r.estado)=${situacao}::text
+          GROUP BY COALESCE(a.estado,'nao-analisada')`
+        : Promise.resolve([]),
     ]);
     let fontes: unknown = ultima[0]?.fontes;
     if (typeof fontes === "string") {
@@ -202,6 +220,7 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
     const contagens = Object.fromEntries(contagem.map(r=>[r.situacao,Number(r.total)]));
     return {estado: "disponivel", ultima: ultima[0] ? {...ultima[0], fontes: Array.isArray(fontes) ? fontes : []} : null,
       contagens,total:contagens[situacao] ?? 0,
+      resumoAnalise:temAnalise?Object.fromEntries(resumo.map(r=>[r.classificacao,Number(r.total)])):null,
       referencias: referencias.map(r => {
         const p=candidaturasPorId.get(r.candidatura_id);
         return {...r,chave:String(r.chave),nome:p?.nomeUrna ?? r.candidatura_id,nomeCompleto:p?.nomeCompleto ?? null,uf:p?.uf ?? null};

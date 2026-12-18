@@ -13,6 +13,7 @@ type Fila = {
   ultima: {concluida_em: string; pessoas: number; eleitos: number; novas: number; fontes: Fonte[]} | null;
   referencias: Referencia[];
   contagens?: Partial<Record<Situacao,number>>;
+  resumoAnalise?: Partial<Record<Analise["estado"]|"nao-analisada",number>>|null;
 };
 export default function ColetaAutomatica() {
   const [fila, setFila] = useState<Fila|null>(null);
@@ -89,6 +90,10 @@ export default function ColetaAutomatica() {
       <div className="mt-4 flex flex-wrap gap-2" aria-label="Situação da triagem">
         {(Object.keys(rotulos) as Situacao[]).map(s=><button type="button" key={s} aria-pressed={situacao===s} disabled={salvando} onClick={()=>{if(s!==situacao){setFila(null);setPagina(0);setSituacao(s);}}} className={"rounded-lg px-3 py-2 text-sm font-semibold "+(s===situacao?"bg-[#152238] text-white":"border border-black/15 bg-white text-black/75")}>{rotulos[s]} ({fila.contagens?.[s] ?? (s===situacao?fila.total:0)})</button>)}
       </div>
+      {fila.resumoAnalise && <div className="mt-3 rounded-lg bg-[#f1f3f5] p-3 text-sm">
+        <p className="font-semibold">Possíveis atividades primeiro: {fila.resumoAnalise["possivel-atividade"]??0}</p>
+        <p className="mt-1 text-xs text-black/75">Menções sem atividade identificada: {fila.resumoAnalise["somente-mencao"]??0} · Texto insuficiente ou indisponível: {fila.resumoAnalise["texto-indisponivel"]??0} · Aguardam análise: {fila.resumoAnalise["nao-analisada"]??0}</p>
+      </div>}
       {fila.referencias.length===0 && <p className="mt-3 text-sm">Nenhuma referência nesta situação. A cobertura ainda é parcial.</p>}
       <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><ItemTriagem key={r.chave+":"+r.situacao} r={r} ocupado={salvando||carregando||analisando} revisar={revisar} analisar={analisar}/>)}</ul>
       {fila.total>30 && <div className="mt-3 flex items-center gap-4">
