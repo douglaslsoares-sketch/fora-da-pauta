@@ -20,13 +20,17 @@ test("atividade: evidência, menções, contexto de grupo, fontes e segurança",
   assert.equal(analise("José Exemplo participou de um ato?").estado,"somente-mencao");
   assert.equal(analise("José ExemploX apresentou um projeto.").estado,"texto-indisponivel");
   // Padrões reproduzidos com nomes de teste: função, cargo, partido e verbo.
-  const pedido=analise("O relator da proposta na Câmara, deputado José Exemplo (MDB-GO), pediu a rejeição das alterações aprovadas.");
+  const pedido=analise("Durante a votação, o relator da matéria na Câmara, deputado José Exemplo (MDB-GO), pediu a rejeição das alterações aprovadas.");
   assert.match(pedido.atividade,/pedido/);
   assert.match(pedido.evidencia,/José Exemplo.*pediu a rejeição/);
   const declaracao=analise("O relator do Orçamento, senador José Exemplo (MDB-AM), disse que foram incluídas despesas no texto.");
   assert.match(declaracao.atividade,/declaração/);
   assert.match(declaracao.evidencia,/José Exemplo.*disse que/);
   assert.match(analise("Na Câmara, deputado José Exemplo (PT-PR) solicitou informações.").atividade,/pedido/);
+  assert.match(analise("Nesta quarta-feira (16), durante a audiência pública, José Exemplo pediu melhorias.").atividade,/pedido/);
+  assert.match(analise("Durante a discussão da proposta, José Exemplo apresentou uma emenda.").atividade,/iniciativa/);
+  assert.match(analise("No plenário, José Exemplo votou contra a proposta.").atividade,/votação/);
+  assert.match(analise("Durante uma manifestação pública, José Exemplo criticou o projeto.").atividade,/posição/);
   assert.match(analise("Em entrevista, José Exemplo declarou: “A proposta precisa mudar”.").atividade,/declaração/);
   assert.match(analise("O ativista José Exemplo organizou um debate público.").atividade,/organização/);
   assert.match(analise("José Exemplo se reuniu com representantes da comunidade.").atividade,/reunião/);
@@ -36,6 +40,8 @@ test("atividade: evidência, menções, contexto de grupo, fontes e segurança",
     "O relator do projeto, deputado José Exemplo (PT-PR), não pediu a rejeição.",
     "A relatora Ana Modelo, ao mencionar José Exemplo (PT-PR), pediu a rejeição.",
     "Segundo José Exemplo, a deputada Ana Modelo pediu a rejeição.",
+    "Durante a votação, segundo Ana Modelo, José Exemplo pediu a rejeição.",
+    "Durante a votação, José Exemplo foi mencionado pela deputada Ana Modelo, que pediu a rejeição.",
     "José Exemplo e Ana Modelo foram citados; a relatora pediu a rejeição.",
     "José Exemplo (PT-PR) teria pedido a rejeição.",
     "José Exemplo foi criticado por Ana Modelo.",
@@ -89,14 +95,14 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
   const m=await import(pathToFileURL(path.join(pasta,"analise-referencias.js")));
   const db=await import(pathToFileURL(path.join(pasta,"db.js")));
   db.resultados.set(chave1,{chave:chave1,estado:"texto-indisponivel",versao:1});
-  db.resultados.set(chave2,{chave:chave2,estado:"somente-mencao",versao:2});
+  db.resultados.set(chave2,{chave:chave2,estado:"somente-mencao",versao:3});
   const r=await m.analisarReferenciasPoliticas();assert.equal(r.analisadas,2);assert.equal(r.possiveis,1);assert.equal(requisicoes,1);
   const a=await m.consultarAnalisesReferencias([chave1,chave2]);assert.equal(a[chave1].estado,"possivel-atividade");assert.equal(a[chave2].estado,"somente-mencao");
   assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);assert.equal(requisicoes,1);
   db.resultados.set(chave1,{chave:chave1,estado:"possivel-atividade",versao:2});
   assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
   assert.equal((await m.analisarReferenciasPoliticas(chave1)).analisadas,1);
-  db.resultados.set(chave2,{chave:chave2,estado:"texto-indisponivel",versao:3});
+  db.resultados.set(chave2,{chave:chave2,estado:"texto-indisponivel",versao:4});
   assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
   assert.equal((await m.analisarReferenciasPoliticas(undefined,true)).analisadas,1);
   await assert.rejects(m.analisarReferenciasPoliticas("inválida"));

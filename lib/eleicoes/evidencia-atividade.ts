@@ -51,7 +51,13 @@ const regras = [
 function sujeitoExplicito(alternativa:string) {
   const cargo="(?:deputad[oa](?: federal| estadual)?|senador(?:a)?|ministr[oa]|prefeit[oa]|governador(?:a)?|vereador(?:a)?|ex-deputad[oa]|ex-ministr[oa]|ex-presidente|ex-vereador(?:a)?|presidente|candidat[oa]|advogad[oa]|ativista)";
   const funcao="(?:relator(?:a)?|autor(?:a)?|presidente|vice-presidente|lider|coordenador(?:a)?|porta-voz)";
-  const contexto="(?:(?:na camara(?: dos deputados)?|no senado(?: federal)?|no congresso(?: nacional)?|em (?:entrevista|pronunciamento|discurso|nota|sessao|audiencia publica|reuniao)|durante (?:a|o|uma|um) (?:sessao|audiencia|reuniao|debate|evento)),\\s*)?";
+  // Contextos editoriais antes do sujeito: votação, datas, espaços de fala,
+  // eventos e encontros. Não aceitamos prefixos livres como "segundo X".
+  const evento="(?:votacao|sessao(?: plenaria)?|audiencia(?: publica)?|reuniao|debate|evento|cerimonia|entrevista|coletiva(?: de imprensa)?|discussao|visita|manifestacao|ato(?: publico)?|campanha|congresso|encontro|assembleia|seminario|pronunciamento|discurso)";
+  const situacao="(?:(?:na|no|em|durante(?: a| o| uma| um)?|ao longo d[ao]) "+evento+"(?: (?:d[ao] (?:projeto|proposta|materia|texto|comissao)|public[ao]|oficial))?)";
+  const lugar="(?:na camara(?: dos deputados)?|no senado(?: federal)?|no congresso(?: nacional)?|no plenario|na tribuna|em nota|na ocasiao|naquele dia|naquela noite)";
+  const data="(?:(?:nesta|nessa|na ultima|neste|nesse|no ultimo) (?:segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado|domingo|semana|mes|ano)(?: \\(\\d{1,2}\\))?|em \\d{4}|no dia \\d{1,2}(?: de [a-z]+)?(?: de \\d{4})?)";
+  const contexto="(?:(?:"+situacao+"|"+lugar+"|"+data+"),\\s*){0,2}";
   const aposto="(?:(?:a|o) "+funcao+"(?: (?:d[aoe]s?|n[ao]s?|pel[ao]s?|em|para) [^,;.!?\"“”«»]{1,105})?,\\s*)?";
   const identificacao="(?:(?:a |o )?"+cargo+" )?";
   const partido="(?:\\s*\\((?:[a-z][a-z0-9]{1,14}|sem partido)(?:\\s*[-/]\\s*[a-z]{2})?\\))?";

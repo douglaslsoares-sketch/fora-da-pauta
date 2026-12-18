@@ -27,7 +27,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       'export const candidaturasPorId=new Map([["1",{id:"1",nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}]]);export const idsEleitosEm2026=new Set(["1"]);');
     fs.writeFileSync(path.join(pasta,"db.js"),`
       import assert from "node:assert/strict";
-      export const referencias=new Map(),historico=[],triagem=new Map();
+      export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map();
       export let falhar=false;
       export function falharGravacao(){falhar=true;}
       export async function sql(strings,...valores){
@@ -49,13 +49,21 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
           return [];
         }
         if(query.startsWith("SELECT concluida_em"))return historico.slice(-1);
-        if(query.startsWith("SELECT to_regclass"))return [{existe:true}];
+        if(query.startsWith("SELECT to_regclass"))return [{existe:true,analise:analises.size>0}];
         const linhas=[...referencias.values()].map(r=>({...r,situacao:"aguardando-revisao",...triagem.get(r.chave)}));
+        if(query.includes("GROUP BY COALESCE(a.estado")) {
+          const contagens={};for(const r of linhas.filter(r=>r.situacao===valores[0])){const c=analises.get(r.chave)??"nao-analisada";contagens[c]=(contagens[c]||0)+1;}
+          return Object.entries(contagens).map(([classificacao,total])=>({classificacao,total}));
+        }
         if(query.includes("GROUP BY COALESCE")) {
           const contagens={};for(const r of linhas)contagens[r.situacao]=(contagens[r.situacao]||0)+1;
           return Object.entries(contagens).map(([situacao,total])=>({situacao,total}));
         }
-        if(query.startsWith("SELECT r.chave"))return linhas.filter(r=>r.situacao===valores[0]);
+        if(query.startsWith("SELECT r.chave")){
+          const filtradas=linhas.filter(r=>r.situacao===valores[0]);
+          if(query.includes("CASE WHEN a.estado='possivel-atividade'"))filtradas.sort((a,b)=>Number(analises.get(b.chave)==="possivel-atividade")-Number(analises.get(a.chave)==="possivel-atividade"));
+          return filtradas.slice(valores[1],valores[1]+30);
+        }
         if(query.startsWith("INSERT INTO public.politicos_triagem_pesquisa")){
           const [situacao,motivo,mandato,ambiente,chave]=valores;
           if(!referencias.has(chave))return [];
@@ -92,6 +100,17 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal((await modulo.consultarFilaPublica(0,"descartada")).total,1);
     assert.equal(await salvar({situacao:"aguardando-revisao"}),"salva");
     assert.equal((await modulo.consultarFilaPublica(0)).total,1);
+    // Prioridade global e totais por situação sem mover a triagem.
+    const outro="f".repeat(64);
+    db.referencias.set(outro,{...db.referencias.get(chave),chave:outro,eleito_2026:false});
+    db.analises.set(chave,"somente-mencao");db.analises.set(outro,"possivel-atividade");
+    const ordenada=await modulo.consultarFilaPublica(0);
+    assert.equal(ordenada.referencias[0].chave,outro);
+    assert.equal(ordenada.resumoAnalise["possivel-atividade"],1);
+    assert.equal(ordenada.resumoAnalise["somente-mencao"],1);
+    assert.equal(ordenada.total,2);
+    assert.equal((await modulo.consultarFilaPublica(0,"selecionada")).total,0);
+    db.referencias.delete(outro);db.analises.clear();
     const rss=await import(pathToFileURL(path.join(pasta,"rss-piloto.js")));
     assert.equal(rss.urlPublicacaoDaFonte("http://agenciabrasil.ebc.com.br/noticia/exemplo",rss.FONTE_PILOTO),"https://agenciabrasil.ebc.com.br/noticia/exemplo");
     assert.equal(rss.urlPublicacaoDaFonte("https://externo.example/noticia",rss.FONTE_PILOTO),null);

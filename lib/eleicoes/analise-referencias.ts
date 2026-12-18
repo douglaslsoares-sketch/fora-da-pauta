@@ -4,7 +4,7 @@ import { analisarAtividade, obterConteudoArtigo, type LeituraArtigo } from "@/li
 
 type Referencia = {chave:string;candidatura_id:string;fonte:string;fonte_url:string};
 const LOTE=24;
-const VERSAO_ANALISE=3;
+const VERSAO_ANALISE=4;
 const PARALELAS=6;
 export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuficientes=false) {
   if(process.env.VERCEL_ENV!=="production") throw new Error("Somente em produção.");
