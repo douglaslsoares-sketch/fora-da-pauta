@@ -27,7 +27,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       'export const candidaturasPorId=new Map([["1",{id:"1",nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}]]);export const idsEleitosEm2026=new Set(["1"]);');
     fs.writeFileSync(path.join(pasta,"db.js"),`
       import assert from "node:assert/strict";
-      export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map();
+      export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),publicadas=new Set();
       export let falhar=false;
       export function falharGravacao(){falhar=true;}
       export async function sql(strings,...valores){
@@ -49,6 +49,8 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
           return [];
         }
         if(query.startsWith("SELECT concluida_em"))return historico.slice(-1);
+        if(query.includes("AS publicada"))return [{publicada:publicadas.size>0}];
+        if(query.startsWith("SELECT chave FROM public.politicos_publicacoes_atividade"))return publicadas.has(valores[0])?[{chave:valores[0]}]:[];
         if(query.startsWith("SELECT to_regclass"))return [{existe:true,analise:analises.size>0}];
         const linhas=[...referencias.values()].map(r=>({...r,situacao:"aguardando-revisao",...triagem.get(r.chave)}));
         if(query.includes("GROUP BY COALESCE(a.estado")) {
@@ -96,6 +98,10 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(selecionada.total,1);
     assert.equal(selecionada.referencias[0].mandato,"sem-mandato");
     assert.equal(selecionada.referencias[0].ambiente,"externo");
+    db.publicadas.add(chave);
+    assert.equal(await salvar({situacao:"descartada",motivo:"homonimo"}),"publicada");
+    assert.equal(await salvar({situacao:"aguardando-revisao"}),"publicada");
+    db.publicadas.delete(chave);
     assert.equal(await salvar({situacao:"descartada",motivo:"homonimo"}),"salva");
     assert.equal((await modulo.consultarFilaPublica(0,"descartada")).total,1);
     assert.equal(await salvar({situacao:"aguardando-revisao"}),"salva");
