@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
+import { NATUREZAS_APURACAO, type RascunhoAtividade, type RascunhoSalvo, type NaturezaApuracao } from "@/lib/eleicoes/rascunho-atividade-modelo";
 
 type Fonte = {nome: string; estado: string; publicacoes: number; referencias: number};
 type Situacao = "aguardando-revisao" | "selecionada" | "descartada";
 type Analise = {estado:"possivel-atividade"|"somente-mencao"|"texto-indisponivel";atividade:string|null;evidencia:string|null;diagnostico?:string|null};
-type Referencia = { analise?:Analise|null; chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null };
+type Referencia = { rascunho?:RascunhoSalvo|null; analise?:Analise|null; chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null };
 type Decisao = { chave:string; situacao:Situacao; motivo?:string; mandato?:string; ambiente?:string };
 const rotulos: Record<Situacao,string> = {"aguardando-revisao":"Pendentes","selecionada":"Para apuração","descartada":"Descartadas"};
 const motivos = {homonimo:"Homônimo", "sem-relevancia":"Sem relevância pública",duplicada:"Referência repetida",outro:"Outro motivo"};
@@ -13,6 +14,7 @@ type Fila = {
   ultima: {concluida_em: string; pessoas: number; eleitos: number; novas: number; fontes: Fonte[]} | null;
   referencias: Referencia[];
   contagens?: Partial<Record<Situacao,number>>;
+  rascunhosDisponiveis?:boolean;
   resumoAnalise?: Partial<Record<Analise["estado"]|"nao-analisada",number>>|null;
 };
 export default function ColetaAutomatica() {
@@ -62,8 +64,20 @@ export default function ColetaAutomatica() {
       const dados=await r.json();
       if (!r.ok) throw new Error(dados.erro ?? "Falha ao salvar triagem.");
       setMensagem("Triagem salva. Nenhuma informação foi publicada.");
-      setFila(null);setPagina(0);setVersao(v=>v+1);
+      if(decisao.mandato===undefined&&decisao.ambiente===undefined){setFila(null);setPagina(0);}
+      setVersao(v=>v+1);
     } catch(e) {setErro(e instanceof Error ? e.message : "Falha ao salvar triagem.");}
+    finally {setSalvando(false);}
+  }
+  async function salvarRascunho(rascunho:RascunhoAtividade) {
+    setSalvando(true);setErro("");setMensagem("");
+    try {
+      const r=await fetch("/api/admin/coleta-publica/rascunho",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(rascunho)});
+      const dados=await r.json();
+      if(!r.ok) throw new Error(dados.erro??"Não foi possível salvar o rascunho.");
+      setMensagem("Rascunho editorial salvo. Nada foi publicado.");
+      setVersao(v=>v+1);
+    } catch(e) {setErro(e instanceof Error?e.message:"Falha ao salvar rascunho.");}
     finally {setSalvando(false);}
   }
   return <section className="mt-6 rounded-xl border border-black/10 bg-white p-5">
@@ -95,7 +109,7 @@ export default function ColetaAutomatica() {
         <p className="mt-1 text-xs text-black/75">Menções sem atividade identificada: {fila.resumoAnalise["somente-mencao"]??0} · Texto insuficiente ou indisponível: {fila.resumoAnalise["texto-indisponivel"]??0} · Aguardam análise: {fila.resumoAnalise["nao-analisada"]??0}</p>
       </div>}
       {fila.referencias.length===0 && <p className="mt-3 text-sm">Nenhuma referência nesta situação. A cobertura ainda é parcial.</p>}
-      <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><ItemTriagem key={r.chave+":"+r.situacao} r={r} ocupado={salvando||carregando||analisando} revisar={revisar} analisar={analisar}/>)}</ul>
+      <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><ItemTriagem key={r.chave+":"+r.situacao} r={r} ocupado={salvando||carregando||analisando} revisar={revisar} analisar={analisar} salvarRascunho={salvarRascunho} rascunhosDisponiveis={fila.rascunhosDisponiveis===true}/>)}</ul>
       {fila.total>30 && <div className="mt-3 flex items-center gap-4">
         <button type="button" disabled={pagina===0} onClick={()=>setPagina(p=>p-1)} className="font-semibold text-blue-800 disabled:text-black/30">Anterior</button>
         <span className="text-sm">Página {pagina+1}</span>
@@ -105,7 +119,7 @@ export default function ColetaAutomatica() {
   </section>;
 }
 
-function ItemTriagem({r, ocupado, revisar, analisar}: {r:Referencia; ocupado:boolean; revisar:(d:Decisao)=>Promise<void>; analisar:(chave:string)=>Promise<void>}) {
+function ItemTriagem({r, ocupado, revisar, analisar, salvarRascunho, rascunhosDisponiveis}: {r:Referencia; ocupado:boolean; revisar:(d:Decisao)=>Promise<void>; analisar:(chave:string)=>Promise<void>; salvarRascunho:(v:RascunhoAtividade)=>Promise<void>; rascunhosDisponiveis:boolean}) {
   const [motivo,setMotivo]=useState("");
   const [mandato,setMandato]=useState(r.mandato??"nao-confirmado");
   const [ambiente,setAmbiente]=useState(r.ambiente??"nao-confirmado");
@@ -142,5 +156,68 @@ function ItemTriagem({r, ocupado, revisar, analisar}: {r:Referencia; ocupado:boo
         <button type="button" disabled={ocupado} onClick={()=>revisar({chave:r.chave,situacao:"selecionada",mandato,ambiente})} className="rounded bg-blue-700 px-3 py-2 text-white disabled:opacity-50">Salvar contexto</button>
       </div>
     </details>}
+    {r.situacao==="selecionada" && (rascunhosDisponiveis
+      ? <RascunhoEditorial r={r} ocupado={ocupado} salvar={salvarRascunho}/>
+      : <p role="status" className="mt-3 text-xs text-red-700">Rascunhos indisponíveis neste momento. Atualize a fila antes de editar.</p>)}
   </li>;
+}
+
+function RascunhoEditorial({r,ocupado,salvar}:{r:Referencia;ocupado:boolean;salvar:(v:RascunhoAtividade)=>Promise<void>}) {
+  const [v,setV]=useState<RascunhoAtividade>(()=>{
+    const s=r.rascunho;
+    if(s) return {chave:s.chave,titulo:s.titulo,resumo:s.resumo,dataFato:s.dataFato,natureza:s.natureza,
+      notas:s.notas,identidadeConferida:s.identidadeConferida,fonteConferida:s.fonteConferida,
+      dataConferida:s.dataConferida,contextoConferido:s.contextoConferido};
+    const sugestao=r.analise?.atividade?.replace(/^Possível /i,"");
+    const titulo=sugestao?sugestao[0].toUpperCase()+sugestao.slice(1):"Atividade a verificar";
+    return {chave:r.chave,titulo,resumo:r.analise?.evidencia??"",dataFato:null,natureza:"nao-classificada",notas:"",
+      identidadeConferida:false,fonteConferida:false,dataConferida:false,contextoConferido:false};
+  });
+  const campo="mt-1 block w-full rounded-md border border-black/20 bg-white p-2 text-sm";
+  const alterar=(parte:Partial<RascunhoAtividade>)=>setV(a=>({...a,...parte}));
+  return <details className="mt-3 rounded-lg border border-blue-100 bg-blue-50/40 p-3">
+    <summary className="cursor-pointer text-sm font-semibold text-blue-800">
+      {r.rascunho?"Rascunho editorial salvo — revisar":"Preparar rascunho editorial"}
+    </summary>
+    <form className="mt-3 space-y-3" onSubmit={e=>{e.preventDefault();void salvar(v);}}>
+      <p className="text-xs text-black/70">A pessoa, a fonte e a evidência já estão vinculadas. O trecho inicial é apenas uma base: confira a reportagem, complete a síntese e não atribua à pessoa fatos que ela apenas relatou. Nada será publicado nesta etapa.</p>
+      <label className="block text-sm font-medium">Título provisório
+        <input className={campo} value={v.titulo} required minLength={3} maxLength={200} disabled={ocupado}
+          onChange={e=>alterar({titulo:e.target.value,fonteConferida:false})}/>
+      </label>
+      <label className="block text-sm font-medium">Síntese da atividade a revisar
+        <textarea className={campo+" min-h-24"} value={v.resumo} maxLength={2400} disabled={ocupado}
+          placeholder="O que aconteceu? Em que contexto? O que a fonte sustenta?"
+          onChange={e=>alterar({resumo:e.target.value,fonteConferida:false,contextoConferido:false})}/>
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-sm font-medium">Data do fato (não a publicação)
+          <input className={campo} type="date" value={v.dataFato??""} disabled={ocupado}
+            onChange={e=>alterar({dataFato:e.target.value||null,dataConferida:false})}/>
+        </label>
+        <label className="text-sm font-medium">Natureza da informação
+          <select className={campo} value={v.natureza} disabled={ocupado}
+            onChange={e=>alterar({natureza:e.target.value as NaturezaApuracao,contextoConferido:false})}>
+            {Object.entries(NATUREZAS_APURACAO).map(([chave,rotulo])=><option key={chave} value={chave}>{rotulo}</option>)}
+          </select>
+        </label>
+      </div>
+      <label className="block text-sm font-medium">Notas internas de apuração (opcional)
+        <textarea className={campo+" min-h-20"} value={v.notas} maxLength={2400} disabled={ocupado}
+          placeholder="Contexto adicional, fontes que faltam, respostas ou desdobramentos."
+          onChange={e=>alterar({notas:e.target.value})}/>
+      </label>
+      <fieldset className="grid gap-2 text-xs sm:grid-cols-2" disabled={ocupado}>
+        <legend className="mb-2 text-sm font-semibold">Verificações realizadas</legend>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={v.identidadeConferida} onChange={e=>alterar({identidadeConferida:e.target.checked})}/> Identidade conferida</label>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={v.fonteConferida} disabled={!v.resumo.trim()} onChange={e=>alterar({fonteConferida:e.target.checked})}/> Fonte e síntese conferidas</label>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={v.dataConferida} disabled={!v.dataFato} onChange={e=>alterar({dataConferida:e.target.checked})}/> Data do fato conferida</label>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={v.contextoConferido} disabled={v.natureza==="nao-classificada"} onChange={e=>alterar({contextoConferido:e.target.checked})}/> Contexto e natureza conferidos</label>
+      </fieldset>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={ocupado||v.titulo.trim().length<3} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Salvar rascunho</button>
+        {r.rascunho&&<span className="text-xs text-black/65">Último salvamento: {new Date(r.rascunho.atualizadoEm).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})}</span>}
+      </div>
+    </form>
+  </details>;
 }

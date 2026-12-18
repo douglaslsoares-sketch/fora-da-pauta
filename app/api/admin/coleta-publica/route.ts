@@ -5,6 +5,7 @@ import { consumeRateLimit } from "@/lib/rateLimit";
 import { executarColetaPublica, consultarFilaPublica, mensagemFalhaColeta, registrarTriagemPublica, validarDecisaoTriagem, SITUACOES_TRIAGEM, type SituacaoTriagem } from "@/lib/eleicoes/coleta-publica";
 
 import { consultarAnalisesReferencias, analisarReferenciasPoliticas } from "@/lib/eleicoes/analise-referencias";
+import { consultarRascunhosAtividade } from "@/lib/eleicoes/rascunho-atividade";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,7 +27,13 @@ export async function GET(request: Request) {
     const fila=await consultarFilaPublica(pagina,situacao as SituacaoTriagem);
     let analises:Awaited<ReturnType<typeof consultarAnalisesReferencias>>={};
     try {analises=await consultarAnalisesReferencias(fila.referencias.map(r=>r.chave));} catch {console.warn("Não foi possível consultar análises de atividade.");}
-    return json({...fila,referencias:fila.referencias.map(r=>({...r,analise:analises[r.chave]??null}))});
+    let rascunhos:Awaited<ReturnType<typeof consultarRascunhosAtividade>>={};
+    let rascunhosDisponiveis=true;
+    if(situacao==="selecionada") {
+      try {rascunhos=await consultarRascunhosAtividade(fila.referencias.map(r=>r.chave));}
+      catch {rascunhosDisponiveis=false;console.warn("Não foi possível consultar rascunhos de atividade.");}
+    }
+    return json({...fila,rascunhosDisponiveis,referencias:fila.referencias.map(r=>({...r,analise:analises[r.chave]??null,rascunho:rascunhos[r.chave]??null}))});
   }
   catch { return json({erro:"Não foi possível consultar a fila."},503); }
 }
