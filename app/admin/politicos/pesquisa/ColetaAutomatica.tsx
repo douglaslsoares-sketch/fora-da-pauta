@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 type Fonte = {nome: string; estado: string; publicacoes: number; referencias: number};
 type Situacao = "aguardando-revisao" | "selecionada" | "descartada";
-type Analise = {estado:"possivel-atividade"|"somente-mencao"|"texto-indisponivel";atividade:string|null;evidencia:string|null};
+type Analise = {estado:"possivel-atividade"|"somente-mencao"|"texto-indisponivel";atividade:string|null;evidencia:string|null;diagnostico?:string|null};
 type Referencia = { analise?:Analise|null; chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null };
 type Decisao = { chave:string; situacao:Situacao; motivo?:string; mandato?:string; ambiente?:string };
 const rotulos: Record<Situacao,string> = {"aguardando-revisao":"Pendentes","selecionada":"Para apuração","descartada":"Descartadas"};
@@ -85,7 +85,7 @@ export default function ColetaAutomatica() {
     {fila && fila.estado!=="preview" && <div className="mt-5">
       <h3 className="font-bold">Central de referências</h3>
       <p className="mt-1 text-sm text-black/70">A coleta é automática. Selecione o que merece apuração; confirme identidade, data, contexto e fontes antes de publicar. Descartes podem ser reabertos.</p>
-      <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={analisando||carregando||salvando} onClick={()=>analisar()} className="rounded-lg border border-blue-700 px-3 py-2 text-sm font-semibold text-blue-800 disabled:opacity-50">{analisando?"Analisando fontes…":"Analisar atividades (lote)"}</button><span className="text-xs text-black/60">Até 24 referências por lote, também na coleta diária.</span></div>
+      <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={analisando||carregando||salvando} onClick={()=>analisar()} className="rounded-lg border border-blue-700 px-3 py-2 text-sm font-semibold text-blue-800 disabled:opacity-50">{analisando?"Analisando fontes…":"Analisar atividades (lote)"}</button><span className="text-xs text-black/60">Até 24 referências por lote, incluindo nova tentativa dos textos insuficientes.</span></div>
       <div className="mt-4 flex flex-wrap gap-2" aria-label="Situação da triagem">
         {(Object.keys(rotulos) as Situacao[]).map(s=><button type="button" key={s} aria-pressed={situacao===s} disabled={salvando} onClick={()=>{if(s!==situacao){setFila(null);setPagina(0);setSituacao(s);}}} className={"rounded-lg px-3 py-2 text-sm font-semibold "+(s===situacao?"bg-[#152238] text-white":"border border-black/15 bg-white text-black/75")}>{rotulos[s]} ({fila.contagens?.[s] ?? (s===situacao?fila.total:0)})</button>)}
       </div>
@@ -109,6 +109,7 @@ function ItemTriagem({r, ocupado, revisar, analisar}: {r:Referencia; ocupado:boo
     <a href={r.fonte_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-blue-800 underline">{r.titulo}</a>
     {r.analise && <div className="mt-3 rounded-lg border border-black/10 bg-[#f1f3f5] p-3 text-sm">
       <p className="font-semibold">{r.analise.estado==="possivel-atividade"?r.analise.atividade:r.analise.estado==="somente-mencao"?"Menção localizada; atividade não identificada":"Texto insuficiente ou fonte indisponível"}</p>
+      {r.analise.diagnostico&&<p className="mt-1 text-xs text-black/75">{r.analise.diagnostico}</p>}
       {r.analise.evidencia&&<p className="mt-1 text-xs text-black/75">Trecho da fonte: “{r.analise.evidencia}”</p>}
       <p className="mt-2 text-xs text-black/65">Análise automática preliminar. Consulte a fonte e confirme identidade, data e ação. Não é um registro da cronologia.</p>
     </div>}

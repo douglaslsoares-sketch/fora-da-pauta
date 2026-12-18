@@ -23,7 +23,7 @@ export async function POST(request:Request) {
     if(chave!==undefined&&(typeof chave!=="string"||!/^[a-f0-9]{64}$/.test(chave))) return json({erro:"Referência inválida."},400);
     const limite=await consumeRateLimit({request,scope:"admin:analise-referencia-politica",limit:12,windowSeconds:3600});
     if(!limite.allowed) return json({erro:"Limite temporário de análises manuais."},429);
-    const resultado=await analisarReferenciasPoliticas(chave as string|undefined);
+    const resultado=await analisarReferenciasPoliticas(chave as string|undefined,true);
     return json(resultado,resultado.estado==="ocupada"?409:200);
   } catch {console.warn("Análise de atividade indisponível.");return json({erro:"Não foi possível analisar as fontes agora."},503);}
 }
