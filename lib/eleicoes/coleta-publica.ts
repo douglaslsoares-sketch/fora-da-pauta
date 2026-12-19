@@ -3,10 +3,10 @@ import { createHash } from "node:crypto";
 import { candidaturasPorId, idsEleitosEm2026 } from "@/lib/eleicoes/acompanhamento-politico";
 import { localizarPublicacoes } from "@/lib/eleicoes/localizar-publicacoes";
 import { consultarRss, FONTES_AUTOMATICAS, urlPublicacaoDaFonte } from "@/lib/eleicoes/rss-piloto";
-import { obterConteudoArtigo, urlArtigoPermitida } from "@/lib/eleicoes/evidencia-atividade";
+import { obterConteudoArtigo, urlArtigoPermitida, type LeituraArtigo } from "@/lib/eleicoes/evidencia-atividade";
 import type { PublicacaoDeFonte } from "@/lib/eleicoes/localizar-publicacoes";
 
-type ResultadoFonte = { nome: string; estado: "consultada" | "erro" | "limite"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number };
+type ResultadoFonte = { nome: string; estado: "consultada" | "erro" | "limite"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number; corposSemRota: number; diagnosticosCorpo: Record<string,number> };
 type Registro = { chave: string; candidatura_id: string; fonte_url: string; titulo: string; fonte: string; publicada_em: string | null; localizada_em: string; eleito_2026: boolean };
 const LIMITE_REFERENCIAS = 1000;
 const LIMITE_CORPOS = 18;
@@ -67,7 +67,7 @@ export async function executarColetaPublica() {
     // concentrar a cobertura em um único veículo.
     const resultados = await Promise.all(FONTES_AUTOMATICAS.map(async fonte => {
       const estado: ResultadoFonte = {nome: fonte.nome, estado: "consultada", publicacoes: 0, referencias: 0,
-        corposLidos:0,corposIndisponiveis:0,corposJaLidos:0,corposPendentes:0};
+        corposLidos:0,corposIndisponiveis:0,corposJaLidos:0,corposPendentes:0,corposSemRota:0,diagnosticosCorpo:{}};
       let publicacoes:PublicacaoDeFonte[]=[];
       const registros: Registro[] = [];
       try {
@@ -107,26 +107,35 @@ export async function executarColetaPublica() {
     const jaLidas=new Set(anteriores.filter(r=>r.lida).map(r=>String(r.url)));
     const recentes=new Set(anteriores.filter(r=>r.recente).map(r=>String(r.url)));
     const selecionadas=urls.filter(u=>!jaLidas.has(u)&&!recentes.has(u)).slice(0,LIMITE_CORPOS);
-    const leituras=new Map<string,string[]>();
+    const leituras=new Map<string,LeituraArtigo>();
     for(let i=0;i<selecionadas.length;i+=CORPOS_PARALELOS) {
       const lote=await Promise.all(selecionadas.slice(i,i+CORPOS_PARALELOS).map(async url=>{
         const r=await obterConteudoArtigo(url,fontesPorUrl.get(url)!);
-        return {url,paragrafos:r.paragrafos};
+        return {url,leitura:r};
       }));
-      for(const r of lote)leituras.set(r.url,r.paragrafos);
+      for(const r of lote)leituras.set(r.url,r.leitura);
     }
     for(let i=0;i<resultados.length;i++) {
       const {estado,publicacoes,registros}=resultados[i];
       const rotas=porFonte[i];
-      estado.corposLidos=rotas.filter(u=>(leituras.get(u)?.length??0)>0).length;
-      estado.corposIndisponiveis=rotas.filter(u=>leituras.has(u)&&!leituras.get(u)!.length).length;
+      estado.corposSemRota=estado.publicacoes-publicacoes.filter(p=>urlArtigoPermitida(p.url,estado.nome)).length;
+      estado.corposLidos=rotas.filter(u=>(leituras.get(u)?.paragrafos.length??0)>0).length;
+      estado.corposIndisponiveis=rotas.filter(u=>leituras.has(u)&&!leituras.get(u)!.paragrafos.length).length;
+      for(const url of rotas) {
+        const leitura=leituras.get(url);
+        if(leitura&&!leitura.paragrafos.length) {
+          // Mensagens produzidas pelo leitor, sem URL, erro bruto ou dados privados.
+          const motivo=leitura.diagnostico??"Texto editorial insuficiente.";
+          estado.diagnosticosCorpo[motivo]=(estado.diagnosticosCorpo[motivo]??0)+1;
+        }
+      }
       estado.corposJaLidos=rotas.filter(u=>jaLidas.has(u)).length;
       estado.corposPendentes=rotas.length-estado.corposLidos-estado.corposIndisponiveis-estado.corposJaLidos;
       // Jamais atribuir uma atividade pelo mero encontro do nome. O texto
       // complementa somente a busca de menções, que entram na fila privada.
       const enriquecidas=publicacoes.map(p=>{
         const url=urlArtigoPermitida(p.url,estado.nome);
-        const paras=url?leituras.get(url):undefined;
+        const paras=url?leituras.get(url)?.paragrafos:undefined;
         return paras?.length?{...p,texto:[p.texto??"",...paras].join(" ")}:p;
       });
       const pendencias=localizarPublicacoes(pessoas,enriquecidas,iniciada);
@@ -143,7 +152,7 @@ export async function executarColetaPublica() {
     const leiturasValidas=[...leituras].filter(([url])=>porFonte.some((rotas,i)=>rotas.includes(url)&&resultados[i].estado.estado==="consultada"));
     if(leiturasValidas.length)await tx`INSERT INTO public.politicos_leituras_materias(url,tentada_em,lida_em)
       SELECT url,now(),CASE WHEN lida THEN now() ELSE NULL END
-      FROM jsonb_to_recordset(${JSON.stringify(leiturasValidas.map(([url,paras])=>({url,lida:paras.length>0})))}::text::jsonb)
+      FROM jsonb_to_recordset(${JSON.stringify(leiturasValidas.map(([url,leitura])=>({url,lida:leitura.paragrafos.length>0})))}::text::jsonb)
       AS l(url text,lida boolean) WHERE true ON CONFLICT(url) DO UPDATE SET tentada_em=now(),
       lida_em=COALESCE(EXCLUDED.lida_em,politicos_leituras_materias.lida_em)`;
     const registros = resultados.flatMap(r => r.registros);
@@ -295,3 +304,4 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
     throw erro;
   }
 }
+

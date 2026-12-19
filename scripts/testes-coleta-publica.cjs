@@ -143,6 +143,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
         "https://"+host+"/politica/noticia/2026-12/fonte-"+i+"-debate-"+j;
       return {url,titulo:i===0&&j===0?"José Exemplo debate":"Debate público"};
     })]));
+    feedMap.get(rss.FONTES_AUTOMATICAS[5].url).push({url:"https://www12.senado.leg.br/noticias/ausente",titulo:"Outra publicação"});
     let chamadas=[];
     global.fetch=async url=>{
       if(feedMap.has(url))return new Response('<rss version="2.0"><channel>'+feedMap.get(url).map(p=>'<item><title>'+p.titulo+'</title><link>'+p.url+'</link></item>').join("")+'</channel></rss>');
@@ -154,6 +155,10 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(chamadas.length,18);
     assert.equal(ampliada.novas,1); // RSS preservado mesmo com falha de corpo
     assert.equal(ampliada.fontes[0].corposIndisponiveis,1);
+    assert.deepEqual(ampliada.fontes[0].diagnosticosCorpo,{"Consulta à fonte retornou HTTP 503.":1});
+    assert.equal(ampliada.fontes[0].corposSemRota,0);
+    assert.equal(ampliada.fontes[5].corposSemRota,1);
+    assert.deepEqual(ampliada.fontes[1].diagnosticosCorpo,{});
     for(const f of ampliada.fontes){assert.equal(f.corposLidos+f.corposIndisponiveis,3);assert.equal(f.corposPendentes,2);}
     chamadas=[];
     const proxima=await modulo.executarColetaPublica();
@@ -174,3 +179,4 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     fs.rmSync(pasta,{recursive:true,force:true});
   }
 });
+
