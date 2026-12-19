@@ -15,7 +15,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
   try {
     fs.writeFileSync(path.join(pasta,"package.json"),'{"type":"module"}');
     const raiz=path.join(__dirname,"..","lib","eleicoes");
-    for(const nome of ["coleta-publica","localizar-publicacoes","pesquisa-publica","rss-piloto","evidencia-atividade","acervo-senado"]){
+    for(const nome of ["coleta-publica","localizar-publicacoes","pesquisa-publica","rss-piloto","evidencia-atividade","acervo-senado","acervo-parana"]){
       let fonte=fs.readFileSync(path.join(raiz,nome+".ts"),"utf8");
       fonte=fonte.replace('import "server-only";','')
         .replace(/@\/lib\/eleicoes\//g,"./")
@@ -30,9 +30,11 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),publicadas=new Set(),leituras=new Map(),materias=new Map(),tentadas=new Set();
       export let falhar=false,progresso=null;
       let sequencia=0;
-      const progressos=new Map([["2022/10",{periodo:"2022/10",paginas:3}],["2018/10",{periodo:"2018/10",paginas:3}]]);
+      const senado="Agência Senado — Últimas notícias",parana="Agência Estadual de Notícias — Governo do Paraná";
+      const progressos=new Map([[senado+"2022/10",{fonte:senado,periodo:"2022/10",paginas:3}],[senado+"2018/10",{fonte:senado,periodo:"2018/10",paginas:3}],[parana+"2022/10",{fonte:parana,periodo:"2022/10",paginas:1}]]);
+      export function habilitarParana(){progressos.delete(parana+"2022/10");}
       export function liberarAcervo(){for(const p of progressos.values())p.recente=false;}
-      export function habilitarHistorico(){progressos.delete("2022/10");progressos.delete("2018/10");}
+      export function habilitarHistorico(){progressos.delete(senado+"2022/10");progressos.delete(senado+"2018/10");}
       export function falharGravacao(){falhar=true;}
       export async function sql(strings,...valores){
         const query=strings.join("?");
@@ -40,9 +42,9 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
         if(query.startsWith("CREATE"))return [];
         if(query.startsWith("SELECT periodo,paginas,"))return [...progressos.values()];
         if(query.startsWith("INSERT INTO public.politicos_acervo_progresso")){
-          const periodo=valores[1];
-          const p={periodo,paginas:valores[2],recente:true,tentativa:++sequencia,ultima_assinatura:valores[3]??progressos.get(periodo)?.ultima_assinatura};
-          progressos.set(periodo,p);if(periodo==="2026/11")progresso=p;return [];
+          const fonte=valores[0],periodo=valores[1],chave=fonte+periodo;
+          const p={fonte,periodo,paginas:valores[2],recente:true,tentativa:++sequencia,ultima_assinatura:valores[3]??progressos.get(chave)?.ultima_assinatura};
+          progressos.set(chave,p);if(fonte===senado&&periodo==="2026/11")progresso=p;return [];
         }
         if(query.startsWith("INSERT INTO public.politicos_fila_materias")){
           for(const m of JSON.parse(valores[0]))if(!materias.has(m.url))materias.set(m.url,m);
@@ -113,7 +115,8 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(primeira.novas,1);
     assert.equal(primeira.fontes[5].acervo.estado,"erro");
     assert.equal(db.progresso.paginas,0);
-    assert.equal(primeira.fontes.length,10);
+    assert.equal(primeira.fontes.length,11);
+    assert.equal(primeira.fontes[10].somenteAcervo,true);
     assert.equal(primeira.fontes[0].corposLidos,1);
     assert.equal(primeira.fontes[0].referencias,1);
     assert.equal(primeira.fontes[0].corposNaFila,0);
@@ -186,7 +189,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     const ampliada=await modulo.executarColetaPublica();
     assert.equal(chamadas.length,18);
     assert.equal(ampliada.novas,5); // RSS e corpo, inclusive as quatro novas editorias
-    for(const f of ampliada.fontes.slice(6)){
+    for(const f of ampliada.fontes.slice(6,10)){
       assert.equal(f.referencias,1);
       const r=[...db.referencias.values()].find(r=>r.fonte===f.nome);
       assert.ok(r);
@@ -198,7 +201,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(ampliada.fontes[0].corposSemRota,0);
     assert.equal(ampliada.fontes[5].corposSemRota,1);
     assert.deepEqual(ampliada.fontes[1].diagnosticosCorpo,{});
-    for(const [i,f] of ampliada.fontes.entries()){
+    for(const [i,f] of ampliada.fontes.slice(0,10).entries()){
       assert.equal(f.corposLidos+f.corposIndisponiveis,i<8?2:1);
       assert.equal(f.corposPendentes,i<8?3:4);
     }
@@ -351,6 +354,40 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(rodada.fontes[5].acervos[1].paginasConcluidas,1);
     assert.ok([...db.referencias.values()].some(r=>r.fonte_url.includes("/2022/10/")&&r.publicada_em.includes("2022-10-20")));
     assert.equal(chamadasHistoricas.length,3);
+    // AEN: estrutura real de listagem e corpo editorial, com dados sintéticos.
+    const parana=await import(pathToFileURL(path.join(pasta,"acervo-parana.js")));
+    const htmlParana='<article class="item item-date formatted date"><span>7 de Outubro de 2022</span></article>'+
+      Array.from({length:50},(_,i)=>`<article class="item item-news"><time>18:00</time><div class="item-news-content"><h3><a href="/aen/Noticia/Arquivo-piloto-${i}" hreflang="pt-br">Notícia histórica ${i}</a></h3><p><a href="/aen/Noticia/Arquivo-piloto-${i}">${i===0?"José Exemplo participou de reunião pública.":"Atividade comunitária."}</a></p></div></article>`).join("");
+    const ps=parana.extrairAcervoParana(htmlParana);
+    assert.equal(ps.length,50);
+    assert.equal(ps[0].publicadaEm,"2022-10-07T00:00:00-03:00");
+    assert.match(ps[0].texto,/José Exemplo/);
+    assert.throws(()=>parana.extrairAcervoParana(htmlParana.replace("7 de Outubro","8 de Outubro")));
+    assert.throws(()=>parana.extrairAcervoParana(htmlParana.replace(/<article class="item item-news">[\s\S]*?<\/article>/,"")));
+    assert.throws(()=>parana.extrairAcervoParana(htmlParana.replace("/aen/Noticia/Arquivo-piloto-0","https://externo.example/artigo")));
+    const corpoParana='<article class="node node--type-noticia node--view-mode-full"><div class="node__content"><div class="field field--name-field-texto field--type-text-long"><p>José Exemplo participou de reunião pública.</p></div><p>Não editorial.</p></div></article><article><p>Outra notícia.</p></article>';
+    assert.deepEqual(evidencia.extrairParagrafos(corpoParana,rss.FONTE_ACERVO_PARANA),["José Exemplo participou de reunião pública."]);
+    assert.deepEqual(evidencia.extrairParagrafos(corpoParana.replace("field--name-field-texto","outro-campo"),rss.FONTE_ACERVO_PARANA),[]);
+    assert.equal(evidencia.urlArtigoPermitida("https://www.parana.pr.gov.br/aen/noticias",rss.FONTE_ACERVO_PARANA),null);
+    assert.equal(evidencia.urlArtigoPermitida(ps[0].url,rss.FONTE_ACERVO_PARANA),ps[0].url);
+    db.habilitarParana();
+    let consultasParana=0;
+    global.fetch=async url=>{
+      if(url===rss.URL_ACERVO_PARANA){consultasParana++;return new Response(htmlParana,{headers:{"content-type":"text/html"}});}
+      if(feedMap.has(url))return new Response("<rss><channel></channel></rss>");
+      return new Response(corpoParana,{headers:{"content-type":"text/html"}});
+    };
+    rodada=await modulo.executarColetaPublica();
+    const estadoParana=rodada.fontes[10];
+    assert.equal(estadoParana.somenteAcervo,true);
+    assert.equal(estadoParana.acervos[0].paginasConcluidas,1);
+    assert.equal(estadoParana.acervos[0].publicacoes,50);
+    assert.equal(estadoParana.acervos[0].referencias,1);
+    assert.equal(rodada.fontes[5].acervos[1].paginasConcluidas,1);
+    assert.equal([...db.materias.values()].filter(m=>m.fonte===rss.FONTE_ACERVO_PARANA).length,50);
+    assert.ok([...db.referencias.values()].some(r=>r.fonte===rss.FONTE_ACERVO_PARANA&&r.publicada_em.includes("2022-10-07")&&!db.publicadas.has(r.chave)));
+    await modulo.executarColetaPublica();
+    assert.equal(consultasParana,1);
     global.fetch=async()=>rssFixture("José Exemplo debate");
     db.falharGravacao();
     await assert.rejects(modulo.executarColetaPublica(),erro=>{
@@ -364,6 +401,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     fs.rmSync(pasta,{recursive:true,force:true});
   }
 });
+
 
 
 

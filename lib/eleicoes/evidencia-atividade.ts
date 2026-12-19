@@ -1,4 +1,4 @@
-import { FONTES_AUTOMATICAS, urlPublicacaoDaFonte } from "./rss-piloto";
+import { FONTES_ARTIGOS, FONTE_ACERVO_PARANA, urlPublicacaoDaFonte } from "./rss-piloto";
 
 export type ResultadoAnalise = {
   estado: "possivel-atividade" | "somente-mencao" | "texto-indisponivel";
@@ -147,7 +147,7 @@ function textoHtml(s:string) {
 // A Agência Brasil usa uma DIV de conteúdo editorial, não a tag article.
 // Extrair a área exata e respeitar a profundidade de DIVs (banners, fotos e
 // outros componentes aninhados não determinam o fim do conteúdo).
-function corpoAgenciaBrasil(html:string):string|null {
+function corpoDivPorClasse(html:string,classe:string):string|null {
   const tags=/<\/?div\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
   let inicio=-1,profundidade=0,corpo:string|null=null;
   for(const m of html.matchAll(tags)) {
@@ -162,7 +162,7 @@ function corpoAgenciaBrasil(html:string):string|null {
     }
     if(fechamento) continue;
     const classes=tag.match(/\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-    if((classes?.[1]??classes?.[2]??classes?.[3]??"").split(/\s+/).includes("conteudo-noticia")) {
+    if((classes?.[1]??classes?.[2]??classes?.[3]??"").split(/\s+/).includes(classe)) {
       inicio=m.index!+tag.length;profundidade=1;
     }
   }
@@ -206,12 +206,18 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   // Preservá-lo somente para procurar os dois delimitadores; remover figuras.
   const senado=fonte==="Agência Senado — Últimas notícias"
     ?corpoAgenciaSenado(html.replace(/<!--[\s\S]*?-->/g,"").replace(/<(script|style|nav|aside|footer|form|noscript|figure|figcaption)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ")):null;
-  const corpo=fonte?.startsWith("Agência Brasil —")?corpoAgenciaBrasil(seguro)??artigo:senado??artigo;
+  // Na AEN não usar outros artigos nem a página inteira: somente a matéria
+  // editorial identificada pelo tipo noticia e pelo campo de texto específico.
+  const noticiasAen=[...seguro.matchAll(/<article\b([^>]*?)>([\s\S]*?)<\/article\s*>/gi)]
+    .filter(m=>/\bnode--type-noticia\b/.test(m[1]));
+  const corpo=fonte===FONTE_ACERVO_PARANA
+    ?(noticiasAen.length===1?corpoDivPorClasse(noticiasAen[0][2],"field--name-field-texto"):null)
+    :fonte?.startsWith("Agência Brasil —")?corpoDivPorClasse(seguro,"conteudo-noticia")??artigo:senado??artigo;
   if(!corpo) return [];
   return [...corpo.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0);
 }
 export function urlArtigoPermitida(url:string,fonte:string):string|null {
-  const f=FONTES_AUTOMATICAS.find(f=>f.nome===fonte);
+  const f=FONTES_ARTIGOS.find(f=>f.nome===fonte);
   if(!f) return null;
   const segura=urlPublicacaoDaFonte(url,f.url);
   if(!segura) return null;
@@ -220,6 +226,7 @@ export function urlArtigoPermitida(url:string,fonte:string):string|null {
   const rotas:Record<string,RegExp>={
     "agenciabrasil.ebc.com.br": /^\/[\w-]+\/noticia\/\d{4}-\d{2}\/[\w-]+\/?$/,
     "www.camara.leg.br": /^\/noticias\/\d+[-\w]*\/?$/i,
+    "www.parana.pr.gov.br": /^\/aen\/Noticia\/[\w-]+\/?$/,
     "www12.senado.leg.br": /^\/noticias\/materias\/\d{4}\/\d{2}\/\d{2}\/[\w-]+\/?$/i,
   };
   if(!rotas[u.hostname]?.test(u.pathname)) return null;
@@ -249,4 +256,5 @@ export async function obterConteudoArtigo(url:string,fonte:string,fetcher:typeof
 export async function obterParagrafosArtigo(url:string,fonte:string,fetcher:typeof fetch=fetch):Promise<string[]> {
   return (await obterConteudoArtigo(url,fonte,fetcher)).paragrafos;
 }
+
 

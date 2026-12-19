@@ -18,12 +18,17 @@ export const FONTES_AUTOMATICAS = [
   { nome: "Agência Brasil — Educação", url: "https://agenciabrasil.ebc.com.br/rss/educacao/feed.xml" },
   { nome: "Agência Brasil — Saúde", url: "https://agenciabrasil.ebc.com.br/rss/saude/feed.xml" },
 ] as const;
+// Fonte histórica, não um RSS. O piloto utiliza uma página da consulta
+// por data da comunicação institucional do Governo do Paraná.
+export const FONTE_ACERVO_PARANA = "Agência Estadual de Notícias — Governo do Paraná";
+export const URL_ACERVO_PARANA = "https://www.parana.pr.gov.br/aen/noticias?combine=&field_editoria_target_id=All&created=4&created_range%5Bmin%5D=01%2F10%2F2022&created_range%5Bmax%5D=07%2F10%2F2022&sort_bef_combine=created_DESC&sort_by=created&sort_order=DESC";
+export const FONTES_ARTIGOS = [...FONTES_AUTOMATICAS,{nome:FONTE_ACERVO_PARANA,url:URL_ACERVO_PARANA}] as const;
 const LIMITE_BYTES = 1_000_000;
 
 // Somente endereços de artigos do próprio domínio cadastrado. Alguns feeds
 // institucionais ainda anunciam links HTTP; converter apenas esses para HTTPS.
 export function urlPublicacaoDaFonte(url: string, fonteUrl: string): string | null {
-  if (!FONTES_AUTOMATICAS.some(f => f.url === fonteUrl) || url.length > 2000) return null;
+  if (!FONTES_ARTIGOS.some(f => f.url === fonteUrl) || url.length > 2000) return null;
   try {
     const artigo = new URL(url);
     if (!["http:", "https:"].includes(artigo.protocol) || artigo.username || artigo.password || artigo.port ||
@@ -95,4 +100,5 @@ export async function consultarRss(url: string, fetcher: typeof fetch = fetch) {
 export async function consultarFontePiloto(pessoas: readonly PessoaParaPesquisa[], fetcher: typeof fetch = fetch) {
   return localizarPublicacoes(pessoas, await consultarRss(FONTE_PILOTO, fetcher), new Date().toISOString());
 }
+
 
