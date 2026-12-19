@@ -253,6 +253,20 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     // Descoberta histórica real com lista simulada, incluindo duplicata de
     // imagem, URL de outro período e domínio externo. Somente 20 URLs válidas.
     const acervo=await import(pathToFileURL(path.join(pasta,"acervo-senado.js")));
+    const evidencia=await import(pathToFileURL(path.join(pasta,"evidencia-atividade.js")));
+    const assinatura='<header><span>Da Agência Senado</span> | <time>20/11/2026, 11h30</time></header>';
+    const credito='<div>Agência Senado (<span>Reprodução autorizada mediante citação da Agência Senado</span>)</div>';
+    const editorial='<div><p>José Exemplo participou de debate público.</p><div><p>O encontro ocorreu na cidade.</p></div></div>';
+    const senadoHtml='<nav><p>Nome do menu.</p></nav><main>'+assinatura+'<figure><figcaption><p>Nome em legenda.</p></figcaption></figure>'+editorial+credito+'<div><p>Notícia relacionada.</p></div></main>';
+    assert.deepEqual(evidencia.extrairParagrafos(senadoHtml,acervo.FONTE_ACERVO),["José Exemplo participou de debate público.","O encontro ocorreu na cidade."]);
+    assert.deepEqual(evidencia.extrairParagrafos(senadoHtml.replace(credito,""),acervo.FONTE_ACERVO),[]);
+    assert.deepEqual(evidencia.extrairParagrafos(senadoHtml.replace(credito,credito+credito),acervo.FONTE_ACERVO),[]);
+    assert.deepEqual(evidencia.extrairParagrafos(credito+assinatura+editorial,acervo.FONTE_ACERVO),[]);
+    assert.deepEqual(evidencia.extrairParagrafos(assinatura+editorial+"<h2>Veja também</h2>"+credito,acervo.FONTE_ACERVO),[]);
+    assert.deepEqual(evidencia.extrairParagrafos(senadoHtml,"Agência Câmara — Últimas notícias"),[]);
+    const leituraSenado=await evidencia.obterConteudoArtigo("https://www12.senado.leg.br/noticias/materias/2026/11/20/exemplo",acervo.FONTE_ACERVO,async()=>new Response(senadoHtml,{headers:{"content-type":"text/html"}}));
+    assert.equal(leituraSenado.diagnostico,null);
+    assert.equal(evidencia.analisarAtividade(leituraSenado.paragrafos,["José Exemplo"]).estado,"possivel-atividade");
     const htmlAcervo=pagina=>'<h1>Matérias - Novembro de 2026</h1><ol>'+Array.from({length:20},(_,i)=>{
       const u="https://www12.senado.leg.br/noticias/materias/2026/11/20/acervo-"+pagina+"-"+i;
       return '<li><a href="'+u+'"><img alt="Capa"></a><a href="'+u+'">'+(i===0?"José Exemplo se manifestou":"Atividade pública "+i)+'</a></li>';
@@ -308,6 +322,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     fs.rmSync(pasta,{recursive:true,force:true});
   }
 });
+
 
 
 
