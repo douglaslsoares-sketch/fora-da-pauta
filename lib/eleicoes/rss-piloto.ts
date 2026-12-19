@@ -10,6 +10,13 @@ export const FONTES_AUTOMATICAS = [
   { nome: "Agência Brasil — Últimas notícias", url: "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml" },
   { nome: "Agência Câmara — Últimas notícias", url: "https://www.camara.leg.br/noticias/rss/ultimas-noticias" },
   { nome: "Agência Senado — Últimas notícias", url: "https://www12.senado.leg.br/noticias/feed/todasnoticias/RSS" },
+  // A atuação de interesse público não se limita à editoria de política.
+  // Incluir também iniciativas comunitárias, serviços públicos, educação,
+  // saúde e acontecimentos judiciais, sem presumir conduta nem mandato.
+  { nome: "Agência Brasil — Geral", url: "https://agenciabrasil.ebc.com.br/rss/geral/feed.xml" },
+  { nome: "Agência Brasil — Justiça", url: "https://agenciabrasil.ebc.com.br/rss/justica/feed.xml" },
+  { nome: "Agência Brasil — Educação", url: "https://agenciabrasil.ebc.com.br/rss/educacao/feed.xml" },
+  { nome: "Agência Brasil — Saúde", url: "https://agenciabrasil.ebc.com.br/rss/saude/feed.xml" },
 ] as const;
 const LIMITE_BYTES = 1_000_000;
 
@@ -80,7 +87,7 @@ export async function consultarRss(url: string, fetcher: typeof fetch = fetch) {
     }
     xml += decoder.decode();
   } finally {
-    await reader.cancel();
+    await reader.cancel().catch(()=>{});
   }
   return lerRssPiloto(xml);
 }
@@ -88,3 +95,4 @@ export async function consultarRss(url: string, fetcher: typeof fetch = fetch) {
 export async function consultarFontePiloto(pessoas: readonly PessoaParaPesquisa[], fetcher: typeof fetch = fetch) {
   return localizarPublicacoes(pessoas, await consultarRss(FONTE_PILOTO, fetcher), new Date().toISOString());
 }
+
