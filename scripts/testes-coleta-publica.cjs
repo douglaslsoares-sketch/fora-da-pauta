@@ -27,15 +27,27 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       'export const candidaturasPorId=new Map([["1",{id:"1",nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}]]);export const idsEleitosEm2026=new Set(["1"]);');
     fs.writeFileSync(path.join(pasta,"db.js"),`
       import assert from "node:assert/strict";
-      export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),publicadas=new Set(),leituras=new Map();
+      export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),publicadas=new Set(),leituras=new Map(),materias=new Map(),tentadas=new Set();
       export let falhar=false;
       export function falharGravacao(){falhar=true;}
       export async function sql(strings,...valores){
         const query=strings.join("?");
         if(query.includes("pg_try_advisory"))return [{adquirida:true}];
         if(query.startsWith("CREATE"))return [];
-        if(query.startsWith("SELECT url,"))return JSON.parse(valores[0]).filter(u=>leituras.has(u)).map(url=>({url,lida:leituras.get(url),recente:true}));
-        if(query.startsWith("INSERT INTO public.politicos_leituras_materias")){for(const r of JSON.parse(valores[0]))leituras.set(r.url,r.lida);return [];}
+        if(query.startsWith("INSERT INTO public.politicos_fila_materias")){
+          for(const m of JSON.parse(valores[0]))if(!materias.has(m.url))materias.set(m.url,m);
+          return [];
+        }
+        if(query.startsWith("SELECT q.url,")){
+          const atuais=new Set(JSON.parse(valores[0]));
+          return [...materias.values()].filter(m=>!atuais.has(m.url)&&!leituras.get(m.url)&&!tentadas.has(m.url)).slice(0,valores[1]);
+        }
+        if(query.startsWith("SELECT q.fonte,")){
+          const totais={};for(const m of materias.values())if(!leituras.get(m.url))totais[m.fonte]=(totais[m.fonte]||0)+1;
+          return Object.entries(totais).map(([fonte,total])=>({fonte,total}));
+        }
+        if(query.startsWith("SELECT url,"))return JSON.parse(valores[0]).filter(u=>leituras.has(u)).map(url=>({url,lida:leituras.get(url),recente:tentadas.has(url)}));
+        if(query.startsWith("INSERT INTO public.politicos_leituras_materias")){for(const r of JSON.parse(valores[0])){leituras.set(r.url,r.lida||leituras.get(r.url)===true);tentadas.add(r.url);}return [];}
         if(query.startsWith("INSERT INTO public.politicos_referencias_pesquisa")){
           assert.match(query,/jsonb_to_recordset\\(\\?::text::jsonb\\)/);
           const registros=JSON.parse(valores[0]);assert.ok(Array.isArray(registros));
@@ -92,6 +104,8 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(primeira.fontes.length,6);
     assert.equal(primeira.fontes[0].corposLidos,1);
     assert.equal(primeira.fontes[0].referencias,1);
+    assert.equal(primeira.fontes[0].corposNaFila,0);
+    assert.equal(db.materias.size,1);
     assert.equal(requisicoesCorpo,1);
     const segunda=await modulo.executarColetaPublica();
     assert.equal(segunda.novas,0);
@@ -160,12 +174,55 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(ampliada.fontes[5].corposSemRota,1);
     assert.deepEqual(ampliada.fontes[1].diagnosticosCorpo,{});
     for(const f of ampliada.fontes){assert.equal(f.corposLidos+f.corposIndisponiveis,3);assert.equal(f.corposPendentes,2);}
+    // Hoje os RSS mudaram: as 12 matérias não tentadas saíram dos feeds.
+    // Ainda assim deverão ser retomadas sem nova busca manual.
+    assert.equal(ampliada.fontes.reduce((s,f)=>s+f.corposNaFila,0),13);
+    const faltantes=[...db.materias.keys()].filter(u=>!db.tentadas.has(u));
+    assert.equal(faltantes.length,12);
     chamadas=[];
+    global.fetch=async url=>{
+      if(feedMap.has(url))return new Response('<rss version="2.0"><channel></channel></rss>');
+      chamadas.push(url);
+      return new Response(url===faltantes[0]?"<article><p>José Exemplo participou de debate público.</p></article>":"<article><p>Debate público sobre educação.</p></article>",{headers:{"content-type":"text/html"}});
+    };
     const proxima=await modulo.executarColetaPublica();
     assert.equal(chamadas.length,12);
-    assert.equal(proxima.novas,0);
-    assert.equal(proxima.fontes[0].corposPendentes,1); // retry após intervalo
-    assert.equal(proxima.fontes[1].corposPendentes,0);
+    assert.equal(proxima.novas,1);
+    assert.equal(proxima.fontes.reduce((s,f)=>s+f.retomadasLidas,0),12);
+    assert.equal(proxima.fontes.reduce((s,f)=>s+f.corposNaFila,0),1); // falha em intervalo de espera
+    assert.ok(chamadas.every(u=>faltantes.includes(u)));
+    const refRetomada=[...db.referencias.values()].find(r=>r.fonte_url===faltantes[0]);
+    assert.ok(refRetomada);
+    assert.equal(refRetomada.estado,undefined); // inserção privada (sem mudança de triagem)
+    chamadas=[];
+    const repetida=await modulo.executarColetaPublica();
+    assert.equal(repetida.novas,0);
+    assert.equal(chamadas.length,0);
+    // Simula o fim do intervalo de seis horas: apenas a falha antiga retorna.
+    const falha=feedMap.get(rss.FONTES_AUTOMATICAS[0].url)[0].url;
+    db.tentadas.delete(falha);
+    const recuperada=await modulo.executarColetaPublica();
+    assert.deepEqual(chamadas,[falha]);
+    assert.equal(recuperada.fontes.reduce((s,f)=>s+f.corposNaFila,0),0);
+    assert.equal(recuperada.novas,0);
+    // Mesmo com muitos pendentes antigos, reservar espaço a ambos os fluxos.
+    const fonte=rss.FONTES_AUTOMATICAS[0], host=new URL(fonte.url).hostname;
+    for(let j=0;j<8;j++){
+      const url="https://"+host+"/politica/noticia/2026-12/antiga-"+j;
+      db.materias.set(url,{url,fonte:fonte.nome,fonte_url:url,titulo:"Debate antigo",publicada_em:null});
+    }
+    const novasNoticias=Array.from({length:18},(_,j)=>"https://"+host+"/politica/noticia/2026-12/recente-"+j);
+    chamadas=[];
+    global.fetch=async url=>{
+      if(feedMap.has(url))return new Response('<rss version="2.0"><channel>'+(url===fonte.url?novasNoticias.map(u=>'<item><title>Debate recente</title><link>'+u+'</link></item>').join(""):"")+'</channel></rss>');
+      chamadas.push(url);
+      return new Response("<article><p>Educação pública.</p></article>",{headers:{"content-type":"text/html"}});
+    };
+    const mista=await modulo.executarColetaPublica();
+    assert.equal(chamadas.length,18);
+    assert.equal(mista.fontes[0].corposLidos,12);
+    assert.equal(mista.fontes[0].retomadasLidas,6);
+    assert.equal(mista.fontes[0].corposNaFila,8);
     global.fetch=async()=>rssFixture("José Exemplo debate");
     db.falharGravacao();
     await assert.rejects(modulo.executarColetaPublica(),erro=>{
@@ -179,4 +236,5 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     fs.rmSync(pasta,{recursive:true,force:true});
   }
 });
+
 

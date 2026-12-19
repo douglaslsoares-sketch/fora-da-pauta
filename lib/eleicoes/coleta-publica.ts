@@ -6,10 +6,12 @@ import { consultarRss, FONTES_AUTOMATICAS, urlPublicacaoDaFonte } from "@/lib/el
 import { obterConteudoArtigo, urlArtigoPermitida, type LeituraArtigo } from "@/lib/eleicoes/evidencia-atividade";
 import type { PublicacaoDeFonte } from "@/lib/eleicoes/localizar-publicacoes";
 
-type ResultadoFonte = { nome: string; estado: "consultada" | "erro" | "limite"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number; corposSemRota: number; diagnosticosCorpo: Record<string,number> };
+type ResultadoFonte = { nome: string; estado: "consultada" | "erro" | "limite"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number; corposSemRota: number; diagnosticosCorpo: Record<string,number>; corposNaFila: number; retomadasLidas: number; retomadasIndisponiveis: number; retomadasReferencias: number };
 type Registro = { chave: string; candidatura_id: string; fonte_url: string; titulo: string; fonte: string; publicada_em: string | null; localizada_em: string; eleito_2026: boolean };
 const LIMITE_REFERENCIAS = 1000;
 const LIMITE_CORPOS = 18;
+const RESERVA_RETOMADAS = 6;
+type MateriaPendente = {url:string;fonte:string;fonte_url:string;titulo:string;publicada_em:string|null};
 const CORPOS_PARALELOS = 6;
 
 // A conexão PostgreSQL pode inferir o OID JSONB e serializar novamente uma
@@ -67,7 +69,7 @@ export async function executarColetaPublica() {
     // concentrar a cobertura em um único veículo.
     const resultados = await Promise.all(FONTES_AUTOMATICAS.map(async fonte => {
       const estado: ResultadoFonte = {nome: fonte.nome, estado: "consultada", publicacoes: 0, referencias: 0,
-        corposLidos:0,corposIndisponiveis:0,corposJaLidos:0,corposPendentes:0,corposSemRota:0,diagnosticosCorpo:{}};
+        corposLidos:0,corposIndisponiveis:0,corposJaLidos:0,corposPendentes:0,corposSemRota:0,diagnosticosCorpo:{},corposNaFila:0,retomadasLidas:0,retomadasIndisponiveis:0,retomadasReferencias:0};
       let publicacoes:PublicacaoDeFonte[]=[];
       const registros: Registro[] = [];
       try {
@@ -87,6 +89,27 @@ export async function executarColetaPublica() {
     await tx`CREATE TABLE IF NOT EXISTS public.politicos_leituras_materias (
       url text PRIMARY KEY,tentada_em timestamptz NOT NULL,lida_em timestamptz
     )`;
+    // Metadados da fila persistente: não guardar texto integral. A chave URL
+    // canônica evita duplicar a fila entre diferentes seções do mesmo veículo.
+    await tx`CREATE TABLE IF NOT EXISTS public.politicos_fila_materias (
+      url text PRIMARY KEY, fonte text NOT NULL, fonte_url text NOT NULL,
+      titulo text NOT NULL, publicada_em timestamptz, descoberta_em timestamptz NOT NULL DEFAULT now()
+    )`;
+    await tx`CREATE INDEX IF NOT EXISTS politicos_fila_materias_ordem_idx
+      ON public.politicos_fila_materias(descoberta_em,url)`;
+    const metadados=new Map<string,MateriaPendente>();
+    for(const {estado,publicacoes} of resultados) {
+      for(const p of publicacoes) {
+        const url=urlArtigoPermitida(p.url,estado.nome);
+        if(url&&!metadados.has(url)) metadados.set(url,{url,fonte:estado.nome,fonte_url:p.url,
+          titulo:[...p.titulo.replace(/\u0000/g,"")].slice(0,400).join(""),publicada_em:p.publicadaEm??null});
+      }
+    }
+    if(metadados.size) await tx`INSERT INTO public.politicos_fila_materias(url,fonte,fonte_url,titulo,publicada_em)
+      SELECT url,fonte,fonte_url,titulo,publicada_em
+      FROM jsonb_to_recordset(${JSON.stringify([...metadados.values()])}::text::jsonb)
+      AS m(url text,fonte text,fonte_url text,titulo text,publicada_em timestamptz)
+      WHERE true ON CONFLICT(url) DO NOTHING`;
     // Manter somente estado operacional, sem copiar o texto integral para o banco.
     // Matérias lidas com sucesso não são buscadas de novo por 72h;
     // falhas são tentadas novamente depois de 6h.
@@ -106,7 +129,21 @@ export async function executarColetaPublica() {
       WHERE url IN (SELECT jsonb_array_elements_text(${JSON.stringify(urls)}::text::jsonb))`:[];
     const jaLidas=new Set(anteriores.filter(r=>r.lida).map(r=>String(r.url)));
     const recentes=new Set(anteriores.filter(r=>r.recente).map(r=>String(r.url)));
-    const selecionadas=urls.filter(u=>!jaLidas.has(u)&&!recentes.has(u)).slice(0,LIMITE_CORPOS);
+    // Retomar matérias que já saíram dos RSS. Primeiro as nunca tentadas,
+    // depois as falhas mais antigas, respeitando o intervalo de seis horas.
+    // Uma matéria lida com sucesso não volta por esta fila histórica.
+    const antigas=await tx<MateriaPendente[]>`SELECT q.url,q.fonte,q.fonte_url,q.titulo,q.publicada_em::text AS publicada_em
+      FROM public.politicos_fila_materias q LEFT JOIN public.politicos_leituras_materias l ON l.url=q.url
+      WHERE l.lida_em IS NULL AND (l.tentada_em IS NULL OR l.tentada_em<=now()-interval '6 hours')
+        AND q.url NOT IN (SELECT jsonb_array_elements_text(${JSON.stringify(urls)}::text::jsonb))
+      ORDER BY l.tentada_em ASC NULLS FIRST,q.descoberta_em ASC,q.url LIMIT ${LIMITE_CORPOS}`;
+    // Revalidar a origem persistida; a fila não permite ampliar os destinos de rede.
+    const elegiveis=antigas.filter(a=>urlArtigoPermitida(a.fonte_url,a.fonte)===a.url);
+    const atuais=urls.filter(u=>!jaLidas.has(u)&&!recentes.has(u))
+      .slice(0,LIMITE_CORPOS-Math.min(RESERVA_RETOMADAS,elegiveis.length));
+    const retomadas=elegiveis.slice(0,LIMITE_CORPOS-atuais.length);
+    for(const a of retomadas) fontesPorUrl.set(a.url,a.fonte);
+    const selecionadas=[...atuais,...retomadas.map(a=>a.url)];
     const leituras=new Map<string,LeituraArtigo>();
     for(let i=0;i<selecionadas.length;i+=CORPOS_PARALELOS) {
       const lote=await Promise.all(selecionadas.slice(i,i+CORPOS_PARALELOS).map(async url=>{
@@ -147,15 +184,60 @@ export async function executarColetaPublica() {
           publicada_em:d.publicadaEm??null,localizada_em:d.localizadaEm,eleito_2026:idsEleitosEm2026.has(d.pessoaId)});
       }
     }
-    // Registrar a leitura apenas quando pelo menos uma das fontes que
-    // contém a matéria pôde processar suas referências.
-    const leiturasValidas=[...leituras].filter(([url])=>porFonte.some((rotas,i)=>rotas.includes(url)&&resultados[i].estado.estado==="consultada"));
+    // Processar as matérias retomadas independentemente da disponibilidade
+    // do RSS de hoje. Nenhuma referência sai da fila editorial privada.
+    const retomadasConcluidas=new Set<string>();
+    for(const {estado,registros} of resultados) {
+      const grupo=retomadas.filter(a=>a.fonte===estado.nome);
+      const lidas=grupo.filter(a=>(leituras.get(a.url)?.paragrafos.length??0)>0);
+      estado.retomadasIndisponiveis=grupo.length-lidas.length;
+      for(const a of grupo) {
+        const leitura=leituras.get(a.url);
+        if(leitura&&!leitura.paragrafos.length) {
+          const motivo=leitura.diagnostico??"Texto editorial insuficiente.";
+          estado.diagnosticosCorpo[motivo]=(estado.diagnosticosCorpo[motivo]??0)+1;
+        }
+      }
+      if(!lidas.length)continue;
+      const referencias=localizarPublicacoes(pessoas,lidas.map(a=>({
+        url:a.fonte_url,titulo:a.titulo,texto:leituras.get(a.url)!.paragrafos.join(" "),
+        publicadaEm:a.publicada_em?new Date(a.publicada_em).toISOString():undefined,
+      })),iniciada);
+      if(referencias.length>LIMITE_REFERENCIAS) {
+        estado.diagnosticosCorpo["Limite de referências das matérias retomadas; leitura será tentada novamente."]=lidas.length;
+        estado.retomadasIndisponiveis+=lidas.length;
+        continue;
+      }
+      estado.retomadasLidas=lidas.length;
+      estado.retomadasReferencias=referencias.length;
+      for(const a of lidas)retomadasConcluidas.add(a.url);
+      for(const {chave,descoberta:d} of referencias) registros.push({
+        chave:createHash("sha256").update(chave).digest("hex"),candidatura_id:d.pessoaId,
+        fonte_url:d.fonteUrl,titulo:d.titulo,fonte:estado.nome,
+        publicada_em:d.publicadaEm??null,localizada_em:d.localizadaEm,eleito_2026:idsEleitosEm2026.has(d.pessoaId),
+      });
+    }
+    // Registrar tentativas malsucedidas também quando a matéria saiu do RSS,
+    // mas somente marcar a leitura como concluída após processar referências.
+    const antigasSelecionadas=new Set(retomadas.map(a=>a.url));
+    const leiturasValidas=[...leituras].map(([url,leitura])=>({
+      url,lida:leitura.paragrafos.length>0&&(retomadasConcluidas.has(url)||
+        porFonte.some((rotas,i)=>rotas.includes(url)&&resultados[i].estado.estado==="consultada")),
+    })).filter(r=>r.lida||antigasSelecionadas.has(r.url)||porFonte.some(rotas=>rotas.includes(r.url)));
     if(leiturasValidas.length)await tx`INSERT INTO public.politicos_leituras_materias(url,tentada_em,lida_em)
       SELECT url,now(),CASE WHEN lida THEN now() ELSE NULL END
-      FROM jsonb_to_recordset(${JSON.stringify(leiturasValidas.map(([url,leitura])=>({url,lida:leitura.paragrafos.length>0})))}::text::jsonb)
+      FROM jsonb_to_recordset(${JSON.stringify(leiturasValidas)}::text::jsonb)
       AS l(url text,lida boolean) WHERE true ON CONFLICT(url) DO UPDATE SET tentada_em=now(),
       lida_em=COALESCE(EXCLUDED.lida_em,politicos_leituras_materias.lida_em)`;
-    const registros = resultados.flatMap(r => r.registros);
+    const filaMaterias=await tx`SELECT q.fonte,count(*)::integer AS total
+      FROM public.politicos_fila_materias q LEFT JOIN public.politicos_leituras_materias l ON l.url=q.url
+      WHERE l.lida_em IS NULL GROUP BY q.fonte`;
+    for(const {estado} of resultados)estado.corposNaFila=Number(filaMaterias.find(r=>r.fonte===estado.nome)?.total??0);
+    // Pode haver a mesma referência em mais de um RSS; preservar o primeiro
+    // registro de cada chave antes do INSERT e manter a deduplicação histórica.
+    const unicos=new Map<string,Registro>();
+    for(const r of resultados.flatMap(r=>r.registros))if(!unicos.has(r.chave))unicos.set(r.chave,r);
+    const registros=[...unicos.values()];
     let novas = 0;
     if (registros.length) {
       etapa = "gravação de referências";
@@ -304,4 +386,5 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
     throw erro;
   }
 }
+
 
