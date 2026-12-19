@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   try {
     const resultado = await executarColetaPublica();
     if(resultado.estado==="concluida") {
-      try {await analisarReferenciasPoliticas();} catch {console.warn("Análise complementar indisponível; coleta preservada.");}
+      try {await analisarReferenciasPoliticas(undefined,false,12);} catch {console.warn("Análise complementar indisponível; coleta preservada.");}
     }
     return json(resultado, resultado.estado === "concluida" && resultado.fontes.every(f => f.estado !== "consultada") ? 502 : 200);
   } catch {

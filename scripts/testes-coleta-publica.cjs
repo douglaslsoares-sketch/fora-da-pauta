@@ -15,7 +15,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
   try {
     fs.writeFileSync(path.join(pasta,"package.json"),'{"type":"module"}');
     const raiz=path.join(__dirname,"..","lib","eleicoes");
-    for(const nome of ["coleta-publica","localizar-publicacoes","pesquisa-publica","rss-piloto"]){
+    for(const nome of ["coleta-publica","localizar-publicacoes","pesquisa-publica","rss-piloto","evidencia-atividade"]){
       let fonte=fs.readFileSync(path.join(raiz,nome+".ts"),"utf8");
       fonte=fonte.replace('import "server-only";','')
         .replace(/@\/lib\/eleicoes\//g,"./")
@@ -27,13 +27,15 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       'export const candidaturasPorId=new Map([["1",{id:"1",nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}]]);export const idsEleitosEm2026=new Set(["1"]);');
     fs.writeFileSync(path.join(pasta,"db.js"),`
       import assert from "node:assert/strict";
-      export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),publicadas=new Set();
+      export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),publicadas=new Set(),leituras=new Map();
       export let falhar=false;
       export function falharGravacao(){falhar=true;}
       export async function sql(strings,...valores){
         const query=strings.join("?");
         if(query.includes("pg_try_advisory"))return [{adquirida:true}];
         if(query.startsWith("CREATE"))return [];
+        if(query.startsWith("SELECT url,"))return JSON.parse(valores[0]).filter(u=>leituras.has(u)).map(url=>({url,lida:leituras.get(url),recente:true}));
+        if(query.startsWith("INSERT INTO public.politicos_leituras_materias")){for(const r of JSON.parse(valores[0]))leituras.set(r.url,r.lida);return [];}
         if(query.startsWith("INSERT INTO public.politicos_referencias_pesquisa")){
           assert.match(query,/jsonb_to_recordset\\(\\?::text::jsonb\\)/);
           const registros=JSON.parse(valores[0]);assert.ok(Array.isArray(registros));
@@ -76,14 +78,25 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       sql.begin=async fn=>fn(sql);
     `);
     process.env.VERCEL_ENV="production";
-    global.fetch=async()=>new Response('<rss version="2.0"><channel><item><title>José Exemplo debate</title><link>https://agenciabrasil.ebc.com.br/noticia/exemplo</link></item></channel></rss>');
+    let requisicoesCorpo=0;
+    const urlOriginal="https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo";
+    const rssFixture=titulo=>new Response('<rss version="2.0"><channel><item><title>'+titulo+'</title><link>'+urlOriginal+'</link></item></channel></rss>');
+    global.fetch=async url=>{
+      if(url===urlOriginal){requisicoesCorpo++;return new Response('<article><p>José Exemplo participou de debate público.</p></article>',{headers:{"content-type":"text/html"}});}
+      return rssFixture("Debate público"); // nome aparece apenas no corpo
+    };
     const modulo=await import(pathToFileURL(path.join(pasta,"coleta-publica.js")));
     const db=await import(pathToFileURL(path.join(pasta,"db.js")));
     const primeira=await modulo.executarColetaPublica();
     assert.equal(primeira.novas,1);
     assert.equal(primeira.fontes.length,6);
+    assert.equal(primeira.fontes[0].corposLidos,1);
+    assert.equal(primeira.fontes[0].referencias,1);
+    assert.equal(requisicoesCorpo,1);
     const segunda=await modulo.executarColetaPublica();
     assert.equal(segunda.novas,0);
+    assert.equal(segunda.fontes[0].corposJaLidos,1);
+    assert.equal(requisicoesCorpo,1);
     const fila=await modulo.consultarFilaPublica(0);
     assert.equal(fila.total,1);assert.equal(fila.referencias[0].nome,"José Exemplo");
     assert.ok(Array.isArray(fila.ultima.fontes));
@@ -122,6 +135,33 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(rss.urlPublicacaoDaFonte("https://externo.example/noticia",rss.FONTE_PILOTO),null);
     assert.equal(rss.urlPublicacaoDaFonte("https://agenciabrasil.ebc.com.br:444/noticia",rss.FONTE_PILOTO),null);
     assert.equal(rss.lerRssPiloto('<rss><channel><item><title>Debate</title><link>https://agenciabrasil.ebc.com.br/noticia</link><content:encoded><![CDATA[<p>José Exemplo</p>]]></content:encoded></item></channel></rss>')[0].texto,"José Exemplo");
+    // Lote distribuído pelas seis fontes, inclusive matérias sem nome no RSS.
+    const feedMap=new Map(rss.FONTES_AUTOMATICAS.map((f,i)=>[f.url,Array.from({length:5},(_,j)=>{
+      const host=new URL(f.url).hostname;
+      const url=host==="www.camara.leg.br"?"https://"+host+"/noticias/"+(1000+j)+"-debate":
+        host==="www12.senado.leg.br"?"https://"+host+"/noticias/materias/2026/12/17/debate-"+j:
+        "https://"+host+"/politica/noticia/2026-12/fonte-"+i+"-debate-"+j;
+      return {url,titulo:i===0&&j===0?"José Exemplo debate":"Debate público"};
+    })]));
+    let chamadas=[];
+    global.fetch=async url=>{
+      if(feedMap.has(url))return new Response('<rss version="2.0"><channel>'+feedMap.get(url).map(p=>'<item><title>'+p.titulo+'</title><link>'+p.url+'</link></item>').join("")+'</channel></rss>');
+      chamadas.push(url);
+      if(url===feedMap.get(rss.FONTES_AUTOMATICAS[0].url)[0].url)return new Response("Fonte temporariamente indisponível",{status:503});
+      return new Response("<article><p>Debate público sobre educação.</p></article>",{headers:{"content-type":"text/html"}});
+    };
+    const ampliada=await modulo.executarColetaPublica();
+    assert.equal(chamadas.length,18);
+    assert.equal(ampliada.novas,1); // RSS preservado mesmo com falha de corpo
+    assert.equal(ampliada.fontes[0].corposIndisponiveis,1);
+    for(const f of ampliada.fontes){assert.equal(f.corposLidos+f.corposIndisponiveis,3);assert.equal(f.corposPendentes,2);}
+    chamadas=[];
+    const proxima=await modulo.executarColetaPublica();
+    assert.equal(chamadas.length,12);
+    assert.equal(proxima.novas,0);
+    assert.equal(proxima.fontes[0].corposPendentes,1); // retry após intervalo
+    assert.equal(proxima.fontes[1].corposPendentes,0);
+    global.fetch=async()=>rssFixture("José Exemplo debate");
     db.falharGravacao();
     await assert.rejects(modulo.executarColetaPublica(),erro=>{
       const mensagem=modulo.mensagemFalhaColeta(erro);
