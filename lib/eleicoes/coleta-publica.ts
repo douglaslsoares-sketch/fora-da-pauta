@@ -44,7 +44,7 @@ export async function executarColetaPublica() {
   let etapa = "conexão";
   try {
   const { sql } = await import("@/lib/interesses/db");
-  return await sql.begin(async tx => {
+  const resultado=await sql.begin(async tx => {
     etapa = "bloqueio";
     const trava = await tx`SELECT pg_try_advisory_xact_lock(713028, 20261217) AS adquirida`;
     if (!trava[0]?.adquirida) return { estado: "em-andamento" as const };
@@ -301,6 +301,14 @@ export async function executarColetaPublica() {
     etapa = "finalização";
     return {estado: "concluida" as const, fontes, novas, pessoas: pessoas.length, eleitos: idsEleitosEm2026.size, concluida_em: concluida};
   });
+  // Somente métricas operacionais agregadas, após confirmar a transação.
+  if(resultado.estado==="concluida")console.info("Coleta política: concluída",JSON.stringify({
+    novas:resultado.novas,pessoas:resultado.pessoas,eleitos:resultado.eleitos,
+    fontes:resultado.fontes.map(f=>({nome:f.nome,estado:f.estado,publicacoes:f.publicacoes,
+      lidas:f.corposLidos,retomadas:f.retomadasLidas,pendentes:f.corposNaFila,
+      indisponiveis:f.corposIndisponiveis+f.retomadasIndisponiveis,acervo:f.acervo}))
+  }));
+  return resultado;
   } catch (erro) {
     const codigo = codigoSeguro(erro);
     console.error("Coleta política: falha", etapa, codigo);
@@ -429,6 +437,7 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
     throw erro;
   }
 }
+
 
 
 
