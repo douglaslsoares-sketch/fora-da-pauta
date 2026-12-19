@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { NATUREZAS_APURACAO, impedimentoPublicacao, validarRascunhoAtividade, type ComandoPublicacao, type EstadoPublicacaoAtividade, type RascunhoAtividade, type RascunhoSalvo, type NaturezaApuracao } from "@/lib/eleicoes/rascunho-atividade-modelo";
 
-type Fonte = {nome: string; estado: string; publicacoes: number; referencias: number; corposLidos?:number; corposIndisponiveis?:number; corposJaLidos?:number; corposPendentes?:number; corposSemRota?:number; diagnosticosCorpo?:Record<string,number>};
+type Fonte = {nome: string; estado: string; publicacoes: number; referencias: number; corposLidos?:number; corposIndisponiveis?:number; corposJaLidos?:number; corposPendentes?:number; corposSemRota?:number; diagnosticosCorpo?:Record<string,number>; corposNaFila?:number; retomadasLidas?:number; retomadasIndisponiveis?:number; retomadasReferencias?:number};
 type Situacao = "aguardando-revisao" | "selecionada" | "descartada";
 type Analise = {estado:"possivel-atividade"|"somente-mencao"|"texto-indisponivel";atividade:string|null;evidencia:string|null;sugestao?:string|null;diagnostico?:string|null};
 type Referencia = { publicacao?:EstadoPublicacaoAtividade|null; rascunho?:RascunhoSalvo|null; analise?:Analise|null; chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null; revisada_em?:string|null };
@@ -42,7 +42,7 @@ export default function ColetaAutomatica() {
       const resposta = await fetch("/api/admin/coleta-publica",{method:"POST",cache:"no-store"});
       const dados = await resposta.json();
       if (!resposta.ok) throw new Error(dados.erro ?? "Falha na coleta.");
-      setMensagem(dados.estado === "em-andamento" ? "Já existe uma coleta em andamento. Atualize a fila depois." : Array.isArray(dados.fontes) && dados.fontes.every((f: Fonte)=>f.estado!=="consultada") ? "Execução registrada, mas nenhuma fonte pôde ser consultada. Veja os detalhes abaixo." : "Coleta concluída. "+dados.novas+" novas referências armazenadas para revisão.");
+      setMensagem(dados.estado === "em-andamento" ? "Já existe uma coleta em andamento. Atualize a fila depois." : Array.isArray(dados.fontes) && dados.fontes.every((f: Fonte)=>f.estado!=="consultada") ? "Execução registrada, mas nenhum RSS recente foi consultado com sucesso. Confira também as matérias retomadas abaixo." : "Coleta concluída. "+dados.novas+" novas referências armazenadas para revisão.");
       setPagina(0); setVersao(v=>v+1);
     } catch(e) {setErro(e instanceof Error ? e.message : "Falha na coleta.");}
     finally {setCarregando(false);}
@@ -94,7 +94,7 @@ export default function ColetaAutomatica() {
   }
   return <section className="mt-6 rounded-xl border border-black/10 bg-white p-5">
     <h2 className="text-xl font-bold">Coleta automática</h2>
-    <p className="mt-2 text-sm leading-6 text-black/70">A consulta diária cruza títulos, resumos e, em lotes, o corpo das matérias recentes das fontes cadastradas com a base eleitoral de 2026. Eleitos aparecem primeiro na fila, sem excluir os demais. As referências são possíveis menções, não fatos confirmados nem registros da cronologia.</p>
+    <p className="mt-2 text-sm leading-6 text-black/70">A consulta diária cruza títulos, resumos e, em lotes, o corpo das matérias das fontes cadastradas (inclusive as que já saíram da lista de notícias recentes) com a base eleitoral de 2026. Eleitos aparecem primeiro na fila, sem excluir os demais. As referências são possíveis menções, não fatos confirmados nem registros da cronologia.</p>
     <div className="mt-4 flex flex-wrap items-center gap-3">
       <button type="button" disabled={carregando||salvando||analisando||fila?.estado==="preview"} onClick={coletar} className="rounded-lg bg-blue-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{carregando?"Consultando fontes…":"Executar coleta agora"}</button>
       <button type="button" onClick={()=>setVersao(v=>v+1)} className="font-semibold text-blue-800 underline">Atualizar fila</button>
@@ -107,7 +107,7 @@ export default function ColetaAutomatica() {
     {fila?.ultima && <div className="mt-5 rounded-lg bg-[#f1f3f5] p-4 text-sm">
       <h3 className="font-semibold">Última execução: {new Date(fila.ultima.concluida_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})}</h3>
       <p className="mt-1">{fila.ultima.pessoas.toLocaleString("pt-BR")} candidaturas pesquisadas · {fila.ultima.eleitos.toLocaleString("pt-BR")} eleitos na base · {fila.ultima.novas} novas referências</p>
-      <ul className="mt-3 space-y-2">{fila.ultima.fontes.map(f=><li key={f.nome}><strong>{f.nome}</strong>: {f.estado==="consultada"?<>{f.publicacoes} publicações, {f.referencias} possíveis referências{typeof f.corposLidos==="number"&&<span className="block text-xs text-black/65">Corpo das matérias: {f.corposLidos} lidos nesta coleta · {f.corposJaLidos??0} lidos recentemente · {f.corposIndisponiveis??0} indisponíveis · {f.corposPendentes??0} aguardam leitura ou nova tentativa.{(f.corposSemRota??0)>0&&<> · {f.corposSemRota} publicações fora do formato de leitura integral cadastrado.</>}</span>} {!!Object.keys(f.diagnosticosCorpo??{}).length&&<span className="block text-xs text-black/65">Falhas nesta coleta: {Object.entries(f.diagnosticosCorpo??{}).map(([motivo,total])=>`${total} — ${motivo}`).join(" · ")}</span>}</>:f.estado==="limite"?"Limite de referências excedido; fonte não armazenada.":"Falha na consulta; não significa ausência de atividades."}</li>)}</ul>
+      <ul className="mt-3 space-y-2">{fila.ultima.fontes.map(f=><li key={f.nome}><strong>{f.nome}</strong>: {f.estado==="consultada"?<>{f.publicacoes} publicações, {f.referencias} possíveis referências{typeof f.corposLidos==="number"&&<span className="block text-xs text-black/65">Corpo das matérias: {f.corposLidos} lidos nesta coleta · {f.corposJaLidos??0} lidos recentemente · {f.corposIndisponiveis??0} indisponíveis · {f.corposPendentes??0} aguardam leitura ou nova tentativa.{(f.corposSemRota??0)>0&&<> · {f.corposSemRota} publicações fora do formato de leitura integral cadastrado.</>}</span>}</>:f.estado==="limite"?"Limite de referências excedido; fonte não armazenada.":"Falha na consulta; não significa ausência de atividades."} {!!Object.keys(f.diagnosticosCorpo??{}).length&&<span className="block text-xs text-black/65">Falhas nas leituras desta coleta: {Object.entries(f.diagnosticosCorpo??{}).map(([motivo,total])=>`${total} — ${motivo}`).join(" · ")}</span>}{typeof f.corposNaFila==="number"&&<span className="block text-xs text-black/65">Fila persistente: {f.corposNaFila} aguardam leitura · {f.retomadasLidas??0} matérias antigas lidas · {f.retomadasIndisponiveis??0} indisponíveis na retomada · {f.retomadasReferencias??0} possíveis referências retomadas.</span>}</li>)}</ul>
     </div>}
     {fila && fila.estado!=="preview" && <div className="mt-5">
       <h3 className="font-bold">Central de referências</h3>
@@ -258,4 +258,5 @@ function RascunhoEditorial({r,ocupado,salvar,publicacoesDisponiveis,alterarPubli
     </form>
   </details>;
 }
+
 
