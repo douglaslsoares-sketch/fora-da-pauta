@@ -4,9 +4,11 @@ import { candidaturasPorId, idsEleitosEm2026 } from "@/lib/eleicoes/acompanhamen
 import { localizarPublicacoes } from "@/lib/eleicoes/localizar-publicacoes";
 import { consultarRss, FONTES_AUTOMATICAS, urlPublicacaoDaFonte } from "@/lib/eleicoes/rss-piloto";
 import { obterConteudoArtigo, urlArtigoPermitida, type LeituraArtigo } from "@/lib/eleicoes/evidencia-atividade";
+import { consultarAcervo, FONTE_ACERVO, PERIODO_ACERVO, PAGINAS_ACERVO } from "@/lib/eleicoes/acervo-senado";
 import type { PublicacaoDeFonte } from "@/lib/eleicoes/localizar-publicacoes";
 
-type ResultadoFonte = { nome: string; estado: "consultada" | "erro" | "limite"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number; corposSemRota: number; diagnosticosCorpo: Record<string,number>; corposNaFila: number; retomadasLidas: number; retomadasIndisponiveis: number; retomadasReferencias: number };
+type ResumoAcervo = {periodo:string; paginasConcluidas:number; paginasTotal:number; estado:"consultado"|"erro"|"aguardando"|"concluido"; publicacoes:number; referencias:number};
+type ResultadoFonte = { acervo?:ResumoAcervo; nome: string; estado: "consultada" | "erro" | "limite"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number; corposSemRota: number; diagnosticosCorpo: Record<string,number>; corposNaFila: number; retomadasLidas: number; retomadasIndisponiveis: number; retomadasReferencias: number };
 type Registro = { chave: string; candidatura_id: string; fonte_url: string; titulo: string; fonte: string; publicada_em: string | null; localizada_em: string; eleito_2026: boolean };
 const LIMITE_REFERENCIAS = 1000;
 const LIMITE_CORPOS = 18;
@@ -67,6 +69,19 @@ export async function executarColetaPublica() {
     // O RSS continua sendo pesquisado integralmente. A leitura do corpo das
     // matérias é adicional, limitada e distribuída entre as fontes para não
     // concentrar a cobertura em um único veículo.
+    await tx`CREATE TABLE IF NOT EXISTS public.politicos_acervo_progresso (
+      fonte text NOT NULL, periodo text NOT NULL, paginas integer NOT NULL DEFAULT 0,
+      tentada_em timestamptz, ultima_assinatura text, PRIMARY KEY(fonte,periodo)
+    )`;
+    const progresso=await tx`SELECT paginas,ultima_assinatura,(tentada_em>now()-interval '6 hours') AS recente
+      FROM public.politicos_acervo_progresso WHERE fonte=${FONTE_ACERVO}::text AND periodo=${PERIODO_ACERVO}::text`;
+    const paginas=Math.min(PAGINAS_ACERVO,Math.max(0,Number(progresso[0]?.paginas??0)));
+    const acervo:ResumoAcervo={periodo:PERIODO_ACERVO,paginasConcluidas:paginas,paginasTotal:PAGINAS_ACERVO,
+      estado:paginas>=PAGINAS_ACERVO?"concluido":"aguardando",publicacoes:0,referencias:0};
+    // Consultar em paralelo com os RSS. Falha histórica não interrompe coleta diária.
+    const consultaAcervo=paginas<PAGINAS_ACERVO&&!progresso[0]?.recente
+      ?consultarAcervo(paginas+1).then(publicacoes=>({publicacoes,ok:true as const})).catch(()=>({publicacoes:[] as PublicacaoDeFonte[],ok:false as const}))
+      :Promise.resolve(null);
     const resultados = await Promise.all(FONTES_AUTOMATICAS.map(async fonte => {
       const estado: ResultadoFonte = {nome: fonte.nome, estado: "consultada", publicacoes: 0, referencias: 0,
         corposLidos:0,corposIndisponiveis:0,corposJaLidos:0,corposPendentes:0,corposSemRota:0,diagnosticosCorpo:{},corposNaFila:0,retomadasLidas:0,retomadasIndisponiveis:0,retomadasReferencias:0};
@@ -104,6 +119,34 @@ export async function executarColetaPublica() {
         if(url&&!metadados.has(url)) metadados.set(url,{url,fonte:estado.nome,fonte_url:p.url,
           titulo:[...p.titulo.replace(/\u0000/g,"")].slice(0,400).join(""),publicada_em:p.publicadaEm??null});
       }
+    }
+    const resultadoAcervo=await consultaAcervo;
+    const fonteAcervo=resultados.find(r=>r.estado.nome===FONTE_ACERVO)!;
+    fonteAcervo.estado.acervo=acervo;
+    if(resultadoAcervo) {
+      const referencias=resultadoAcervo.ok?localizarPublicacoes(pessoas,resultadoAcervo.publicacoes,iniciada):[];
+      const assinatura=resultadoAcervo.ok?createHash("sha256").update(resultadoAcervo.publicacoes.map(p=>p.url).sort().join("\n")).digest("hex"):null;
+      acervo.estado=resultadoAcervo.ok&&assinatura!==progresso[0]?.ultima_assinatura&&referencias.length<=LIMITE_REFERENCIAS?"consultado":"erro";
+      if(acervo.estado==="consultado") {
+        acervo.publicacoes=resultadoAcervo.publicacoes.length;
+        acervo.referencias=referencias.length;
+        // Títulos localizam possíveis menções; artigos vão para a mesma fila
+        // persistente. Não confirmam identidade nem entram na cronologia.
+        for(const p of resultadoAcervo.publicacoes) {
+          const url=urlArtigoPermitida(p.url,FONTE_ACERVO);
+          if(url&&!metadados.has(url))metadados.set(url,{url,fonte:FONTE_ACERVO,fonte_url:p.url,titulo:p.titulo,publicada_em:p.publicadaEm??null});
+        }
+        for(const {chave,descoberta:d} of referencias)fonteAcervo.registros.push({
+          chave:createHash("sha256").update(chave).digest("hex"),candidatura_id:d.pessoaId,
+          fonte_url:d.fonteUrl,titulo:d.titulo,fonte:FONTE_ACERVO,publicada_em:d.publicadaEm??null,
+          localizada_em:d.localizadaEm,eleito_2026:idsEleitosEm2026.has(d.pessoaId)});
+        acervo.paginasConcluidas++;
+      }
+      // Progresso só avança na mesma transação que armazena as referências e URLs.
+      await tx`INSERT INTO public.politicos_acervo_progresso(fonte,periodo,paginas,tentada_em,ultima_assinatura)
+        VALUES (${FONTE_ACERVO}::text,${PERIODO_ACERVO}::text,${acervo.paginasConcluidas}::integer,now(),${acervo.estado==="consultado"?assinatura:null}::text)
+        ON CONFLICT(fonte,periodo) DO UPDATE SET paginas=EXCLUDED.paginas,tentada_em=now(),
+        ultima_assinatura=COALESCE(EXCLUDED.ultima_assinatura,politicos_acervo_progresso.ultima_assinatura)`;
     }
     if(metadados.size) await tx`INSERT INTO public.politicos_fila_materias(url,fonte,fonte_url,titulo,publicada_em)
       SELECT url,fonte,fonte_url,titulo,publicada_em
@@ -386,5 +429,6 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
     throw erro;
   }
 }
+
 
 
