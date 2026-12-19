@@ -3,10 +3,14 @@ import { createHash } from "node:crypto";
 import { candidaturasPorId, idsEleitosEm2026 } from "@/lib/eleicoes/acompanhamento-politico";
 import { localizarPublicacoes } from "@/lib/eleicoes/localizar-publicacoes";
 import { consultarRss, FONTES_AUTOMATICAS, urlPublicacaoDaFonte } from "@/lib/eleicoes/rss-piloto";
+import { obterConteudoArtigo, urlArtigoPermitida } from "@/lib/eleicoes/evidencia-atividade";
+import type { PublicacaoDeFonte } from "@/lib/eleicoes/localizar-publicacoes";
 
-type ResultadoFonte = { nome: string; estado: "consultada" | "erro" | "limite"; publicacoes: number; referencias: number };
+type ResultadoFonte = { nome: string; estado: "consultada" | "erro" | "limite"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number };
 type Registro = { chave: string; candidatura_id: string; fonte_url: string; titulo: string; fonte: string; publicada_em: string | null; localizada_em: string; eleito_2026: boolean };
 const LIMITE_REFERENCIAS = 1000;
+const LIMITE_CORPOS = 18;
+const CORPOS_PARALELOS = 6;
 
 // A conexão PostgreSQL pode inferir o OID JSONB e serializar novamente uma
 // string JSON. Enviar explicitamente como texto e só então converter no SQL.
@@ -58,36 +62,90 @@ export async function executarColetaPublica() {
     await prepararTriagem(tx);
     etapa = "consulta";
     const iniciada = new Date().toISOString();
+    // O RSS continua sendo pesquisado integralmente. A leitura do corpo das
+    // matérias é adicional, limitada e distribuída entre as fontes para não
+    // concentrar a cobertura em um único veículo.
     const resultados = await Promise.all(FONTES_AUTOMATICAS.map(async fonte => {
-      const estado: ResultadoFonte = {nome: fonte.nome, estado: "consultada", publicacoes: 0, referencias: 0};
+      const estado: ResultadoFonte = {nome: fonte.nome, estado: "consultada", publicacoes: 0, referencias: 0,
+        corposLidos:0,corposIndisponiveis:0,corposJaLidos:0,corposPendentes:0};
+      let publicacoes:PublicacaoDeFonte[]=[];
       const registros: Registro[] = [];
       try {
-        const publicacoes = await consultarRss(fonte.url);
-        estado.publicacoes = publicacoes.length;
-        const validas = publicacoes.flatMap(p => {
+        const lidas = await consultarRss(fonte.url);
+        estado.publicacoes = lidas.length;
+        publicacoes = lidas.flatMap(p => {
           const url = urlPublicacaoDaFonte(p.url, fonte.url);
           return url ? [{...p, url}] : [];
         });
-        const pendencias = localizarPublicacoes(pessoas, validas, iniciada);
-        estado.referencias = pendencias.length;
-        if (pendencias.length > LIMITE_REFERENCIAS) {
-          estado.estado = "limite";
-          return {estado, registros};
-        }
-        for (const {chave, descoberta: d} of pendencias) {
-          registros.push({
-            chave: createHash("sha256").update(chave).digest("hex"), candidatura_id: d.pessoaId,
-            fonte_url: d.fonteUrl, titulo: [...d.titulo.replace(/\u0000/g, "")].slice(0,400).join(""), fonte: fonte.nome,
-            publicada_em: d.publicadaEm ?? null, localizada_em: d.localizadaEm,
-            eleito_2026: idsEleitosEm2026.has(d.pessoaId),
-          });
-        }
       } catch (erro) {
         console.warn("Coleta política: falha na fonte", fonte.nome, codigoSeguro(erro));
         estado.estado = "erro";
       }
-      return {estado, registros};
+      return {estado,publicacoes,registros};
     }));
+    etapa="leitura complementar";
+    await tx`CREATE TABLE IF NOT EXISTS public.politicos_leituras_materias (
+      url text PRIMARY KEY,tentada_em timestamptz NOT NULL,lida_em timestamptz
+    )`;
+    // Manter somente estado operacional, sem copiar o texto integral para o banco.
+    // Matérias lidas com sucesso não são buscadas de novo por 72h;
+    // falhas são tentadas novamente depois de 6h.
+    const porFonte=resultados.map(r=>[...new Set(r.publicacoes.map(p=>urlArtigoPermitida(p.url,r.estado.nome)).filter((u):u is string=>!!u))]);
+    const fontesPorUrl=new Map<string,string>();
+    // Intercalar a primeira matéria de cada fonte, depois a segunda etc.
+    for(let i=0;i<Math.max(0,...porFonte.map(p=>p.length));i++) {
+      for(let j=0;j<porFonte.length;j++) {
+        const url=porFonte[j][i];
+        if(url&&!fontesPorUrl.has(url)) fontesPorUrl.set(url,resultados[j].estado.nome);
+      }
+    }
+    const urls=[...fontesPorUrl.keys()];
+    const anteriores=urls.length?await tx`SELECT url,(lida_em IS NOT NULL AND lida_em>now()-interval '72 hours') AS lida,
+      (tentada_em>now()-interval '6 hours') AS recente
+      FROM public.politicos_leituras_materias
+      WHERE url IN (SELECT jsonb_array_elements_text(${JSON.stringify(urls)}::text::jsonb))`:[];
+    const jaLidas=new Set(anteriores.filter(r=>r.lida).map(r=>String(r.url)));
+    const recentes=new Set(anteriores.filter(r=>r.recente).map(r=>String(r.url)));
+    const selecionadas=urls.filter(u=>!jaLidas.has(u)&&!recentes.has(u)).slice(0,LIMITE_CORPOS);
+    const leituras=new Map<string,string[]>();
+    for(let i=0;i<selecionadas.length;i+=CORPOS_PARALELOS) {
+      const lote=await Promise.all(selecionadas.slice(i,i+CORPOS_PARALELOS).map(async url=>{
+        const r=await obterConteudoArtigo(url,fontesPorUrl.get(url)!);
+        return {url,paragrafos:r.paragrafos};
+      }));
+      for(const r of lote)leituras.set(r.url,r.paragrafos);
+    }
+    for(let i=0;i<resultados.length;i++) {
+      const {estado,publicacoes,registros}=resultados[i];
+      const rotas=porFonte[i];
+      estado.corposLidos=rotas.filter(u=>(leituras.get(u)?.length??0)>0).length;
+      estado.corposIndisponiveis=rotas.filter(u=>leituras.has(u)&&!leituras.get(u)!.length).length;
+      estado.corposJaLidos=rotas.filter(u=>jaLidas.has(u)).length;
+      estado.corposPendentes=rotas.length-estado.corposLidos-estado.corposIndisponiveis-estado.corposJaLidos;
+      // Jamais atribuir uma atividade pelo mero encontro do nome. O texto
+      // complementa somente a busca de menções, que entram na fila privada.
+      const enriquecidas=publicacoes.map(p=>{
+        const url=urlArtigoPermitida(p.url,estado.nome);
+        const paras=url?leituras.get(url):undefined;
+        return paras?.length?{...p,texto:[p.texto??"",...paras].join(" ")}:p;
+      });
+      const pendencias=localizarPublicacoes(pessoas,enriquecidas,iniciada);
+      estado.referencias=pendencias.length;
+      if(pendencias.length>LIMITE_REFERENCIAS){estado.estado="limite";continue;}
+      for(const {chave,descoberta:d} of pendencias){
+        registros.push({chave:createHash("sha256").update(chave).digest("hex"),candidatura_id:d.pessoaId,
+          fonte_url:d.fonteUrl,titulo:[...d.titulo.replace(/\u0000/g,"")].slice(0,400).join(""),fonte:estado.nome,
+          publicada_em:d.publicadaEm??null,localizada_em:d.localizadaEm,eleito_2026:idsEleitosEm2026.has(d.pessoaId)});
+      }
+    }
+    // Registrar a leitura apenas quando pelo menos uma das fontes que
+    // contém a matéria pôde processar suas referências.
+    const leiturasValidas=[...leituras].filter(([url])=>porFonte.some((rotas,i)=>rotas.includes(url)&&resultados[i].estado.estado==="consultada"));
+    if(leiturasValidas.length)await tx`INSERT INTO public.politicos_leituras_materias(url,tentada_em,lida_em)
+      SELECT url,now(),CASE WHEN lida THEN now() ELSE NULL END
+      FROM jsonb_to_recordset(${JSON.stringify(leiturasValidas.map(([url,paras])=>({url,lida:paras.length>0})))}::text::jsonb)
+      AS l(url text,lida boolean) WHERE true ON CONFLICT(url) DO UPDATE SET tentada_em=now(),
+      lida_em=COALESCE(EXCLUDED.lida_em,politicos_leituras_materias.lida_em)`;
     const registros = resultados.flatMap(r => r.registros);
     let novas = 0;
     if (registros.length) {

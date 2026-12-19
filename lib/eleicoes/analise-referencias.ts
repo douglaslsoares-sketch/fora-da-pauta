@@ -6,7 +6,7 @@ type Referencia = {chave:string;candidatura_id:string;fonte:string;fonte_url:str
 const LOTE=24;
 const VERSAO_ANALISE=5;
 const PARALELAS=6;
-export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuficientes=false) {
+export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuficientes=false,limite=LOTE) {
   if(process.env.VERCEL_ENV!=="production") throw new Error("Somente em produção.");
   if(chave!==undefined && !/^[a-f0-9]{64}$/.test(chave)) throw new Error("Referência inválida.");
   const {sql}=await import("@/lib/interesses/db");
@@ -35,7 +35,7 @@ export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuf
         WHERE (a.chave IS NULL OR a.versao<${VERSAO_ANALISE} OR (a.estado='texto-indisponivel' AND ${reanalisarInsuficientes}::boolean))
           AND COALESCE(t.situacao,r.estado)<>'descartada'
         ORDER BY (COALESCE(t.situacao,r.estado)='selecionada') DESC,r.eleito_2026 DESC,a.analisada_em ASC NULLS FIRST,r.localizada_em ASC,r.chave
-        LIMIT ${LOTE}`;
+        LIMIT ${Math.max(1,Math.min(LOTE,Math.trunc(limite)||LOTE))}`;
     const cache=new Map<string,Promise<LeituraArtigo>>();
     const resultados=[];
     for(let i=0;i<linhas.length;i+=PARALELAS) {

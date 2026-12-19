@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     if (!limite.allowed) return json({erro:"Limite de consultas manuais atingido. A coleta diária continua."},429);
     const resultado=await executarColetaPublica();
     if(resultado.estado==="concluida") {
-      try {await analisarReferenciasPoliticas();} catch {console.warn("Análise complementar indisponível; coleta preservada.");}
+      try {await analisarReferenciasPoliticas(undefined,false,12);} catch {console.warn("Análise complementar indisponível; coleta preservada.");}
     }
     return json(resultado);
   } catch (erro) {
