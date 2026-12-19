@@ -168,11 +168,45 @@ function corpoAgenciaBrasil(html:string):string|null {
   }
   return inicio<0?corpo:null;
 }
+// A Agência Senado delimita matérias com uma assinatura datada e um crédito
+// editorial antes das recomendações. Usar ambos os marcadores, nunca a página
+// inteira. Os fragmentos guardam somente posições no HTML, não dados externos.
+function corpoAgenciaSenado(html:string):string|null {
+  const fragmentos:{inicio:number;fim:number;htmlInicio:number;htmlFim:number}[]=[];
+  const partes:string[]=[];
+  let pos=0;
+  for(const m of html.matchAll(/<(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+/g)) {
+    if(m[0].startsWith("<"))continue;
+    const t=textoHtml(m[0]);
+    if(!t)continue;
+    if(partes.length)pos++;
+    fragmentos.push({inicio:pos,fim:pos+t.length,htmlInicio:m.index!,htmlFim:m.index!+m[0].length});
+    partes.push(t);pos+=t.length;
+  }
+  const texto=partes.join(" ");
+  const assinaturas=[...texto.matchAll(/\b(?:Da Agência Senado|Da Redação)\s*\|\s*\d{1,2}\/\d{2}\/\d{4}\s*,\s*\d{1,2}\s*h\s*\d{2}\b/gi)];
+  const creditos=[...texto.matchAll(/\bAgência Senado\s*\(\s*Reprodução autorizada mediante citação da Agência Senado\s*\)/gi)];
+  if(assinaturas.length!==1||creditos.length!==1)return null;
+  const assinatura=assinaturas[0],credito=creditos[0];
+  const finalAssinatura=assinatura.index!+assinatura[0].length;
+  if(finalAssinatura>=credito.index!)return null;
+  if(/\b(?:Veja também|Mais notícias sobre|Primeira página)\b/i.test(texto.slice(finalAssinatura,credito.index!)))return null;
+  const inicial=fragmentos.find(f=>f.inicio<finalAssinatura&&f.fim>=finalAssinatura);
+  const final=fragmentos.find(f=>f.inicio<=credito.index!&&f.fim>credito.index!);
+  // Não recuperar texto se marcações distintas estiverem no mesmo fragmento.
+  if(!inicial||!final||inicial.htmlFim>=final.htmlInicio)return null;
+  return html.slice(inicial.htmlFim,final.htmlInicio);
+}
 export function extrairParagrafos(html:string,fonte?:string):string[] {
   // Nunca usar menus, resultados de busca, rodapés ou conteúdo fora do artigo.
   const seguro=html.replace(/<!--[\s\S]*?-->/g,"").replace(/<(script|style|nav|aside|footer|header|form|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
   const artigos=[...seguro.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article\s*>/gi)];
-  const corpo=fonte?.startsWith("Agência Brasil —")?corpoAgenciaBrasil(seguro)??(artigos.length===1?artigos[0][1]:null):(artigos.length===1?artigos[0][1]:null);
+  const artigo=artigos.length===1?artigos[0][1]:null;
+  // A assinatura da matéria do Senado pode estar dentro do header editorial.
+  // Preservá-lo somente para procurar os dois delimitadores; remover figuras.
+  const senado=fonte==="Agência Senado — Últimas notícias"
+    ?corpoAgenciaSenado(html.replace(/<!--[\s\S]*?-->/g,"").replace(/<(script|style|nav|aside|footer|form|noscript|figure|figcaption)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ")):null;
+  const corpo=fonte?.startsWith("Agência Brasil —")?corpoAgenciaBrasil(seguro)??artigo:senado??artigo;
   if(!corpo) return [];
   return [...corpo.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0);
 }
@@ -215,3 +249,4 @@ export async function obterConteudoArtigo(url:string,fonte:string,fetcher:typeof
 export async function obterParagrafosArtigo(url:string,fonte:string,fetcher:typeof fetch=fetch):Promise<string[]> {
   return (await obterConteudoArtigo(url,fonte,fetcher)).paragrafos;
 }
+
