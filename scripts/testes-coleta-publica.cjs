@@ -29,14 +29,21 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       import assert from "node:assert/strict";
       export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),publicadas=new Set(),leituras=new Map(),materias=new Map(),tentadas=new Set();
       export let falhar=false,progresso=null;
-      export function liberarAcervo(){if(progresso)progresso.recente=false;}
+      let sequencia=0;
+      const progressos=new Map([["2022/10",{periodo:"2022/10",paginas:3}],["2018/10",{periodo:"2018/10",paginas:3}]]);
+      export function liberarAcervo(){for(const p of progressos.values())p.recente=false;}
+      export function habilitarHistorico(){progressos.delete("2022/10");progressos.delete("2018/10");}
       export function falharGravacao(){falhar=true;}
       export async function sql(strings,...valores){
         const query=strings.join("?");
         if(query.includes("pg_try_advisory"))return [{adquirida:true}];
         if(query.startsWith("CREATE"))return [];
-        if(query.startsWith("SELECT paginas,"))return progresso?[progresso]:[];
-        if(query.startsWith("INSERT INTO public.politicos_acervo_progresso")){progresso={paginas:valores[2],recente:true,ultima_assinatura:valores[3]??progresso?.ultima_assinatura};return [];}
+        if(query.startsWith("SELECT periodo,paginas,"))return [...progressos.values()];
+        if(query.startsWith("INSERT INTO public.politicos_acervo_progresso")){
+          const periodo=valores[1];
+          const p={periodo,paginas:valores[2],recente:true,tentativa:++sequencia,ultima_assinatura:valores[3]??progressos.get(periodo)?.ultima_assinatura};
+          progressos.set(periodo,p);if(periodo==="2026/11")progresso=p;return [];
+        }
         if(query.startsWith("INSERT INTO public.politicos_fila_materias")){
           for(const m of JSON.parse(valores[0]))if(!materias.has(m.url))materias.set(m.url,m);
           return [];
@@ -309,6 +316,41 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     db.liberarAcervo();
     assert.equal((await modulo.executarColetaPublica()).fontes[5].acervo.estado,"concluido");
     assert.equal(urlsAcervo.length,4);
+    // As amostras adicionais mantêm seu próprio progresso e datas históricas.
+    const htmlAntigo=(periodo,pagina)=>htmlAcervo(pagina)
+      .replace("Novembro de 2026","Outubro de "+periodo.slice(0,4))
+      .replaceAll("2026/11/",periodo+"/");
+    assert.equal(acervo.extrairAcervo(htmlAntigo("2022/10",1),1,"2022/10")[0].publicadaEm,"2022-10-20T00:00:00-03:00");
+    assert.equal(acervo.extrairAcervo(htmlAntigo("2018/10",1),1,"2018/10")[0].publicadaEm,"2018-10-20T00:00:00-03:00");
+    assert.throws(()=>acervo.extrairAcervo(htmlAntigo("2018/10",1),1,"2022/10"));
+    assert.throws(()=>acervo.enderecoAcervo(1,"2020/01"));
+    db.habilitarHistorico();
+    let falha2022=true, chamadasHistoricas=[];
+    global.fetch=async url=>{
+      for(const periodo of ["2022/10","2018/10"])for(let pagina=1;pagina<=3;pagina++){
+        if(url!==acervo.enderecoAcervo(pagina,periodo))continue;
+        chamadasHistoricas.push([periodo,pagina]);
+        if(periodo==="2022/10"&&falha2022)return new Response("Erro",{status:503});
+        return new Response(htmlAntigo(periodo,pagina),{headers:{"content-type":"text/html"}});
+      }
+      if(feedMap.has(url))return new Response("<rss><channel></channel></rss>");
+      return new Response("<article><p>Atividade pública.</p></article>",{headers:{"content-type":"text/html"}});
+    };
+    let rodada=await modulo.executarColetaPublica();
+    assert.deepEqual(chamadasHistoricas,[["2022/10",1]]);
+    assert.equal(rodada.fontes[5].acervos[1].estado,"erro");
+    assert.equal(rodada.fontes[5].acervos[0].paginasConcluidas,3);
+    db.liberarAcervo();
+    rodada=await modulo.executarColetaPublica();
+    assert.deepEqual(chamadasHistoricas[1],["2018/10",1]);
+    assert.equal(rodada.fontes[5].acervos[2].paginasConcluidas,1);
+    assert.ok([...db.referencias.values()].some(r=>r.fonte_url.includes("/2018/10/")&&r.publicada_em.includes("2018-10-20")));
+    db.liberarAcervo();falha2022=false;
+    rodada=await modulo.executarColetaPublica();
+    assert.deepEqual(chamadasHistoricas[2],["2022/10",1]);
+    assert.equal(rodada.fontes[5].acervos[1].paginasConcluidas,1);
+    assert.ok([...db.referencias.values()].some(r=>r.fonte_url.includes("/2022/10/")&&r.publicada_em.includes("2022-10-20")));
+    assert.equal(chamadasHistoricas.length,3);
     global.fetch=async()=>rssFixture("José Exemplo debate");
     db.falharGravacao();
     await assert.rejects(modulo.executarColetaPublica(),erro=>{
@@ -322,6 +364,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     fs.rmSync(pasta,{recursive:true,force:true});
   }
 });
+
 
 
 
