@@ -106,7 +106,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(primeira.novas,1);
     assert.equal(primeira.fontes[5].acervo.estado,"erro");
     assert.equal(db.progresso.paginas,0);
-    assert.equal(primeira.fontes.length,6);
+    assert.equal(primeira.fontes.length,10);
     assert.equal(primeira.fontes[0].corposLidos,1);
     assert.equal(primeira.fontes[0].referencias,1);
     assert.equal(primeira.fontes[0].corposNaFila,0);
@@ -155,13 +155,16 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(rss.urlPublicacaoDaFonte("https://externo.example/noticia",rss.FONTE_PILOTO),null);
     assert.equal(rss.urlPublicacaoDaFonte("https://agenciabrasil.ebc.com.br:444/noticia",rss.FONTE_PILOTO),null);
     assert.equal(rss.lerRssPiloto('<rss><channel><item><title>Debate</title><link>https://agenciabrasil.ebc.com.br/noticia</link><content:encoded><![CDATA[<p>José Exemplo</p>]]></content:encoded></item></channel></rss>')[0].texto,"José Exemplo");
-    // Lote distribuído pelas seis fontes, inclusive matérias sem nome no RSS.
+    // Lote distribuído pelas dez fontes, inclusive matérias sem nome no RSS.
+    const novasFontes=["geral","justica","educacao","saude"];
+    assert.deepEqual(rss.FONTES_AUTOMATICAS.slice(6).map(f=>f.url),
+      novasFontes.map(c=>"https://agenciabrasil.ebc.com.br/rss/"+c+"/feed.xml"));
     const feedMap=new Map(rss.FONTES_AUTOMATICAS.map((f,i)=>[f.url,Array.from({length:5},(_,j)=>{
       const host=new URL(f.url).hostname;
       const url=host==="www.camara.leg.br"?"https://"+host+"/noticias/"+(1000+j)+"-debate":
         host==="www12.senado.leg.br"?"https://"+host+"/noticias/materias/2026/12/17/debate-"+j:
-        "https://"+host+"/politica/noticia/2026-12/fonte-"+i+"-debate-"+j;
-      return {url,titulo:i===0&&j===0?"José Exemplo debate":"Debate público"};
+        "https://"+host+"/"+(i>=6?novasFontes[i-6]:"politica")+"/noticia/2026-12/fonte-"+i+"-debate-"+j;
+      return {url,titulo:j===0&&(i===0||i===7||i===8||i===9)?"José Exemplo debate":"Debate público"};
     })]));
     feedMap.get(rss.FONTES_AUTOMATICAS[5].url).push({url:"https://www12.senado.leg.br/noticias/ausente",titulo:"Outra publicação"});
     let chamadas=[];
@@ -169,22 +172,34 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       if(feedMap.has(url))return new Response('<rss version="2.0"><channel>'+feedMap.get(url).map(p=>'<item><title>'+p.titulo+'</title><link>'+p.url+'</link></item>').join("")+'</channel></rss>');
       chamadas.push(url);
       if(url===feedMap.get(rss.FONTES_AUTOMATICAS[0].url)[0].url)return new Response("Fonte temporariamente indisponível",{status:503});
-      return new Response("<article><p>Debate público sobre educação.</p></article>",{headers:{"content-type":"text/html"}});
+      return new Response(url===feedMap.get(rss.FONTES_AUTOMATICAS[6].url)[0].url
+        ?"<article><p>José Exemplo participou de uma iniciativa comunitária.</p></article>"
+        :"<article><p>Debate público sobre educação.</p></article>",{headers:{"content-type":"text/html"}});
     };
     const ampliada=await modulo.executarColetaPublica();
     assert.equal(chamadas.length,18);
-    assert.equal(ampliada.novas,1); // RSS preservado mesmo com falha de corpo
+    assert.equal(ampliada.novas,5); // RSS e corpo, inclusive as quatro novas editorias
+    for(const f of ampliada.fontes.slice(6)){
+      assert.equal(f.referencias,1);
+      const r=[...db.referencias.values()].find(r=>r.fonte===f.nome);
+      assert.ok(r);
+      assert.equal(r.estado,undefined); // somente referência privada, sem inferência de conduta
+      assert.ok(!db.triagem.has(r.chave)); // não presume contexto, natureza nem ausência de mandato
+    }
     assert.equal(ampliada.fontes[0].corposIndisponiveis,1);
     assert.deepEqual(ampliada.fontes[0].diagnosticosCorpo,{"Consulta à fonte retornou HTTP 503.":1});
     assert.equal(ampliada.fontes[0].corposSemRota,0);
     assert.equal(ampliada.fontes[5].corposSemRota,1);
     assert.deepEqual(ampliada.fontes[1].diagnosticosCorpo,{});
-    for(const f of ampliada.fontes){assert.equal(f.corposLidos+f.corposIndisponiveis,3);assert.equal(f.corposPendentes,2);}
-    // Hoje os RSS mudaram: as 12 matérias não tentadas saíram dos feeds.
+    for(const [i,f] of ampliada.fontes.entries()){
+      assert.equal(f.corposLidos+f.corposIndisponiveis,i<8?2:1);
+      assert.equal(f.corposPendentes,i<8?3:4);
+    }
+    // Hoje os RSS mudaram: as 32 matérias não tentadas saíram dos feeds.
     // Ainda assim deverão ser retomadas sem nova busca manual.
-    assert.equal(ampliada.fontes.reduce((s,f)=>s+f.corposNaFila,0),13);
+    assert.equal(ampliada.fontes.reduce((s,f)=>s+f.corposNaFila,0),33);
     const faltantes=[...db.materias.keys()].filter(u=>!db.tentadas.has(u));
-    assert.equal(faltantes.length,12);
+    assert.equal(faltantes.length,32);
     chamadas=[];
     global.fetch=async url=>{
       if(feedMap.has(url))return new Response('<rss version="2.0"><channel></channel></rss>');
@@ -192,14 +207,20 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       return new Response(url===faltantes[0]?"<article><p>José Exemplo participou de debate público.</p></article>":"<article><p>Debate público sobre educação.</p></article>",{headers:{"content-type":"text/html"}});
     };
     const proxima=await modulo.executarColetaPublica();
-    assert.equal(chamadas.length,12);
+    assert.equal(chamadas.length,18);
     assert.equal(proxima.novas,1);
-    assert.equal(proxima.fontes.reduce((s,f)=>s+f.retomadasLidas,0),12);
-    assert.equal(proxima.fontes.reduce((s,f)=>s+f.corposNaFila,0),1); // falha em intervalo de espera
+    assert.equal(proxima.fontes.reduce((s,f)=>s+f.retomadasLidas,0),18);
+    assert.equal(proxima.fontes.reduce((s,f)=>s+f.corposNaFila,0),15); // 14 não tentadas e uma falha
     assert.ok(chamadas.every(u=>faltantes.includes(u)));
     const refRetomada=[...db.referencias.values()].find(r=>r.fonte_url===faltantes[0]);
     assert.ok(refRetomada);
     assert.equal(refRetomada.estado,undefined); // inserção privada (sem mudança de triagem)
+    chamadas=[];
+    const restante=await modulo.executarColetaPublica();
+    assert.equal(restante.novas,0);
+    assert.equal(chamadas.length,14);
+    assert.equal(restante.fontes.reduce((s,f)=>s+f.retomadasLidas,0),14);
+    assert.equal(restante.fontes.reduce((s,f)=>s+f.corposNaFila,0),1);
     chamadas=[];
     const repetida=await modulo.executarColetaPublica();
     assert.equal(repetida.novas,0);
@@ -287,6 +308,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     fs.rmSync(pasta,{recursive:true,force:true});
   }
 });
+
 
 
 
