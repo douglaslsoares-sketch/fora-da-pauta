@@ -15,7 +15,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
   try {
     fs.writeFileSync(path.join(pasta,"package.json"),'{"type":"module"}');
     const raiz=path.join(__dirname,"..","lib","eleicoes");
-    for(const nome of ["coleta-publica","localizar-publicacoes","pesquisa-publica","rss-piloto","evidencia-atividade","acervo-senado","acervo-parana"]){
+    for(const nome of ["coleta-publica","localizar-publicacoes","pesquisa-publica","rss-piloto","evidencia-atividade","acervo-senado","acervo-parana","fontes-estaduais","coleta-estadual"]){
       let fonte=fs.readFileSync(path.join(raiz,nome+".ts"),"utf8");
       fonte=fonte.replace('import "server-only";','')
         .replace(/@\/lib\/eleicoes\//g,"./")
@@ -28,6 +28,9 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     fs.writeFileSync(path.join(pasta,"db.js"),`
       import assert from "node:assert/strict";
       export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),publicadas=new Set(),leituras=new Map(),materias=new Map(),tentadas=new Set();
+      import { FONTES_ESTADUAIS } from "./fontes-estaduais.js";
+      const estaduais=new Map(FONTES_ESTADUAIS.map(f=>[f.uf,{uf:f.uf,recente:true,tentativa:1}]));
+      export function liberarEstados(ufs){for(const uf of ufs)estaduais.delete(uf);}
       export let falhar=false,progresso=null;
       let sequencia=0;
       const senado="Agência Senado — Últimas notícias",parana="Agência Estadual de Notícias — Governo do Paraná";
@@ -40,6 +43,12 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
         const query=strings.join("?");
         if(query.includes("pg_try_advisory"))return [{adquirida:true}];
         if(query.startsWith("CREATE"))return [];
+        if(query.startsWith("SELECT uf,tentada_em"))return [...estaduais.values()];
+        if(query.startsWith("INSERT INTO public.politicos_fontes_estaduais_progresso")){
+          const [uf,tentada_em,consultada_em]=valores;
+          estaduais.set(uf,{uf,tentada_em,consultada_em:consultada_em??estaduais.get(uf)?.consultada_em,recente:true,tentativa:++sequencia});
+          return [];
+        }
         if(query.startsWith("SELECT periodo,paginas,"))return [...progressos.values()];
         if(query.startsWith("INSERT INTO public.politicos_acervo_progresso")){
           const fonte=valores[0],periodo=valores[1],chave=fonte+periodo;
@@ -115,7 +124,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(primeira.novas,1);
     assert.equal(primeira.fontes[5].acervo.estado,"erro");
     assert.equal(db.progresso.paginas,0);
-    assert.equal(primeira.fontes.length,11);
+    assert.equal(primeira.fontes.length,38);
     assert.equal(primeira.fontes[10].somenteAcervo,true);
     assert.equal(primeira.fontes[0].corposLidos,1);
     assert.equal(primeira.fontes[0].referencias,1);
@@ -388,6 +397,45 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.ok([...db.referencias.values()].some(r=>r.fonte===rss.FONTE_ACERVO_PARANA&&r.publicada_em.includes("2022-10-07")&&!db.publicadas.has(r.chave)));
     await modulo.executarColetaPublica();
     assert.equal(consultasParana,1);
+    // Novos portais em rodízio; uma falha não interrompe os outros.
+    const {FONTES_ESTADUAIS,UNIDADES_FEDERATIVAS,urlArtigoEstadual}=await import(pathToFileURL(path.join(pasta,"fontes-estaduais.js")));
+    const {extrairNoticiasEstaduais}=await import(pathToFileURL(path.join(pasta,"coleta-estadual.js")));
+    assert.equal(new Set(UNIDADES_FEDERATIVAS.map(u=>u.uf)).size,27);
+    assert.equal(new Set(FONTES_ESTADUAIS.map(f=>f.uf)).size,27);
+    assert.equal(new Set(FONTES_ESTADUAIS.map(f=>UNIDADES_FEDERATIVAS.find(u=>u.uf===f.uf).regiao)).size,5);
+    const mg=FONTES_ESTADUAIS.find(f=>f.uf==="MG"),sp=FONTES_ESTADUAIS.find(f=>f.uf==="SP");
+    assert.equal(urlArtigoEstadual("https://externo.example/comunicacao/noticias/arquivos/ata",mg),null);
+    assert.equal(urlArtigoEstadual("https://user@www.almg.gov.br/comunicacao/noticias/arquivos/ata",mg),null);
+    assert.equal(urlArtigoEstadual("/noticia/?id=515315",sp),"https://www.al.sp.gov.br/noticia/?id=515315");
+    assert.equal(urlArtigoEstadual("/noticia/?redirect=https://externo.example",sp),null);
+    const ap=FONTES_ESTADUAIS.find(f=>f.uf==="AP"),mt=FONTES_ESTADUAIS.find(f=>f.uf==="MT");
+    assert.equal(urlArtigoEstadual("/pagina.php?pg=exibir_noticia&idnoticia=33586",ap),"https://www.al.ap.leg.br/pagina.php?idnoticia=33586&pg=exibir_noticia");
+    assert.equal(urlArtigoEstadual("/pagina.php?pg=buscar_noticia",ap),null);
+    assert.ok(urlArtigoEstadual("/w/governo-d%C3%A1-inicio",mt));
+    assert.equal(urlArtigoEstadual("/w/xx%2fy",mt),null);
+    const listaMG='<a href="/comunicacao/noticias/arquivos/exemplo-1"><h3>José Exemplo apresentou projeto</h3></a><a href="/comunicacao/noticias/arquivos/exemplo-2"><h3>Comissão debateu orçamento estadual</h3></a><a href="/comunicacao/noticias/arquivos/exemplo-3"><h3>Assembleia recebeu representantes</h3></a><a href="https://externo.example/noticia">José Exemplo visitou</a><a href="/comunicacao/noticias/arquivos/exemplo-1">Leia mais</a>';
+    assert.equal(extrairNoticiasEstaduais(listaMG,mg).length,3);
+    assert.throws(()=>extrairNoticiasEstaduais("<html>Falha</html>",mg));
+    db.liberarEstados(["TO","AL","GO","MG","PR","DF","PA"]);
+    let tentativasUf=[];
+    global.fetch=async url=>{
+      const f=FONTES_ESTADUAIS.find(f=>f.url===url);
+      if(f){tentativasUf.push(f.uf);return new Response(f.uf==="MG"?listaMG:"<html>Falha</html>",{headers:{"content-type":"text/html"}});}
+      if(url.startsWith("https://www.almg.gov.br/comunicacao/noticias/arquivos/"))return new Response("<article><p>José Exemplo apresentou projeto.</p></article>",{headers:{"content-type":"text/html"}});
+      return rssFixture("Debate público");
+    };
+    const nacional=await modulo.executarColetaPublica();
+    assert.deepEqual(tentativasUf,["TO","AL","GO","MG","PR","DF"]);
+    assert.equal(nacional.fontes.find(f=>f.uf==="MG").estado,"consultada");
+    assert.ok(nacional.fontes.find(f=>f.uf==="MG").ultimaConsulta);
+    assert.equal(nacional.fontes.find(f=>f.uf==="TO").estado,"erro");
+    assert.equal(nacional.fontes.find(f=>f.uf==="PA").estado,"aguardando");
+    assert.ok([...db.referencias.values()].some(r=>r.fonte===mg.nome));
+    tentativasUf=[];
+    const rodizio=await modulo.executarColetaPublica();
+    assert.deepEqual(tentativasUf,["PA"]);
+    assert.ok(rodizio.fontes.find(f=>f.uf==="MG").ultimaConsulta);
+    assert.equal(rodizio.fontes.find(f=>f.uf==="MG").estado,"aguardando");
     global.fetch=async()=>rssFixture("José Exemplo debate");
     db.falharGravacao();
     await assert.rejects(modulo.executarColetaPublica(),erro=>{
