@@ -1,3 +1,4 @@
+import { FONTES_ESTADUAIS, urlArtigoEstadual } from "./fontes-estaduais";
 import { FONTES_ARTIGOS, FONTE_ACERVO_PARANA, urlPublicacaoDaFonte } from "./rss-piloto";
 
 export type ResultadoAnalise = {
@@ -217,6 +218,8 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   return [...corpo.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0);
 }
 export function urlArtigoPermitida(url:string,fonte:string):string|null {
+  const estadual=FONTES_ESTADUAIS.find(f=>f.nome===fonte);
+  if(estadual)return /^https:\/\//.test(url)?urlArtigoEstadual(url,estadual):null;
   const f=FONTES_ARTIGOS.find(f=>f.nome===fonte);
   if(!f) return null;
   const segura=urlPublicacaoDaFonte(url,f.url);

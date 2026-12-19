@@ -6,10 +6,12 @@ import { consultarRss, FONTES_AUTOMATICAS, FONTE_ACERVO_PARANA, urlPublicacaoDaF
 import { obterConteudoArtigo, urlArtigoPermitida, type LeituraArtigo } from "@/lib/eleicoes/evidencia-atividade";
 import { consultarAcervo, FONTE_ACERVO, PERIODO_ACERVO, PAGINAS_ACERVO, PERIODOS_ACERVO } from "@/lib/eleicoes/acervo-senado";
 import { consultarAcervoParana, PERIODO_PARANA, PAGINAS_PARANA } from "@/lib/eleicoes/acervo-parana";
+import { FONTES_ESTADUAIS } from "@/lib/eleicoes/fontes-estaduais";
+import { consultarFonteEstadual } from "@/lib/eleicoes/coleta-estadual";
 import type { PublicacaoDeFonte } from "@/lib/eleicoes/localizar-publicacoes";
 
 type ResumoAcervo = {periodo:string; paginasConcluidas:number; paginasTotal:number; estado:"consultado"|"erro"|"aguardando"|"concluido"; publicacoes:number; referencias:number};
-type ResultadoFonte = { somenteAcervo?:boolean; acervo?:ResumoAcervo; acervos?:ResumoAcervo[]; nome: string; estado: "consultada" | "erro" | "limite"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number; corposSemRota: number; diagnosticosCorpo: Record<string,number>; corposNaFila: number; retomadasLidas: number; retomadasIndisponiveis: number; retomadasReferencias: number };
+type ResultadoFonte = { uf?:string; ultimaTentativa?:string|null; ultimaConsulta?:string|null; somenteAcervo?:boolean; acervo?:ResumoAcervo; acervos?:ResumoAcervo[]; nome: string; estado: "consultada" | "erro" | "limite" | "aguardando"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number; corposSemRota: number; diagnosticosCorpo: Record<string,number>; corposNaFila: number; retomadasLidas: number; retomadasIndisponiveis: number; retomadasReferencias: number };
 type Registro = { chave: string; candidatura_id: string; fonte_url: string; titulo: string; fonte: string; publicada_em: string | null; localizada_em: string; eleito_2026: boolean };
 const LIMITE_REFERENCIAS = 1000;
 const LIMITE_CORPOS = 18;
@@ -96,6 +98,33 @@ export async function executarColetaPublica() {
       ?selecionado.config.consultar(selecionado.acervo.paginasConcluidas+1)
         .then(publicacoes=>({publicacoes,ok:true as const})).catch(()=>({publicacoes:[] as PublicacaoDeFonte[],ok:false as const}))
       :Promise.resolve(null);
+    // Rodízio persistente: nunca tentar mais de seis portais estaduais por execução;
+    // dar prioridade às UFs ainda não consultadas e às tentativas mais antigas.
+    await tx`CREATE TABLE IF NOT EXISTS public.politicos_fontes_estaduais_progresso (
+      uf text PRIMARY KEY,tentada_em timestamptz NOT NULL,consultada_em timestamptz
+    )`;
+    const progressoEstadual=await tx`SELECT uf,tentada_em::text AS tentada_em,consultada_em::text AS consultada_em,
+      (tentada_em>now()-interval '6 hours') AS recente,extract(epoch FROM tentada_em) AS tentativa
+      FROM public.politicos_fontes_estaduais_progresso`;
+    const porUf=new Map(progressoEstadual.map(p=>[String(p.uf),p]));
+    const selecionadasUf=new Set(FONTES_ESTADUAIS.filter(f=>!porUf.get(f.uf)?.recente)
+      .sort((a,b)=>Number(porUf.get(a.uf)?.tentativa??0)-Number(porUf.get(b.uf)?.tentativa??0)).slice(0,6).map(f=>f.uf));
+    const consultasEstaduais=Promise.all(FONTES_ESTADUAIS.map(async fonte=>{
+      const p=porUf.get(fonte.uf);
+      const estado:ResultadoFonte={uf:fonte.uf,nome:fonte.nome,estado:"aguardando",publicacoes:0,referencias:0,
+        ultimaTentativa:p?.tentada_em?new Date(p.tentada_em).toISOString():null,
+        ultimaConsulta:p?.consultada_em?new Date(p.consultada_em).toISOString():null,
+        corposLidos:0,corposIndisponiveis:0,corposJaLidos:0,corposPendentes:0,corposSemRota:0,diagnosticosCorpo:{},corposNaFila:0,
+        retomadasLidas:0,retomadasIndisponiveis:0,retomadasReferencias:0};
+      let publicacoes:PublicacaoDeFonte[]=[];
+      const registros:Registro[]=[];
+      if(selecionadasUf.has(fonte.uf)) {
+        estado.ultimaTentativa=iniciada;
+        try {publicacoes=await consultarFonteEstadual(fonte);estado.publicacoes=publicacoes.length;estado.estado="consultada";}
+        catch(erro){estado.estado="erro";console.warn("Coleta política: falha na fonte",fonte.nome,codigoSeguro(erro));}
+      }
+      return {estado,publicacoes,registros};
+    }));
     const resultados = await Promise.all(FONTES_AUTOMATICAS.map(async fonte => {
       const estado: ResultadoFonte = {nome: fonte.nome, estado: "consultada", publicacoes: 0, referencias: 0,
         corposLidos:0,corposIndisponiveis:0,corposJaLidos:0,corposPendentes:0,corposSemRota:0,diagnosticosCorpo:{},corposNaFila:0,retomadasLidas:0,retomadasIndisponiveis:0,retomadasReferencias:0};
@@ -118,6 +147,7 @@ export async function executarColetaPublica() {
     resultados.push({estado:{nome:FONTE_ACERVO_PARANA,somenteAcervo:true,estado:"consultada",publicacoes:0,referencias:0,
       corposLidos:0,corposIndisponiveis:0,corposJaLidos:0,corposPendentes:0,corposSemRota:0,diagnosticosCorpo:{},corposNaFila:0,
       retomadasLidas:0,retomadasIndisponiveis:0,retomadasReferencias:0},publicacoes:[],registros:[]});
+    resultados.push(...await consultasEstaduais);
     etapa="leitura complementar";
     await tx`CREATE TABLE IF NOT EXISTS public.politicos_leituras_materias (
       url text PRIMARY KEY,tentada_em timestamptz NOT NULL,lida_em timestamptz
@@ -181,9 +211,18 @@ export async function executarColetaPublica() {
     // falhas são tentadas novamente depois de 6h.
     const porFonte=resultados.map(r=>[...new Set(r.publicacoes.map(p=>urlArtigoPermitida(p.url,r.estado.nome)).filter((u):u is string=>!!u))]);
     const fontesPorUrl=new Map<string,string>();
+    // Intercalar fontes federais e estaduais, para que a leitura limitada
+    // não se concentre nos portais que aparecem primeiro no cadastro.
+    const federais=resultados.map((_,i)=>i).filter(i=>!resultados[i].estado.uf);
+    const estaduais=resultados.map((_,i)=>i).filter(i=>!!resultados[i].estado.uf&&porFonte[i].length>0);
+    const ordem:number[]=[];
+    for(let i=0;i<Math.max(federais.length,estaduais.length);i++){
+      if(federais[i]!==undefined)ordem.push(federais[i]);
+      if(estaduais[i]!==undefined)ordem.push(estaduais[i]);
+    }
     // Intercalar a primeira matéria de cada fonte, depois a segunda etc.
     for(let i=0;i<Math.max(0,...porFonte.map(p=>p.length));i++) {
-      for(let j=0;j<porFonte.length;j++) {
+      for(const j of ordem) {
         const url=porFonte[j][i];
         if(url&&!fontesPorUrl.has(url)) fontesPorUrl.set(url,resultados[j].estado.nome);
       }
@@ -241,7 +280,7 @@ export async function executarColetaPublica() {
         const paras=url?leituras.get(url)?.paragrafos:undefined;
         return paras?.length?{...p,texto:[p.texto??"",...paras].join(" ")}:p;
       });
-      const pendencias=localizarPublicacoes(pessoas,enriquecidas,iniciada);
+      const pendencias=enriquecidas.length?localizarPublicacoes(pessoas,enriquecidas,iniciada):[];
       estado.referencias=pendencias.length;
       if(pendencias.length>LIMITE_REFERENCIAS){estado.estado="limite";continue;}
       for(const {chave,descoberta:d} of pendencias){
@@ -314,6 +353,15 @@ export async function executarColetaPublica() {
         AS r(chave text,candidatura_id text,fonte_url text,titulo text,fonte text,publicada_em timestamptz,localizada_em timestamptz,eleito_2026 boolean)
         WHERE true ON CONFLICT (chave) DO NOTHING RETURNING chave`;
       novas = inseridas.length;
+    }
+    // Só indicar consulta bem-sucedida após armazenar referências na transação.
+    for(const {estado} of resultados)if(estado.uf&&selecionadasUf.has(estado.uf)){
+      const sucesso=estado.estado==="consultada";
+      if(sucesso)estado.ultimaConsulta=iniciada;
+      await tx`INSERT INTO public.politicos_fontes_estaduais_progresso(uf,tentada_em,consultada_em)
+        VALUES (${estado.uf}::text,${iniciada}::text::timestamptz,${sucesso?iniciada:null}::text::timestamptz)
+        ON CONFLICT(uf) DO UPDATE SET tentada_em=EXCLUDED.tentada_em,
+        consultada_em=COALESCE(EXCLUDED.consultada_em,politicos_fontes_estaduais_progresso.consultada_em)`;
     }
     const fontes = resultados.map(r => r.estado);
     const concluida = new Date().toISOString();
