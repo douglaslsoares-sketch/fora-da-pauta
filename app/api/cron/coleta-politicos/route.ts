@@ -22,9 +22,10 @@ export async function GET(request: Request) {
     if(resultado.estado==="concluida") {
       try {await analisarReferenciasPoliticas(undefined,false,12);} catch {console.warn("Análise complementar indisponível; coleta preservada.");}
     }
-    return json(resultado, resultado.estado === "concluida" && resultado.fontes.every(f => f.estado !== "consultada") ? 502 : 200);
+    return json(resultado, resultado.estado === "concluida" && resultado.fontes.every(f => f.estado !== "consultada" && f.retomadasLidas === 0) ? 502 : 200);
   } catch {
     console.error("Falha na coleta de referências políticas.");
     return json({erro:"Falha ao executar a coleta."},503);
   }
 }
+
