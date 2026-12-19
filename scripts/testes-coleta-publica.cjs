@@ -15,7 +15,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
   try {
     fs.writeFileSync(path.join(pasta,"package.json"),'{"type":"module"}');
     const raiz=path.join(__dirname,"..","lib","eleicoes");
-    for(const nome of ["coleta-publica","localizar-publicacoes","pesquisa-publica","rss-piloto","evidencia-atividade"]){
+    for(const nome of ["coleta-publica","localizar-publicacoes","pesquisa-publica","rss-piloto","evidencia-atividade","acervo-senado"]){
       let fonte=fs.readFileSync(path.join(raiz,nome+".ts"),"utf8");
       fonte=fonte.replace('import "server-only";','')
         .replace(/@\/lib\/eleicoes\//g,"./")
@@ -28,12 +28,15 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     fs.writeFileSync(path.join(pasta,"db.js"),`
       import assert from "node:assert/strict";
       export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),publicadas=new Set(),leituras=new Map(),materias=new Map(),tentadas=new Set();
-      export let falhar=false;
+      export let falhar=false,progresso=null;
+      export function liberarAcervo(){if(progresso)progresso.recente=false;}
       export function falharGravacao(){falhar=true;}
       export async function sql(strings,...valores){
         const query=strings.join("?");
         if(query.includes("pg_try_advisory"))return [{adquirida:true}];
         if(query.startsWith("CREATE"))return [];
+        if(query.startsWith("SELECT paginas,"))return progresso?[progresso]:[];
+        if(query.startsWith("INSERT INTO public.politicos_acervo_progresso")){progresso={paginas:valores[2],recente:true,ultima_assinatura:valores[3]??progresso?.ultima_assinatura};return [];}
         if(query.startsWith("INSERT INTO public.politicos_fila_materias")){
           for(const m of JSON.parse(valores[0]))if(!materias.has(m.url))materias.set(m.url,m);
           return [];
@@ -101,6 +104,8 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     const db=await import(pathToFileURL(path.join(pasta,"db.js")));
     const primeira=await modulo.executarColetaPublica();
     assert.equal(primeira.novas,1);
+    assert.equal(primeira.fontes[5].acervo.estado,"erro");
+    assert.equal(db.progresso.paginas,0);
     assert.equal(primeira.fontes.length,6);
     assert.equal(primeira.fontes[0].corposLidos,1);
     assert.equal(primeira.fontes[0].referencias,1);
@@ -109,6 +114,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(requisicoesCorpo,1);
     const segunda=await modulo.executarColetaPublica();
     assert.equal(segunda.novas,0);
+    assert.equal(segunda.fontes[5].acervo.estado,"aguardando");
     assert.equal(segunda.fontes[0].corposJaLidos,1);
     assert.equal(requisicoesCorpo,1);
     const fila=await modulo.consultarFilaPublica(0);
@@ -223,6 +229,51 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(mista.fontes[0].corposLidos,12);
     assert.equal(mista.fontes[0].retomadasLidas,6);
     assert.equal(mista.fontes[0].corposNaFila,8);
+    // Descoberta histórica real com lista simulada, incluindo duplicata de
+    // imagem, URL de outro período e domínio externo. Somente 20 URLs válidas.
+    const acervo=await import(pathToFileURL(path.join(pasta,"acervo-senado.js")));
+    const htmlAcervo=pagina=>'<h1>Matérias - Novembro de 2026</h1><ol>'+Array.from({length:20},(_,i)=>{
+      const u="https://www12.senado.leg.br/noticias/materias/2026/11/20/acervo-"+pagina+"-"+i;
+      return '<li><a href="'+u+'"><img alt="Capa"></a><a href="'+u+'">'+(i===0?"José Exemplo se manifestou":"Atividade pública "+i)+'</a></li>';
+    }).join("")+'</ol><a href="https://externo.example/noticias/materias/2026/11/20/externo">Notícia externa</a><a href="/noticias/materias/2026/12/20/atual">Notícia atual</a>';
+    assert.equal(acervo.extrairAcervo(htmlAcervo(1),1).length,20);
+    assert.throws(()=>acervo.extrairAcervo("<h1>Matérias - Novembro de 2026</h1>",1));
+    assert.throws(()=>acervo.enderecoAcervo(4));
+    db.liberarAcervo();
+    let urlsAcervo=[],repetirPagina=false;
+    global.fetch=async url=>{
+      if(url===acervo.enderecoAcervo(1)||url===acervo.enderecoAcervo(2)||url===acervo.enderecoAcervo(3)){
+        urlsAcervo.push(url);
+        const pagina=url===acervo.enderecoAcervo(1)?1:url===acervo.enderecoAcervo(2)?2:3;
+        return new Response(htmlAcervo(repetirPagina?1:pagina),{headers:{"content-type":"text/html"}});
+      }
+      if(feedMap.has(url))return new Response("<rss><channel></channel></rss>");
+      return new Response("<article><p>Atividade pública.</p></article>",{headers:{"content-type":"text/html"}});
+    };
+    const historica=await modulo.executarColetaPublica();
+    assert.equal(historica.fontes[5].acervo.estado,"consultado");
+    assert.equal(historica.fontes[5].acervo.paginasConcluidas,1);
+    assert.equal(historica.fontes[5].acervo.publicacoes,20);
+    assert.equal(historica.fontes[5].acervo.referencias,1);
+    assert.equal(historica.novas,1);
+    assert.ok([...db.referencias.values()].some(r=>r.fonte_url.includes("/acervo-1-0")&&r.publicada_em.includes("2026-11-20")));
+    assert.equal([...db.materias.keys()].filter(u=>u.includes("/acervo-1-")).length,20);
+    await modulo.executarColetaPublica();
+    assert.equal(urlsAcervo.length,1);
+    db.liberarAcervo();
+    repetirPagina=true;
+    const repeticao=await modulo.executarColetaPublica();
+    assert.equal(repeticao.fontes[5].acervo.estado,"erro");
+    assert.equal(repeticao.fontes[5].acervo.paginasConcluidas,1);
+    repetirPagina=false;db.liberarAcervo();
+    const historica2=await modulo.executarColetaPublica();
+    assert.equal(historica2.fontes[5].acervo.paginasConcluidas,2);
+    db.liberarAcervo();
+    const historica3=await modulo.executarColetaPublica();
+    assert.equal(historica3.fontes[5].acervo.paginasConcluidas,3);
+    db.liberarAcervo();
+    assert.equal((await modulo.executarColetaPublica()).fontes[5].acervo.estado,"concluido");
+    assert.equal(urlsAcervo.length,4);
     global.fetch=async()=>rssFixture("José Exemplo debate");
     db.falharGravacao();
     await assert.rejects(modulo.executarColetaPublica(),erro=>{
@@ -236,5 +287,6 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     fs.rmSync(pasta,{recursive:true,force:true});
   }
 });
+
 
 
