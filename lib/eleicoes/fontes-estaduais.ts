@@ -14,9 +14,9 @@ export const UNIDADES_FEDERATIVAS:Unidade[]=[
   unidade("MG","Minas Gerais","Sudeste","https://www.almg.gov.br/","https://www.almg.gov.br/comunicacao/noticias/",/^\/comunicacao\/noticias\/arquivos\/[\w-]+\/?$/i),
   unidade("PR","Paraná","Sul","https://www.assembleia.pr.leg.br/","https://www.assembleia.pr.leg.br/comunicacao/noticias?page=1",/^\/comunicacao\/noticias\/[\w-]+\/?$/i),
   unidade("DF","Distrito Federal","Centro-Oeste","https://www.cl.df.gov.br/","https://www.cl.df.gov.br/web/guest/lista-de-noticias",/^\/(?:pt\/|web\/guest\/|pt\/web\/guest\/)?-\/[\w-]+\/?$/i),
-  unidade("PA","Pará","Norte","https://www.alepa.pa.gov.br/","https://www.alepa.pa.gov.br/",/^\/Comunicacao\/Noticia\/\d+\/[\w-]+\/?$/i),
+  unidade("PA","Pará","Norte","https://www.alepa.pa.gov.br/","https://alepa.pa.gov.br/Comunicacao/Noticias",/^\/Comunicacao\/Noticia\/\d+\/[\w-]+\/?$/i,["www.alepa.pa.gov.br"]),
   unidade("BA","Bahia","Nordeste","https://www.al.ba.gov.br/","https://www.al.ba.gov.br/midia-center/noticias",/^\/midia-center\/noticias\/\d+\/?$/i),
-  unidade("SP","São Paulo","Sudeste","https://www.al.sp.gov.br/","https://www.al.sp.gov.br/",/^\/noticia\/?$/i,undefined,true),
+  unidade("SP","São Paulo","Sudeste","https://www.al.sp.gov.br/","https://www.al.sp.gov.br/",/^\/noticia\/?$/i,["al.sp.gov.br"],true),
   unidade("SC","Santa Catarina","Sul","https://www.alesc.sc.gov.br/","https://www.alesc.sc.gov.br/agencia/",/^\/agencia\/noticia\/[\w-]+\/?$/i,["alesc.sc.gov.br"]),
   unidade("RO","Rondônia","Norte","https://www.al.ro.leg.br/","https://www.al.ro.leg.br/noticias/",/^\/noticias\/[\w-]+\/?$/i),
   unidade("CE","Ceará","Nordeste","https://www.al.ce.gov.br/","https://www.al.ce.gov.br/index.php/noticias",/^\/(?:index\.php\/)?noticias\/\d+-[\w-]+\/?$/i),
@@ -55,3 +55,4 @@ export function urlArtigoEstadual(valor:string,fonte:FonteEstadual):string|null 
     return u.href;
   }catch{return null;}
 }
+
