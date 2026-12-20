@@ -427,6 +427,16 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.deepEqual(evidencia.extrairParagrafos(editorialPA+lateral,pa.nome),["José Exemplo participou de reunião.","O encontro ocorreu na cidade."]);
     assert.deepEqual(evidencia.extrairParagrafos(editorialPA+editorialPA,pa.nome),[]);
     assert.deepEqual(evidencia.extrairParagrafos('<article><div class="conteudo"><p>José Exemplo participou de reunião.</p></div></article>'+lateral,pb.nome),["José Exemplo participou de reunião."]);
+    // Paraná e Goiás: preservar somente o corpo editorial observado nos portais.
+    const pr=FONTES_ESTADUAIS.find(f=>f.uf==="PR"),go=FONTES_ESTADUAIS.find(f=>f.uf==="GO");
+    const editorialPR='<article id="noticia-impressao"><div><p>Legenda da foto.</p><div class="text-justify\n prose max-w-none prose-p:text-gray-700"><p>José Exemplo participou de reunião.</p><div><p>O encontro ocorreu na cidade.</p></div></div><p>Compartilhe.</p></div></article><article><p>Outra notícia.</p></article>';
+    const editorialGO='<article class="noticia"><p>Crédito da imagem.</p><section class="noticia__texto"><p>José Exemplo participou de reunião.</p><section><p>O encontro ocorreu na cidade.</p></section></section><p>Compartilhe.</p></article><article><p>Outra notícia.</p></article>';
+    const esperadoEditorial=["José Exemplo participou de reunião.","O encontro ocorreu na cidade."];
+    assert.deepEqual(evidencia.extrairParagrafos(editorialPR+lateral,pr.nome),esperadoEditorial);
+    assert.deepEqual(evidencia.extrairParagrafos(editorialGO+lateral,go.nome),esperadoEditorial);
+    assert.deepEqual(evidencia.extrairParagrafos(editorialPR.replace('id="noticia-impressao"','id="outro"'),pr.nome),[]);
+    assert.deepEqual(evidencia.extrairParagrafos(editorialGO.replace('class="noticia__texto"','class="outra"'),go.nome),[]);
+    assert.deepEqual(evidencia.extrairParagrafos(editorialGO+editorialGO,go.nome),[]);
     const editorialSP='<meta charset="ISO-8859-1"><div id="conteudo"><div class="data_noticia">18/12/2026</div><div class="row"><div class="col-lg-8"><p>José Exemplo participou de reunião.</p></div><div class="col-lg-4"><p>Outra notícia sem relação.</p></div></div></div>';
     assert.deepEqual(evidencia.extrairParagrafos(editorialSP+lateral,sp.nome),["José Exemplo participou de reunião."]);
     assert.deepEqual(evidencia.extrairParagrafos(editorialSP.replace("data_noticia","data"),sp.nome),[]);
