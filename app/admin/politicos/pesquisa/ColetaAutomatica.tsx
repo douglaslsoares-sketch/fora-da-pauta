@@ -19,6 +19,7 @@ type Fila = {
   rascunhosDisponiveis?:boolean;
   publicacoesDisponiveis?:boolean;
   resumoAnalise?: Partial<Record<Analise["estado"]|"nao-analisada",number>>|null;
+  diagnosticosAnalise?: {fonte:string;motivo:string|null;total:number}[]|null;
 };
 export default function ColetaAutomatica() {
   const [fila, setFila] = useState<Fila|null>(null);
@@ -134,6 +135,15 @@ export default function ColetaAutomatica() {
       {fila.resumoAnalise && <div className="mt-3 rounded-lg bg-[#f1f3f5] p-3 text-sm">
         <p className="font-semibold">Possíveis atividades primeiro: {fila.resumoAnalise["possivel-atividade"]??0}</p>
         <p className="mt-1 text-xs text-black/75">Menções sem atividade identificada: {fila.resumoAnalise["somente-mencao"]??0} · Texto insuficiente ou indisponível: {fila.resumoAnalise["texto-indisponivel"]??0} · Aguardam análise: {fila.resumoAnalise["nao-analisada"]??0}</p>
+        {!!fila.diagnosticosAnalise?.length && <details className="mt-3 rounded-lg border border-black/15 bg-white p-3">
+          <summary className="cursor-pointer font-semibold text-blue-800">Diagnóstico de textos insuficientes ou indisponíveis</summary>
+          <p className="mt-2 text-xs text-black/75">Todas as referências desta situação, não apenas as da página atual. Uma referência pode corresponder à mesma matéria de outra pessoa.</p>
+          <p className="mt-2 text-sm">Nome não localizado na análise: <strong>{fila.diagnosticosAnalise.filter(d=>d.motivo==="O nome não foi localizado no corpo da matéria.").reduce((n,d)=>n+d.total,0)}</strong> · Outros motivos registrados: <strong>{fila.diagnosticosAnalise.filter(d=>d.motivo!==null&&d.motivo!=="O nome não foi localizado no corpo da matéria.").reduce((n,d)=>n+d.total,0)}</strong> · Sem diagnóstico registrado: <strong>{fila.diagnosticosAnalise.filter(d=>d.motivo===null).reduce((n,d)=>n+d.total,0)}</strong></p>
+          <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
+            <thead className="border-b border-black/15"><tr><th scope="col" className="p-2">Fonte</th><th scope="col" className="p-2">Motivo</th><th scope="col" className="p-2 text-right">Referências</th></tr></thead>
+            <tbody>{fila.diagnosticosAnalise.map(d=><tr key={JSON.stringify([d.fonte,d.motivo])} className="border-b border-black/10"><td className="p-2 align-top">{d.fonte}</td><td className="p-2 align-top">{d.motivo??"Sem diagnóstico registrado"}</td><td className="p-2 text-right align-top tabular-nums">{d.total}</td></tr>)}</tbody>
+          </table></div>
+        </details>}
       </div>}
       {fila.referencias.length===0 && <p className="mt-3 text-sm">Nenhuma referência nesta situação. A cobertura ainda é parcial.</p>}
       <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><ItemTriagem key={r.chave+":"+r.situacao} r={r} ocupado={salvando||carregando||analisando} revisar={revisar} analisar={analisar} salvarRascunho={salvarRascunho} rascunhosDisponiveis={fila.rascunhosDisponiveis===true} publicacoesDisponiveis={fila.publicacoesDisponiveis===true} alterarPublicacao={alterarPublicacao}/>)}</ul>
