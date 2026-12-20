@@ -149,8 +149,8 @@ function textoHtml(s:string) {
 // A Agência Brasil usa uma DIV de conteúdo editorial, não a tag article.
 // Extrair a área exata e respeitar a profundidade de DIVs (banners, fotos e
 // outros componentes aninhados não determinam o fim do conteúdo).
-function corpoDivPorAtributo(html:string,atributo:"class"|"id",valor:string):string|null {
-  const tags=/<\/?div\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+function corpoPorAtributo(html:string,elemento:"div"|"article"|"section",atributo:"class"|"id",valor:string):string|null {
+  const tags=new RegExp("<\\/?"+elemento+"\\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>","gi");
   let inicio=-1,profundidade=0,corpo:string|null=null;
   for(const m of html.matchAll(tags)) {
     const tag=m[0],fechamento=/^<\//.test(tag);
@@ -170,6 +170,9 @@ function corpoDivPorAtributo(html:string,atributo:"class"|"id",valor:string):str
     }
   }
   return inicio<0?corpo:null;
+}
+function corpoDivPorAtributo(html:string,atributo:"class"|"id",valor:string):string|null {
+  return corpoPorAtributo(html,"div",atributo,valor);
 }
 function corpoDivPorClasse(html:string,classe:string):string|null {return corpoDivPorAtributo(html,"class",classe);}
 // A Agência Senado delimita matérias com uma assinatura datada e um crédito
@@ -218,13 +221,17 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   // de tópicos relacionados, menu, rodapé e chamadas de outras notícias.
   const uf=FONTES_ESTADUAIS.find(f=>f.nome===fonte)?.uf;
   const conteudoSP=uf==="SP"?corpoDivPorAtributo(seguro,"id","conteudo"):null;
+  const noticiaPR=uf==="PR"?corpoPorAtributo(seguro,"article","id","noticia-impressao"):null;
+  const noticiaGO=uf==="GO"?corpoPorAtributo(seguro,"article","class","noticia"):null;
   const corpoEstadual=uf==="PA"?corpoDivPorAtributo(seguro,"id","htmlNoticia")
     :uf==="PB"?corpoDivPorClasse(seguro,"conteudo")
+    :uf==="PR"&&noticiaPR?corpoDivPorClasse(noticiaPR,"prose")
+    :uf==="GO"&&noticiaGO?corpoPorAtributo(noticiaGO,"section","class","noticia__texto")
     :uf==="SP"&&conteudoSP&&corpoDivPorClasse(conteudoSP,"data_noticia")!==null?corpoDivPorClasse(conteudoSP,"col-lg-8"):null;
   const corpo=fonte===FONTE_ACERVO_PARANA
     ?(noticiasAen.length===1?corpoDivPorClasse(noticiasAen[0][2],"field--name-field-texto"):null)
     :fonte?.startsWith("Agência Brasil —")?corpoDivPorClasse(seguro,"conteudo-noticia")??artigo
-    :uf&&["PA","PB","SP"].includes(uf)?corpoEstadual:senado??artigo;
+    :uf&&["PA","PB","SP","PR","GO"].includes(uf)?corpoEstadual:senado??artigo;
   if(!corpo) return [];
   return [...corpo.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0);
 }
