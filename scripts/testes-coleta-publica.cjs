@@ -214,14 +214,17 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       return {url,titulo:j===0&&(i===0||i===7||i===8||i===9)?"José Exemplo debate":"Debate público"};
     })]));
     feedMap.get(rss.FONTES_AUTOMATICAS[5].url).push({url:"https://www12.senado.leg.br/noticias/ausente",titulo:"Outra publicação"});
+    const htmlMateria=(url,paragrafo)=>new URL(url).hostname==="www.camara.leg.br"
+      ? '<article id="content-noticia"><section class="materia__corpo"><p>'+paragrafo+'</p></section><footer class="materia__disclaimer">Licença editorial</footer></article>'
+      : '<article><p>'+paragrafo+'</p></article>';
     let chamadas=[];
     global.fetch=async url=>{
       if(feedMap.has(url))return new Response('<rss version="2.0"><channel>'+feedMap.get(url).map(p=>'<item><title>'+p.titulo+'</title><link>'+p.url+'</link></item>').join("")+'</channel></rss>');
       chamadas.push(url);
       if(url===feedMap.get(rss.FONTES_AUTOMATICAS[0].url)[0].url)return new Response("Fonte temporariamente indisponível",{status:503});
-      return new Response(url===feedMap.get(rss.FONTES_AUTOMATICAS[6].url)[0].url
-        ?"<article><p>José Exemplo participou de uma iniciativa comunitária.</p></article>"
-        :"<article><p>Debate público sobre educação.</p></article>",{headers:{"content-type":"text/html"}});
+      return new Response(htmlMateria(url,url===feedMap.get(rss.FONTES_AUTOMATICAS[6].url)[0].url
+        ?"José Exemplo participou de uma iniciativa comunitária."
+        :"Debate público sobre educação."),{headers:{"content-type":"text/html"}});
     };
     const ampliada=await modulo.executarColetaPublica();
     assert.equal(chamadas.length,18);
@@ -251,7 +254,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     global.fetch=async url=>{
       if(feedMap.has(url))return new Response('<rss version="2.0"><channel></channel></rss>');
       chamadas.push(url);
-      return new Response(url===faltantes[0]?"<article><p>José Exemplo participou de debate público.</p></article>":"<article><p>Debate público sobre educação.</p></article>",{headers:{"content-type":"text/html"}});
+      return new Response(htmlMateria(url,url===faltantes[0]?"José Exemplo participou de debate público.":"Debate público sobre educação."),{headers:{"content-type":"text/html"}});
     };
     const proxima=await modulo.executarColetaPublica();
     assert.equal(chamadas.length,18);
