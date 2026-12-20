@@ -19,7 +19,7 @@ type Fila = {
   rascunhosDisponiveis?:boolean;
   publicacoesDisponiveis?:boolean;
   resumoAnalise?: Partial<Record<Analise["estado"]|"nao-analisada",number>>|null;
-  diagnosticosAnalise?: {fonte:string;motivo:string|null;total:number}[]|null;
+  diagnosticosAnalise?: {fonte:string;motivo:string|null;total:number;exemplos?:{titulo:string;url:string|null;nome:string;nomeCompleto:string|null}[]}[]|null;
 };
 export default function ColetaAutomatica() {
   const [fila, setFila] = useState<Fila|null>(null);
@@ -141,7 +141,20 @@ export default function ColetaAutomatica() {
           <p className="mt-2 text-sm">Nome não localizado na análise: <strong>{fila.diagnosticosAnalise.filter(d=>d.motivo==="O nome não foi localizado no corpo da matéria.").reduce((n,d)=>n+d.total,0)}</strong> · Outros motivos registrados: <strong>{fila.diagnosticosAnalise.filter(d=>d.motivo!==null&&d.motivo!=="O nome não foi localizado no corpo da matéria.").reduce((n,d)=>n+d.total,0)}</strong> · Sem diagnóstico registrado: <strong>{fila.diagnosticosAnalise.filter(d=>d.motivo===null).reduce((n,d)=>n+d.total,0)}</strong></p>
           <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
             <thead className="border-b border-black/15"><tr><th scope="col" className="p-2">Fonte</th><th scope="col" className="p-2">Motivo</th><th scope="col" className="p-2 text-right">Referências</th></tr></thead>
-            <tbody>{fila.diagnosticosAnalise.map(d=><tr key={JSON.stringify([d.fonte,d.motivo])} className="border-b border-black/10"><td className="p-2 align-top">{d.fonte}</td><td className="p-2 align-top">{d.motivo??"Sem diagnóstico registrado"}</td><td className="p-2 text-right align-top tabular-nums">{d.total}</td></tr>)}</tbody>
+            <tbody>{fila.diagnosticosAnalise.map(d=><tr key={JSON.stringify([d.fonte,d.motivo])} className="border-b border-black/10"><td className="p-2 align-top">{d.fonte}</td><td className="p-2 align-top">
+              {d.motivo??"Sem diagnóstico registrado"}
+              {!!d.exemplos?.length&&<details className="mt-1">
+                <summary className="cursor-pointer font-semibold text-blue-800">
+                  {d.total===1?"Ver referência":d.exemplos.length<d.total?"Ver "+d.exemplos.length+" de "+d.total+" referências":"Ver referências"}
+                </summary>
+                <ul className="mt-1 divide-y divide-black/10">
+                  {d.exemplos.map((ex,i)=><li className="py-2" key={i}>
+                    <p className="text-xs text-black/80">{ex.nome}{ex.nomeCompleto&&ex.nomeCompleto!==ex.nome?" — "+ex.nomeCompleto:""}</p>
+                    {ex.url?<a className="break-words text-blue-800 underline" href={ex.url} target="_blank" rel="noopener noreferrer">{ex.titulo}</a>:<span>{ex.titulo} (link indisponível)</span>}
+                  </li>)}
+                </ul>
+              </details>}
+            </td><td className="p-2 text-right align-top tabular-nums">{d.total}</td></tr>)}</tbody>
           </table></div>
         </details>}
       </div>}

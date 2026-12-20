@@ -451,6 +451,20 @@ export async function registrarTriagemPublica(decisao: DecisaoTriagem) {
   });
 }
 
+// Amostra por grupo, independente da paginação da fila. Um endereço rejeitado
+// pelo leitor só vira link se pertencer ao portal cadastrado da própria fonte.
+function exemplosDiagnostico(fonte:string, itens:unknown) {
+  if(!Array.isArray(itens))return [];
+  const nacional=FONTES_AUTOMATICAS.find(f=>f.nome===fonte);
+  return itens.slice(0,12).map(item=>{
+    const original=String(item.url??"");
+    const url=urlArtigoPermitida(original,fonte)??(nacional?urlPublicacaoDaFonte(original,nacional.url):null);
+    const pessoa=candidaturasPorId.get(String(item.id));
+    return {titulo:String(item.titulo??"").trim()||"Matéria sem título",url,
+      nome:pessoa?.nomeUrna??"Identificação pendente",nomeCompleto:pessoa?.nomeCompleto??null};
+  });
+}
+
 export async function consultarFilaPublica(pagina: number, situacao: SituacaoTriagem = "aguardando-revisao") {
   if (process.env.VERCEL_ENV !== "production") return {estado: "preview", referencias: [], total: 0, ultima: null, contagens:{}};
   const { sql } = await import("@/lib/interesses/db");
@@ -494,7 +508,9 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
           GROUP BY COALESCE(a.estado,'nao-analisada')`
         : Promise.resolve([]),
       temAnalise
-        ? sql`SELECT r.fonte,NULLIF(BTRIM(to_jsonb(a)->>'diagnostico'),'') AS motivo,count(*)::integer AS total
+        ? sql`SELECT r.fonte,NULLIF(BTRIM(to_jsonb(a)->>'diagnostico'),'') AS motivo,count(*)::integer AS total,
+          to_jsonb((array_agg(jsonb_build_object('id',r.candidatura_id,'titulo',r.titulo,'url',r.fonte_url)
+            ORDER BY r.localizada_em DESC,r.chave))[1:12]) AS exemplos
           FROM public.politicos_referencias_pesquisa r
           LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
           JOIN public.politicos_analise_referencia a ON a.chave=r.chave
@@ -511,7 +527,7 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
     return {estado: "disponivel", ultima: ultima[0] ? {...ultima[0], fontes: Array.isArray(fontes) ? fontes : []} : null,
       contagens,total:contagens[situacao] ?? 0,
       resumoAnalise:temAnalise?Object.fromEntries(resumo.map(r=>[r.classificacao,Number(r.total)])):null,
-      diagnosticosAnalise:temAnalise?diagnosticos.map(r=>({fonte:String(r.fonte),motivo:r.motivo==null?null:String(r.motivo),total:Number(r.total)})):null,
+      diagnosticosAnalise:temAnalise?diagnosticos.map(r=>({fonte:String(r.fonte),motivo:r.motivo==null?null:String(r.motivo),total:Number(r.total),exemplos:exemplosDiagnostico(String(r.fonte),r.exemplos)})):null,
       referencias: referencias.map(r => {
         const p=candidaturasPorId.get(r.candidatura_id);
         return {...r,chave:String(r.chave),nome:p?.nomeUrna ?? r.candidatura_id,nomeCompleto:p?.nomeCompleto ?? null,uf:p?.uf ?? null};

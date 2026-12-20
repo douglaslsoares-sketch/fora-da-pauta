@@ -92,7 +92,8 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
           assert.match(query,/a.estado='texto-indisponivel'/);assert.ok(!query.includes("LIMIT"));
           const grupos=new Map();for(const r of linhas.filter(r=>r.situacao===valores[0]&&analises.get(r.chave)==="texto-indisponivel")){
             const motivo=diagnosticos.get(r.chave)?.trim()||null,indice=JSON.stringify([r.fonte,motivo]);
-            const grupo=grupos.get(indice)??{fonte:r.fonte,motivo,total:0};grupo.total++;grupos.set(indice,grupo);
+            const grupo=grupos.get(indice)??{fonte:r.fonte,motivo,total:0,exemplos:[]};grupo.total++;
+            grupo.exemplos.push({id:r.candidatura_id,titulo:r.titulo,url:r.fonte_url});grupos.set(indice,grupo);
           }return [...grupos.values()].sort((a,b)=>b.total-a.total);
         }
         if(query.includes("GROUP BY COALESCE(a.estado")) {
@@ -188,13 +189,22 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     const diagnosticada=await modulo.consultarFilaPublica(0);
     assert.equal(diagnosticada.referencias.length,30);
     assert.equal(diagnosticada.resumoAnalise["texto-indisponivel"],34);
-    assert.deepEqual(diagnosticada.diagnosticosAnalise,[
+    assert.equal(diagnosticada.diagnosticosAnalise[0].exemplos.length,12);
+    assert.equal(diagnosticada.diagnosticosAnalise[0].exemplos[0].url,null);
+    assert.deepEqual(diagnosticada.diagnosticosAnalise.map(({fonte,motivo,total})=>({fonte,motivo,total})),[
       {fonte:"Fonte de teste",motivo:"A estrutura editorial da página não foi reconhecida.",total:31},
       {fonte:"Fonte de teste",motivo:"O nome não foi localizado no corpo da matéria.",total:2},
       {fonte:"Fonte de teste",motivo:null,total:1},
     ]);
     assert.deepEqual((await modulo.consultarFilaPublica(1)).diagnosticosAnalise,diagnosticada.diagnosticosAnalise);
     assert.equal((await modulo.consultarFilaPublica(0,"selecionada")).diagnosticosAnalise[0].total,1);
+    const exemplo=db.referencias.get(extras[1]);
+    Object.assign(exemplo,{candidatura_id:"1",fonte:"Agência Senado — Últimas notícias",fonte_url:"https://www12.senado.leg.br/noticias/especial/teste"});
+    const verExemplo=async()=> (await modulo.consultarFilaPublica(0)).diagnosticosAnalise.find(d=>d.fonte===exemplo.fonte).exemplos[0];
+    assert.equal((await verExemplo()).url,exemplo.fonte_url);
+    assert.equal((await verExemplo()).nome,"José Exemplo");
+    exemplo.fonte_url="https://externo.example/noticia";
+    assert.equal((await verExemplo()).url,null);
     for(const k of extras){db.referencias.delete(k);db.triagem.delete(k);db.diagnosticos.delete(k);}
     db.referencias.delete(outro);db.analises.clear();
     const rss=await import(pathToFileURL(path.join(pasta,"rss-piloto.js")));
