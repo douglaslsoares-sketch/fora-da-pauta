@@ -7,11 +7,11 @@ import { obterConteudoArtigo, urlArtigoPermitida, type LeituraArtigo } from "@/l
 import { consultarAcervo, FONTE_ACERVO, PERIODO_ACERVO, PAGINAS_ACERVO, PERIODOS_ACERVO } from "@/lib/eleicoes/acervo-senado";
 import { consultarAcervoParana, PERIODO_PARANA, PAGINAS_PARANA } from "@/lib/eleicoes/acervo-parana";
 import { FONTES_ESTADUAIS } from "@/lib/eleicoes/fontes-estaduais";
-import { consultarFonteEstadual } from "@/lib/eleicoes/coleta-estadual";
+import { consultarFonteEstadual, diagnosticoListaEstadual } from "@/lib/eleicoes/coleta-estadual";
 import type { PublicacaoDeFonte } from "@/lib/eleicoes/localizar-publicacoes";
 
 type ResumoAcervo = {periodo:string; paginasConcluidas:number; paginasTotal:number; estado:"consultado"|"erro"|"aguardando"|"concluido"; publicacoes:number; referencias:number};
-type ResultadoFonte = { uf?:string; ultimaTentativa?:string|null; ultimaConsulta?:string|null; somenteAcervo?:boolean; acervo?:ResumoAcervo; acervos?:ResumoAcervo[]; nome: string; estado: "consultada" | "erro" | "limite" | "aguardando"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number; corposSemRota: number; diagnosticosCorpo: Record<string,number>; corposNaFila: number; retomadasLidas: number; retomadasIndisponiveis: number; retomadasReferencias: number };
+type ResultadoFonte = { uf?:string; diagnosticoLista?:string|null; ultimaTentativa?:string|null; ultimaConsulta?:string|null; somenteAcervo?:boolean; acervo?:ResumoAcervo; acervos?:ResumoAcervo[]; nome: string; estado: "consultada" | "erro" | "limite" | "aguardando"; publicacoes: number; referencias: number; corposLidos: number; corposIndisponiveis: number; corposJaLidos: number; corposPendentes: number; corposSemRota: number; diagnosticosCorpo: Record<string,number>; corposNaFila: number; retomadasLidas: number; retomadasIndisponiveis: number; retomadasReferencias: number };
 type Registro = { chave: string; candidatura_id: string; fonte_url: string; titulo: string; fonte: string; publicada_em: string | null; localizada_em: string; eleito_2026: boolean };
 const LIMITE_REFERENCIAS = 1000;
 const LIMITE_CORPOS = 18;
@@ -103,7 +103,8 @@ export async function executarColetaPublica() {
     await tx`CREATE TABLE IF NOT EXISTS public.politicos_fontes_estaduais_progresso (
       uf text PRIMARY KEY,tentada_em timestamptz NOT NULL,consultada_em timestamptz
     )`;
-    const progressoEstadual=await tx`SELECT uf,tentada_em::text AS tentada_em,consultada_em::text AS consultada_em,
+    await tx`ALTER TABLE public.politicos_fontes_estaduais_progresso ADD COLUMN IF NOT EXISTS diagnostico_lista text`;
+    const progressoEstadual=await tx`SELECT uf,tentada_em::text AS tentada_em,consultada_em::text AS consultada_em,diagnostico_lista,
       (tentada_em>now()-interval '6 hours') AS recente,extract(epoch FROM tentada_em) AS tentativa
       FROM public.politicos_fontes_estaduais_progresso`;
     const porUf=new Map(progressoEstadual.map(p=>[String(p.uf),p]));
@@ -112,6 +113,7 @@ export async function executarColetaPublica() {
     const consultasEstaduais=Promise.all(FONTES_ESTADUAIS.map(async fonte=>{
       const p=porUf.get(fonte.uf);
       const estado:ResultadoFonte={uf:fonte.uf,nome:fonte.nome,estado:"aguardando",publicacoes:0,referencias:0,
+        diagnosticoLista:typeof p?.diagnostico_lista==="string"?p.diagnostico_lista:null,
         ultimaTentativa:p?.tentada_em?new Date(p.tentada_em).toISOString():null,
         ultimaConsulta:p?.consultada_em?new Date(p.consultada_em).toISOString():null,
         corposLidos:0,corposIndisponiveis:0,corposJaLidos:0,corposPendentes:0,corposSemRota:0,diagnosticosCorpo:{},corposNaFila:0,
@@ -120,8 +122,8 @@ export async function executarColetaPublica() {
       const registros:Registro[]=[];
       if(selecionadasUf.has(fonte.uf)) {
         estado.ultimaTentativa=iniciada;
-        try {publicacoes=await consultarFonteEstadual(fonte);estado.publicacoes=publicacoes.length;estado.estado="consultada";}
-        catch(erro){estado.estado="erro";console.warn("Coleta política: falha na fonte",fonte.nome,codigoSeguro(erro));}
+        try {publicacoes=await consultarFonteEstadual(fonte);estado.publicacoes=publicacoes.length;estado.estado="consultada";estado.diagnosticoLista=null;}
+        catch(erro){estado.estado="erro";estado.diagnosticoLista=diagnosticoListaEstadual(erro);console.warn("Coleta política: falha na fonte",fonte.nome,estado.diagnosticoLista);}
       }
       return {estado,publicacoes,registros};
     }));
@@ -357,11 +359,12 @@ export async function executarColetaPublica() {
     // Só indicar consulta bem-sucedida após armazenar referências na transação.
     for(const {estado} of resultados)if(estado.uf&&selecionadasUf.has(estado.uf)){
       const sucesso=estado.estado==="consultada";
+      if(!sucesso&&!estado.diagnosticoLista)estado.diagnosticoLista="Limite de referências excedido";
       if(sucesso)estado.ultimaConsulta=iniciada;
-      await tx`INSERT INTO public.politicos_fontes_estaduais_progresso(uf,tentada_em,consultada_em)
-        VALUES (${estado.uf}::text,${iniciada}::text::timestamptz,${sucesso?iniciada:null}::text::timestamptz)
+      await tx`INSERT INTO public.politicos_fontes_estaduais_progresso(uf,tentada_em,consultada_em,diagnostico_lista)
+        VALUES (${estado.uf}::text,${iniciada}::text::timestamptz,${sucesso?iniciada:null}::text::timestamptz,${sucesso?null:estado.diagnosticoLista??"Limite de referências excedido"}::text)
         ON CONFLICT(uf) DO UPDATE SET tentada_em=EXCLUDED.tentada_em,
-        consultada_em=COALESCE(EXCLUDED.consultada_em,politicos_fontes_estaduais_progresso.consultada_em)`;
+        consultada_em=COALESCE(EXCLUDED.consultada_em,politicos_fontes_estaduais_progresso.consultada_em),diagnostico_lista=EXCLUDED.diagnostico_lista`;
     }
     const fontes = resultados.map(r => r.estado);
     const concluida = new Date().toISOString();
