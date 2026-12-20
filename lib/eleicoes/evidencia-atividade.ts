@@ -212,6 +212,20 @@ function corpoAgenciaSenado(html:string):string|null {
 function corpoAgenciaCamara(html:string):string|null {
   return corpoEntreMarcadores(html,/\bDa Agência Câmara\s*[-–—]\s*\d{1,2}\/\d{2}\/\d{4}\s*[-–—]\s*\d{1,2}:\d{2}\b/gi,/\bA reprodução das notícias é autorizada desde que contenha a assinatura\s+(?:[“"']|&ldquo;)?Agência Câmara(?:[”"']|&rdquo;)?\s*\.?/gi,/\b(?:Veja também|Leia tudo sobre|Área de comentários|Comunicar erro)\b/i);
 }
+// Delimitadores visíveis nas páginas de notícia. Exigir um único par,
+// sem outras chamadas no intervalo. Nunca buscar no documento inteiro.
+function trechoEstadual(html:string,uf:string) {
+  const bloqueios=/\b(?:mais not[ií]cias|not[ií]cias relacionadas|veja tamb[eé]m|leia tamb[eé]m|[uú]ltimas not[ií]cias)\b/i;
+  switch(uf) {
+    case "BA": return corpoEntreMarcadores(html,/Editoria\s*:\s*Not[ií]cia\b/gi,/Reportagem\s*:/gi,bloqueios);
+    case "DF": return corpoEntreMarcadores(html,/Publicado em \d{2}\/\d{2}\/\d{4} \d{2}h\d{2}/gi,/Mais not[ií]cias sobre/gi,bloqueios);
+    case "TO": return corpoEntreMarcadores(html,/\d{2}\/\d{2}\/\d{4} \d{2}h\d{2}\s*[-–]\s*Publicado h[aá]/gi,/\bGaleria\b/gi,bloqueios);
+    case "RN": return corpoEntreMarcadores(html,/\b\d{2}\/\d{2}\/\d{4}\b/g,/Acesso Rápido/gi,bloqueios);
+    case "RR": return corpoEntreMarcadores(html,/Postado em \d{2}\/\d{2}\/\d{4}/gi,/\bTexto\s*:/gi,bloqueios);
+    default: return null;
+  }
+}
+
 export function extrairParagrafos(html:string,fonte?:string):string[] {
   // Nunca usar menus, resultados de busca, rodapés ou conteúdo fora do artigo.
   const seguro=html.replace(/<!--[\s\S]*?-->/g,"").replace(/<(script|style|nav|aside|footer|header|form|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
@@ -256,9 +270,22 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
     :fonte?.startsWith("Agência Brasil —")?corpoDivPorClasse(seguro,"conteudo-noticia")??artigo
     :uf&&["AL","PI","SC","PA","PB","SP","PR","GO"].includes(uf)?corpoEstadual
     :fonte==="Agência Câmara — Últimas notícias"?camara:senado??artigo;
-  if(!corpo) return [];
-  const semFiguras=corpo.replace(/<(figure|figcaption)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
-  return [...semFiguras.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0&&!/^Agência Senado\s*\(\s*Reprodução autorizada/i.test(x));
+  const usaMarcadores=uf&&["BA","DF","TO","RN","RR"].includes(uf);
+  let editorial=corpo;
+  if(usaMarcadores&&uf){
+    const trecho=trechoEstadual(comAssinatura,uf);
+    if(trecho!==null){
+      editorial=trecho.replace(/<(header|h[1-6]|button)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ")
+        .replace(/<a\b[^>]*>\s*(?:Álbum de fotos|HD)\s*<\/a>/gi," ");
+    }else if(!artigo||/<article\b/i.test(artigo)||/Editoria\s*:|Publicado em \d|Publicado há|Postado em|Acesso Rápido|Notícias relacionadas/i.test(textoHtml(comAssinatura)))return [];
+  }
+  if(!editorial) return [];
+  const semFiguras=editorial.replace(/<(figure|figcaption)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  const paragrafos=[...semFiguras.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0&&!/^Agência Senado\s*\(\s*Reprodução autorizada/i.test(x));
+  if(usaMarcadores){
+    return paragrafos.filter(x=>!/^(?:Fotos?\s*:|Agência CLDF$|Álbum de fotos$|Por Supervisão de Comunicação$)/i.test(x));
+  }
+  return paragrafos;
 }
 export function urlArtigoPermitida(url:string,fonte:string):string|null {
   const estadual=FONTES_ESTADUAIS.find(f=>f.nome===fonte);
@@ -280,16 +307,44 @@ export function urlArtigoPermitida(url:string,fonte:string):string|null {
   return u.href;
 }
 export type LeituraArtigo={paragrafos:string[];diagnostico:string|null};
+// Uma única mudança de rota no mesmo portal, sem trocar de publicação.
+function destinoEditorial(origem:string,local:string|null,uf:string):string|null {
+  if(!local||local.length>2000)return null;
+  const base=new URL(origem);
+  let alvo:URL;
+  try{alvo=new URL(local,base);}catch{return null;}
+  if(alvo.origin!==base.origin||alvo.protocol!=="https:"||alvo.username||alvo.password||alvo.search||alvo.hash)return null;
+  if(uf==="DF"){
+    const slug=base.pathname.match(/\/-\/([\w-]+)\/?$/)?.[1];
+    if(slug&&alvo.pathname.replace(/\/$/,"")==="/w/"+slug)return alvo.href;
+  }
+  if(uf==="TO"){
+    const noticia=base.pathname.match(/^\/noticia\/(\d+\/[\w-]+)\/?$/)?.[1];
+    const gabinete=alvo.pathname.match(/^\/noticia\/gabinete\/[\w-]+\/(\d+\/[\w-]+)\/?$/)?.[1];
+    if(noticia&&noticia===gabinete)return alvo.href;
+  }
+  return null;
+}
 export async function obterConteudoArtigo(url:string,fonte:string,fetcher:typeof fetch=fetch):Promise<LeituraArtigo> {
   const falha=(diagnostico:string):LeituraArtigo=>({paragrafos:[],diagnostico});
   const segura=urlArtigoPermitida(url,fonte);
   if(!segura) return falha("Endereço da matéria fora do formato cadastrado.");
   try {
-    const r=await fetcher(segura,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(7000),headers:{Accept:"text/html"}});
+    const estadual=FONTES_ESTADUAIS.find(f=>f.nome===fonte);
+    const uf=estadual?.uf;
+    const permiteRota=uf==="TO"||uf==="DF";
+    const opcoes:RequestInit={redirect:permiteRota?"manual":"error",cache:"no-store",signal:AbortSignal.timeout(7000),headers:{Accept:"text/html"}};
+    let r=await fetcher(segura,opcoes);
+    if(permiteRota&&[301,302,303,307,308].includes(r.status)){
+      const destino=destinoEditorial(segura,r.headers.get("location"),uf);
+      await r.body?.cancel();
+      if(!destino)return falha("Redirecionamento fora da rota da matéria.");
+      r=await fetcher(destino,{...opcoes,redirect:"error"});
+    }
     if(!r.ok) return falha("Consulta à fonte retornou HTTP "+r.status+".");
     if(!r.body||!r.headers.get("content-type")?.includes("text/html")) return falha("A fonte não retornou conteúdo HTML.");
     const reader=r.body.getReader(); const decoder=new TextDecoder();
-    const estadual=FONTES_ESTADUAIS.find(f=>f.nome===fonte),partes:Uint8Array[]=[];
+    const partes:Uint8Array[]=[];
     let total=0,html="";
     try {
       while(true) {const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>1500000)return falha("O documento excede o limite de leitura.");if(estadual)partes.push(value);else html+=decoder.decode(value,{stream:true});}
