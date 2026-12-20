@@ -42,11 +42,11 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       export async function sql(strings,...valores){
         const query=strings.join("?");
         if(query.includes("pg_try_advisory"))return [{adquirida:true}];
-        if(query.startsWith("CREATE"))return [];
+        if(query.startsWith("CREATE")||query.startsWith("ALTER TABLE public.politicos_fontes_estaduais_progresso"))return [];
         if(query.startsWith("SELECT uf,tentada_em"))return [...estaduais.values()];
         if(query.startsWith("INSERT INTO public.politicos_fontes_estaduais_progresso")){
-          const [uf,tentada_em,consultada_em]=valores;
-          estaduais.set(uf,{uf,tentada_em,consultada_em:consultada_em??estaduais.get(uf)?.consultada_em,recente:true,tentativa:++sequencia});
+          const [uf,tentada_em,consultada_em,diagnostico_lista]=valores;
+          estaduais.set(uf,{uf,tentada_em,diagnostico_lista,consultada_em:consultada_em??estaduais.get(uf)?.consultada_em,recente:true,tentativa:++sequencia});
           return [];
         }
         if(query.startsWith("SELECT periodo,paginas,"))return [...progressos.values()];
@@ -399,7 +399,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(consultasParana,1);
     // Novos portais em rodízio; uma falha não interrompe os outros.
     const {FONTES_ESTADUAIS,UNIDADES_FEDERATIVAS,urlArtigoEstadual}=await import(pathToFileURL(path.join(pasta,"fontes-estaduais.js")));
-    const {extrairNoticiasEstaduais}=await import(pathToFileURL(path.join(pasta,"coleta-estadual.js")));
+    const {extrairNoticiasEstaduais,consultarFonteEstadual,diagnosticoListaEstadual}=await import(pathToFileURL(path.join(pasta,"coleta-estadual.js")));
     assert.equal(new Set(UNIDADES_FEDERATIVAS.map(u=>u.uf)).size,27);
     assert.equal(new Set(FONTES_ESTADUAIS.map(f=>f.uf)).size,27);
     assert.equal(new Set(FONTES_ESTADUAIS.map(f=>UNIDADES_FEDERATIVAS.find(u=>u.uf===f.uf).regiao)).size,5);
@@ -415,6 +415,11 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(urlArtigoEstadual("/w/xx%2fy",mt),null);
     const listaMG='<a href="/comunicacao/noticias/arquivos/exemplo-1"><h3>José Exemplo apresentou projeto</h3></a><a href="/comunicacao/noticias/arquivos/exemplo-2"><h3>Comissão debateu orçamento estadual</h3></a><a href="/comunicacao/noticias/arquivos/exemplo-3"><h3>Assembleia recebeu representantes</h3></a><a href="https://externo.example/noticia">José Exemplo visitou</a><a href="/comunicacao/noticias/arquivos/exemplo-1">Leia mais</a>';
     assert.equal(extrairNoticiasEstaduais(listaMG,mg).length,3);
+    assert.equal(extrairNoticiasEstaduais("<form>"+listaMG+"</form>",mg).length,3);
+    assert.equal(extrairNoticiasEstaduais(listaMG.replace('href="/comunicacao/noticias/arquivos/exemplo-1"','href=/comunicacao/noticias/arquivos/exemplo-1'),mg).length,3);
+    await assert.rejects(consultarFonteEstadual(mg,async()=>new Response(null,{status:302,headers:{location:"https://externo.example"}})),e=>diagnosticoListaEstadual(e)==="Redirecionamento não cadastrado");
+    await assert.rejects(consultarFonteEstadual(mg,async()=>new Response(null,{status:503})),e=>diagnosticoListaEstadual(e)==="Servidor respondeu HTTP 503");
+    await assert.rejects(consultarFonteEstadual(mg,async()=>new Response("<html>Falha</html>",{headers:{"content-type":"text/html"}})),e=>diagnosticoListaEstadual(e)==="Estrutura da listagem não reconhecida");
     assert.throws(()=>extrairNoticiasEstaduais("<html>Falha</html>",mg));
     db.liberarEstados(["TO","AL","GO","MG","PR","DF","PA"]);
     let tentativasUf=[];
@@ -429,6 +434,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(nacional.fontes.find(f=>f.uf==="MG").estado,"consultada");
     assert.ok(nacional.fontes.find(f=>f.uf==="MG").ultimaConsulta);
     assert.equal(nacional.fontes.find(f=>f.uf==="TO").estado,"erro");
+    assert.equal(nacional.fontes.find(f=>f.uf==="TO").diagnosticoLista,"Estrutura da listagem não reconhecida");
     assert.equal(nacional.fontes.find(f=>f.uf==="PA").estado,"aguardando");
     assert.ok([...db.referencias.values()].some(r=>r.fonte===mg.nome));
     tentativasUf=[];
@@ -436,6 +442,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.deepEqual(tentativasUf,["PA"]);
     assert.ok(rodizio.fontes.find(f=>f.uf==="MG").ultimaConsulta);
     assert.equal(rodizio.fontes.find(f=>f.uf==="MG").estado,"aguardando");
+    assert.equal(rodizio.fontes.find(f=>f.uf==="TO").diagnosticoLista,"Estrutura da listagem não reconhecida");
     global.fetch=async()=>rssFixture("José Exemplo debate");
     db.falharGravacao();
     await assert.rejects(modulo.executarColetaPublica(),erro=>{
