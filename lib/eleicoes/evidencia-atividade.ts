@@ -223,7 +223,13 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   const materiaSenado=fonte==="Agência Senado — Últimas notícias"?corpoDivPorAtributo(seguro,"id","materia"):null;
   const senado=fonte==="Agência Senado — Últimas notícias"
     ?(materiaSenado?corpoDivPorAtributo(materiaSenado,"id","textoMateria"):null)??corpoAgenciaSenado(comAssinatura):null;
-  const camara=fonte==="Agência Câmara — Últimas notícias"?corpoAgenciaCamara(comAssinatura):null;
+  // Estrutura confirmada em uma matéria pública da Câmara: o texto está
+  // dentro de article#content-noticia > section.materia__corpo (com DIV
+  // intermediária). O rodapé de licença e os articles de links relacionados
+  // ficam fora do corpo editorial, portanto não dependemos mais da assinatura.
+  const noticiaCamara=fonte==="Agência Câmara — Últimas notícias"?corpoPorAtributo(seguro,"article","id","content-noticia"):null;
+  const camara=fonte==="Agência Câmara — Últimas notícias"
+    ?(noticiaCamara!==null?corpoPorAtributo(noticiaCamara,"section","class","materia__corpo"):corpoAgenciaCamara(comAssinatura)):null;
   // Na AEN não usar outros artigos nem a página inteira: somente a matéria
   // editorial identificada pelo tipo noticia e pelo campo de texto específico.
   const noticiasAen=[...seguro.matchAll(/<article\b([^>]*?)>([\s\S]*?)<\/article\s*>/gi)]
@@ -249,7 +255,7 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
     ?(noticiasAen.length===1?corpoDivPorClasse(noticiasAen[0][2],"field--name-field-texto"):null)
     :fonte?.startsWith("Agência Brasil —")?corpoDivPorClasse(seguro,"conteudo-noticia")??artigo
     :uf&&["AL","PI","SC","PA","PB","SP","PR","GO"].includes(uf)?corpoEstadual
-    :fonte==="Agência Câmara — Últimas notícias"?camara??artigo:senado??artigo;
+    :fonte==="Agência Câmara — Últimas notícias"?camara:senado??artigo;
   if(!corpo) return [];
   const semFiguras=corpo.replace(/<(figure|figcaption)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
   return [...semFiguras.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0&&!/^Agência Senado\s*\(\s*Reprodução autorizada/i.test(x));
