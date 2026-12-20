@@ -212,6 +212,27 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(rss.urlPublicacaoDaFonte("https://externo.example/noticia",rss.FONTE_PILOTO),null);
     assert.equal(rss.urlPublicacaoDaFonte("https://agenciabrasil.ebc.com.br:444/noticia",rss.FONTE_PILOTO),null);
     assert.equal(rss.lerRssPiloto('<rss><channel><item><title>Debate</title><link>https://agenciabrasil.ebc.com.br/noticia</link><content:encoded><![CDATA[<p>José Exemplo</p>]]></content:encoded></item></channel></rss>')[0].texto,"José Exemplo");
+    const {localizarPublicacoes}=await import(pathToFileURL(path.join(pasta,"localizar-publicacoes.js")));
+    const alvos=[
+      {id:"a",nomePublico:"Fábio Rodrigues",nomeCompleto:"Fabio Oliveira Rodrigues"},
+      {id:"b",nomePublico:"Fabio Rodrigues",nomeCompleto:"Fabio Rodrigues da Silva"},
+      {id:"c",nomePublico:"Professor André",nomeCompleto:"André Luiz Costa de Oliveira"},
+      {id:"d",nomePublico:"Dr Adriano",nomeCompleto:"Adriano Machado"}
+    ];
+    const testar=(titulo,trecho)=>{
+      const items=rss.lerRssPiloto('<rss><channel><item><title>'+titulo+'</title><link>https://agenciabrasil.ebc.com.br/noticia</link><description>'+trecho+'</description></item></channel></rss>');
+      return localizarPublicacoes(alvos,items,"2026-12-20").map(p=>p.descoberta.pessoaId);
+    };
+    assert.deepEqual(testar("Economia","<![CDATA[<figure>© Fabio Rodrigues-Pozzebom/Agência Brasil</figure><p>Foto: REUTERS/Adriano Machado</p>]]>"),[]);
+    assert.deepEqual(testar("Economia","&lt;figcaption&gt;Adriano Machado&lt;/figcaption&gt;"),[]);
+    assert.deepEqual(testar("Economia","<![CDATA[<div>Foto: Adriano Machado</div><p>Fabio Oliveira Rodrigues votou.</p>]]>"),["a"]);
+    assert.deepEqual(testar("Economia","Fabio Rodrigues-Pozzebom/Agência Brasil"),[]);
+    assert.deepEqual(testar("Professor André Aires recebe alta","Entrevista"),[]);
+    assert.deepEqual(testar("Professor André Aires recebe alta","Professor André participou da reunião."),["c"]);
+    assert.deepEqual(testar("Professor André Costa falou",""),["c"]);
+    assert.deepEqual(testar("Professor André, em reunião",""),["c"]);
+    assert.deepEqual(testar("Entrevista com Fabio","Rodrigues foi citado."),[]);
+    assert.deepEqual(testar("Economia","Adriano Machado apresentou o projeto."),["d"]);
     // Lote distribuído pelas dez fontes, inclusive matérias sem nome no RSS.
     const novasFontes=["geral","justica","educacao","saude"];
     assert.deepEqual(rss.FONTES_AUTOMATICAS.slice(6).map(f=>f.url),
