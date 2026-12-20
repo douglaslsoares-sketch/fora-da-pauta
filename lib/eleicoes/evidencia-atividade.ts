@@ -1,4 +1,5 @@
 import { FONTES_ESTADUAIS, urlArtigoEstadual } from "./fontes-estaduais";
+import { decodificarHtmlEstadual, diagnosticoListaEstadual } from "./coleta-estadual";
 import { FONTES_ARTIGOS, FONTE_ACERVO_PARANA, urlPublicacaoDaFonte } from "./rss-piloto";
 
 export type ResultadoAnalise = {
@@ -148,7 +149,7 @@ function textoHtml(s:string) {
 // A Agência Brasil usa uma DIV de conteúdo editorial, não a tag article.
 // Extrair a área exata e respeitar a profundidade de DIVs (banners, fotos e
 // outros componentes aninhados não determinam o fim do conteúdo).
-function corpoDivPorClasse(html:string,classe:string):string|null {
+function corpoDivPorAtributo(html:string,atributo:"class"|"id",valor:string):string|null {
   const tags=/<\/?div\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
   let inicio=-1,profundidade=0,corpo:string|null=null;
   for(const m of html.matchAll(tags)) {
@@ -162,13 +163,15 @@ function corpoDivPorClasse(html:string,classe:string):string|null {
       continue;
     }
     if(fechamento) continue;
-    const classes=tag.match(/\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-    if((classes?.[1]??classes?.[2]??classes?.[3]??"").split(/\s+/).includes(classe)) {
+    const mAtributo=tag.match(new RegExp("\\s"+atributo+"\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))","i"));
+    const dados=mAtributo?.[1]??mAtributo?.[2]??mAtributo?.[3]??"";
+    if(atributo==="id"?dados===valor:dados.split(/\s+/).includes(valor)) {
       inicio=m.index!+tag.length;profundidade=1;
     }
   }
   return inicio<0?corpo:null;
 }
+function corpoDivPorClasse(html:string,classe:string):string|null {return corpoDivPorAtributo(html,"class",classe);}
 // A Agência Senado delimita matérias com uma assinatura datada e um crédito
 // editorial antes das recomendações. Usar ambos os marcadores, nunca a página
 // inteira. Os fragmentos guardam somente posições no HTML, não dados externos.
@@ -211,9 +214,17 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   // editorial identificada pelo tipo noticia e pelo campo de texto específico.
   const noticiasAen=[...seguro.matchAll(/<article\b([^>]*?)>([\s\S]*?)<\/article\s*>/gi)]
     .filter(m=>/\bnode--type-noticia\b/.test(m[1]));
+  // Seletores verificados nas matérias públicas de cada portal, separados
+  // de tópicos relacionados, menu, rodapé e chamadas de outras notícias.
+  const uf=FONTES_ESTADUAIS.find(f=>f.nome===fonte)?.uf;
+  const conteudoSP=uf==="SP"?corpoDivPorAtributo(seguro,"id","conteudo"):null;
+  const corpoEstadual=uf==="PA"?corpoDivPorAtributo(seguro,"id","htmlNoticia")
+    :uf==="PB"?corpoDivPorClasse(seguro,"conteudo")
+    :uf==="SP"&&conteudoSP&&corpoDivPorClasse(conteudoSP,"data_noticia")!==null?corpoDivPorClasse(conteudoSP,"col-lg-8"):null;
   const corpo=fonte===FONTE_ACERVO_PARANA
     ?(noticiasAen.length===1?corpoDivPorClasse(noticiasAen[0][2],"field--name-field-texto"):null)
-    :fonte?.startsWith("Agência Brasil —")?corpoDivPorClasse(seguro,"conteudo-noticia")??artigo:senado??artigo;
+    :fonte?.startsWith("Agência Brasil —")?corpoDivPorClasse(seguro,"conteudo-noticia")??artigo
+    :uf&&["PA","PB","SP"].includes(uf)?corpoEstadual:senado??artigo;
   if(!corpo) return [];
   return [...corpo.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0);
 }
@@ -246,10 +257,13 @@ export async function obterConteudoArtigo(url:string,fonte:string,fetcher:typeof
     if(!r.ok) return falha("Consulta à fonte retornou HTTP "+r.status+".");
     if(!r.body||!r.headers.get("content-type")?.includes("text/html")) return falha("A fonte não retornou conteúdo HTML.");
     const reader=r.body.getReader(); const decoder=new TextDecoder();
+    const estadual=FONTES_ESTADUAIS.find(f=>f.nome===fonte),partes:Uint8Array[]=[];
     let total=0,html="";
     try {
-      while(true) {const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>1500000)return falha("O documento excede o limite de leitura.");html+=decoder.decode(value,{stream:true});}
-      html+=decoder.decode();
+      while(true) {const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>1500000)return falha("O documento excede o limite de leitura.");if(estadual)partes.push(value);else html+=decoder.decode(value,{stream:true});}
+      if(estadual){const bytes=new Uint8Array(total);let pos=0;for(const parte of partes){bytes.set(parte,pos);pos+=parte.byteLength;}
+        try{html=decodificarHtmlEstadual(bytes,r.headers.get("content-type")??"",estadual.uf);}catch(e){return falha(diagnosticoListaEstadual(e)+".");}
+      }else html+=decoder.decode();
     } finally {await reader.cancel().catch(()=>{});}
     const paragrafos=extrairParagrafos(html,fonte);
     return {paragrafos,diagnostico:paragrafos.length?null:"A estrutura editorial da página não foi reconhecida."};
@@ -259,5 +273,6 @@ export async function obterConteudoArtigo(url:string,fonte:string,fetcher:typeof
 export async function obterParagrafosArtigo(url:string,fonte:string,fetcher:typeof fetch=fetch):Promise<string[]> {
   return (await obterConteudoArtigo(url,fonte,fetcher)).paragrafos;
 }
+
 
 
