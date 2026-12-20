@@ -178,7 +178,7 @@ function corpoDivPorClasse(html:string,classe:string):string|null {return corpoD
 // A Agência Senado delimita matérias com uma assinatura datada e um crédito
 // editorial antes das recomendações. Usar ambos os marcadores, nunca a página
 // inteira. Os fragmentos guardam somente posições no HTML, não dados externos.
-function corpoAgenciaSenado(html:string):string|null {
+function corpoEntreMarcadores(html:string,abertura:RegExp,fechamento:RegExp,bloqueios:RegExp):string|null {
   const fragmentos:{inicio:number;fim:number;htmlInicio:number;htmlFim:number}[]=[];
   const partes:string[]=[];
   let pos=0;
@@ -191,18 +191,26 @@ function corpoAgenciaSenado(html:string):string|null {
     partes.push(t);pos+=t.length;
   }
   const texto=partes.join(" ");
-  const assinaturas=[...texto.matchAll(/\b(?:Da Agência Senado|Da Redação)\s*\|\s*\d{1,2}\/\d{2}\/\d{4}\s*,\s*\d{1,2}\s*h\s*\d{2}\b/gi)];
-  const creditos=[...texto.matchAll(/\bAgência Senado\s*\(\s*Reprodução autorizada mediante citação da Agência Senado\s*\)/gi)];
+  const assinaturas=[...texto.matchAll(abertura)];
+  const creditos=[...texto.matchAll(fechamento)];
   if(assinaturas.length!==1||creditos.length!==1)return null;
   const assinatura=assinaturas[0],credito=creditos[0];
   const finalAssinatura=assinatura.index!+assinatura[0].length;
   if(finalAssinatura>=credito.index!)return null;
-  if(/\b(?:Veja também|Mais notícias sobre|Primeira página)\b/i.test(texto.slice(finalAssinatura,credito.index!)))return null;
+  if(bloqueios.test(texto.slice(finalAssinatura,credito.index!)))return null;
   const inicial=fragmentos.find(f=>f.inicio<finalAssinatura&&f.fim>=finalAssinatura);
   const final=fragmentos.find(f=>f.inicio<=credito.index!&&f.fim>credito.index!);
   // Não recuperar texto se marcações distintas estiverem no mesmo fragmento.
   if(!inicial||!final||inicial.htmlFim>=final.htmlInicio)return null;
   return html.slice(inicial.htmlFim,final.htmlInicio);
+}
+function corpoAgenciaSenado(html:string):string|null {
+  return corpoEntreMarcadores(html,/\b(?:Da Agência Senado|Da Redação)\s*\|\s*\d{1,2}\/\d{2}\/\d{4}\s*,\s*\d{1,2}\s*h\s*\d{2}\b/gi,/\bAgência Senado\s*\(\s*Reprodução autorizada mediante citação da Agência Senado\s*\)/gi,/\b(?:Veja também|Mais notícias sobre|Primeira página)\b/i);
+}
+// A assinatura datada e a licença editorial foram observadas em matérias
+// públicas da Câmara; não pressupor classe HTML nem aceitar marcador ausente.
+function corpoAgenciaCamara(html:string):string|null {
+  return corpoEntreMarcadores(html,/\bDa Agência Câmara\s*[-–—]\s*\d{1,2}\/\d{2}\/\d{4}\s*[-–—]\s*\d{1,2}:\d{2}\b/gi,/\bA reprodução das notícias é autorizada desde que contenha a assinatura\s+(?:[“"']|&ldquo;)?Agência Câmara(?:[”"']|&rdquo;)?\s*\.?/gi,/\b(?:Veja também|Leia tudo sobre|Área de comentários|Comunicar erro)\b/i);
 }
 export function extrairParagrafos(html:string,fonte?:string):string[] {
   // Nunca usar menus, resultados de busca, rodapés ou conteúdo fora do artigo.
@@ -211,8 +219,11 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   const artigo=artigos.length===1?artigos[0][1]:null;
   // A assinatura da matéria do Senado pode estar dentro do header editorial.
   // Preservá-lo somente para procurar os dois delimitadores; remover figuras.
+  const comAssinatura=html.replace(/<!--[\s\S]*?-->/g,"").replace(/<(script|style|nav|aside|footer|form|noscript|figure|figcaption)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  const materiaSenado=fonte==="Agência Senado — Últimas notícias"?corpoDivPorAtributo(seguro,"id","materia"):null;
   const senado=fonte==="Agência Senado — Últimas notícias"
-    ?corpoAgenciaSenado(html.replace(/<!--[\s\S]*?-->/g,"").replace(/<(script|style|nav|aside|footer|form|noscript|figure|figcaption)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ")):null;
+    ?(materiaSenado?corpoDivPorAtributo(materiaSenado,"id","textoMateria"):null)??corpoAgenciaSenado(comAssinatura):null;
+  const camara=fonte==="Agência Câmara — Últimas notícias"?corpoAgenciaCamara(comAssinatura):null;
   // Na AEN não usar outros artigos nem a página inteira: somente a matéria
   // editorial identificada pelo tipo noticia e pelo campo de texto específico.
   const noticiasAen=[...seguro.matchAll(/<article\b([^>]*?)>([\s\S]*?)<\/article\s*>/gi)]
@@ -223,7 +234,9 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   const conteudoSP=uf==="SP"?corpoDivPorAtributo(seguro,"id","conteudo"):null;
   const noticiaPR=uf==="PR"?corpoPorAtributo(seguro,"article","id","noticia-impressao"):null;
   const noticiaGO=uf==="GO"?corpoPorAtributo(seguro,"article","class","noticia"):null;
-  const corpoEstadual=uf==="PA"?corpoDivPorAtributo(seguro,"id","htmlNoticia")
+  const conteudoAL=uf==="AL"?corpoDivPorAtributo(seguro,"id","content-core"):null;
+  const corpoEstadual=uf==="AL"&&conteudoAL?corpoDivPorAtributo(conteudoAL,"id","parent-fieldname-text")
+    :uf==="PA"?corpoDivPorAtributo(seguro,"id","htmlNoticia")
     :uf==="PB"?corpoDivPorClasse(seguro,"conteudo")
     :uf==="PR"&&noticiaPR?corpoDivPorClasse(noticiaPR,"prose")
     :uf==="GO"&&noticiaGO?corpoPorAtributo(noticiaGO,"section","class","noticia__texto")
@@ -231,9 +244,11 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   const corpo=fonte===FONTE_ACERVO_PARANA
     ?(noticiasAen.length===1?corpoDivPorClasse(noticiasAen[0][2],"field--name-field-texto"):null)
     :fonte?.startsWith("Agência Brasil —")?corpoDivPorClasse(seguro,"conteudo-noticia")??artigo
-    :uf&&["PA","PB","SP","PR","GO"].includes(uf)?corpoEstadual:senado??artigo;
+    :uf&&["AL","PA","PB","SP","PR","GO"].includes(uf)?corpoEstadual
+    :fonte==="Agência Câmara — Últimas notícias"?camara??artigo:senado??artigo;
   if(!corpo) return [];
-  return [...corpo.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0);
+  const semFiguras=corpo.replace(/<(figure|figcaption)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  return [...semFiguras.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0&&!/^Agência Senado\s*\(\s*Reprodução autorizada/i.test(x));
 }
 export function urlArtigoPermitida(url:string,fonte:string):string|null {
   const estadual=FONTES_ESTADUAIS.find(f=>f.nome===fonte);
