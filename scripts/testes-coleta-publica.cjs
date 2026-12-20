@@ -408,6 +408,30 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(urlArtigoEstadual("https://user@www.almg.gov.br/comunicacao/noticias/arquivos/ata",mg),null);
     assert.equal(urlArtigoEstadual("/noticia/?id=515315",sp),"https://www.al.sp.gov.br/noticia/?id=515315");
     assert.equal(urlArtigoEstadual("/noticia/?redirect=https://externo.example",sp),null);
+    const pa=FONTES_ESTADUAIS.find(f=>f.uf==="PA"),pb=FONTES_ESTADUAIS.find(f=>f.uf==="PB");
+    assert.equal(pa.url,"https://alepa.pa.gov.br/Comunicacao/Noticias");
+    const listaPA=[1,2,3].map(n=>`<h3 class="card-title"><a onclick='onNoticiaClick(${n}, "exemplo-${n}")'>Comissão discute iniciativa ${n}</a></h3>`).join("");
+    assert.equal(extrairNoticiasEstaduais(listaPA,pa).length,3);
+    assert.equal(extrairNoticiasEstaduais(listaPA,pa)[0].url,"https://alepa.pa.gov.br/Comunicacao/Noticia/1/exemplo-1");
+    assert.throws(()=>extrairNoticiasEstaduais(listaPA.replaceAll("onNoticiaClick","outroComando"),pa));
+    assert.throws(()=>extrairNoticiasEstaduais(listaPA.replaceAll("<h3", "<div").replaceAll("</h3>","</div>"),pa));
+    const listaSP='<meta charset="ISO-8859-1">'+[1,2,3].map(n=>`<a href="/noticia/?id=${n}"><h3>Comissão aprova questão ${n}</h3></a>`).join("");
+    const bytesSP=Buffer.from(listaSP,"latin1");
+    const resultadoSP=await consultarFonteEstadual(sp,async()=>new Response(bytesSP,{headers:{"content-type":"text/html"}}));
+    assert.equal(resultadoSP[0].titulo,"Comissão aprova questão 1");
+    const declaradoUTF8=await consultarFonteEstadual(sp,async()=>new Response(bytesSP,{headers:{"content-type":"text/html; charset=UTF-8"}}));
+    assert.equal(declaradoUTF8[0].titulo,"Comissão aprova questão 1");
+    assert.equal(urlArtigoEstadual("https://al.sp.gov.br/noticia/?18/12/2026/exemplo",sp),"https://al.sp.gov.br/noticia/?18/12/2026/exemplo");
+    const editorialPA='<div id="htmlNoticia"><p>José Exemplo participou de reunião.</p><div><p>O encontro ocorreu na cidade.</p></div></div>';
+    const lateral='<div><p>Outra notícia sem relação.</p></div>';
+    assert.deepEqual(evidencia.extrairParagrafos(editorialPA+lateral,pa.nome),["José Exemplo participou de reunião.","O encontro ocorreu na cidade."]);
+    assert.deepEqual(evidencia.extrairParagrafos(editorialPA+editorialPA,pa.nome),[]);
+    assert.deepEqual(evidencia.extrairParagrafos('<article><div class="conteudo"><p>José Exemplo participou de reunião.</p></div></article>'+lateral,pb.nome),["José Exemplo participou de reunião."]);
+    const editorialSP='<meta charset="ISO-8859-1"><div id="conteudo"><div class="data_noticia">18/12/2026</div><div class="row"><div class="col-lg-8"><p>José Exemplo participou de reunião.</p></div><div class="col-lg-4"><p>Outra notícia sem relação.</p></div></div></div>';
+    assert.deepEqual(evidencia.extrairParagrafos(editorialSP+lateral,sp.nome),["José Exemplo participou de reunião."]);
+    assert.deepEqual(evidencia.extrairParagrafos(editorialSP.replace("data_noticia","data"),sp.nome),[]);
+    const leituraSP=await evidencia.obterConteudoArtigo("https://www.al.sp.gov.br/noticia/?id=515315",sp.nome,async()=>new Response(Buffer.from(editorialSP,"latin1"),{headers:{"content-type":"text/html"}}));
+    assert.deepEqual(leituraSP,{paragrafos:["José Exemplo participou de reunião."],diagnostico:null});
     const ap=FONTES_ESTADUAIS.find(f=>f.uf==="AP"),mt=FONTES_ESTADUAIS.find(f=>f.uf==="MT");
     assert.equal(urlArtigoEstadual("/pagina.php?pg=exibir_noticia&idnoticia=33586",ap),"https://www.al.ap.leg.br/pagina.php?idnoticia=33586&pg=exibir_noticia");
     assert.equal(urlArtigoEstadual("/pagina.php?pg=buscar_noticia",ap),null);
@@ -456,6 +480,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     fs.rmSync(pasta,{recursive:true,force:true});
   }
 });
+
 
 
 
