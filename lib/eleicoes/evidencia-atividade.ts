@@ -234,8 +234,12 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   const conteudoSP=uf==="SP"?corpoDivPorAtributo(seguro,"id","conteudo"):null;
   const noticiaPR=uf==="PR"?corpoPorAtributo(seguro,"article","id","noticia-impressao"):null;
   const noticiaGO=uf==="GO"?corpoPorAtributo(seguro,"article","class","noticia"):null;
-  const conteudoAL=uf==="AL"?corpoDivPorAtributo(seguro,"id","content-core"):null;
-  const corpoEstadual=uf==="AL"&&conteudoAL?corpoDivPorAtributo(conteudoAL,"id","parent-fieldname-text")
+  // AL e PI usam o campo editorial do Portal Modelo (Plone).
+  const conteudoPlone=uf==="AL"||uf==="PI"?corpoDivPorAtributo(seguro,"id","content-core"):null;
+  // SC separa o texto da matéria de resumos, créditos e notícias relacionadas.
+  const noticiaSC=uf==="SC"?corpoDivPorClasse(seguro,"lab-single-body"):null;
+  const corpoEstadual=(uf==="AL"||uf==="PI")&&conteudoPlone?corpoDivPorAtributo(conteudoPlone,"id","parent-fieldname-text")
+    :uf==="SC"&&noticiaSC?corpoDivPorClasse(noticiaSC,"blog-content")
     :uf==="PA"?corpoDivPorAtributo(seguro,"id","htmlNoticia")
     :uf==="PB"?corpoDivPorClasse(seguro,"conteudo")
     :uf==="PR"&&noticiaPR?corpoDivPorClasse(noticiaPR,"prose")
@@ -244,7 +248,7 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   const corpo=fonte===FONTE_ACERVO_PARANA
     ?(noticiasAen.length===1?corpoDivPorClasse(noticiasAen[0][2],"field--name-field-texto"):null)
     :fonte?.startsWith("Agência Brasil —")?corpoDivPorClasse(seguro,"conteudo-noticia")??artigo
-    :uf&&["AL","PA","PB","SP","PR","GO"].includes(uf)?corpoEstadual
+    :uf&&["AL","PI","SC","PA","PB","SP","PR","GO"].includes(uf)?corpoEstadual
     :fonte==="Agência Câmara — Últimas notícias"?camara??artigo:senado??artigo;
   if(!corpo) return [];
   const semFiguras=corpo.replace(/<(figure|figcaption)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
