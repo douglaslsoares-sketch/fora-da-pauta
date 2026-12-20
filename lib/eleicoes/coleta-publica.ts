@@ -460,7 +460,7 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
     const existe = await sql`SELECT to_regclass('public.politicos_triagem_pesquisa') IS NOT NULL AS existe, to_regclass('public.politicos_analise_referencia') IS NOT NULL AS analise`;
     const temTriagem = existe[0]?.existe === true;
     const temAnalise = temTriagem && existe[0]?.analise === true;
-    const [ultima, contagem, referencias, resumo] = await Promise.all([
+    const [ultima, contagem, referencias, resumo, diagnosticos] = await Promise.all([
       sql`SELECT concluida_em, pessoas, eleitos, fontes, novas FROM public.politicos_coleta_execucoes ORDER BY id DESC LIMIT 1`,
       temTriagem
         ? sql`SELECT COALESCE(t.situacao,r.estado) AS situacao,count(*)::integer AS total
@@ -493,6 +493,15 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
           WHERE COALESCE(t.situacao,r.estado)=${situacao}::text
           GROUP BY COALESCE(a.estado,'nao-analisada')`
         : Promise.resolve([]),
+      temAnalise
+        ? sql`SELECT r.fonte,NULLIF(BTRIM(to_jsonb(a)->>'diagnostico'),'') AS motivo,count(*)::integer AS total
+          FROM public.politicos_referencias_pesquisa r
+          LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
+          JOIN public.politicos_analise_referencia a ON a.chave=r.chave
+          WHERE COALESCE(t.situacao,r.estado)=${situacao}::text AND a.estado='texto-indisponivel'
+          GROUP BY r.fonte,NULLIF(BTRIM(to_jsonb(a)->>'diagnostico'),'')
+          ORDER BY total DESC,r.fonte,motivo`
+        : Promise.resolve([]),
     ]);
     let fontes: unknown = ultima[0]?.fontes;
     if (typeof fontes === "string") {
@@ -502,6 +511,7 @@ export async function consultarFilaPublica(pagina: number, situacao: SituacaoTri
     return {estado: "disponivel", ultima: ultima[0] ? {...ultima[0], fontes: Array.isArray(fontes) ? fontes : []} : null,
       contagens,total:contagens[situacao] ?? 0,
       resumoAnalise:temAnalise?Object.fromEntries(resumo.map(r=>[r.classificacao,Number(r.total)])):null,
+      diagnosticosAnalise:temAnalise?diagnosticos.map(r=>({fonte:String(r.fonte),motivo:r.motivo==null?null:String(r.motivo),total:Number(r.total)})):null,
       referencias: referencias.map(r => {
         const p=candidaturasPorId.get(r.candidatura_id);
         return {...r,chave:String(r.chave),nome:p?.nomeUrna ?? r.candidatura_id,nomeCompleto:p?.nomeCompleto ?? null,uf:p?.uf ?? null};
