@@ -10,6 +10,44 @@ test("atividade: evidência, menções, contexto de grupo, fontes e segurança",
     fs.writeFileSync(path.join(pasta,nome+".js"),stripTypeScriptTypes(fonte,{mode:"transform"}));
   }
   const m=await import(pathToFileURL(path.join(pasta,"evidencia-atividade.js")));
+  const casos=[
+    ["BA","Editoria: Notícia","Reportagem:"],
+    ["TO","18/12/2026 11h18 - Publicado há 2 dias","Galeria"],
+    ["DF","Publicado em 19/12/2026 08h00","Mais notícias sobre"],
+    ["RN","15/12/2026","Acesso Rápido"],
+    ["RR","Postado em 17/12/2026","Texto:"]
+  ];
+  const corpoTeste="<p>Ana Modelo apresentou um projeto.</p>";
+  for(const [uf,inicio,fim] of casos){
+    const origem=uf==="DF"?"Câmara Legislativa — DF":"Assembleia Legislativa — "+uf;
+    const pagina='<p>Outra chamada</p><span>'+inicio+'</span><figure><p>Legenda</p></figure><p>Foto: Exemplo</p>'+corpoTeste+'<strong>'+fim+'</strong><p>Relacionado</p>';
+    assert.deepEqual(m.extrairParagrafos(pagina,origem),["Ana Modelo apresentou um projeto."],uf);
+    assert.deepEqual(m.extrairParagrafos(pagina+pagina,origem),[]);
+    assert.deepEqual(m.extrairParagrafos(pagina.replace(fim,""),origem),[]);
+    assert.deepEqual(m.extrairParagrafos(pagina.replace(corpoTeste,"<b>Notícias relacionadas</b>"+corpoTeste),origem),[]);
+    assert.deepEqual(m.extrairParagrafos("<article>"+pagina.replace(corpoTeste,"<b>Notícias relacionadas</b>"+corpoTeste)+"</article>",origem),[]);
+    if(uf!=="DF"&&uf!=="TO")continue;
+    const base=uf==="DF"?"https://www.cl.df.gov.br/-/exemplo":"https://www.al.to.leg.br/noticia/123/exemplo";
+    const rota=uf==="DF"?"/w/exemplo":"/noticia/gabinete/ana/123/exemplo";
+    let chamadas=0,sinal;
+    const lida=await m.obterConteudoArtigo(base,origem,async(u,o)=>{
+      chamadas++;
+      if(chamadas===1){
+        assert.equal(o.redirect,"manual");sinal=o.signal;
+        return new Response(null,{status:302,headers:{location:rota}});
+      }
+      assert.equal(u,new URL(rota,base).href);
+      assert.equal(o.redirect,"error");assert.equal(o.signal,sinal);
+      return new Response(pagina,{headers:{"Content-Type":"text/html;charset=utf-8"}});
+    });
+    assert.deepEqual(lida.paragrafos,["Ana Modelo apresentou um projeto."],uf+" "+lida.diagnostico);
+    assert.equal(chamadas,2);
+    for(const location of ["https://externo.example"+rota,rota+"-outra",rota+"?link=x",base,base.replace("https:","http:"),rota+"#x",...(uf==="TO"?[rota.replace("123","456")]:[])]){
+      let n=0;
+      const rejeitada=await m.obterConteudoArtigo(base,origem,async()=>{n++;return new Response(null,{status:301,headers:{location}});});
+      assert.equal(n,1);assert.match(rejeitada.diagnostico,/Redirecionamento/);
+    }
+  }
   const nomes=["José Exemplo","José Exemplo da Silva"];
   const analise=frase=>m.analisarAtividade([frase],nomes);
   assert.equal(analise("O deputado José Exemplo apresentou um projeto de lei.").estado,"possivel-atividade");
@@ -131,7 +169,7 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
   }
   fs.writeFileSync(path.join(pasta,"acompanhamento-politico.js"),'export const candidaturasPorId=new Map([["1",{nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}],["2",{nomeCompleto:"Ana Modelo",nomeUrna:"Ana Modelo"}]]);');
   const chave1="a".repeat(64),chave2="b".repeat(64);
-  fs.writeFileSync(path.join(pasta,"db.js"),'export const resultados=new Map();export const refs='+JSON.stringify([{chave:chave1,candidatura_id:"1",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"},{chave:chave2,candidatura_id:"2",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"}])+';export async function sql(strings,...v){const q=strings.join("?");if(q.includes("pg_try_advisory"))return [{adquirida:true}];if(q.startsWith("SELECT to_regclass"))return [{existe:true}];if(q.startsWith("CREATE")||q.startsWith("ALTER"))return [];if(q.startsWith("SELECT r.chave")){if(q.includes("r.chave=?"))return refs.filter(r=>r.chave===v[0]);if(!q.includes("ORDER BY (a.chave IS NULL) DESC"))throw Error("Referências inéditas precisam vir primeiro");const corrigida=r=>resultados.get(r.chave)?.estado==="texto-indisponivel"&&((resultados.get(r.chave)?.versao<6&&["Agência Senado — Últimas notícias","Assembleia Legislativa — AL"].includes(r.fonte))||(resultados.get(r.chave)?.versao<7&&["Assembleia Legislativa — PI","Assembleia Legislativa — SC"].includes(r.fonte))||(resultados.get(r.chave)?.versao<v[0]&&r.fonte==="Agência Câmara — Últimas notícias"));return refs.filter(r=>!resultados.has(r.chave)||resultados.get(r.chave).versao<5||corrigida(r)||(resultados.get(r.chave).estado==="texto-indisponivel"&&v[1]===true)).sort((a,b)=>Number(!resultados.has(b.chave))-Number(!resultados.has(a.chave))||Number(corrigida(b))-Number(corrigida(a))).slice(0,v[3]);}if(q.startsWith("INSERT INTO public.politicos_analise_referencia")){for(const r of JSON.parse(v[1])){const anterior=resultados.get(r.chave);resultados.set(r.chave,r.estado==="texto-indisponivel"&&anterior?.estado==="possivel-atividade"?{...anterior,versao:v[0],diagnostico:"Fonte indisponível na atualização; análise anterior preservada."}:{...r,versao:v[0]});}return [];}if(q.startsWith("SELECT chave,estado"))return JSON.parse(v[0]).map(k=>resultados.get(k)).filter(Boolean);throw Error("SQL inesperado");} sql.begin=async fn=>fn(sql);');
+  fs.writeFileSync(path.join(pasta,"db.js"),'export const resultados=new Map();export const refs='+JSON.stringify([{chave:chave1,candidatura_id:"1",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"},{chave:chave2,candidatura_id:"2",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"}])+';export async function sql(strings,...v){const q=strings.join("?");if(q.includes("pg_try_advisory"))return [{adquirida:true}];if(q.startsWith("SELECT to_regclass"))return [{existe:true}];if(q.startsWith("CREATE")||q.startsWith("ALTER"))return [];if(q.startsWith("SELECT r.chave")){if(q.includes("r.chave=?"))return refs.filter(r=>r.chave===v[0]);if(!q.includes("ORDER BY (a.chave IS NULL) DESC"))throw Error("Referências inéditas precisam vir primeiro");const corrigida=r=>resultados.get(r.chave)?.estado==="texto-indisponivel"&&((resultados.get(r.chave)?.versao<6&&["Agência Senado — Últimas notícias","Assembleia Legislativa — AL"].includes(r.fonte))||(resultados.get(r.chave)?.versao<7&&["Assembleia Legislativa — PI","Assembleia Legislativa — SC"].includes(r.fonte))||(resultados.get(r.chave)?.versao<8&&r.fonte==="Agência Câmara — Últimas notícias")||(resultados.get(r.chave)?.versao<v[0]&&["Câmara Legislativa — DF","Assembleia Legislativa — TO","Assembleia Legislativa — BA","Assembleia Legislativa — RN","Assembleia Legislativa — RR"].includes(r.fonte)));return refs.filter(r=>!resultados.has(r.chave)||resultados.get(r.chave).versao<5||corrigida(r)||(resultados.get(r.chave).estado==="texto-indisponivel"&&v[1]===true)).sort((a,b)=>Number(!resultados.has(b.chave))-Number(!resultados.has(a.chave))||Number(corrigida(b))-Number(corrigida(a))).slice(0,v[3]);}if(q.startsWith("INSERT INTO public.politicos_analise_referencia")){for(const r of JSON.parse(v[1])){const anterior=resultados.get(r.chave);resultados.set(r.chave,r.estado==="texto-indisponivel"&&anterior?.estado==="possivel-atividade"?{...anterior,versao:v[0],diagnostico:"Fonte indisponível na atualização; análise anterior preservada."}:{...r,versao:v[0]});}return [];}if(q.startsWith("SELECT chave,estado"))return JSON.parse(v[0]).map(k=>resultados.get(k)).filter(Boolean);throw Error("SQL inesperado");} sql.begin=async fn=>fn(sql);');
   process.env.VERCEL_ENV="production";let requisicoes=0;
   global.fetch=async()=>{requisicoes++;return new Response("<article><p>José Exemplo apresentou um projeto. A proposta mencionou Ana Modelo.</p></article>",{headers:{"Content-Type":"text/html"}});};
   const m=await import(pathToFileURL(path.join(pasta,"analise-referencias.js")));
@@ -155,7 +193,7 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
   global.fetch=async()=>new Response('<div id="content-core"><div id="parent-fieldname-text"><p>Ana Modelo apresentou um projeto.</p></div></div>',{headers:{"Content-Type":"text/html"}});
   assert.equal((await m.analisarReferenciasPoliticas(undefined,false,1)).analisadas,1);
   assert.equal(db.resultados.get(chave2).estado,"possivel-atividade");
-  assert.equal(db.resultados.get(chave2).versao,8);
+  assert.equal(db.resultados.get(chave2).versao,9);
   assert.equal(db.resultados.get(chave1).versao,5);
   assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
   // A versão 6 de AL não ganha nova tentativa automática, enquanto PI/SC ganham.
@@ -177,8 +215,16 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
   global.fetch=async()=>new Response('<article id="content-noticia"><section class="materia__corpo"><p>Ana Modelo apresentou um projeto.</p></section></article>',{headers:{"Content-Type":"text/html"}});
   assert.equal((await m.analisarReferenciasPoliticas()).analisadas,1);
   assert.equal(db.resultados.get(chave2).estado,"possivel-atividade");
-  assert.equal(db.resultados.get(chave2).versao,8);
+  assert.equal(db.resultados.get(chave2).versao,9);
   assert.equal(db.resultados.get(chave1).versao,5);
+  assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
+  db.resultados.set(chave2,{chave:chave2,estado:"texto-indisponivel",versao:8});
+  assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
+  db.refs[1].fonte="Assembleia Legislativa — BA";
+  db.refs[1].fonte_url="https://www.al.ba.gov.br/midia-center/noticias/123";
+  global.fetch=async()=>new Response('<span>Editoria: Notícia</span><p>Ana Modelo apresentou um projeto.</p><b>Reportagem:</b>',{headers:{"Content-Type":"text/html;charset=utf-8"}});
+  assert.equal((await m.analisarReferenciasPoliticas()).analisadas,1);
+  assert.equal(db.resultados.get(chave2).estado,"possivel-atividade");
   assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
   Object.assign(db.refs[1],refAnterior);
   global.fetch=async()=>new Response("<article><p>José Exemplo apresentou um projeto. A proposta mencionou Ana Modelo.</p></article>",{headers:{"Content-Type":"text/html"}});
