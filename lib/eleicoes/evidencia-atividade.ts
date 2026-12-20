@@ -7,6 +7,7 @@ export type ResultadoAnalise = {
   atividade: string | null;
   evidencia: string | null;
   sugestao?: string | null;
+  diagnostico?: string;
 };
 
 const semTexto: ResultadoAnalise = {estado:"texto-indisponivel",atividade:null,evidencia:null};
@@ -38,6 +39,7 @@ function trechoDoNome(frase: string, nomes: string[], max=25) {
 // Regras de atribuição explícita: indicam possíveis atividades, não fatos
 // confirmados. Não inferem voto, culpa, intenção ou qualidade moral.
 const regras = [
+  {verbos:"sancionou (?:a |uma )?lei",categoria:"Possível sanção de lei"},
   {verbos:"participou|compareceu|esteve|visitou",categoria:"Possível participação em atividade pública"},
   {verbos:"prestou homenagens?|homenageou",categoria:"Possível homenagem pública"},
   {verbos:"(?:apresentou|protocolou|assinou|encaminhou) (?:um |uma |o |a )?(?:projeto|proposta|emenda|requerimento)",categoria:"Possível iniciativa pública"},
@@ -52,7 +54,7 @@ const regras = [
 // complementos delimitados por vírgula de funções conhecidas e adjuntos iniciais
 // restritos; nunca procuramos um verbo solto nas proximidades do nome.
 function sujeitoExplicito(alternativa:string) {
-  const cargo="(?:deputad[oa](?: federal| estadual)?|senador(?:a)?|ministr[oa]|prefeit[oa]|governador(?:a)?|vereador(?:a)?|ex-deputad[oa]|ex-ministr[oa]|ex-presidente|ex-vereador(?:a)?|presidente|candidat[oa]|advogad[oa]|ativista)";
+  const cargo="(?:deputad[oa](?: federal| estadual)?|senador(?:a)?|ministr[oa]|prefeit[oa]|governador(?:a)?|vereador(?:a)?|ex-deputad[oa]|ex-ministr[oa]|ex-presidente|ex-vereador(?:a)?|presidente(?: da republica,)?|candidat[oa]|advogad[oa]|ativista)";
   const funcao="(?:relator(?:a)?|autor(?:a)?|presidente|vice-presidente|lider|coordenador(?:a)?|porta-voz)";
   // Contextos editoriais antes do sujeito: votação, datas, espaços de fala,
   // eventos e encontros. Não aceitamos prefixos livres como "segundo X".
@@ -109,12 +111,23 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
   const mencao=new RegExp("(?:^|[^\\p{L}\\p{N}])(?:"+alternativa+")(?=$|[^\\p{L}\\p{N}])","u");
   const inicioSujeito=sujeitoExplicito(alternativa);
   const atribuicoes=regras.map(regra=>({...regra,regex:new RegExp(inicioSujeito+"(?:"+regra.verbos+")(?:\\s|[.,;:]|$)","u")}));
+  // O nome de urna abreviado pode ser apenas o início do nome de outra pessoa.
+  // Só sinalizar se todas as ocorrências da frase forem parciais.
+  const completo=normalizar(nomesOriginais[0]??"");
+  const ocorrencias=new RegExp("(?<![\\p{L}\\p{N}])("+alternativa+")(?![\\p{L}\\p{N}])","gu");
+  let parcial:string|null=null;
   let evidenciaMencao:string|null=null;
   for(const paragrafo of paragrafos.slice(0,150)) {
     const frases=paragrafo.slice(0,12000).split(/(?<=[.!?])\s+(?=[\p{Lu}])/u);
     for(let i=0;i<frases.length;i++) {
       const frase=frases[i], texto=normalizar(frase);
       if(!mencao.test(texto)) continue;
+      const original=frase.trim().replace(/\s+/g," ");
+      if(original.length===texto.length&&[...texto.matchAll(ocorrencias)].every(m=>
+        m[1]!==completo&&/^\s+(?:(?:d[aeo]s?)\s+)?\p{Lu}\p{Ll}{2,}(?!\p{L})/u.test(original.slice(m.index!+m[1].length)))){
+        parcial??=trechoDoNome(frase,nomes);
+        continue;
+      }
       evidenciaMencao??=trechoDoNome(frase,nomes);
       // Não atribuir perguntas ou frases iniciadas dentro de uma citação.
       // Uma citação completa após o verbo pode ser o conteúdo de uma declaração.
@@ -135,6 +148,8 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
       }
     }
   }
+  if(!evidenciaMencao&&parcial)return {estado:"somente-mencao",atividade:null,evidencia:parcial,
+    diagnostico:"Coincidência parcial de nome. Confira a identidade antes de atribuir qualquer atividade."};
   return evidenciaMencao ? {estado:"somente-mencao",atividade:null,evidencia:evidenciaMencao} : semTexto;
 }
 function textoHtml(s:string) {
@@ -319,7 +334,13 @@ export function urlArtigoPermitida(url:string,fonte:string):string|null {
     "www.parana.pr.gov.br": /^\/aen\/Noticia\/[\w-]+\/?$/,
     "www12.senado.leg.br": /^\/noticias\/materias\/\d{4}\/\d{2}\/\d{2}\/[\w-]+\/?$/i,
   };
-  if(!rotas[u.hostname]?.test(u.pathname)) return null;
+  const audioSenado=u.hostname==="www12.senado.leg.br"&&/^\/noticias\/audios\/\d{4}\/(?:0[1-9]|1[0-2])\/[\w-]+\/?$/.test(u.pathname);
+  if(!audioSenado&&!rotas[u.hostname]?.test(u.pathname)) return null;
+  // A Agência Brasil alterou o título e o endereço desta publicação.
+  // Só usar o caminho conferido no mesmo portal, sem aceitar redirecionamentos livres.
+  if(u.hostname==="agenciabrasil.ebc.com.br"&&u.pathname.replace(/\/$/,"")==="/meio-ambiente/noticia/2026-12/transposicao-do-velho-chico-agiu-como-seguro-durante-seca-diz-estudo"){
+    u.pathname="/meio-ambiente/noticia/2026-12/transposicao-do-velho-chico-protegeu-cidades-durante-seca-diz-estudo";
+  }
   u.search="";u.hash="";
   return u.href;
 }
@@ -369,6 +390,14 @@ export async function obterConteudoArtigo(url:string,fonte:string,fetcher:typeof
         try{html=decodificarHtmlEstadual(bytes,r.headers.get("content-type")??"",estadual.uf);}catch(e){return falha(diagnosticoListaEstadual(e)+".");}
       }else html+=decoder.decode();
     } finally {await reader.cancel().catch(()=>{});}
+    if(fonte==="Agência Senado — Últimas notícias"&&new URL(segura).pathname.startsWith("/noticias/audios/")){
+      // Usar apenas o resumo escrito entre a assinatura datada e o download.
+      const limpo=html.replace(/<!--[\s\S]*?-->/g,"").replace(/<(script|style|nav|aside|footer|noscript|figure|audio|form)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+      const resumo=corpoEntreMarcadores(limpo,/\b\d{2}\/\d{2}\/\d{4},\s*\d{2}h\d{2}\b/g,/Opções\s*:\s*Download/gi,/mais notícias|veja também|leia também/i);
+      const texto=resumo?textoHtml(resumo):"";
+      if(!texto||texto.length>5000)return falha("Resumo editorial do áudio não identificado.");
+      return {paragrafos:[texto],diagnostico:null};
+    }
     const paragrafos=extrairParagrafos(html,fonte);
     return {paragrafos,diagnostico:paragrafos.length?null:"A estrutura editorial da página não foi reconhecida."};
   } catch(e) {return falha(e instanceof Error&&e.name==="TimeoutError"?"Tempo máximo de consulta à fonte excedido.":"Não foi possível acessar a fonte diretamente.");}
