@@ -27,11 +27,14 @@ export function extrairNoticiasEstaduais(html:string,fonte:FonteEstadual):Public
   const seguro=html.replace(/<!--[\s\S]*?-->/g,"").replace(/<(script|style|nav|aside|footer|header|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
   const noticias=new Map<string,{publicacao:PublicacaoDeFonte;prioridade:number}>();
   for(const m of seguro.matchAll(/<a\b([^>]*?)>([\s\S]*?)<\/a\s*>/gi)){
-    const href=atributo(m[1],"href");
+    // A listagem oficial da Alepa usa onNoticiaClick(id, "slug") nos títulos,
+    // sem href. Reconstruir somente a rota pública conhecida; nunca executar JS.
+    const envolto=/<h[1-6]\b[^>]*>\s*$/i.test(seguro.slice(Math.max(0,m.index!-300),m.index));
+    const chamada=fonte.uf==="PA"&&envolto?atributo(m[1],"onclick").match(/^\s*onNoticiaClick\(\s*(\d+)\s*,\s*(["'])([\w-]+)\2\s*\)\s*;?\s*$/):null;
+    const href=atributo(m[1],"href")|| (chamada?`/Comunicacao/Noticia/${chamada[1]}/${chamada[3]}`:"");
     const url=href?urlArtigoEstadual(href,fonte):null;
     if(!url)continue;
     const h=m[2].match(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]\s*>/i);
-    const envolto=/<h[1-6]\b[^>]*>\s*$/.test(seguro.slice(Math.max(0,m.index!-300),m.index));
     // Em portais com URLs WordPress genéricas, aceitar somente links de títulos
     // no arquivo de notícias, não os links de serviços ou navegação.
     if(fonte.tituloRestrito&&!h&&!envolto)continue;
@@ -48,6 +51,20 @@ export function extrairNoticiasEstaduais(html:string,fonte:FonteEstadual):Public
 }
 // Motivos estáveis e seguros: não expor exceções de rede, cabeçalhos ou URLs de redirecionamento.
 class FalhaListaEstadual extends Error {}
+// Portais antigos podem declarar charset no HTML em vez do Content-Type.
+// A Alesp declara ISO-8859-1 e é interpretada pelos navegadores como Windows-1252.
+export function decodificarHtmlEstadual(bytes:Uint8Array,tipo:string,uf?:string):string {
+  const prefixo=new TextDecoder("windows-1252").decode(bytes.subarray(0,8192));
+  const meta=[...prefixo.matchAll(/<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)]
+    .map(m=>atributo(m[0],"charset")||atributo(m[0],"content").match(/charset\s*=\s*([\w-]+)/i)?.[1])
+    .find(Boolean);
+  const charset=(tipo.match(/charset\s*=\s*["']?([\w-]+)/i)?.[1]??meta??"utf-8").toLowerCase();
+  if(!["utf-8","utf8","iso-8859-1","windows-1252","latin1"].includes(charset))throw new FalhaListaEstadual("Codificação da página não suportada");
+  try{return new TextDecoder(charset,{fatal:true}).decode(bytes);}catch{
+    if(uf==="SP"&&["utf-8","utf8"].includes(charset)&&(!meta||/^(?:iso-8859-1|windows-1252|latin1)$/i.test(meta)))return new TextDecoder("windows-1252").decode(bytes);
+    throw new FalhaListaEstadual("Codificação da página inválida");
+  }
+}
 export function diagnosticoListaEstadual(erro:unknown):string {
   return erro instanceof FalhaListaEstadual?erro.message:"Falha de conexão com o portal";
 }
@@ -61,21 +78,17 @@ export async function consultarFonteEstadual(fonte:FonteEstadual,fetcher:typeof 
     if(!r.body||!/(?:text\/html|application\/xhtml\+xml)/i.test(tipo)){
       await r.body?.cancel();throw new FalhaListaEstadual("Resposta não contém uma página HTML");
     }
-    const charset=tipo.match(/charset\s*=\s*["']?([\w-]+)/i)?.[1]?.toLowerCase()??"utf-8";
-    if(!["utf-8","utf8","iso-8859-1","windows-1252","latin1"].includes(charset)){
-      await r.body.cancel();throw new FalhaListaEstadual("Codificação da página não suportada");
-    }
-    const reader=r.body.getReader(),decoder=new TextDecoder(charset,{fatal:true});
-    let bytes=0,html="";
-    function decodificar(value?:Uint8Array){try{return decoder.decode(value,{stream:!!value});}catch{throw new FalhaListaEstadual("Codificação da página inválida");}}
+    const reader=r.body.getReader(),partes:Uint8Array[]=[];
+    let bytes=0;
     try {
-      while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>2000000)throw new FalhaListaEstadual("Página excede o limite de leitura");html+=decodificar(value);}
-      html+=decodificar();
+      while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>2000000)throw new FalhaListaEstadual("Página excede o limite de leitura");partes.push(value);}
     }finally{await reader.cancel().catch(()=>{});}
-    return extrairNoticiasEstaduais(html,fonte);
+    const conteudo=new Uint8Array(bytes);let pos=0;for(const parte of partes){conteudo.set(parte,pos);pos+=parte.byteLength;}
+    return extrairNoticiasEstaduais(decodificarHtmlEstadual(conteudo,tipo,fonte.uf),fonte);
   }catch(erro){
     if(signal.aborted)throw new FalhaListaEstadual("Tempo limite de consulta atingido");
     if(erro instanceof FalhaListaEstadual)throw erro;
     throw new FalhaListaEstadual("Falha de conexão com o portal");
   }
 }
+
