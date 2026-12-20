@@ -27,7 +27,7 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       'export const candidaturasPorId=new Map([["1",{id:"1",nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}]]);export const idsEleitosEm2026=new Set(["1"]);');
     fs.writeFileSync(path.join(pasta,"db.js"),`
       import assert from "node:assert/strict";
-      export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),publicadas=new Set(),leituras=new Map(),materias=new Map(),tentadas=new Set();
+      export const referencias=new Map(),historico=[],triagem=new Map(),analises=new Map(),diagnosticos=new Map(),publicadas=new Set(),leituras=new Map(),materias=new Map(),tentadas=new Set();
       import { FONTES_ESTADUAIS } from "./fontes-estaduais.js";
       const estaduais=new Map(FONTES_ESTADUAIS.map(f=>[f.uf,{uf:f.uf,recente:true,tentativa:1}]));
       export function liberarEstados(ufs){for(const uf of ufs)estaduais.delete(uf);}
@@ -88,6 +88,13 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
         if(query.startsWith("SELECT chave FROM public.politicos_publicacoes_atividade"))return publicadas.has(valores[0])?[{chave:valores[0]}]:[];
         if(query.startsWith("SELECT to_regclass"))return [{existe:true,analise:analises.size>0}];
         const linhas=[...referencias.values()].map(r=>({...r,situacao:"aguardando-revisao",...triagem.get(r.chave)}));
+        if(query.startsWith("SELECT r.fonte,NULLIF")) {
+          assert.match(query,/a.estado='texto-indisponivel'/);assert.ok(!query.includes("LIMIT"));
+          const grupos=new Map();for(const r of linhas.filter(r=>r.situacao===valores[0]&&analises.get(r.chave)==="texto-indisponivel")){
+            const motivo=diagnosticos.get(r.chave)?.trim()||null,indice=JSON.stringify([r.fonte,motivo]);
+            const grupo=grupos.get(indice)??{fonte:r.fonte,motivo,total:0};grupo.total++;grupos.set(indice,grupo);
+          }return [...grupos.values()].sort((a,b)=>b.total-a.total);
+        }
         if(query.includes("GROUP BY COALESCE(a.estado")) {
           const contagens={};for(const r of linhas.filter(r=>r.situacao===valores[0])){const c=analises.get(r.chave)??"nao-analisada";contagens[c]=(contagens[c]||0)+1;}
           return Object.entries(contagens).map(([classificacao,total])=>({classificacao,total}));
@@ -168,6 +175,27 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.equal(ordenada.resumoAnalise["somente-mencao"],1);
     assert.equal(ordenada.total,2);
     assert.equal((await modulo.consultarFilaPublica(0,"selecionada")).total,0);
+    // Diagnóstico inclui toda a situação, inclusive referências além da primeira página.
+    const extras=[];
+    for(let i=0;i<35;i++){
+      const k=(i+100).toString(16).padStart(64,"0");extras.push(k);
+      db.referencias.set(k,{...db.referencias.get(chave),chave:k,fonte:"Fonte de teste"});
+      db.analises.set(k,"texto-indisponivel");
+      if(i<32)db.diagnosticos.set(k,"A estrutura editorial da página não foi reconhecida.");
+      else if(i<34)db.diagnosticos.set(k,"O nome não foi localizado no corpo da matéria.");
+    }
+    db.triagem.set(extras[0],{situacao:"selecionada"});
+    const diagnosticada=await modulo.consultarFilaPublica(0);
+    assert.equal(diagnosticada.referencias.length,30);
+    assert.equal(diagnosticada.resumoAnalise["texto-indisponivel"],34);
+    assert.deepEqual(diagnosticada.diagnosticosAnalise,[
+      {fonte:"Fonte de teste",motivo:"A estrutura editorial da página não foi reconhecida.",total:31},
+      {fonte:"Fonte de teste",motivo:"O nome não foi localizado no corpo da matéria.",total:2},
+      {fonte:"Fonte de teste",motivo:null,total:1},
+    ]);
+    assert.deepEqual((await modulo.consultarFilaPublica(1)).diagnosticosAnalise,diagnosticada.diagnosticosAnalise);
+    assert.equal((await modulo.consultarFilaPublica(0,"selecionada")).diagnosticosAnalise[0].total,1);
+    for(const k of extras){db.referencias.delete(k);db.triagem.delete(k);db.diagnosticos.delete(k);}
     db.referencias.delete(outro);db.analises.clear();
     const rss=await import(pathToFileURL(path.join(pasta,"rss-piloto.js")));
     assert.equal(rss.urlPublicacaoDaFonte("http://agenciabrasil.ebc.com.br/noticia/exemplo",rss.FONTE_PILOTO),"https://agenciabrasil.ebc.com.br/noticia/exemplo");
