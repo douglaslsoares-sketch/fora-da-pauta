@@ -149,7 +149,7 @@ function textoHtml(s:string) {
 // A Agência Brasil usa uma DIV de conteúdo editorial, não a tag article.
 // Extrair a área exata e respeitar a profundidade de DIVs (banners, fotos e
 // outros componentes aninhados não determinam o fim do conteúdo).
-function corpoPorAtributo(html:string,elemento:"div"|"article"|"section",atributo:"class"|"id",valor:string):string|null {
+function corpoPorAtributo(html:string,elemento:"div"|"article"|"section"|"span",atributo:"class"|"id",valor:string):string|null {
   const tags=new RegExp("<\\/?"+elemento+"\\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>","gi");
   let inicio=-1,profundidade=0,corpo:string|null=null;
   for(const m of html.matchAll(tags)) {
@@ -165,7 +165,7 @@ function corpoPorAtributo(html:string,elemento:"div"|"article"|"section",atribut
     if(fechamento) continue;
     const mAtributo=tag.match(new RegExp("\\s"+atributo+"\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))","i"));
     const dados=mAtributo?.[1]??mAtributo?.[2]??mAtributo?.[3]??"";
-    if(atributo==="id"?dados===valor:dados.split(/\s+/).includes(valor)) {
+    if(atributo==="id"?dados===valor:valor.split(" ").every(classe=>dados.split(/\s+/).includes(classe))) {
       inicio=m.index!+tag.length;profundidade=1;
     }
   }
@@ -212,6 +212,18 @@ function corpoAgenciaSenado(html:string):string|null {
 function corpoAgenciaCamara(html:string):string|null {
   return corpoEntreMarcadores(html,/\bDa Agência Câmara\s*[-–—]\s*\d{1,2}\/\d{2}\/\d{4}\s*[-–—]\s*\d{1,2}:\d{2}\b/gi,/\bA reprodução das notícias é autorizada desde que contenha a assinatura\s+(?:[“"']|&ldquo;)?Agência Câmara(?:[”"']|&rdquo;)?\s*\.?/gi,/\b(?:Veja também|Leia tudo sobre|Área de comentários|Comunicar erro)\b/i);
 }
+// Na ALBA o campo de texto também contém créditos. As matérias usam
+// DIVs com SPANs internos, às vezes com linhas vazias entre os parágrafos.
+function paragrafosAlba(campo:string):string[] {
+  const linhas=campo.replace(/<(?:h[1-6]|button)\b[^>]*>[\s\S]*?<\/(?:h[1-6]|button)\s*>/gi," ")
+    .split(/<\/?(?:div|p|br)\b[^>]*>/gi).map(textoHtml).filter(Boolean);
+  const fim=linhas.findIndex(x=>/^(?:reportagem|edição|texto|fonte|assessoria)\s*:/i.test(x));
+  if(fim<1)return [];
+  const corpo=linhas.slice(0,fim);
+  if(corpo.some(x=>/^(?:mais notícias|notícias relacionadas|veja também|leia também|últimas notícias)\b/i.test(x)))return [];
+  return corpo.filter(x=>!/^fotos?\s*:/i.test(x)).slice(0,150);
+}
+
 // Delimitadores visíveis nas páginas de notícia. Exigir um único par,
 // sem outras chamadas no intervalo. Nunca buscar no documento inteiro.
 function trechoEstadual(html:string,uf:string) {
@@ -256,8 +268,13 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   const noticiaGO=uf==="GO"?corpoPorAtributo(seguro,"article","class","noticia"):null;
   // AL e PI usam o campo editorial do Portal Modelo (Plone).
   const conteudoPlone=uf==="AL"||uf==="PI"?corpoDivPorAtributo(seguro,"id","content-core"):null;
-  // SC separa o texto da matéria de resumos, créditos e notícias relacionadas.
-  const noticiaSC=uf==="SC"?corpoDivPorClasse(seguro,"lab-single-body"):null;
+  if(uf==="BA"&&/\bfe-text-size-span\b/.test(comAssinatura)){
+    const campo=corpoPorAtributo(comAssinatura,"span","class","fe-text-size-span");
+    return campo?paragrafosAlba(campo):[];
+  }
+  // A mesma classe lab-single-body pode aparecer na capa e na galeria.
+  const noticiaSC=uf==="SC"?(corpoDivPorClasse(seguro,"lab-single-body lab-blog-content")
+    ??corpoDivPorClasse(seguro,"lab-single-body")):null;
   const corpoEstadual=(uf==="AL"||uf==="PI")&&conteudoPlone?corpoDivPorAtributo(conteudoPlone,"id","parent-fieldname-text")
     :uf==="SC"&&noticiaSC?corpoDivPorClasse(noticiaSC,"blog-content")
     :uf==="PA"?corpoDivPorAtributo(seguro,"id","htmlNoticia")
