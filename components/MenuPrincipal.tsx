@@ -14,7 +14,7 @@ const iniciativas = [
 const cartao = "flex min-h-[100px] flex-col items-center justify-center gap-3 rounded-2xl bg-[#18283A] px-2 py-5 text-center text-white sm:min-h-[140px]";
 export function MenuPrincipal() {
   return (
-    <section id="menu" className="flex flex-col min-h-screen min-h-[100dvh] bg-[#0E1A29] text-white pb-[calc(120px+env(safe-area-inset-bottom))]" aria-label="Menu do Fora da Pauta">
+    <section id="menu" tabIndex={-1} className="flex flex-col min-h-screen min-h-[100dvh] bg-[#0E1A29] text-white pb-[calc(120px+env(safe-area-inset-bottom))]" aria-label="Menu do Fora da Pauta">
       <div className="mx-auto w-full max-w-xl px-4 sm:px-6">
         <header className="flex justify-center pt-5 pb-8 sm:pt-8 sm:pb-10">
           <h1 className="w-full max-w-[340px]"><LogoForaDaPauta className="block w-full h-auto"/></h1>

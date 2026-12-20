@@ -1,0 +1,102 @@
+.gate {
+  min-height: 100svh;
+  background: #0c192b;
+  color: #fff;
+}
+.abertura {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  min-height: 100svh;
+  min-height: 100dvh;
+  padding: clamp(32px, 7svh, 76px) 24px clamp(40px, 9svh, 90px);
+  gap: 36px;
+}
+.logo {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+}
+.centro {
+  width: min(100%, 620px);
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 24px;
+  padding-bottom: clamp(0px, 7svh, 64px);
+}
+.centro h1 {
+  max-width: 18ch;
+  margin: 0 0 12px;
+  font-size: clamp(32px, 5.6vw, 55px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.17;
+  text-wrap: balance;
+}
+.ouvir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1.5px solid #f4c64d;
+  border-radius: 999px;
+  padding: 12px 30px;
+  min-width: 164px;
+  min-height: 56px;
+  color: #f4c64d;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.simbolo {
+  font-size: 17px;
+  line-height: 1;
+}
+.ouvir:hover:not(:disabled) {
+  background: #f4c64d;
+  color: #0c192b;
+}
+.ouvir:disabled {
+  cursor: wait;
+  opacity: .8;
+}
+.pular {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 12px;
+  color: #c1cede;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.pular:hover { color: #fff; }
+.ouvir:focus-visible, .pular:focus-visible, .erro a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.erro {
+  max-width: 36ch;
+  color: #e4eaf2;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.erro a {
+  color: #f4c64d;
+  text-decoration: underline;
+}
+.conteudo { display: none; }
+.gate[data-menu="true"] .abertura,
+.gate:has(:global(#menu):target) .abertura { display: none; }
+.gate[data-menu="true"] .conteudo,
+.gate:has(:global(#menu):target) .conteudo { display: block; }
+
+@media (max-width: 480px) {
+  .logo { width: min(100%, 288px); }
+  .centro { gap: 20px; }
+}

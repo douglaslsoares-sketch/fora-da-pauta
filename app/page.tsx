@@ -1,4 +1,5 @@
 import { MenuPrincipal } from "@/components/MenuPrincipal";
+import { AberturaHome } from "@/components/AberturaHome";
 import type { Metadata } from "next";
 import styles from "./page.module.css";
 import { imagemCompartilhamento } from "@/lib/compartilhamento";
@@ -26,11 +27,9 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main className={styles.page}>
-      <a className={styles.skipLink} href="#menu">
-        Ir para o conteúdo
-      </a>
-
-      <MenuPrincipal />
+      <AberturaHome>
+        <MenuPrincipal />
+      </AberturaHome>
     </main>
   );
 }
