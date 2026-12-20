@@ -5,7 +5,7 @@ test("atividade: evidência, menções, contexto de grupo, fontes e segurança",
  const pasta=fs.mkdtempSync(path.join(os.tmpdir(),"fdp-evidencia-"));
  try {
   fs.writeFileSync(path.join(pasta,"package.json"),'{"type":"module"}');
-  for(const nome of ["evidencia-atividade","rss-piloto","localizar-publicacoes","pesquisa-publica"]){
+  for(const nome of ["evidencia-atividade","rss-piloto","localizar-publicacoes","pesquisa-publica","fontes-estaduais","coleta-estadual"]){
     const fonte=fs.readFileSync(path.join(__dirname,"..","lib","eleicoes",nome+".ts"),"utf8").replace(/"\.\/([a-z-]+)"/g,'"./$1.js"');
     fs.writeFileSync(path.join(pasta,nome+".js"),stripTypeScriptTypes(fonte,{mode:"transform"}));
   }
@@ -91,13 +91,13 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
  const env=process.env.VERCEL_ENV,fetchAnterior=global.fetch;
  try{
   fs.writeFileSync(path.join(pasta,"package.json"),'{"type":"module"}');
-  for(const nome of ["analise-referencias","evidencia-atividade","rss-piloto","localizar-publicacoes","pesquisa-publica"]){
+  for(const nome of ["analise-referencias","evidencia-atividade","rss-piloto","localizar-publicacoes","pesquisa-publica","fontes-estaduais","coleta-estadual"]){
     const fonte=fs.readFileSync(path.join(__dirname,"..","lib","eleicoes",nome+".ts"),"utf8").replace('import "server-only";','').replace(/@\/lib\/eleicoes\//g,"./").replace(/@\/lib\/interesses\/db/g,"./db").replace(/"\.\/([a-z-]+)"/g,'"./$1.js"');
     fs.writeFileSync(path.join(pasta,nome+".js"),stripTypeScriptTypes(fonte,{mode:"transform"}));
   }
   fs.writeFileSync(path.join(pasta,"acompanhamento-politico.js"),'export const candidaturasPorId=new Map([["1",{nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}],["2",{nomeCompleto:"Ana Modelo",nomeUrna:"Ana Modelo"}]]);');
   const chave1="a".repeat(64),chave2="b".repeat(64);
-  fs.writeFileSync(path.join(pasta,"db.js"),'export const resultados=new Map();const refs='+JSON.stringify([{chave:chave1,candidatura_id:"1",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"},{chave:chave2,candidatura_id:"2",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"}])+';export async function sql(strings,...v){const q=strings.join("?");if(q.includes("pg_try_advisory"))return [{adquirida:true}];if(q.startsWith("SELECT to_regclass"))return [{existe:true}];if(q.startsWith("CREATE")||q.startsWith("ALTER"))return [];if(q.startsWith("SELECT r.chave"))return q.includes("r.chave=?")?refs.filter(r=>r.chave===v[0]):refs.filter(r=>!resultados.has(r.chave)||(resultados.get(r.chave).versao<v[0]||(resultados.get(r.chave).estado==="texto-indisponivel"&&v[1]===true)));if(q.startsWith("INSERT INTO public.politicos_analise_referencia")){for(const r of JSON.parse(v[1])){const anterior=resultados.get(r.chave);resultados.set(r.chave,r.estado==="texto-indisponivel"&&anterior?.estado==="possivel-atividade"?{...anterior,versao:v[0],diagnostico:"Fonte indisponível na atualização; análise anterior preservada."}:{...r,versao:v[0]});}return [];}if(q.startsWith("SELECT chave,estado"))return JSON.parse(v[0]).map(k=>resultados.get(k)).filter(Boolean);throw Error("SQL inesperado");} sql.begin=async fn=>fn(sql);');
+  fs.writeFileSync(path.join(pasta,"db.js"),'export const resultados=new Map();const refs='+JSON.stringify([{chave:chave1,candidatura_id:"1",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"},{chave:chave2,candidatura_id:"2",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"}])+';export async function sql(strings,...v){const q=strings.join("?");if(q.includes("pg_try_advisory"))return [{adquirida:true}];if(q.startsWith("SELECT to_regclass"))return [{existe:true}];if(q.startsWith("CREATE")||q.startsWith("ALTER"))return [];if(q.startsWith("SELECT r.chave")){if(q.includes("r.chave=?"))return refs.filter(r=>r.chave===v[0]);if(!q.includes("ORDER BY (a.chave IS NULL) DESC"))throw Error("Referências inéditas precisam vir primeiro");return refs.filter(r=>!resultados.has(r.chave)||(resultados.get(r.chave).versao<v[0]||(resultados.get(r.chave).estado==="texto-indisponivel"&&v[1]===true))).sort((a,b)=>Number(!resultados.has(b.chave))-Number(!resultados.has(a.chave))).slice(0,v[2]);}if(q.startsWith("INSERT INTO public.politicos_analise_referencia")){for(const r of JSON.parse(v[1])){const anterior=resultados.get(r.chave);resultados.set(r.chave,r.estado==="texto-indisponivel"&&anterior?.estado==="possivel-atividade"?{...anterior,versao:v[0],diagnostico:"Fonte indisponível na atualização; análise anterior preservada."}:{...r,versao:v[0]});}return [];}if(q.startsWith("SELECT chave,estado"))return JSON.parse(v[0]).map(k=>resultados.get(k)).filter(Boolean);throw Error("SQL inesperado");} sql.begin=async fn=>fn(sql);');
   process.env.VERCEL_ENV="production";let requisicoes=0;
   global.fetch=async()=>{requisicoes++;return new Response("<article><p>José Exemplo apresentou um projeto. A proposta mencionou Ana Modelo.</p></article>",{headers:{"Content-Type":"text/html"}});};
   const m=await import(pathToFileURL(path.join(pasta,"analise-referencias.js")));
@@ -113,6 +113,13 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
   db.resultados.set(chave2,{chave:chave2,estado:"texto-indisponivel",versao:5});
   assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
   assert.equal((await m.analisarReferenciasPoliticas(undefined,true)).analisadas,1);
+  // Em um lote de uma referência, uma tentativa anterior não bloqueia a inédita.
+  db.resultados.set(chave1,{chave:chave1,estado:"texto-indisponivel",versao:5});
+  db.resultados.delete(chave2);
+  assert.equal((await m.analisarReferenciasPoliticas(undefined,true,1)).analisadas,1);
+  assert.equal(db.resultados.get(chave2).estado,"somente-mencao");
+  assert.equal(db.resultados.get(chave1).estado,"texto-indisponivel");
+  await m.analisarReferenciasPoliticas(chave1);
   global.fetch=async()=>new Response("Erro",{status:503});
   const anterior=db.resultados.get(chave1).sugestao;
   await m.analisarReferenciasPoliticas(chave1);
@@ -121,3 +128,4 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
   process.env.VERCEL_ENV="preview";await assert.rejects(m.analisarReferenciasPoliticas());
  }finally{if(env===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=env;global.fetch=fetchAnterior;fs.rmSync(pasta,{recursive:true,force:true});}
 });
+
