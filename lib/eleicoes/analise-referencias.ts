@@ -50,7 +50,7 @@ export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuf
         if(!cache.has(k)) cache.set(k,obterConteudoArtigo(r.fonte_url,r.fonte));
         const leitura=await cache.get(k)!;
         const analise=analisarAtividade(leitura.paragrafos,p?[p.nomeCompleto,p.nomeUrna]:[]);
-        const diagnostico=leitura.diagnostico??(analise.estado==='texto-indisponivel'?"O nome não foi localizado no corpo da matéria.":null);
+        const diagnostico=leitura.diagnostico??analise.diagnostico??(analise.estado==='texto-indisponivel'?"O nome não foi localizado no corpo da matéria.":null);
         return {chave:r.chave,...analise,sugestao:analise.sugestao??null,diagnostico};
       }))) resultados.push(resultado);
     }
