@@ -79,6 +79,23 @@ test("atividade: evidência, menções, contexto de grupo, fontes e segurança",
   assert.equal(leitura.diagnostico,null);assert.equal(leitura.paragrafos.length,2);
   assert.match(m.analisarAtividade(leitura.paragrafos,nomes).atividade,/homenagem/);
   assert.deepEqual(m.extrairParagrafos(ebc,"Agência Senado — Últimas notícias"),[]);
+  const fonteAL="Assembleia Legislativa — AL",fonteSenado="Agência Senado — Últimas notícias",fonteCamara="Agência Câmara — Últimas notícias";
+  const fora='<p>Nome em notícia relacionada.</p>';
+  const corpo='<p>José Exemplo participou de reunião.</p><div><p>Outro trecho editorial.</p></div>';
+  const al='<div id="content-core"><div id="parent-fieldname-image">Legenda</div><div id="parent-fieldname-text" class="plain">'+corpo+'</div></div>'+fora;
+  assert.deepEqual(m.extrairParagrafos(al,fonteAL),["José Exemplo participou de reunião.","Outro trecho editorial."]);
+  assert.deepEqual(m.extrairParagrafos(al.replace('content-core','outro'),fonteAL),[]);
+  assert.deepEqual(m.extrairParagrafos(al.replace('parent-fieldname-text','outro'),fonteAL),[]);
+  assert.deepEqual(m.extrairParagrafos(al+al,fonteAL),[]);
+  const senado='<div id="materia"><p>Legenda de imagem.</p><div id="textoMateria">'+corpo+'<p class="text-muted">Agência Senado (Reprodução autorizada mediante citação da Agência Senado)</p></div>'+fora+'</div>';
+  assert.deepEqual(m.extrairParagrafos(senado,fonteSenado),["José Exemplo participou de reunião.","Outro trecho editorial."]);
+  assert.deepEqual(m.extrairParagrafos(senado+senado,fonteSenado),[]);
+  const assinatura='<header><span>Da Agência Câmara</span> - <time>17/12/2026 - 23:18</time></header>';
+  const credito='<div>A reprodução das notícias é autorizada desde que contenha a assinatura “Agência Câmara”.</div>';
+  const camara='<main>'+fora+assinatura+'<figure><p>Nome na legenda.</p></figure>'+corpo+credito+fora+'</main>';
+  assert.deepEqual(m.extrairParagrafos(camara,fonteCamara),["José Exemplo participou de reunião.","Outro trecho editorial."]);
+  for(const invalida of [camara.replace(assinatura,''),camara.replace(credito,''),camara.replace(credito,credito+credito),camara.replace(credito,'<h2>Veja também</h2>'+credito),credito+assinatura+corpo])assert.deepEqual(m.extrairParagrafos(invalida,fonteCamara),[]);
+  assert.deepEqual(m.extrairParagrafos(camara,fonteSenado),[]);
   assert.match((await m.obterConteudoArtigo(url,fonte,async()=>new Response("<main>sem corpo</main>",{headers:{"content-type":"text/html"}}))).diagnostico,/estrutura editorial/);
   assert.match((await m.obterConteudoArtigo(url,fonte,async()=>new Response("Erro",{status:403}))).diagnostico,/HTTP 403/);
   assert.deepEqual(await m.obterParagrafosArtigo(url,fonte,async(_,opts)=>{assert.equal(opts.redirect,"error");return new Response(html,{headers:{"content-type":"text/html"}})}),m.extrairParagrafos(html));
@@ -97,7 +114,7 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
   }
   fs.writeFileSync(path.join(pasta,"acompanhamento-politico.js"),'export const candidaturasPorId=new Map([["1",{nomeCompleto:"José Exemplo da Silva",nomeUrna:"José Exemplo"}],["2",{nomeCompleto:"Ana Modelo",nomeUrna:"Ana Modelo"}]]);');
   const chave1="a".repeat(64),chave2="b".repeat(64);
-  fs.writeFileSync(path.join(pasta,"db.js"),'export const resultados=new Map();const refs='+JSON.stringify([{chave:chave1,candidatura_id:"1",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"},{chave:chave2,candidatura_id:"2",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"}])+';export async function sql(strings,...v){const q=strings.join("?");if(q.includes("pg_try_advisory"))return [{adquirida:true}];if(q.startsWith("SELECT to_regclass"))return [{existe:true}];if(q.startsWith("CREATE")||q.startsWith("ALTER"))return [];if(q.startsWith("SELECT r.chave")){if(q.includes("r.chave=?"))return refs.filter(r=>r.chave===v[0]);if(!q.includes("ORDER BY (a.chave IS NULL) DESC"))throw Error("Referências inéditas precisam vir primeiro");return refs.filter(r=>!resultados.has(r.chave)||(resultados.get(r.chave).versao<v[0]||(resultados.get(r.chave).estado==="texto-indisponivel"&&v[1]===true))).sort((a,b)=>Number(!resultados.has(b.chave))-Number(!resultados.has(a.chave))).slice(0,v[2]);}if(q.startsWith("INSERT INTO public.politicos_analise_referencia")){for(const r of JSON.parse(v[1])){const anterior=resultados.get(r.chave);resultados.set(r.chave,r.estado==="texto-indisponivel"&&anterior?.estado==="possivel-atividade"?{...anterior,versao:v[0],diagnostico:"Fonte indisponível na atualização; análise anterior preservada."}:{...r,versao:v[0]});}return [];}if(q.startsWith("SELECT chave,estado"))return JSON.parse(v[0]).map(k=>resultados.get(k)).filter(Boolean);throw Error("SQL inesperado");} sql.begin=async fn=>fn(sql);');
+  fs.writeFileSync(path.join(pasta,"db.js"),'export const resultados=new Map();export const refs='+JSON.stringify([{chave:chave1,candidatura_id:"1",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"},{chave:chave2,candidatura_id:"2",fonte:"Agência Brasil — Política",fonte_url:"https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/exemplo"}])+';export async function sql(strings,...v){const q=strings.join("?");if(q.includes("pg_try_advisory"))return [{adquirida:true}];if(q.startsWith("SELECT to_regclass"))return [{existe:true}];if(q.startsWith("CREATE")||q.startsWith("ALTER"))return [];if(q.startsWith("SELECT r.chave")){if(q.includes("r.chave=?"))return refs.filter(r=>r.chave===v[0]);if(!q.includes("ORDER BY (a.chave IS NULL) DESC"))throw Error("Referências inéditas precisam vir primeiro");const corrigida=r=>resultados.get(r.chave)?.versao<v[0]&&resultados.get(r.chave)?.estado==="texto-indisponivel"&&["Agência Câmara — Últimas notícias","Agência Senado — Últimas notícias","Assembleia Legislativa — AL"].includes(r.fonte);return refs.filter(r=>!resultados.has(r.chave)||resultados.get(r.chave).versao<5||corrigida(r)||(resultados.get(r.chave).estado==="texto-indisponivel"&&v[1]===true)).sort((a,b)=>Number(!resultados.has(b.chave))-Number(!resultados.has(a.chave))||Number(corrigida(b))-Number(corrigida(a))).slice(0,v[3]);}if(q.startsWith("INSERT INTO public.politicos_analise_referencia")){for(const r of JSON.parse(v[1])){const anterior=resultados.get(r.chave);resultados.set(r.chave,r.estado==="texto-indisponivel"&&anterior?.estado==="possivel-atividade"?{...anterior,versao:v[0],diagnostico:"Fonte indisponível na atualização; análise anterior preservada."}:{...r,versao:v[0]});}return [];}if(q.startsWith("SELECT chave,estado"))return JSON.parse(v[0]).map(k=>resultados.get(k)).filter(Boolean);throw Error("SQL inesperado");} sql.begin=async fn=>fn(sql);');
   process.env.VERCEL_ENV="production";let requisicoes=0;
   global.fetch=async()=>{requisicoes++;return new Response("<article><p>José Exemplo apresentou um projeto. A proposta mencionou Ana Modelo.</p></article>",{headers:{"Content-Type":"text/html"}});};
   const m=await import(pathToFileURL(path.join(pasta,"analise-referencias.js")));
@@ -113,6 +130,19 @@ test("análise em lote, separação da triagem, repetição e consulta persistid
   db.resultados.set(chave2,{chave:chave2,estado:"texto-indisponivel",versao:5});
   assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
   assert.equal((await m.analisarReferenciasPoliticas(undefined,true)).analisadas,1);
+  // Uma atualização dos leitores só reabre insuficientes das três fontes corrigidas.
+  db.resultados.set(chave1,{chave:chave1,estado:"texto-indisponivel",versao:5});
+  db.resultados.set(chave2,{chave:chave2,estado:"texto-indisponivel",versao:5});
+  const refAnterior={...db.refs[1]};
+  db.refs[1].fonte="Assembleia Legislativa — AL";db.refs[1].fonte_url="https://www.al.al.leg.br/comunicacao/noticias/exemplo";
+  global.fetch=async()=>new Response('<div id="content-core"><div id="parent-fieldname-text"><p>Ana Modelo apresentou um projeto.</p></div></div>',{headers:{"Content-Type":"text/html"}});
+  assert.equal((await m.analisarReferenciasPoliticas(undefined,false,1)).analisadas,1);
+  assert.equal(db.resultados.get(chave2).estado,"possivel-atividade");
+  assert.equal(db.resultados.get(chave2).versao,6);
+  assert.equal(db.resultados.get(chave1).versao,5);
+  assert.equal((await m.analisarReferenciasPoliticas()).analisadas,0);
+  Object.assign(db.refs[1],refAnterior);
+  global.fetch=async()=>new Response("<article><p>José Exemplo apresentou um projeto. A proposta mencionou Ana Modelo.</p></article>",{headers:{"Content-Type":"text/html"}});
   // Em um lote de uma referência, uma tentativa anterior não bloqueia a inédita.
   db.resultados.set(chave1,{chave:chave1,estado:"texto-indisponivel",versao:5});
   db.resultados.delete(chave2);
