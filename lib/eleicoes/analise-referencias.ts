@@ -4,7 +4,7 @@ import { analisarAtividade, obterConteudoArtigo, type LeituraArtigo } from "@/li
 
 type Referencia = {chave:string;candidatura_id:string;fonte:string;fonte_url:string};
 const LOTE=24;
-const VERSAO_ANALISE=5;
+const VERSAO_ANALISE=6;
 const PARALELAS=6;
 export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuficientes=false,limite=LOTE) {
   if(process.env.VERCEL_ENV!=="production") throw new Error("Somente em produção.");
@@ -24,8 +24,9 @@ export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuf
     // A fila nunca publica nem altera a situação editorial. Os registros já
     // de versões anteriores são reanalisados uma vez, inclusive os positivos
     // para obter uma síntese sugerida. Os rascunhos já salvos nunca são alterados.
-    // Referências sem análise avançam primeiro, inclusive não eleitos; assim
-    // novas tentativas de textos indisponíveis não bloqueiam a fila inédita.
+    // Referências sem análise avançam primeiro, inclusive não eleitos. A versão
+    // 6 altera apenas leitores de Câmara, Senado e Alagoas: os resultados da
+    // versão 5 das outras fontes não precisam ser reprocessados por esta mudança.
     const linhas=chave
       ? await tx<Referencia[]>`SELECT r.chave,r.candidatura_id,r.fonte,r.fonte_url
         FROM public.politicos_referencias_pesquisa r LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
@@ -34,9 +35,9 @@ export async function analisarReferenciasPoliticas(chave?:string,reanalisarInsuf
         FROM public.politicos_referencias_pesquisa r
         LEFT JOIN public.politicos_triagem_pesquisa t ON t.chave=r.chave
         LEFT JOIN public.politicos_analise_referencia a ON a.chave=r.chave
-        WHERE (a.chave IS NULL OR a.versao<${VERSAO_ANALISE} OR (a.estado='texto-indisponivel' AND ${reanalisarInsuficientes}::boolean))
+        WHERE (a.chave IS NULL OR a.versao<5 OR (a.versao<${VERSAO_ANALISE} AND a.estado='texto-indisponivel' AND r.fonte IN ('Agência Câmara — Últimas notícias','Agência Senado — Últimas notícias','Assembleia Legislativa — AL')) OR (a.estado='texto-indisponivel' AND ${reanalisarInsuficientes}::boolean))
           AND COALESCE(t.situacao,r.estado)<>'descartada'
-        ORDER BY (a.chave IS NULL) DESC,(COALESCE(t.situacao,r.estado)='selecionada') DESC,r.eleito_2026 DESC,a.analisada_em ASC NULLS FIRST,r.localizada_em ASC,r.chave
+        ORDER BY (a.chave IS NULL) DESC,(a.versao<${VERSAO_ANALISE} AND a.estado='texto-indisponivel' AND r.fonte IN ('Agência Câmara — Últimas notícias','Agência Senado — Últimas notícias','Assembleia Legislativa — AL')) DESC NULLS LAST,(COALESCE(t.situacao,r.estado)='selecionada') DESC,r.eleito_2026 DESC,a.analisada_em ASC NULLS FIRST,r.localizada_em ASC,r.chave
         LIMIT ${Math.max(1,Math.min(LOTE,Math.trunc(limite)||LOTE))}`;
     const cache=new Map<string,Promise<LeituraArtigo>>();
     const resultados=[];
