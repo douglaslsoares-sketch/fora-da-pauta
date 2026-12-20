@@ -108,3 +108,8 @@ summary::-webkit-details-marker {
 @media (min-width:1150px) { .admin-desktop-content > main > section > div[class*="grid"] { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:900px) { .admin-desktop-shell { grid-template-columns:205px minmax(0,1fr); } .admin-desktop-nav { padding-inline:10px; } .admin-desktop-content > main { padding:26px 24px 50px; } }
 @media (max-width:640px) { .admin-desktop-shell { grid-template-columns:1fr; } .admin-desktop-nav { position:relative; height:auto; } .admin-desktop-nav nav { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Não sobrepor avisos de comentários à abertura institucional. */
+body:has([data-fdp-abertura-gate][data-menu="false"]):not(:has(#menu:target)) [data-fdp-editorial-avisos] {
+  display: none;
+}
