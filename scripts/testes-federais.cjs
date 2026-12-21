@@ -25,6 +25,10 @@ test("Câmara e Senado, comparação conservadora sem escrita",async t=>{
   assert.equal(f.lerManual(html("Redes sociais")).size,0);
   const sen=f.senado([{IdentificacaoParlamentar:{NomeParlamentar:"Ana",NomeCompletoParlamentar:"Ana Márcia",CodigoParlamentar:"123",UfParlamentar:"DF"}}],f.lerManual(html("Instagram")));
   assert.deepEqual(sen[0].redes,["https://instagram.com/ana"]);
+  const titular={IdentificacaoParlamentar:{NomeParlamentar:"Ana",NomeCompletoParlamentar:"Ana Márcia",CodigoParlamentar:"123",UfParlamentar:"DF"}};
+  const fim=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Sao_Paulo"}).format(new Date());
+  const saida={Mandato:{Exercicios:{Exercicio:[{DataInicio:"2019-01-01",DataFim:fim}]}}};
+  assert.equal(f.senado([titular,saida],new Map()).length,1);
   const e={id:"123",nomeUrna:"ANA",nomeCompleto:"ANA  MARCIA",cargo:"senador",uf:"DF"};
   const fichas=new Map([[e.id,e]]);
   const comp=(lista,ids,reg=[])=>f.comparar([e],lista,fichas,reg,new Map([["https://x.com/ana",ids]]))[0];
