@@ -4,7 +4,7 @@ import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/
 import { consumeRateLimit } from "@/lib/rateLimit";
 import { executarColetaPublica, consultarFilaPublica, mensagemFalhaColeta, registrarTriagemPublica, validarDecisaoTriagem, SITUACOES_TRIAGEM, type SituacaoTriagem } from "@/lib/eleicoes/coleta-publica";
 
-import { consultarAnalisesReferencias, analisarReferenciasPoliticas } from "@/lib/eleicoes/analise-referencias";
+import { salvarApuracaoIndividual, consultarAnalisesReferencias, analisarReferenciasPoliticas } from "@/lib/eleicoes/analise-referencias";
 import { consultarEstadoPublicacoes } from "@/lib/eleicoes/publicacao-atividade";
 import { consultarRascunhosAtividade } from "@/lib/eleicoes/rascunho-atividade";
 
@@ -70,6 +70,14 @@ export async function PATCH(request: Request) {
     if (texto.length > 4096) return json({erro:"Dados excessivos."},413);
     let valor:unknown;
     try { valor=JSON.parse(texto); } catch {return json({erro:"Dados inválidos."},400);}
+    if(valor && typeof valor==="object" && "apuracao" in valor){
+      const limite=await consumeRateLimit({request,scope:"admin:triagem-politicos",limit:120,windowSeconds:3600});
+      if(!limite.allowed)return json({erro:"Limite temporário de revisões."},429);
+      const estado=await salvarApuracaoIndividual(valor.apuracao);
+      if(estado==="invalida")return json({erro:"Confira os dados da atividade."},400);
+      if(estado==="desatualizada")return json({erro:"A referência mudou. Atualize a página antes de salvar."},409);
+      return json({estado});
+    }
     const decisao=validarDecisaoTriagem(valor);
     if (!decisao) return json({erro:"Decisão inválida. Confira os campos."},400);
     const limite=await consumeRateLimit({request,scope:"admin:triagem-politicos",limit:120,windowSeconds:3600});

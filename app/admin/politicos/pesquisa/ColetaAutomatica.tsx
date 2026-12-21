@@ -6,10 +6,11 @@ import { NATUREZAS_APURACAO, impedimentoPublicacao, validarRascunhoAtividade, ty
 type ResumoAcervo = {periodo:string;paginasConcluidas:number;paginasTotal:number;estado:string;publicacoes:number;referencias:number};
 type Fonte = {uf?:string;diagnosticoLista?:string|null;ultimaConsulta?:string|null;ultimaTentativa?:string|null;somenteAcervo?:boolean;acervo?:ResumoAcervo;acervos?:ResumoAcervo[];nome: string; estado: string; publicacoes: number; referencias: number; corposLidos?:number; corposIndisponiveis?:number; corposJaLidos?:number; corposPendentes?:number; corposSemRota?:number; diagnosticosCorpo?:Record<string,number>; corposNaFila?:number; retomadasLidas?:number; retomadasIndisponiveis?:number; retomadasReferencias?:number};
 type Situacao = "aguardando-revisao" | "selecionada" | "descartada";
-type ItemAnalise = {atividade:string;evidencia:string;sugestao:string|null;contexto?:string};
+type Apuracao = {estado:string;notas:string};
+type ItemAnalise = {id?:string;apuracao?:Apuracao;indireta?:boolean;atividade:string;evidencia:string;sugestao:string|null;contexto?:string};
 type Analise = {atividades?:ItemAnalise[];estado:"possivel-atividade"|"somente-mencao"|"texto-indisponivel";atividade:string|null;evidencia:string|null;sugestao?:string|null;diagnostico?:string|null};
 type Referencia = { publicacao?:EstadoPublicacaoAtividade|null; rascunho?:RascunhoSalvo|null; analise?:Analise|null; chave:string; nome:string; nomeCompleto?:string|null; uf?:string|null; titulo:string; fonte:string; fonte_url:string; publicada_em:string|null; eleito_2026:boolean; situacao:Situacao; motivo?:string|null; mandato?:string|null; ambiente?:string|null; revisada_em?:string|null };
-type Decisao = { chave:string; situacao:Situacao; motivo?:string; mandato?:string; ambiente?:string };
+type Decisao = { chave:string; situacao:Situacao; apuracao?:(Apuracao & {chave:string;id:string}); motivo?:string; mandato?:string; ambiente?:string };
 const rotulos: Record<Situacao,string> = {"aguardando-revisao":"Pendentes","selecionada":"Para apuração","descartada":"Descartadas"};
 const motivos = {homonimo:"Homônimo", "sem-relevancia":"Sem relevância pública",duplicada:"Referência repetida",outro:"Outro motivo"};
 type Fila = {
@@ -107,7 +108,7 @@ export default function ColetaAutomatica() {
       const dados=await r.json();
       if (!r.ok) throw new Error(dados.erro ?? "Falha ao salvar triagem.");
       setMensagem("Triagem salva. Nenhuma informação foi publicada.");
-      if(decisao.mandato===undefined&&decisao.ambiente===undefined){setFila(null);setPagina(0);}
+      if(!decisao.apuracao&&decisao.mandato===undefined&&decisao.ambiente===undefined){setFila(null);setPagina(0);}
       setVersao(v=>v+1);
     } catch(e) {setErro(e instanceof Error ? e.message : "Falha ao salvar triagem.");}
     finally {setSalvando(false);}
@@ -167,7 +168,7 @@ export default function ColetaAutomatica() {
     {fila && fila.estado!=="preview" && <div className="mt-5">
       <h3 className="font-bold">Central de referências</h3>
       <p className="mt-1 text-sm text-black/70">A coleta é automática. Selecione o que merece apuração; confirme identidade, data, contexto e fontes antes de publicar. Descartes podem ser reabertos.</p>
-      <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={analisando||carregando||salvando} onClick={()=>analisar()} className="rounded-lg border border-blue-700 px-3 py-2 text-sm font-semibold text-blue-800 disabled:opacity-50">{analisando?"Analisando fontes…":"Analisar atividades (lote)"}</button><span className="text-xs text-black/60">Até 24 referências por lote. A nova análise revisita atividades e menções anteriores sem alterar rascunhos.</span></div>
+      <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={analisando||carregando||salvando} onClick={()=>analisar()} className="rounded-lg border border-blue-700 px-3 py-2 text-sm font-semibold text-blue-800 disabled:opacity-50">{analisando?"Analisando fontes…":"Analisar atividades (lote)"}</button><span className="text-xs text-black/60">Até 24 referências por lote. Em “Para apuração”, confira cada atividade separadamente. O rascunho é compartilhado pela referência.</span></div>
       <div className="mt-4 flex flex-wrap gap-2" aria-label="Situação da triagem">
         {(Object.keys(rotulos) as Situacao[]).map(s=><button type="button" key={s} aria-pressed={situacao===s} disabled={salvando} onClick={()=>{if(s!==situacao){setFila(null);setPagina(0);setSituacao(s);}}} className={"rounded-lg px-3 py-2 text-sm font-semibold "+(s===situacao?"bg-[#152238] text-white":"border border-black/15 bg-white text-black/75")}>{rotulos[s]} ({fila.contagens?.[s] ?? (s===situacao?fila.total:0)})</button>)}
       </div>
@@ -187,6 +188,25 @@ export default function ColetaAutomatica() {
   </section>;
 }
 
+function ApuracaoIndividual({item,chave,ocupado,revisar}:{item:ItemAnalise;chave:string;ocupado:boolean;revisar:(d:Decisao)=>Promise<void>}) {
+  const [estado,setEstado]=useState(item.apuracao?.estado??"pendente");
+  const [notas,setNotas]=useState(item.apuracao?.notas??"");
+  const mudou=estado!==(item.apuracao?.estado??"pendente")||notas.trim()!==(item.apuracao?.notas??"");
+  return <fieldset disabled={ocupado} className="mt-3 rounded-md border border-black/15 bg-white p-3">
+    <legend className="px-1 font-semibold">Apuração desta atividade</legend>
+    <label>Situação <select className="rounded border p-1" value={estado} onChange={e=>setEstado(e.target.value)}>
+      <option value="pendente">Pendente</option><option value="em-apuracao">Em apuração</option>
+      <option value="conferida">Conferida</option><option value="descartada">Descartada</option>
+    </select></label>
+    <label className="mt-2 block">Notas internas
+      <textarea value={notas} maxLength={1200} className="block w-full rounded border p-2" onChange={e=>setNotas(e.target.value)}/>
+    </label>
+    <button type="button" disabled={!mudou} className="mt-2 font-semibold text-blue-800 underline disabled:opacity-50"
+      onClick={()=>{if(item.id)void revisar({chave,situacao:"selecionada",apuracao:{chave,id:item.id,estado,notas}});}}>Salvar apuração individual</button>
+    <span className="ml-2 text-xs">{mudou?"Alterações por salvar":item.apuracao?"Apuração salva":""}</span>
+  </fieldset>;
+}
+
 function ItemTriagem({r, ocupado, revisar, analisar, salvarRascunho, rascunhosDisponiveis,publicacoesDisponiveis,alterarPublicacao}: {r:Referencia; ocupado:boolean; revisar:(d:Decisao)=>Promise<void>; analisar:(chave:string)=>Promise<void>; salvarRascunho:(v:RascunhoAtividade)=>Promise<void>; rascunhosDisponiveis:boolean;publicacoesDisponiveis:boolean;alterarPublicacao:(v:ComandoPublicacao)=>Promise<void>}) {
   const [motivo,setMotivo]=useState("");
   const [mandato,setMandato]=useState(r.mandato??"nao-confirmado");
@@ -204,11 +224,13 @@ function ItemTriagem({r, ocupado, revisar, analisar, salvarRascunho, rascunhosDi
     </div>}
     {r.analise && <div className="mt-3 rounded-lg border border-black/10 bg-[#f1f3f5] p-3 text-sm">
       {r.analise.atividades?.length ? <ol className="divide-y divide-black/10">
-        {r.analise.atividades.map((item,i,lista)=><li key={i} className="py-2">
+        {r.analise.atividades.map((item,i,lista)=><li key={item.id??i} className="py-2">
           <p className="font-semibold">{lista.length>1&& (i+1)+". "}{item.atividade}</p>
+          {item.indireta&&<p className="mt-1 font-semibold text-amber-900">Referência indireta. Confira a identidade e a autoria antes de usar.</p>}
           {item.sugestao&&<p className="mt-2"><strong>Síntese sugerida</strong> — {item.sugestao}</p>}
           <p className="mt-1 text-xs text-black/75">Trecho da fonte — “{item.evidencia}”</p>
           {item.contexto&&<p className="mt-1 text-xs text-black/75">Contexto a conferir na fonte — “{item.contexto}”</p>}
+          {r.situacao==="selecionada"&&item.id&&<ApuracaoIndividual item={item} chave={r.chave} ocupado={ocupado} revisar={revisar}/>}
         </li>)}
       </ol> : <>
       <p className="font-semibold">{r.analise.estado==="possivel-atividade"?r.analise.atividade:r.analise.estado==="somente-mencao"?"Menção localizada; atividade não identificada":r.analise.diagnostico===nomeAusente?"Nome não confirmado":r.analise.diagnostico?"Falha de leitura":"Sem diagnóstico"}</p>
@@ -256,7 +278,7 @@ function RascunhoEditorial({r,ocupado,salvar,publicacoesDisponiveis,alterarPubli
       dataConferida:s.dataConferida,contextoConferido:s.contextoConferido};
     const sugestao=r.analise?.atividade?.replace(/^Possível /i,"");
     const titulo=(r.analise?.atividades?.length??0)>1?"Atividades a verificar":sugestao?sugestao[0].toUpperCase()+sugestao.slice(1):"Atividade a verificar";
-    return {chave:r.chave,titulo,resumo:(r.analise?.atividades?.length??0)>1?"":r.analise?.sugestao??"",dataFato:null,natureza:"nao-classificada",notas:"",
+    return {chave:r.chave,titulo,resumo:(r.analise?.atividades?.length??0)>1||r.analise?.atividades?.[0]?.apuracao?.estado==="descartada"?"":r.analise?.sugestao??"",dataFato:null,natureza:"nao-classificada",notas:"",
       identidadeConferida:false,fonteConferida:false,dataConferida:false,contextoConferido:false};
   });
   const atual=validarRascunhoAtividade(v),salvo=validarRascunhoAtividade(r.rascunho);
@@ -265,7 +287,7 @@ function RascunhoEditorial({r,ocupado,salvar,publicacoesDisponiveis,alterarPubli
   const impedimento=impedimentoPublicacao(v)??(contextoAlterado?"O contexto mudou. Revise e salve o rascunho novamente.":null);
   const jaPublicada=!!r.publicacao&&!r.publicacao.retiradaEm&&r.publicacao.versaoRascunho===r.rascunho?.atualizadoEm;
   const campo="mt-1 block w-full rounded-md border border-black/20 bg-white p-2 text-sm";
-  const sugestoes=(r.analise?.atividades?.length?r.analise.atividades.map(a=>a.sugestao):[r.analise?.sugestao]).filter((s):s is string=>!!s);
+  const sugestoes=(r.analise?.atividades?.length?r.analise.atividades.filter(a=>a.apuracao?.estado!=="descartada").map(a=>a.sugestao):[r.analise?.sugestao]).filter((s):s is string=>!!s);
   const alterar=(parte:Partial<RascunhoAtividade>)=>setV(a=>({...a,...parte}));
   return <details className="mt-3 rounded-lg border border-blue-100 bg-blue-50/40 p-3">
     <summary className="cursor-pointer text-sm font-semibold text-blue-800">
@@ -286,7 +308,7 @@ function RascunhoEditorial({r,ocupado,salvar,publicacoesDisponiveis,alterarPubli
           {resumo.length>2400&&<p>O acréscimo ultrapassa o limite de 2.400 caracteres.</p>}
         </div>;
       })}
-      {!sugestoes.length&&<p className="text-xs text-black/70">Ainda não há uma síntese segura sugerida para esta referência. Consulte a fonte ou tente analisar novamente.</p>}
+      {!sugestoes.length&&<p className="text-xs text-black/70">Nenhuma síntese disponível para inclusão. Consulte a fonte ou tente analisar novamente.</p>}
       <label className="block text-sm font-medium">Síntese da atividade a revisar
         <textarea className={campo+" min-h-24"} value={v.resumo} maxLength={2400} disabled={ocupado}
           placeholder="O que aconteceu? Em que contexto? O que a fonte sustenta?"
