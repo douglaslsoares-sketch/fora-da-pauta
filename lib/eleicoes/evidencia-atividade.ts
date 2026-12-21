@@ -7,6 +7,7 @@ export type AtividadeDetectada = {
   evidencia:string;
   sugestao:string|null;
   contexto?:string;
+  indireta?:boolean;
 };
 
 export type ResultadoAnalise = {
@@ -51,6 +52,11 @@ function trechoDoNome(frase: string, nomes: string[], max=25) {
 // Regras de atribuição explícita: indicam possíveis atividades, não fatos
 // confirmados. Não inferem voto, culpa, intenção ou qualidade moral.
 const regras = [
+  {verbos:"e autor(?:a)? (?:da lei|do projeto|da proposta|da emenda)",categoria:"Possível autoria legislativa"},
+  {verbos:"entrou com (?:uma )?representacao|protocolou (?:uma )?representacao|apresentou (?:uma )?representacao",categoria:"Possível representação a órgão de controle"},
+  {verbos:"fiscalizou|vistoriou|inspecionou|solicitou fiscalizacao",categoria:"Possível ação de fiscalização"},
+  {verbos:"(?:tambem )?anunciou",categoria:"Possível anúncio público"},
+  {verbos:"propos (?:tambem )?(?:a |o |uma |um )?(?:ampliacao|criacao|implantacao|projeto|alteracao|revogacao)",categoria:"Possível proposta"},
   {verbos:"viabilizou (?:um |o )?investimento de",categoria:"Possível viabilização de investimento"},
   {verbos:"entregou (?:um |uma |o |a )?(?:trator|ambulancia|veiculo|equipamento)",categoria:"Possível entrega de equipamento"},
   {verbos:"sancionou (?:a |uma )?lei",categoria:"Possível sanção de lei"},
@@ -76,7 +82,7 @@ function sujeitoExplicito(alternativa:string) {
   const situacao="(?:(?:na|no|em|durante(?: a| o| uma| um)?|ao longo d[ao]) "+evento+"(?: (?:d[ao] (?:projeto|proposta|materia|texto|comissao)|public[ao]|oficial))?)";
   const lugar="(?:na camara(?: dos deputados)?|no senado(?: federal)?|no congresso(?: nacional)?|no plenario|na tribuna|em nota|na ocasiao|naquele dia|naquela noite)";
   const data="(?:(?:nesta|nessa|na ultima|neste|nesse|no ultimo) (?:segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado|domingo|semana|mes|ano)(?: \\(\\d{1,2}\\))?|em \\d{4}|no dia \\d{1,2}(?: de [a-z]+)?(?: de \\d{4})?)";
-  const contexto="(?:(?:"+situacao+"|"+lugar+"|"+data+"),\\s*){0,2}";
+  const contexto="(?:(?:durante a legislatura|"+situacao+"|"+lugar+"|"+data+"),\\s*){0,2}";
   const aposto="(?:(?:a|o) "+funcao+"(?: (?:d[aoe]s?|n[ao]s?|pel[ao]s?|em|para) [^,;.!?\"“”«»]{1,105})?,\\s*)?";
   const identificacao="(?:(?:a |o )?"+cargo+" )?";
   const partido="(?:\\s*\\((?:[a-z][a-z0-9]{1,14}|sem partido)(?:\\s*[-/]\\s*[a-z]{2})?\\))?";
@@ -103,7 +109,7 @@ function sugestaoIndividual(frase:string,nomes:string[],inicioSujeito:string,ati
   const predicado=original.slice(prefixo.length).trim();
   // Em ações concretas, preservar qualificações, beneficiário e contrapartida.
   // Se a frase exceder os limites, omitir a sugestão em vez de cortá-la.
-  const concreta=/^(?:viabilizou|entregou|apresentou|protocolou|sancionou|destinou)\b/i.test(predicado);
+  const concreta=/^(?:viabilizou|entregou|apresentou|protocolou|sancionou|destinou|propos|propôs|entrou com|fiscalizou|vistoriou|inspecionou|(?:também )?anunciou)\b/i.test(predicado);
   if(!nome||predicado.split(/\s+/).length>(concreta?48:18)||predicado.length>(concreta?360:180)||
      /\b(?:em|de|da|do|para|com|e|que|um|uma|ao|por|sobre|contra|na|no|a|o)\.$/.test(normalizar(predicado))||
      !/\s/.test(predicado)||
@@ -123,18 +129,21 @@ function sugestaoGrupo(frase:string,anterior:string,nomes:string[]):string|null 
   const alusao=/\b(?:ao|a|aos|as) (?:cacique|lider)\b/.exec(normalizar(anterior));
   return "A reportagem inclui "+nome+" entre as autoridades presentes na homenagem"+(alusao?" "+alusao[0].replace("lider","líder"):"")+".";
 }
-export function analisarAtividade(paragrafos: readonly string[], nomesOriginais: readonly string[]): ResultadoAnalise {
+export function analisarAtividade(paragrafos: readonly string[], nomesOriginais: readonly string[], titulo=""): ResultadoAnalise {
   const nomes=nomesParaBusca(nomesOriginais);
   if(!nomes.length || !paragrafos.length) return semTexto;
   const alternativa=nomes.map(escapar).join("|");
   const mencao=new RegExp("(?:^|[^\\p{L}\\p{N}])(?:"+alternativa+")(?=$|[^\\p{L}\\p{N}])","u");
   const inicioSujeito=sujeitoExplicito(alternativa);
+  const inicio=new RegExp(inicioSujeito,"u");
   const atividades:AtividadeDetectada[]=[];
   const vistas=new Set<string>();
+  const diretas=new Map<string,AtividadeDetectada>();
   function registrar(item:AtividadeDetectada,frase:string){
     const chave=normalizar(frase).replace(/[.!]+$/,"");
     if(vistas.has(chave)||atividades.length>=12)return;
     vistas.add(chave);
+    if(!item.indireta)diretas.set(normalizar(frase),item);
     atividades.push(item);
   }
   const atribuicoes=regras.map(regra=>({...regra,regex:new RegExp(inicioSujeito+"(?:"+regra.verbos+")(?:\\s|[.,;:]|$)","u")}));
@@ -144,20 +153,10 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
   const ocorrencias=new RegExp("(?<![\\p{L}\\p{N}])("+alternativa+")(?![\\p{L}\\p{N}])","gu");
   let parcial:string|null=null;
   let evidenciaMencao:string|null=null;
-  let anteriorDireta:AtividadeDetectada|undefined;
   for(const paragrafo of paragrafos.slice(0,150)) {
     const frases=paragrafo.slice(0,12000).split(/(?<=[.!?])\s+(?=[\p{Lu}])/u);
     for(let i=0;i<frases.length;i++) {
       const frase=frases[i], texto=normalizar(frase);
-      // Exibir o desdobramento próximo somente como contexto a conferir.
-      // A decisão pode pertencer a outro agente, por exemplo um governador.
-      const ultima:AtividadeDetectada|undefined=anteriorDireta;
-      anteriorDireta=undefined;
-      if(ultima&&/^(?:o projeto|a proposta|a emenda|a medida|o equipamento|o investimento)\b/.test(texto)&&
-        /\b(?:vetad[oa]|aprovad[oa]|sancionad[oa]|rejeitad[oa]|adquirid[oa]|arquivad[oa])\b/.test(texto)&&
-        !/[?“”"«»]/.test(frase)&&frase.endsWith(".")){
-        ultima.contexto=limitarTrecho(frase);
-      }
       if(!mencao.test(texto)){
         // Acréscimos da redação podem completar um nome dentro de uma fala.
         // Nunca usar essa recomposição para atribuir ação ou gerar síntese.
@@ -191,10 +190,84 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
         if(!regra.regex.test(texto))continue;
         const item={atividade:regra.categoria,evidencia:trechoDoNome(frase,nomes),sugestao:sugestaoIndividual(frase,nomes,inicioSujeito,regra.categoria)};
         registrar(item,frase);
-        if(/iniciativa|investimento|entrega/.test(regra.categoria))anteriorDireta=item;
         break;
       }
     }
+  }
+  // Segunda leitura para vínculos indiretos. Não transformar uma referência
+  // pronominal em síntese nem inferir autoria a partir da sanção de uma lei.
+  const perfil=new RegExp("\\bmandato d[eo] (?:"+alternativa+")[.!]?$","u").test(normalizar(titulo));
+  const ancora=new RegExp("\\bmandato d[oa] (?:deputad[oa](?: distrital| estadual| federal)?|senador(?:a)?|parlamentar) (?:"+alternativa+")(?=\\s*\\(|[.,]|$)","u");
+  const vinculo=new RegExp("^(?:duas leis sancionadas|duas leis aprovadas) marcam a atuacao de (?:"+alternativa+")(?= nessa area\\.|\\.$)","u");
+  let foco=false,proxima=false,leis=0,idade=0;
+  let iniciativa:AtividadeDetectada|undefined,distancia=0;
+  let aspas=false,trechoLeis="";
+  for(const paragrafo of paragrafos.slice(0,150)){
+    for(const bruto of paragrafo.slice(0,12000).split(/(?<=[.!?])\s+(?=[\p{Lu}])/u)){
+      const frase=bruto.trim(),t=normalizar(frase);
+      const citada=aspas||/[“”"«»]/.test(frase);
+      for(const sinal of frase.match(/[“”"«»]/g)??[])aspas=sinal==='"'?!aspas:sinal==="“"||sinal==="«";
+      const anterior:boolean=proxima;
+      proxima=false;
+      if(citada||/[?]/.test(frase)||/\b(?:teria|supostamente|alegadamente)\b/.test(t)){
+        foco=false;leis=0;iniciativa=undefined;continue;
+      }
+      const direta=diretas.get(t);
+      if(direta){
+        iniciativa=/iniciativa|proposta|representação|investimento|entrega/.test(direta.atividade)?direta:undefined;
+        distancia=0;
+        proxima=!/\p{Lu}\p{Ll}+\s+\p{Lu}\p{Ll}+/u.test(frase.slice(inicio.exec(t)?.[0].length??0))&&!/\b(?:deputad[oa]|senador[a]?|parlamentar|governador[a]?|ministr[oa]|prefeit[oa])\b/.test(t.replace(inicio,""));
+      }
+      if(iniciativa&&++distancia<=5&&frase.endsWith(".")){
+        const resultado=/^(?:o projeto|a proposta|a emenda|a medida|o edital|o equipamento|o investimento)\b/.test(t)&&
+          /\b(?:vetad[oa]|aprovad[oa]|sancionad[oa]|arquivad[oa]|rejeitad[oa]|adquirid[oa]|sem efeito)\b/.test(t);
+        const versao=/^(?:posteriormente,? )?o executivo apresentou (?:uma |outra )?versao\b/.test(t)&&!!iniciativa.contexto;
+        if(resultado||versao){
+          const trecho=limitarTrecho(frase);
+          if(!iniciativa.contexto||versao)iniciativa.contexto=[iniciativa.contexto,trecho].filter(Boolean).join(" / ");
+          if(versao)iniciativa=undefined;
+        }else if(!direta&&/^(?:o projeto|a proposta|outr[ao] |um novo projeto|a emenda)\b/.test(t))iniciativa=undefined;
+      }
+      if(/^(?:a|o) (?:deputad[oa]|senador[a]?|parlamentar) \p{Lu}/u.test(frase)&&!direta){
+        iniciativa=undefined;foco=false;
+      }
+      if(perfil&&ancora.test(t)){foco=true;idade=0;continue;}
+      if(++idade>16||/\b(?:deputad[oa]|senador[a]?|parlamentar|distrital)\s+(?:[A-ZÀ-Ý][\p{Ll}]+\s+){1,2}[A-ZÀ-Ý]/u.test(frase))foco=false;
+      if(vinculo.test(t)){trechoLeis=limitarTrecho(frase);leis=1;continue;}
+      if(leis){
+        const ordem=leis===1?"primeira":"segunda";
+        leis=0;
+        if(t.startsWith("a "+ordem+" trata da ")&&frase.endsWith(".")){
+          registrar({atividade:"Possível atuação relacionada a lei sancionada",evidencia:limitarTrecho(frase),
+            contexto:trechoLeis,indireta:true,sugestao:null},frase);
+          if(ordem==="primeira")leis=2;
+          continue;
+        }
+      }
+      if(direta||!frase.endsWith(".")||(!foco&&!anterior)||aspas)continue;
+      const indireta=(atividade:string,trecho=frase)=>registrar({atividade,evidencia:limitarTrecho(trecho),indireta:true,sugestao:null},trecho);
+      if(foco&&/^entre as iniciativas de destaque do mandato\b/.test(t)){
+        const lista=frase.match(/\bestão (o Programa .{2,90}?) e (as medidas .+)\.$/u);
+        if(lista)for(const parte of lista.slice(1))indireta("Possível iniciativa do mandato",parte);
+      }
+      if(/^(?:o programa|a lei|o projeto|a proposta|a emenda)\b/.test(t)&&
+         /\b(?:de autoria d[oa] (?:parlamentar|deputad[oa])|de sua autoria)\b/.test(t)&&
+         !/\b(?:nao|outro|outra|segundo)\b/.test(t)&&!/\b(?:parlamentar|deputad[oa])\s+\p{Lu}/u.test(frase)){
+        const anteriorPrograma=atividades.find(a=>a.indireta&&t.startsWith(normalizar(a.evidencia)+","));
+        if(anteriorPrograma)anteriorPrograma.contexto=limitarTrecho(frase);
+        else indireta("Possível autoria de iniciativa legislativa");
+      }
+      if(anterior&&/^[oa] (?:deputad[oa]|parlamentar) (?:tambem )?(?:apresentou|protocolou|fiscalizou|vistoriou|inspecionou|questionou|propos|solicitou|requereu|pediu|anunciou)\b/.test(t)){
+        indireta("Possível atuação parlamentar");
+      }
+    }
+  }
+  // Não exibir cartões idênticos quando o trecho de apoio foi abreviado.
+  const distintos=new Set<string>();
+  for(let i=0;i<atividades.length;i++){
+    const conteudo=JSON.stringify(atividades[i]);
+    if(distintos.has(conteudo))atividades.splice(i--,1);
+    else distintos.add(conteudo);
   }
   if(atividades.length){
     const {atividade,evidencia,sugestao}=atividades[0];
