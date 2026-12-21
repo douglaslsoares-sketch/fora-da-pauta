@@ -106,11 +106,30 @@ async function baixar(){
 
 let cache:ReturnType<typeof baixar>|undefined;
 let validade=0;
-export async function descobrir(id:string){
+async function baseRedes(){
   if(!cache||Date.now()>validade){
     validade=Date.now()+6*3600_000;
     cache=baixar().catch(e=>{cache=undefined;throw e;});
   }
-  const {mapa,consultadoEm}=await cache;
+  return cache;
+}
+
+// Inclui declarações de candidaturas não eleitas para detectar endereços compartilhados.
+export async function declaracoesDe(urls:Set<string>){
+  const {mapa,consultadoEm}=await baseRedes();
+  const donos=new Map<string,string[]>();
+  for(const id of mapa.keys()){
+    for(const {url} of perfis(mapa,id).perfis){
+      if(!urls.has(url))continue;
+      const lista=donos.get(url)??[];
+      lista.push(id);
+      donos.set(url,lista);
+    }
+  }
+  return {donos,consultadoEm};
+}
+
+export async function descobrir(id:string){
+  const {mapa,consultadoEm}=await baseRedes();
   return {...perfis(mapa,id),consultadoEm};
 }

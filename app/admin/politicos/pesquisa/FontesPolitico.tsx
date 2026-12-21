@@ -8,7 +8,7 @@ const acao="font-semibold text-blue-800 underline disabled:opacity-50";
 const rotulos={pendente:"Pendente",confirmada:"Confirmada",arquivada:"Arquivada"};
 type Pessoa={id:string;nomeUrna:string;nomeCompleto:string;uf:string;cargoLabel:string};
 
-export default function FontesPolitico({pessoa}:{pessoa:Pessoa}){
+export default function FontesPolitico({pessoa,perfilId}:{pessoa:Pessoa;perfilId?:string}){
   const api="/api/admin/fontes-politicos?"+new URLSearchParams({candidatura:pessoa.id});
   const [fontes,setFontes]=useState<FontePolitico[]>([]);
   const [consulta,setConsulta]=useState<{perfis:Pick<FontePolitico,"plataforma"|"url">[];outros:number;consultadoEm:string}|null>(null);
@@ -47,6 +47,7 @@ export default function FontesPolitico({pessoa}:{pessoa:Pessoa}){
   return <section className="rounded-xl border border-blue-200 bg-white p-4 text-sm sm:p-6">
     <h3 className="text-xl font-bold">Fontes oficiais de {pessoa.nomeUrna}</h3>
     <p className="mt-1">{pessoa.nomeCompleto} · {pessoa.cargoLabel} · {pessoa.uf}</p>
+    {!perfilId&&<>
     <p className="mt-2 text-black/70">Cadastre o site ou perfil público da pessoa. A revisão é manual. Nenhuma publicação ou coleta será iniciada aqui.</p>
     <div className="my-4 rounded-lg border border-blue-100 bg-blue-50 p-4">
       <h4 className="font-bold">Redes declaradas nas eleições de 2026</h4>
@@ -92,11 +93,14 @@ export default function FontesPolitico({pessoa}:{pessoa:Pessoa}){
       <strong>{ocupado?"Atualizando…":falhou?"Lista indisponível":fontes.length===1?"1 fonte cadastrada":fontes.length+" fontes cadastradas"}</strong>
       <button type="button" disabled={ocupado} className={acao} onClick={()=>{setErro("");setAviso("");setOcupado(true);setVersao(n=>n+1);}}>Atualizar lista</button>
     </div>
+    </>}
+    {perfilId&&ocupado&&<p role="status">Atualizando…</p>}
+    {perfilId&&!ocupado&&!falhou&&!fontes.some(f=>f.id===perfilId)&&<p>Perfil indisponível. Atualize a verificação.</p>}
     {erro&&<p role="alert" className="mt-2 text-red-800">{erro}</p>}
     {aviso&&<p role="status" className="mt-2 text-green-800">{aviso}</p>}
-    {!falhou&&fontes.map(f=>{
+    {!falhou&&fontes.filter(f=>!perfilId||f.id===perfilId).map(f=>{
       const chave={id:f.id,versao:f.versao};
-      return <fieldset id={"fonte-"+f.id} key={f.id+"-"+f.estado} disabled={ocupado} className="mt-4 min-w-0 scroll-mt-20 rounded-lg border border-black/15 p-4 target:border-blue-600">
+      return <fieldset id={(perfilId?"revisao-":"fonte-")+f.id} key={f.id+"-"+f.estado} disabled={ocupado} className="mt-4 min-w-0 scroll-mt-20 rounded-lg border border-black/15 p-4 target:border-blue-600">
         <legend className="px-1 font-bold">{f.plataforma} · {rotulos[f.estado]}</legend>
         <a href={f.url} target="_blank" rel="noopener noreferrer" className={acao+" break-all"}>{f.url}</a>
         {!falhou&&existentes.includes(f)&&<p className="mt-1 text-sm font-semibold text-blue-800">Endereço encontrado na consulta ao TSE de 2026</p>}
