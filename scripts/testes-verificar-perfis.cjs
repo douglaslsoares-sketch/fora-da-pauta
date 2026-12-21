@@ -28,6 +28,12 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
   assert.deepEqual(extrair(html+'<main>'+link+link+'</main>'),[url]);
   const pessoas=new Map([["001",{id:"001"}]]);
   const dono=new Map([[url,["1"]]]);
+  const antigo={...perfil,plataforma:"Facebook",url:"https://facebook.com/photo.php"};
+  const legado=comparar([antigo],new Map([[antigo.url,["1","2"]]]),pessoas,"hoje").perfis[0];
+  assert.equal(legado.invalido,true);
+  assert.deepEqual(legado.outros,[]);
+  assert.equal(avaliar(legado,[]).nivel,1);
+  assert.equal(antigo.estado,"pendente");
   const lista=[perfil,site,{...perfil,id:"3",estado:"arquivada"}];
   const r=comparar(lista,dono,pessoas,"hoje");
   assert.deepEqual(r.paginas,["2"]);
@@ -66,7 +72,8 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
 
 test("central de verificação: 4.778 perfis simulados sem atribuição por nome",async()=>{
   const modelo=fs.readFileSync(path.join(__dirname,"../lib/eleicoes/verificar-perfis.ts"),"utf8");
-  const js=stripTypeScriptTypes(modelo.replace(/^import .*$/gm,"const endereco=()=>null;"));
+  const fontesTS=fs.readFileSync(path.join(__dirname,"../lib/eleicoes/fontes-politicos.ts"),"utf8");
+  const js=stripTypeScriptTypes(fontesTS+"\n"+modelo.replace(/^import .*$/gm,""));
   const {comparar,avaliar}=await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));
   const fontes=[],pessoas=new Map(),donos=new Map();
   for(let i=1;i<=4778;i++){
