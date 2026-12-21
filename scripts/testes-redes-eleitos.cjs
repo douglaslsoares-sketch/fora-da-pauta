@@ -11,14 +11,15 @@ test("eleitos: prévia, conflitos, preservação de revisões, concorrência e r
     const QUESTIONS_ADMIN_COOKIE="adm",cookies=async()=>new Map(),verifyQuestionsAdminSessionToken=()=>true;
     const consumeRateLimit=async()=>({allowed:true});
     const candidaturasPorId=new Map(["1","2","3","4","5"].map(id=>[id,{nomeUrna:"Nome "+id,uf:"DF"}]));
-    const idsEleitosEm2026=new Set(["1","2","3","4"]);
+    const idsEleitosEm2026=new Set(["1","2","3","4","6","7"]);
+    const eleitos2026=[{id:"6",nomeUrna:"Sem cadastro",uf:"GO"},{id:"7",nomeUrna:"Outra",uf:"ES"}];
     const buscarPessoaPoliticaConfirmadaPorCandidatura=id=>"p"+id;
     export const registros=[
       {candidatura_id:"1",url:"anterior",estado:"confirmada",nota:"preservar"},
       {candidatura_id:"1",url:"antiga",estado:"arquivada"},
       {candidatura_id:"5",url:"ocupada",estado:"pendente"}
     ];
-    export const urls={"1":["anterior","antiga","nova","outra"],"2":["comum","ocupada"],"3":["comum"],"4":[]};
+    export const urls={"1":["anterior","antiga","nova","outra"],"2":["comum","ocupada"],"3":["comum","duvida"],"4":[],"6":["isolada","duvida"],"7":[]};
     const descobrir=async id=>({perfis:urls[id].map(url=>({url,plataforma:"Instagram"})),outros:id==="4"?1:0,consultadoEm:"2026-12-21T10:00:00Z"});
     async function sql(q,...v){
       if(q[0].startsWith("SELECT"))return registros;
@@ -35,10 +36,12 @@ test("eleitos: prévia, conflitos, preservação de revisões, concorrência e r
   assert.equal((await pedir("consultar",null,"https://example.net")).status,403);
   assert.equal((await pedir("gravar")).status,400);
   const r=await (await pedir("consultar")).json();
-  assert.equal(r.total,4);
-  assert.equal(r.comPerfil,3);
-  assert.equal(r.pendencias.length,4);
-  assert.deepEqual(r.redes[0],{plataforma:"Instagram",eleitos:3,novos:2,existentes:1,arquivados:1,conflitos:3});
+  assert.equal(r.total,6);
+  assert.equal(r.comPerfil,4);
+  assert.equal(r.semFicha,2);
+  assert.equal(r.pendencias.length,6);
+  assert.deepEqual(r.pendencias.filter(p=>p.motivo.includes("Sem ficha")).map(p=>p.nome),["Sem cadastro","Outra"]);
+  assert.deepEqual(r.redes[0],{plataforma:"Instagram",eleitos:4,novos:2,existentes:1,arquivados:1,conflitos:4,semFicha:2});
   urls["1"].push("mudou");
   assert.equal((await pedir("importar",r.versao)).status,409);
   urls["1"].pop();
