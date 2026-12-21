@@ -3,7 +3,8 @@ import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/
 import { consumeRateLimit } from "@/lib/rateLimit";
 import { eleitos2026 } from "@/data/eleicoes/eleitos";
 import { candidaturasPorId } from "@/lib/eleicoes/acompanhamento-politico";
-import { consultarCasas, comparar, manual, arquivoCamara, listaCamara, listaSenado } from "@/lib/eleicoes/parlamento-federal";
+import { buscarPessoaPoliticaConfirmadaPorCandidatura } from "@/lib/eleicoes/identidade-politica";
+import { selecionarPaginas, consultarCasas, comparar, manual, arquivoCamara, listaCamara, listaSenado } from "@/lib/eleicoes/parlamento-federal";
 import { declaracoesDe } from "@/lib/eleicoes/redes-tse";
 
 export const maxDuration=60;
@@ -19,19 +20,36 @@ export async function POST(req:Request){
   try{
     const limite=await consumeRateLimit({request:req,scope:"admin:parlamento-federal",limit:15,windowSeconds:3600});
     if(!limite.allowed)return json({erro:"Limite de consultas atingido. Tente mais tarde."},429);
+    const texto=await req.text();
+    const pedido=texto.length<=95000?JSON.parse(texto):null;
+    if(!pedido||!["consultar","importar"].includes(pedido.acao??"consultar"))return json({erro:"Pedido inválido."},400);
     const eleitos=eleitos2026.filter(e=>e.cargo==="deputado-federal"||e.cargo==="senador");
     const {atuais,avisos}=await consultarCasas();
     if(!atuais.length)return json({erro:avisos.join(" ")},503);
     const {sql}=await import("@/lib/interesses/db");
     const [registros,tse]=await Promise.all([
       sql<{candidatura_id:string;url:string;estado:string}[]>`SELECT candidatura_id,url,estado
-        FROM public.politicos_fontes_oficiais WHERE plataforma='Página institucional'`,
-      declaracoesDe(new Set(atuais.flatMap(a=>a.redes))).catch(()=>null)
+        FROM public.politicos_fontes_oficiais WHERE plataforma IN ('Página institucional','Site oficial')`,
+      pedido.acao==="importar"?null:declaracoesDe(new Set(atuais.flatMap(a=>a.redes))).catch(()=>null)
     ]);
     if(!tse)avisos.push("Comparação com o TSE indisponível.");
     const linhas=comparar(eleitos,atuais,candidaturasPorId,registros,tse?.donos??null);
+    if(pedido.acao==="importar"){
+      const lote=selecionarPaginas(linhas,pedido.itens);
+      if(!lote)return json({erro:"A seleção mudou ou contém páginas indisponíveis. Consulte novamente antes de cadastrar."},409);
+      const novos=lote.map(n=>({...n,pessoa:buscarPessoaPoliticaConfirmadaPorCandidatura(n.id)}));
+      const salvos=await sql<{candidatura_id:string}[]>`INSERT INTO public.politicos_fontes_oficiais
+        (candidatura_id,pessoa_id,plataforma,url,estado,preparar)
+        SELECT n.id,n.pessoa,'Página institucional',n.url,'pendente',false
+        FROM jsonb_to_recordset(${JSON.stringify(novos)}::text::jsonb) AS n(id text,pessoa text,url text)
+        WHERE NOT EXISTS (SELECT 1 FROM public.politicos_fontes_oficiais f WHERE f.url=n.url)
+        ON CONFLICT DO NOTHING RETURNING candidatura_id`;
+      return json({salvos:salvos.map(r=>r.candidatura_id)});
+    }
     return json({linhas,avisos,consulta:new Date().toISOString(),tse:tse?.consultadoEm,
       fontes:{manual,arquivoCamara,listaCamara,listaSenado},
       camara:atuais.filter(a=>a.casa==="Câmara").length,senado:atuais.filter(a=>a.casa==="Senado").length});
-  }catch{return json({erro:"Falha ao comparar as fontes federais com as fichas. Tente novamente."},503);}
+  }catch(e){
+    if(e instanceof SyntaxError)return json({erro:"Pedido inválido."},400);
+    return json({erro:"Falha ao comparar as fontes federais com as fichas. Tente novamente."},503);}
 }
