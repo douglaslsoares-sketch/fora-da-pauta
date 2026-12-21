@@ -5,7 +5,7 @@ export type Fonte=Pick<FontePolitico,"id"|"url"|"estado"|"plataforma"|"classe"|"
 export type Pessoa={id:string;nomeUrna:string;nomeCompleto:string;uf:string;cargoLabel:string};
 export type Perfil={
   id:string; pessoa:Pessoa; url:string; rede:string; estado:string; classe:string;
-  declarado:boolean; outros:string[]; origem:string|null; referencias:string[];
+  declarado:boolean; outros:string[]; origem:string|null; referencias:string[]; invalido:boolean;
 };
 export type Pagina={id:string;url:string;institucional:boolean;candidatura:string;links:string[];falha:boolean};
 export type Relatorio={perfis:Perfil[];paginas:string[];consultadoEm:string;semFicha:number};
@@ -33,25 +33,27 @@ export function comparar(fontes:Fonte[],donos:Map<string,string[]>,pessoas:Map<s
     const redes=lista.filter(f=>!site(f));
     if(!redes.length)continue;
     if(!pessoa){semFicha+=redes.length;continue;}
-    const confirmadas=lista.filter(f=>f.estado==="confirmada"&&f.classe!=="Histórico ou inativo");
+    const confirmadas=lista.filter(f=>f.estado==="confirmada"&&f.classe!=="Histórico ou inativo"&&endereco(f.url,f.plataforma));
     paginas.push(...confirmadas.filter(podeLer).map(f=>f.id));
     for(const f of redes){
-      const declarantes=donos.get(f.url)??[];
+      const invalido=!endereco(f.url,f.plataforma);
+      const declarantes=invalido?[]:donos.get(f.url)??[];
       const numero=id.replace(/^0+(?=\d)/,"");
       // Só referências efetivamente registradas na revisão, em qualquer sentido.
-      const referencias=confirmadas.filter(g=>g.id!==f.id&&(
+      const referencias=invalido?[]:confirmadas.filter(g=>g.id!==f.id&&(
         endereco(g.evidencia,f.plataforma)===f.url||
         (f.estado==="confirmada"&&endereco(f.evidencia,g.plataforma)===g.url)
       )).map(g=>g.url);
       perfis.push({id:f.id,pessoa,url:f.url,rede:f.plataforma,estado:f.estado,classe:f.classe,
         declarado:declarantes.includes(numero),outros:declarantes.filter(x=>x!==numero).slice(0,5),
-        origem:f.origem_tse,referencias});
+        origem:f.origem_tse,referencias,invalido});
     }
   }
   return {perfis,paginas,consultadoEm,semFicha};
 }
 
 export function avaliar(p:Perfil,paginas:Pagina[]){
+  if(p.invalido)return {nivel:1,motivos:["Endereço sem perfil identificável. Confira a fonte original antes de cadastrar outro endereço."],provas:[]};
   const provas=paginas.filter(g=>!g.falha&&g.candidatura===p.pessoa.id&&g.links.includes(p.url));
   const motivos:string[]=[];
   if(p.outros.length)motivos.push("Endereço declarado também ou exclusivamente por outra candidatura ("+p.outros.join(", ")+").");
