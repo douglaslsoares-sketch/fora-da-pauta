@@ -2,7 +2,15 @@ import { FONTES_ESTADUAIS, urlArtigoEstadual } from "./fontes-estaduais";
 import { decodificarHtmlEstadual, diagnosticoListaEstadual } from "./coleta-estadual";
 import { FONTES_ARTIGOS, FONTE_ACERVO_PARANA, urlPublicacaoDaFonte } from "./rss-piloto";
 
+export type AtividadeDetectada = {
+  atividade:string;
+  evidencia:string;
+  sugestao:string|null;
+  contexto?:string;
+};
+
 export type ResultadoAnalise = {
+  atividades?:AtividadeDetectada[];
   estado: "possivel-atividade" | "somente-mencao" | "texto-indisponivel";
   atividade: string | null;
   evidencia: string | null;
@@ -19,7 +27,11 @@ function nomesParaBusca(nomes: readonly string[]) {
   return [...new Set(nomes.map(normalizar).filter(n=>n.split(" ").length>=2 && n.length>=5))].sort((a,b)=>b.length-a.length);
 }
 function limitarTrecho(s: string, max=25) {
-  return s.replace(/\u0000/g,"").trim().split(/\s+/).slice(0,max).join(" ").slice(0,260);
+  const texto=s.replace(/\u0000/g,"").trim().replace(/\s+/g," ");
+  if(texto.length<=260&&texto.split(" ").length<=max)return texto;
+  const partes=texto.split(" ").slice(0,max);
+  while(partes.length&&(partes.join(" ").length>254||/^(?:em|do|da|de|dos|das|no|na|para|por|com|e|a|o|ao|à|que|r\$)$/i.test(partes[partes.length-1])))partes.pop();
+  return partes.join(" ").replace(/[,;:]+$/,"")+" […]";
 }
 function trechoDoNome(frase: string, nomes: string[], max=25) {
   // Usa os termos originais (inclusive acentos), preservando o conteúdo atribuído à fonte.
@@ -30,7 +42,7 @@ function trechoDoNome(frase: string, nomes: string[], max=25) {
     const i=normalizadas.findIndex((_,j)=>n.every((v,k)=>v===normalizadas[j+k]));
     if(i>=0) {
       const inicio=Math.max(0,i-3);
-      return limitarTrecho(palavras.slice(inicio,inicio+max).join(" "),max);
+      return (inicio?"[…] ":"")+limitarTrecho(palavras.slice(inicio).join(" "),max);
     }
   }
   return limitarTrecho(frase,max);
@@ -89,7 +101,12 @@ function sugestaoIndividual(frase:string,nomes:string[],inicioSujeito:string,ati
   if(!prefixo) return null;
   const nome=nomeNaFrase(original.slice(0,prefixo.length),nomes);
   const predicado=original.slice(prefixo.length).trim();
-  if(!nome||predicado.split(/\s+/).length>18||predicado.length>180||
+  // Em ações concretas, preservar qualificações, beneficiário e contrapartida.
+  // Se a frase exceder os limites, omitir a sugestão em vez de cortá-la.
+  const concreta=/^(?:viabilizou|entregou|apresentou|protocolou|sancionou|destinou)\b/i.test(predicado);
+  if(!nome||predicado.split(/\s+/).length>(concreta?48:18)||predicado.length>(concreta?360:180)||
+     /\b(?:em|de|da|do|para|com|e|que|um|uma|ao|por|sobre|contra|na|no|a|o)\.$/.test(normalizar(predicado))||
+     !/\s/.test(predicado)||
      !/^[\p{L}]/u.test(predicado)||/\b(?:supostamente|alegadamente|teria|talvez|segundo)\b/.test(normalizar(predicado))) return null;
   // Para declarações, conservar o verbo declarativo; nunca atribuir a ação
   // relatada à pessoa que apenas a comunicou.
@@ -112,6 +129,14 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
   const alternativa=nomes.map(escapar).join("|");
   const mencao=new RegExp("(?:^|[^\\p{L}\\p{N}])(?:"+alternativa+")(?=$|[^\\p{L}\\p{N}])","u");
   const inicioSujeito=sujeitoExplicito(alternativa);
+  const atividades:AtividadeDetectada[]=[];
+  const vistas=new Set<string>();
+  function registrar(item:AtividadeDetectada,frase:string){
+    const chave=normalizar(frase).replace(/[.!]+$/,"");
+    if(vistas.has(chave)||atividades.length>=12)return;
+    vistas.add(chave);
+    atividades.push(item);
+  }
   const atribuicoes=regras.map(regra=>({...regra,regex:new RegExp(inicioSujeito+"(?:"+regra.verbos+")(?:\\s|[.,;:]|$)","u")}));
   // O nome de urna abreviado pode ser apenas o início do nome de outra pessoa.
   // Só sinalizar se todas as ocorrências da frase forem parciais.
@@ -119,10 +144,20 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
   const ocorrencias=new RegExp("(?<![\\p{L}\\p{N}])("+alternativa+")(?![\\p{L}\\p{N}])","gu");
   let parcial:string|null=null;
   let evidenciaMencao:string|null=null;
+  let anteriorDireta:AtividadeDetectada|undefined;
   for(const paragrafo of paragrafos.slice(0,150)) {
     const frases=paragrafo.slice(0,12000).split(/(?<=[.!?])\s+(?=[\p{Lu}])/u);
     for(let i=0;i<frases.length;i++) {
       const frase=frases[i], texto=normalizar(frase);
+      // Exibir o desdobramento próximo somente como contexto a conferir.
+      // A decisão pode pertencer a outro agente, por exemplo um governador.
+      const ultima:AtividadeDetectada|undefined=anteriorDireta;
+      anteriorDireta=undefined;
+      if(ultima&&/^(?:o projeto|a proposta|a emenda|a medida|o equipamento|o investimento)\b/.test(texto)&&
+        /\b(?:vetad[oa]|aprovad[oa]|sancionad[oa]|rejeitad[oa]|adquirid[oa]|arquivad[oa])\b/.test(texto)&&
+        !/[?“”"«»]/.test(frase)&&frase.endsWith(".")){
+        ultima.contexto=limitarTrecho(frase);
+      }
       if(!mencao.test(texto)){
         // Acréscimos da redação podem completar um nome dentro de uma fala.
         // Nunca usar essa recomposição para atribuir ação ou gerar síntese.
@@ -146,15 +181,24 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
       // no período anterior e o próximo período identifica os integrantes da lista.
       if(i>0 && /^entre el[ae]s[,:]/.test(texto) &&
          /^(?:durante o dia,\s*)?autoridades (?:estiveram|compareceram) [^.!?]{1,120} para prestar homenagens?\b/.test(normalizar(frases[i-1]))) {
-        return {estado:"possivel-atividade",atividade:"Possível participação em homenagem pública",
-          evidencia:limitarTrecho(frases[i-1],14)+" […] "+trechoDoNome(frase,nomes,10),sugestao:sugestaoGrupo(frase,frases[i-1],nomes)};
+        registrar({atividade:"Possível participação em homenagem pública",
+          evidencia:limitarTrecho(frases[i-1],14)+" […] "+trechoDoNome(frase,nomes,10),sugestao:sugestaoGrupo(frase,frases[i-1],nomes)},frase);
+        continue;
       }
       const citacao=/[“”"«»]/.test(frase);
       for(const regra of atribuicoes) {
         if(citacao&&(regra.categoria!=="Possível declaração pública"||!/(?:“[^“”]+”|«[^«»]+»|"[^"]+")/.test(frase))) continue;
-        if(regra.regex.test(texto)) return {estado:"possivel-atividade",atividade:regra.categoria,evidencia:trechoDoNome(frase,nomes),sugestao:sugestaoIndividual(frase,nomes,inicioSujeito,regra.categoria)};
+        if(!regra.regex.test(texto))continue;
+        const item={atividade:regra.categoria,evidencia:trechoDoNome(frase,nomes),sugestao:sugestaoIndividual(frase,nomes,inicioSujeito,regra.categoria)};
+        registrar(item,frase);
+        if(/iniciativa|investimento|entrega/.test(regra.categoria))anteriorDireta=item;
+        break;
       }
     }
+  }
+  if(atividades.length){
+    const {atividade,evidencia,sugestao}=atividades[0];
+    return {estado:"possivel-atividade",atividade,evidencia,sugestao,atividades};
   }
   if(!evidenciaMencao&&parcial)return {estado:"somente-mencao",atividade:null,evidencia:parcial,
     diagnostico:"Coincidência parcial de nome. Confira a identidade antes de atribuir qualquer atividade."};
