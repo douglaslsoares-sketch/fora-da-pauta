@@ -143,6 +143,23 @@ test("atividade: evidência, menções, contexto de grupo, fontes e segurança",
   assert.deepEqual(m.extrairParagrafos(al.replace('content-core','outro'),fonteAL),[]);
   assert.deepEqual(m.extrairParagrafos(al.replace('parent-fieldname-text','outro'),fonteAL),[]);
   assert.deepEqual(m.extrairParagrafos(al+al,fonteAL),[]);
+  const ro="Assembleia Legislativa — RO";
+  const claudia=["Cláudia Regina Abreu","Cláudia de Jesus"];
+  const noticiaRO=(texto,credito)=>'<p>Outra matéria.</p><div>Compartilhar:</div><div>Legenda (Foto: Fulano)</div><div>'+texto+'</div><div>'+credito+' Assessoria parlamentar</div><p>Rodapé.</p>';
+  const investimento=m.extrairParagrafos(noticiaRO("A deputada estadual Cl&aacute;udia de Jesus (PT) viabilizou um investimento de R$ 150 mil.","Texto:"),ro);
+  assert.deepEqual(investimento,["A deputada estadual Cláudia de Jesus (PT) viabilizou um investimento de R$ 150 mil."]);
+  assert.match(m.analisarAtividade(investimento,claudia).atividade,/investimento/);
+  const entrega=m.extrairParagrafos(noticiaRO("A deputada estadual Cláudia de Jesus (PT) entregou um trator agrícola à associação.","Texto e Foto:"),ro);
+  assert.match(m.analisarAtividade(entrega,claudia).atividade,/equipamento/);
+  assert.equal(m.analisarAtividade(["Cláudia de Jesus não entregou um trator."],claudia).estado,"somente-mencao");
+  for(const [texto,nomesBusca] of [
+    ["Com o [deputado federal André] Janones vamos discutir o tema.",["André Luis Gaspar Janones","André Janones"]],
+    ["O presidente [Luiz Inácio] Lula [da Silva] pudesse governar.",["Luiz Inácio Lula da Silva","Lula"]],
+    ["[André] Janones apresentou um projeto.",["André Janones"]]
+  ]){
+    const item=m.analisarAtividade([texto],nomesBusca);
+    assert.equal(item.estado,"somente-mencao");assert.match(item.evidencia,/\[/);assert.equal(item.atividade,null);
+  }
   const fonteBA="Assembleia Legislativa — BA";
   const alba='<p>Chamada</p><span class="fe-text-size-span"><div><span>Ana Modelo</span> apresentou um projeto.</div><div><br></div><div>Outro trecho.</div><div>Reportagem: José Exemplo</div><div>Edição: Equipe</div></span><p>Outra notícia</p>';
   assert.deepEqual(m.extrairParagrafos(alba,fonteBA),["Ana Modelo apresentou um projeto.","Outro trecho."]);
