@@ -59,10 +59,16 @@ export function lerManual(html:string){
   }
   return porNome;
 }
-type Senador={IdentificacaoParlamentar:{CodigoParlamentar:string;NomeParlamentar:string;NomeCompletoParlamentar:string;UfParlamentar?:string};Mandato?:{UfParlamentar:string}};
+type Senador={IdentificacaoParlamentar:{CodigoParlamentar:string;NomeParlamentar:string;NomeCompletoParlamentar:string;UfParlamentar?:string};Mandato?:{UfParlamentar:string;Exercicios?:{Exercicio:{DataInicio:string;DataFim?:string}[]}}};
 export function senado(lista:Senador[],links:Map<string,string[]>):Atual[]{
-  if(!lista.length)throw Error("Lista vazia");
-  return lista.map(s=>{
+  // No dia da troca, a lista pode trazer o titular e o suplente que saiu.
+  const hoje=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Sao_Paulo"}).format(new Date());
+  const ativos=lista.filter(s=>{
+    const periodos=s.Mandato?.Exercicios?.Exercicio;
+    return !periodos||periodos.some(p=>p.DataInicio<=hoje&&(!p.DataFim||p.DataFim>hoje));
+  });
+  if(!ativos.length)throw Error("Lista vazia");
+  return ativos.map(s=>{
     const d=s.IdentificacaoParlamentar,nome=campo(d.NomeParlamentar),uf=campo(d.UfParlamentar??s.Mandato?.UfParlamentar);
     return {casa:"Senado",nome,uf,civil:campo(d.NomeCompletoParlamentar),
       pagina:"https://www25.senado.leg.br/web/senadores/senador/-/perfil/"+codigo(d.CodigoParlamentar),
