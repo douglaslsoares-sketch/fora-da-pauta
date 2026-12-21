@@ -39,6 +39,8 @@ function trechoDoNome(frase: string, nomes: string[], max=25) {
 // Regras de atribuição explícita: indicam possíveis atividades, não fatos
 // confirmados. Não inferem voto, culpa, intenção ou qualidade moral.
 const regras = [
+  {verbos:"viabilizou (?:um |o )?investimento de",categoria:"Possível viabilização de investimento"},
+  {verbos:"entregou (?:um |uma |o |a )?(?:trator|ambulancia|veiculo|equipamento)",categoria:"Possível entrega de equipamento"},
   {verbos:"sancionou (?:a |uma )?lei",categoria:"Possível sanção de lei"},
   {verbos:"participou|compareceu|esteve|visitou",categoria:"Possível participação em atividade pública"},
   {verbos:"prestou homenagens?|homenageou",categoria:"Possível homenagem pública"},
@@ -121,7 +123,13 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
     const frases=paragrafo.slice(0,12000).split(/(?<=[.!?])\s+(?=[\p{Lu}])/u);
     for(let i=0;i<frases.length;i++) {
       const frase=frases[i], texto=normalizar(frase);
-      if(!mencao.test(texto)) continue;
+      if(!mencao.test(texto)){
+        // Acréscimos da redação podem completar um nome dentro de uma fala.
+        // Nunca usar essa recomposição para atribuir ação ou gerar síntese.
+        const semColchetes=texto.replace(/\[([\p{L} ]{1,100})\]/gu,"$1").replace(/\s+/g," ");
+        if(semColchetes!==texto&&mencao.test(semColchetes))evidenciaMencao??=trechoDoNome(frase,nomes);
+        continue;
+      }
       const original=frase.trim().replace(/\s+/g," ");
       if(original.length===texto.length&&[...texto.matchAll(ocorrencias)].every(m=>
         m[1]!==completo&&/^\s+(?:(?:d[aeo]s?)\s+)?\p{Lu}\p{Ll}{2,}(?!\p{L})/u.test(original.slice(m.index!+m[1].length)))){
@@ -153,7 +161,10 @@ export function analisarAtividade(paragrafos: readonly string[], nomesOriginais:
   return evidenciaMencao ? {estado:"somente-mencao",atividade:null,evidencia:evidenciaMencao} : semTexto;
 }
 function textoHtml(s:string) {
-  return s.replace(/<[^>]*>/g," ").replace(/&(?:amp|lt|gt|quot|apos|nbsp|#\d+|#x[\da-f]+);/gi,entidade=>{
+  return s.replace(/<[^>]*>/g," ").replace(/&([aeioucn])(acute|grave|tilde|circ|cedil|uml);/gi,(_,letra:string,acento:string)=>{
+    const marcas:Record<string,string>={acute:"\u0301",grave:"\u0300",tilde:"\u0303",circ:"\u0302",cedil:"\u0327",uml:"\u0308"};
+    return (letra+marcas[acento.toLowerCase()]).normalize("NFC");
+  }).replace(/&(?:amp|lt|gt|quot|apos|nbsp|#\d+|#x[\da-f]+);/gi,entidade=>{
     const mapa: Record<string,string>={"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&apos;":"'","&nbsp;":" "};
     const e=entidade.toLowerCase();
     if(e in mapa) return mapa[e];
@@ -278,6 +289,16 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   // Seletores verificados nas matérias públicas de cada portal, separados
   // de tópicos relacionados, menu, rodapé e chamadas de outras notícias.
   const uf=FONTES_ESTADUAIS.find(f=>f.nome===fonte)?.uf;
+  // A AleRO publica o texto entre o compartilhamento e a assinatura,
+  // inclusive em blocos sem P. Não incluir legendas, créditos ou rodapé.
+  if(uf==="RO"){
+    const trecho=corpoEntreMarcadores(comAssinatura,/\bCompartilhar\s*:/gi,
+      /\bTexto(?:\s+e\s+Fotos?)?\s*:/gi,/mapa do site|notícias relacionadas|leia também/i);
+    if(trecho!==null){
+      return trecho.split(/<\/?(?:div|p|br|h[1-6])\b[^>]*>/gi).map(textoHtml)
+        .filter(t=>t&&!/^(?:Fotos?|Imagem|Crédito)\s*:|\(\s*Fotos?\s*:/i.test(t)).slice(0,150);
+    }
+  }
   const conteudoSP=uf==="SP"?corpoDivPorAtributo(seguro,"id","conteudo"):null;
   const noticiaPR=uf==="PR"?corpoPorAtributo(seguro,"article","id","noticia-impressao"):null;
   const noticiaGO=uf==="GO"?corpoPorAtributo(seguro,"article","class","noticia"):null;
