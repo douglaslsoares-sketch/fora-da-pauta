@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import {classesFonte,paginaTSE,plataformas,type FontePolitico} from "@/lib/eleicoes/fontes-politicos";
+import {classesFonte,endereco,paginaTSE,plataformas,type FontePolitico} from "@/lib/eleicoes/fontes-politicos";
 
 const campo="mt-1 block w-full rounded-lg border border-black/25 bg-white p-2 text-base";
 const botao="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50";
@@ -100,6 +100,7 @@ export default function FontesPolitico({pessoa,perfilId}:{pessoa:Pessoa;perfilId
     {aviso&&<p role="status" className="mt-2 text-green-800">{aviso}</p>}
     {!falhou&&fontes.filter(f=>!perfilId||f.id===perfilId).map(f=>{
       const chave={id:f.id,versao:f.versao};
+      const valido=!!endereco(f.url,f.plataforma);
       return <fieldset id={(perfilId?"revisao-":"fonte-")+f.id} key={f.id+"-"+f.estado} disabled={ocupado} className="mt-4 min-w-0 scroll-mt-20 rounded-lg border border-black/15 p-4 target:border-blue-600">
         <legend className="px-1 font-bold">{f.plataforma} · {rotulos[f.estado]}</legend>
         <a href={f.url} target="_blank" rel="noopener noreferrer" className={acao+" break-all"}>{f.url}</a>
@@ -121,7 +122,8 @@ export default function FontesPolitico({pessoa,perfilId}:{pessoa:Pessoa;perfilId
           <p className="break-words">{f.nota}</p>
         </div>}
         {f.estado==="confirmada"&&<p className="mt-2">{f.preparar?"Selecionada para coleta futura":"Somente consulta manual"}</p>}
-        {f.estado==="pendente"&&<details className="mt-3">
+        {!valido&&<p className="mt-2 font-semibold text-amber-900">Endereço sem perfil identificável. Confira o link original. Você pode arquivar este registro e cadastrar o perfil correto na pesquisa individual.</p>}
+        {valido&&f.estado==="pendente"&&<details className="mt-3">
           <summary className="cursor-pointer font-semibold text-blue-800">Conferir vínculo com {pessoa.nomeUrna}</summary>
           <form className="mt-3 space-y-3" onSubmit={e=>{
             e.preventDefault();const v=new FormData(e.currentTarget);

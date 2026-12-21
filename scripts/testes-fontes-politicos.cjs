@@ -39,6 +39,10 @@ test("fontes oficiais: validação de perfis e revisão administrativa",async t=
     assert.equal(endereco(url,"Site oficial"),null);
   gravar("redes",ler("lib/eleicoes/redes-tse.ts").replace('import "server-only";','').replace('"./fontes-politicos"','"./modelo.mjs"'));
   const {perfis,indexar}=await import(pathToFileURL(arquivo("redes")));
+  for(const caminho of ["photo.php?fbid=10","PHOTO.PHP","story.php?story_fbid=12","permalink.php","share.php","l.php","profile.php?id=1&id=2","photo/"]){
+    assert.equal(endereco("https://www.facebook.com/"+caminho,"Facebook"),null);
+  }
+  assert.equal(endereco("https://facebook.com/ricardo.vale","Facebook"),"https://facebook.com/ricardo.vale");
   const arquivoTSE=pacote(['"AA_ELEICAO";"SQ_CANDIDATO";"DS_URL";"SG_UF"',
     '2026;00123;"WWW.INSTAGRAM.COM/Exemplo";DF',
     '2026;123;"https://instagram.com/exemplo/?utm_medium=1";DF',
@@ -47,12 +51,16 @@ test("fontes oficiais: validação de perfis e revisão administrativa",async t=
     '2026;123;"https://instagram.com.evil.org/exemplo";DF',
     '2026;123;"https://example.org/a;b";DF',
     '2022;123;"https://instagram.com/antigo";DF',
+    '2026;789;"https://facebook.com/photo.php?fbid=1";RN',
+    '2026;790;"https://facebook.com/photo.php?fbid=2";DF',
     '2026;456;"https://instagram.com/outra";DF'].join("\r\n"));
   const indice=indexar(arquivoTSE);
   assert.deepEqual(perfis(indice,"123").perfis.map(p=>p.url),["https://instagram.com/exemplo","https://x.com/exemplo","https://youtube.com/@exemplo"]);
   assert.equal(perfis(indice,"123").outros,2);
   assert.equal(perfis(indice,"000456").perfis.length,1);
   assert.equal(perfis(indice,"789").perfis.length,0);
+  assert.equal(perfis(indice,"789").outros,1);
+  assert.equal(perfis(indice,"790").perfis.length,0);
   assert.throws(()=>indexar(pacote("cabecalho;invalido")));
   assert.throws(()=>indexar(arquivoTSE.subarray(0,40)));
   const original=global.fetch;
@@ -108,6 +116,11 @@ test("fontes oficiais: validação de perfis e revisão administrativa",async t=
   assert.deepEqual(await lista("b"),[]);
   assert.equal((await lista("a"))[0].preparar,false);
   const revisar={acao:"confirmar",id:"1",versao:1,evidencia:"https://example.org/perfil",nota:"Link na ficha pública",conferido:true,preparar:true};
+  const {fontes}=await import(pathToFileURL(arquivo("db")));
+  fontes.push({id:"90",candidatura:"a",versao:1,estado:"pendente",plataforma:"Facebook",url:"https://facebook.com/photo.php"});
+  assert.equal(await enviar({...revisar,id:"90"}),400);
+  assert.equal(fontes.at(-1).estado,"pendente");
+  assert.equal(await enviar({...fonte,plataforma:"Facebook",url:"https://facebook.com/photo.php?fbid=12"}),400);
   assert.equal(await enviar(revisar,"b"),409);
   assert.equal(await enviar({...revisar,conferido:false}),400);
   assert.equal(await enviar({...revisar,evidencia:fonte.url}),400);

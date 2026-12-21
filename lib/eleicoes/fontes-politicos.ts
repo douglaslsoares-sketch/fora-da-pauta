@@ -36,8 +36,11 @@ export function endereco(valor:unknown, plataforma?:Plataforma):string|null {
   const nome=caminho.slice(1);
   if(plataforma==="Facebook"&&caminho==="/profile.php"){
     const id=u.searchParams.get("id");
-    return id&&/^\d{1,24}$/.test(id)?"https://facebook.com/profile.php?id="+id:null;
+    return u.searchParams.getAll("id").length===1&&id&&/^\d{1,24}$/.test(id)?"https://facebook.com/profile.php?id="+id:null;
   }
+  // Não descarte parâmetros de uma foto, publicação ou redirecionamento
+  // transformando destinos distintos no mesmo suposto perfil.
+  if(plataforma==="Facebook"&&(/\.php$/i.test(nome)||/^(?:photo|photos|posts|permalink|video|story|dialog|plugins|help|recover|people|public)$/i.test(nome)))return null;
   if(plataforma==="YouTube"){
     if(!/^\/(?:@[\p{L}\d_.-]+|channel\/[\w-]+|(?:c|user)\/[\w.-]+)$/u.test(caminho))return null;
     return "https://youtube.com"+(nome.startsWith("@")?caminho.toLowerCase():caminho);
