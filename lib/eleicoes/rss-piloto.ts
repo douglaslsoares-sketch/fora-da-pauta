@@ -50,6 +50,30 @@ function textoXml(valor: string): string {
     }).trim();
 }
 
+// Uma lista de links relacionados pode estar no fim ou no meio da notícia.
+// Remover só chamadas independentes depois de um cabeçalho explícito.
+// Um parágrafo com texto editorial encerra o bloco e é preservado.
+function semChamadasRelacionadas(html:string):string {
+  if(!/relacionadas|leia tamb[eé]m/i.test(html))return html;
+  let chamadas=false;
+  const saida:string[]=[];
+  for(const parte of html.split(/\r?\n|<(?:br|\/?(?:p|div|h[1-6]|li|ul|ol|section))\b[^>]*>/gi)){
+    const linha=textoXml(parte).trim();
+    if(!linha)continue;
+    if(/^(?:(?:notícias|matérias)\s+)?relacionadas\s*:?$|^leia também\s*:?$/i.test(linha)){
+      chamadas=true;
+      continue;
+    }
+    if(chamadas&&/<a\b/i.test(parte)){
+      const semLinks=textoXml(parte.replace(/<a\b[^>]*>[\s\S]*?<\/a\s*>/gi,""));
+      if(!/[\p{L}\p{N}]/u.test(semLinks))continue;
+    }
+    chamadas=false;
+    saida.push(parte);
+  }
+  return saida.join("\n");
+}
+
 // Limpar a marcação antes que a conversão para texto misture a legenda
 // e o crédito da imagem com o parágrafo que vem logo depois.
 function textoEditorialRss(valor:string):string {
@@ -57,7 +81,7 @@ function textoEditorialRss(valor:string):string {
     .replace(/&lt;/gi,"<").replace(/&gt;/gi,">")
     .replace(/<(figure|figcaption|script|style|aside|nav)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ")
     .replace(/<(?:br|\/?(?:p|div|h[1-6]|li))\b[^>]*>/gi,"\n");
-  return textoXml(html).split(/\r?\n/).map(linha=>linha.trim())
+  return textoXml(semChamadasRelacionadas(html)).split(/\r?\n/).map(linha=>linha.trim())
     .map(linha=>linha.replace(/(?:^|\s)(?:©|&copy;|(?:fotos?|imagens?|imagem|créditos? (?:da foto|da imagem))\s*:)\s*.*$/iu,"").trim())
     .filter(Boolean).join(" ");
 }
