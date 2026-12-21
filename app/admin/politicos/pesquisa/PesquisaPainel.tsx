@@ -1,4 +1,5 @@
 "use client";
+import ParlamentoFederal from "./ParlamentoFederal";
 import CentralVerificacao from "./CentralVerificacao";
 import RedesEleitos from "./RedesEleitos";
 import FontesPolitico from "./FontesPolitico";
@@ -39,6 +40,7 @@ export default function PesquisaPainel() {
   }
   return <div className="mt-6 space-y-5">
     <RedesEleitos />
+    <ParlamentoFederal />
     <CentralVerificacao />
     <p className="text-sm text-black/70">Busque e selecione uma pessoa para cadastrar ou revisar sites e perfis oficiais.</p>
     <form onSubmit={buscar} className="flex gap-2">
