@@ -21,6 +21,41 @@ type Fila = {
   resumoAnalise?: Partial<Record<Analise["estado"]|"nao-analisada",number>>|null;
   diagnosticosAnalise?: {fonte:string;motivo:string|null;total:number;exemplos?:{titulo:string;url:string|null;nome:string;nomeCompleto:string|null}[]}[]|null;
 };
+const nomeAusente="O nome não foi localizado no corpo da matéria.";
+
+function DiagnosticoFila({itens,total}:{itens:Fila["diagnosticosAnalise"];total:number}){
+  if(!itens)return <p>Referências a conferir: {total}</p>;
+  const grupos=[
+    {titulo:"Nome não confirmado",descricao:"O leitor encontrou texto, mas não localizou o nome no corpo da matéria. Confira o título, os créditos, as chamadas relacionadas e possíveis homônimos.",itens:itens.filter(d=>d.motivo===nomeAusente)},
+    {titulo:"Falha de leitura",descricao:"Confira a disponibilidade da fonte, o endereço e o formato da página.",itens:itens.filter(d=>d.motivo&&d.motivo!==nomeAusente)},
+    {titulo:"Sem diagnóstico",descricao:"Ainda não há motivo registrado para estas referências.",itens:itens.filter(d=>!d.motivo)}
+  ];
+  return <div className="mt-3 space-y-2">
+    {grupos.map(grupo=>{
+      const quantidade=grupo.itens.reduce((n,d)=>n+d.total,0);
+      if(!quantidade)return <p key={grupo.titulo} className="text-xs text-black/75">{grupo.titulo}: 0</p>;
+      return <details key={grupo.titulo} className="rounded-lg border border-black/15 bg-white p-3">
+        <summary className="cursor-pointer font-semibold text-blue-800">{grupo.titulo} ({quantidade})</summary>
+        <p className="mt-2 text-xs text-black/75">{grupo.descricao} A contagem inclui todas as páginas desta aba.</p>
+          <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
+            <thead className="border-b border-black/15"><tr><th scope="col" className="p-2">Fonte</th><th scope="col" className="p-2">Motivo</th><th scope="col" className="p-2 text-right">Referências</th></tr></thead>
+            <tbody>{grupo.itens.map(d=><tr key={JSON.stringify([d.fonte,d.motivo])} className="border-b border-black/10"><td className="p-2 align-top">{d.fonte}</td><td className="p-2 align-top">
+              {d.motivo??"Sem diagnóstico registrado"}
+              {!!d.exemplos?.length&&<details className="mt-1">
+                <summary className="cursor-pointer font-semibold text-blue-800">
+                  {d.total===1?"Ver referência":d.exemplos.length<d.total?"Ver "+d.exemplos.length+" de "+d.total+" referências":"Ver referências"}
+                </summary>
+                <ul className="mt-1 divide-y divide-black/10">
+                  {d.exemplos.map((ex,i)=><li className="py-2" key={i}>
+                    <p className="text-xs text-black/80">{ex.nome}{ex.nomeCompleto&&ex.nomeCompleto!==ex.nome?" — "+ex.nomeCompleto:""}</p>
+                    {ex.url?<a className="break-words text-blue-800 underline" href={ex.url} target="_blank" rel="noopener noreferrer">{ex.titulo}</a>:<span>{ex.titulo} (link indisponível)</span>}
+                  </li>)}
+                </ul>
+            </details>;
+    })}
+  </div>;
+}
+
 export default function ColetaAutomatica() {
   const [fila, setFila] = useState<Fila|null>(null);
   const [pagina, setPagina] = useState(0);
@@ -134,26 +169,8 @@ export default function ColetaAutomatica() {
       </div>
       {fila.resumoAnalise && <div className="mt-3 rounded-lg bg-[#f1f3f5] p-3 text-sm">
         <p className="font-semibold">Possíveis atividades primeiro: {fila.resumoAnalise["possivel-atividade"]??0}</p>
-        <p className="mt-1 text-xs text-black/75">Menções sem atividade identificada: {fila.resumoAnalise["somente-mencao"]??0} · Texto insuficiente ou indisponível: {fila.resumoAnalise["texto-indisponivel"]??0} · Aguardam análise: {fila.resumoAnalise["nao-analisada"]??0}</p>
-        {!!fila.diagnosticosAnalise?.length && <details className="mt-3 rounded-lg border border-black/15 bg-white p-3">
-          <summary className="cursor-pointer font-semibold text-blue-800">Diagnóstico de textos insuficientes ou indisponíveis</summary>
-          <p className="mt-2 text-xs text-black/75">Todas as referências desta situação, não apenas as da página atual. Uma referência pode corresponder à mesma matéria de outra pessoa.</p>
-          <p className="mt-2 text-sm">Nome não localizado na análise: <strong>{fila.diagnosticosAnalise.filter(d=>d.motivo==="O nome não foi localizado no corpo da matéria.").reduce((n,d)=>n+d.total,0)}</strong> · Outros motivos registrados: <strong>{fila.diagnosticosAnalise.filter(d=>d.motivo!==null&&d.motivo!=="O nome não foi localizado no corpo da matéria.").reduce((n,d)=>n+d.total,0)}</strong> · Sem diagnóstico registrado: <strong>{fila.diagnosticosAnalise.filter(d=>d.motivo===null).reduce((n,d)=>n+d.total,0)}</strong></p>
-          <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
-            <thead className="border-b border-black/15"><tr><th scope="col" className="p-2">Fonte</th><th scope="col" className="p-2">Motivo</th><th scope="col" className="p-2 text-right">Referências</th></tr></thead>
-            <tbody>{fila.diagnosticosAnalise.map(d=><tr key={JSON.stringify([d.fonte,d.motivo])} className="border-b border-black/10"><td className="p-2 align-top">{d.fonte}</td><td className="p-2 align-top">
-              {d.motivo??"Sem diagnóstico registrado"}
-              {!!d.exemplos?.length&&<details className="mt-1">
-                <summary className="cursor-pointer font-semibold text-blue-800">
-                  {d.total===1?"Ver referência":d.exemplos.length<d.total?"Ver "+d.exemplos.length+" de "+d.total+" referências":"Ver referências"}
-                </summary>
-                <ul className="mt-1 divide-y divide-black/10">
-                  {d.exemplos.map((ex,i)=><li className="py-2" key={i}>
-                    <p className="text-xs text-black/80">{ex.nome}{ex.nomeCompleto&&ex.nomeCompleto!==ex.nome?" — "+ex.nomeCompleto:""}</p>
-                    {ex.url?<a className="break-words text-blue-800 underline" href={ex.url} target="_blank" rel="noopener noreferrer">{ex.titulo}</a>:<span>{ex.titulo} (link indisponível)</span>}
-                  </li>)}
-                </ul>
-              </details>}
+        <p className="mt-1 text-xs text-black/75">Menções sem atividade identificada: {fila.resumoAnalise["somente-mencao"]??0} · Aguardam análise: {fila.resumoAnalise["nao-analisada"]??0}</p>
+        <DiagnosticoFila itens={fila.diagnosticosAnalise} total={fila.resumoAnalise["texto-indisponivel"]??0}/>
             </td><td className="p-2 text-right align-top tabular-nums">{d.total}</td></tr>)}</tbody>
           </table></div>
         </details>}
@@ -185,7 +202,7 @@ function ItemTriagem({r, ocupado, revisar, analisar, salvarRascunho, rascunhosDi
       </div>}
     </div>}
     {r.analise && <div className="mt-3 rounded-lg border border-black/10 bg-[#f1f3f5] p-3 text-sm">
-      <p className="font-semibold">{r.analise.estado==="possivel-atividade"?r.analise.atividade:r.analise.estado==="somente-mencao"?"Menção localizada; atividade não identificada":"Texto insuficiente ou fonte indisponível"}</p>
+      <p className="font-semibold">{r.analise.estado==="possivel-atividade"?r.analise.atividade:r.analise.estado==="somente-mencao"?"Menção localizada; atividade não identificada":r.analise.diagnostico===nomeAusente?"Nome não confirmado":r.analise.diagnostico?"Falha de leitura":"Sem diagnóstico"}</p>
       {r.analise.diagnostico&&<p className="mt-1 text-xs text-black/75">{r.analise.diagnostico}</p>}
       {r.analise.sugestao&&<p className="mt-2 text-sm"><strong>Síntese sugerida:</strong> {r.analise.sugestao}</p>}
       {r.analise.evidencia&&<p className="mt-1 text-xs text-black/75">Trecho da fonte: “{r.analise.evidencia}”</p>}
