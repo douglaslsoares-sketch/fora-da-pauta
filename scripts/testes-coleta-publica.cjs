@@ -217,7 +217,9 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       {id:"a",nomePublico:"Fábio Rodrigues",nomeCompleto:"Fabio Oliveira Rodrigues"},
       {id:"b",nomePublico:"Fabio Rodrigues",nomeCompleto:"Fabio Rodrigues da Silva"},
       {id:"c",nomePublico:"Professor André",nomeCompleto:"André Luiz Costa de Oliveira"},
-      {id:"d",nomePublico:"Dr Adriano",nomeCompleto:"Adriano Machado"}
+      {id:"d",nomePublico:"Dr Adriano",nomeCompleto:"Adriano Machado"},
+      {id:"e",nomePublico:"Joana D Arc",nomeCompleto:"Joana D Arc Baroni"},
+      {id:"f",nomePublico:"Joana D Arc",nomeCompleto:"Joana D Arc Figueiredo de Melo"}
     ];
     const testar=(titulo,trecho)=>{
       const items=rss.lerRssPiloto('<rss><channel><item><title>'+titulo+'</title><link>https://agenciabrasil.ebc.com.br/noticia</link><description>'+trecho+'</description></item></channel></rss>');
@@ -233,6 +235,9 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.deepEqual(testar("Professor André, em reunião",""),["c"]);
     assert.deepEqual(testar("Entrevista com Fabio","Rodrigues foi citado."),[]);
     assert.deepEqual(testar("Economia","Adriano Machado apresentou o projeto."),["d"]);
+    assert.deepEqual(testar("Homenagem a Joana D’arc Moraes",""),[]);
+    assert.deepEqual(testar("Homenagem a Joana D’Arc Baroni",""),["e"]);
+    assert.deepEqual(testar("Joana D’Arc, em sessão",""),["e","f"]);
     // Lote distribuído pelas dez fontes, inclusive matérias sem nome no RSS.
     const novasFontes=["geral","justica","educacao","saude"];
     assert.deepEqual(rss.FONTES_AUTOMATICAS.slice(6).map(f=>f.url),
