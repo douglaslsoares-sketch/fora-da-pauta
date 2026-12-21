@@ -55,7 +55,10 @@ export function localizarPublicacoes(
           if(seguinte&&/^\p{Lu}\p{Ll}/u.test(seguinte[0])&&!completo.includes(termos[fim])){
             const separador=original.slice(ultimo.index!+ultimo[0].length,seguinte.index);
             const tituloCurto=palavras.length===2&&/^(?:professor|professora|doutor|doutora|dr|dra)$/.test(palavras[0]);
-            if(/^[-‐‑]$/.test(separador)||(tituloCurto&&/^\s+$/.test(separador)))continue;
+            // Um nome público como D’Arc pode abrir nomes civis distintos.
+            const nomeComApostrofo=palavras.length>=3&&palavras[palavras.length-2]==="d"&&
+              /^['’]$/.test(original.slice(tokens[fim-2].index!+1,ultimo.index))&&completo.length>palavras.length;
+            if(/^[-‐‑]$/.test(separador)||((tituloCurto||nomeComApostrofo)&&/^\s+$/.test(separador)))continue;
           }
           ids.add(id);
         }
