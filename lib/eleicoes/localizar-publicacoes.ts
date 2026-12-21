@@ -26,23 +26,39 @@ export function localizarPublicacoes(
   localizadaEm: string,
 ) {
   // Indexar por primeiro termo: a base inteira é percorrida uma vez, não a cada notícia.
-  const indice = new Map<string, { id: string; palavras: string[] }[]>();
+  const indice = new Map<string, { id: string; palavras: string[]; completo: string[] }[]>();
   for (const pessoa of pessoas) {
-    for (const nome of new Set([pessoa.nomeCompleto, pessoa.nomePublico].map(normalizar))) {
+    const nomeCompleto=normalizar(pessoa.nomeCompleto), completo=nomeCompleto.split(" ");
+    for (const nome of new Set([nomeCompleto,normalizar(pessoa.nomePublico)])) {
       const palavras = nome.split(" ");
       if (palavras.length < 2 || nome.length < 5) continue;
       const lista = indice.get(palavras[0]) ?? [];
-      lista.push({ id: pessoa.id, palavras });
+      lista.push({ id: pessoa.id, palavras, completo });
       indice.set(palavras[0], lista);
     }
   }
   const descobertas: DescobertaPublica[] = [];
   for (const publicacao of publicacoes) {
-    const termos = normalizar(publicacao.titulo + " " + (publicacao.texto ?? "")).split(" ");
     const ids = new Set<string>();
-    for (let i = 0; i < termos.length; i++) {
-      for (const variante of indice.get(termos[i]) ?? []) {
-        if (variante.palavras.every((palavra, j) => termos[i + j] === palavra)) ids.add(variante.id);
+    // O fim do título e o começo do texto não formam um nome.
+    for(const campo of [publicacao.titulo,publicacao.texto??""]){
+      const original=campo.normalize("NFC");
+      const tokens=Array.from(original.matchAll(/[\p{L}\p{N}]+/gu));
+      const termos=tokens.map(t=>normalizar(t[0]));
+      for(let i=0;i<termos.length;i++){
+        for(const variante of indice.get(termos[i])??[]){
+          const {id,palavras,completo}=variante;
+          if(ids.has(id)||!palavras.every((palavra,j)=>termos[i+j]===palavra))continue;
+          // Um sobrenome composto ou um título seguido de outro sobrenome
+          // pode coincidir só em parte com o nome de urna.
+          const fim=i+palavras.length, seguinte=tokens[fim], ultimo=tokens[fim-1];
+          if(seguinte&&/^\p{Lu}\p{Ll}/u.test(seguinte[0])&&!completo.includes(termos[fim])){
+            const separador=original.slice(ultimo.index!+ultimo[0].length,seguinte.index);
+            const tituloCurto=palavras.length===2&&/^(?:professor|professora|doutor|doutora|dr|dra)$/.test(palavras[0]);
+            if(/^[-‐‑]$/.test(separador)||(tituloCurto&&/^\s+$/.test(separador)))continue;
+          }
+          ids.add(id);
+        }
       }
     }
     for (const id of ids) {

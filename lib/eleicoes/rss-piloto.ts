@@ -50,6 +50,18 @@ function textoXml(valor: string): string {
     }).trim();
 }
 
+// Limpar a marcação antes que a conversão para texto misture a legenda
+// e o crédito da imagem com o parágrafo que vem logo depois.
+function textoEditorialRss(valor:string):string {
+  const html=valor.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1")
+    .replace(/&lt;/gi,"<").replace(/&gt;/gi,">")
+    .replace(/<(figure|figcaption|script|style|aside|nav)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ")
+    .replace(/<(?:br|\/?(?:p|div|h[1-6]|li))\b[^>]*>/gi,"\n");
+  return textoXml(html).split(/\r?\n/).map(linha=>linha.trim())
+    .map(linha=>linha.replace(/(?:^|\s)(?:©|&copy;|(?:fotos?|imagens?|imagem|créditos? (?:da foto|da imagem))\s*:)\s*.*$/iu,"").trim())
+    .filter(Boolean).join(" ");
+}
+
 // Leitor deliberadamente limitado a RSS com item, title e link textuais.
 // XML complexo ou Atom exige adaptador próprio; não processar DTD/entidades externas.
 export function lerRssPiloto(xml: string): PublicacaoDeFonte[] {
@@ -58,7 +70,8 @@ export function lerRssPiloto(xml: string): PublicacaoDeFonte[] {
   }
   const campo = (item: string, nome: string) => {
     const m = item.match(new RegExp("<" + nome + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + nome + "\\s*>", "i"));
-    return m ? textoXml(m[1]) : "";
+    if(!m)return "";
+    return nome==="description"||nome==="content:encoded"?textoEditorialRss(m[1]):textoXml(m[1]);
   };
   const publicacoes: PublicacaoDeFonte[] = [];
   for (const m of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item\s*>/gi)) {
