@@ -2,7 +2,7 @@ const {test}=require("node:test"),assert=require("node:assert/strict");
 const {stripTypeScriptTypes}=require("node:module");
 const fs=require("node:fs"),path=require("node:path"),os=require("node:os");
 const {pathToFileURL}=require("node:url");
-test("Câmara e Senado, comparação conservadora sem escrita",async t=>{
+test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),"verificacao-"));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const importar=nome=>import(pathToFileURL(path.join(dir,nome+".mjs")));
@@ -53,5 +53,39 @@ test("Câmara e Senado, comparação conservadora sem escrita",async t=>{
   assert.match(parcial.avisos.join(" "),/Senado/);
   const rota=ler("app/api/admin/fontes-politicos/federais/route.ts");
   assert.match(rota,/verifyQuestionsAdminSessionToken\(token\)/);
-  assert.doesNotMatch(rota,/\b(INSERT|UPDATE|DELETE)\b/i);
+  assert.doesNotMatch(rota,/\b(UPDATE|DELETE)\b/i);
+  const manual=f.lerManual(html("Instagram").replace("<td>Ana</td>","<th>Ana</th>").replace("@Ana","<span>&#64;Ana</span>"));
+  assert.deepEqual(manual.get("ANA|DF"),["https://instagram.com/ana"]);
+  const lista=[{IdentificacaoParlamentar:{NomeParlamentar:"Davi Alcolumbre",NomeCompletoParlamentar:"Davi",CodigoParlamentar:"123",UfParlamentar:"AP"}}];
+  const falha={status:"rejected",reason:new Error("HTTP 503")},avisos=[];
+  assert.equal(f.redesSenado(lista,falha,avisos,Date.parse("2026-12-22"))[0].copia,true);
+  assert.match(avisos.join(" "),/HTTP 503/);
+  assert.equal(f.redesSenado(lista,falha,[],Date.parse("2027-02-02"))[0].redes.length,0);
+  assert.equal(f.redesSenado(lista,{status:"fulfilled",value:manual},[],Date.parse("2026-12-22"))[0].redes.length,0);
+  const mock=[
+    'import {comparar,selecionarPaginas,manual,arquivoCamara,listaCamara,listaSenado} from "./federal.mjs";',
+    'const QUESTIONS_ADMIN_COOKIE="adm",cookies=async()=>new Map(),verifyQuestionsAdminSessionToken=()=>true;',
+    'const consumeRateLimit=async()=>({allowed:true}),declaracoesDe=async()=>null;',
+    'const eleitos2026='+JSON.stringify([e])+',candidaturasPorId=new Map([["123",{}]]);',
+    'const consultarCasas=async()=>({atuais:'+JSON.stringify(atuais)+',avisos:[]});',
+    'const buscarPessoaPoliticaConfirmadaPorCandidatura=id=>"p"+id;',
+    'export const registros=[];',
+    'async function sql(q,...v){if(q[0].startsWith("SELECT"))return registros;',
+    'if(!q[0].startsWith("INSERT")||!q.join("").includes("ON CONFLICT DO NOTHING")||!q.join("").includes("\'pendente\',false"))throw Error();',
+    'for(const n of JSON.parse(v[0]))registros.push({candidatura_id:n.id,url:n.url,estado:"pendente"});return registros;}'
+  ].join("\n");
+  salvar("rota",mock+"\n"+rota.replace(/^import .* from "(?:@|next).*$/gm,"").replace('const {sql}=await import("@/lib/interesses/db");',"").replace("process.env.VERCEL_ENV",'"production"'));
+  const {POST,registros}=await importar("rota");
+  const pedido=(itens,origin="https://example.org")=>POST(new Request("https://example.org/api",{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify(itens?{acao:"importar",itens}:{})}));
+  const item={id:"123",url:atuais[0].pagina};
+  assert.equal((await pedido()).status,200);
+  assert.equal((await pedido([item],"https://example.com")).status,403);
+  assert.equal((await pedido([item,item])).status,409);
+  assert.equal((await pedido([{...item,url:"https://example.org"}])).status,409);
+  assert.equal(registros.length,0);
+  assert.deepEqual(await (await pedido([item])).json(),{salvos:["123"]});
+  assert.equal((await pedido([item])).status,409);
+  registros[0].estado="arquivada";
+  assert.equal((await pedido([item])).status,409);
+  assert.equal(registros.length,1);
 });
