@@ -12,7 +12,10 @@ export default function FontesPolitico({pessoa}:{pessoa:Pessoa}){
   const api="/api/admin/fontes-politicos?"+new URLSearchParams({candidatura:pessoa.id});
   const [fontes,setFontes]=useState<FontePolitico[]>([]);
   const [consulta,setConsulta]=useState<{perfis:Pick<FontePolitico,"plataforma"|"url">[];outros:number;consultadoEm:string}|null>(null);
-  const sugestoes=consulta?.perfis.filter(item=>!fontes.some(f=>f.url===item.url))??[];
+  const perfis=consulta?.perfis??[];
+  const porUrl=new Map(fontes.map(f=>[f.url,f] as const));
+  const sugestoes=perfis.filter(item=>!porUrl.has(item.url));
+  const existentes=perfis.flatMap(item=>porUrl.get(item.url)??[]);
   const [erro,setErro]=useState("");
   const [aviso,setAviso]=useState("");
   const [versao,setVersao]=useState(0);
@@ -52,7 +55,6 @@ export default function FontesPolitico({pessoa}:{pessoa:Pessoa}){
       {consulta&&!falhou&&<div aria-live="polite">
         <p className="mt-3 text-xs">Base consultada em {new Date(consulta.consultadoEm).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})}</p>
         <p className="mt-1">{sugestoes.length===0?"Nenhum perfil novo para sugerir.":"Escolha quais perfis cadastrar como pendentes."}</p>
-        {consulta.perfis.length>sugestoes.length&&<p className="text-xs">Já cadastrados ou arquivados nesta ficha — {consulta.perfis.length-sugestoes.length}</p>}
         {consulta.outros>0&&<p className="text-xs">Endereços em formato ou plataforma sem suporte — {consulta.outros}</p>}
         <ul>{sugestoes.map(item=><li key={item.url} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded bg-white p-3">
           <div className="min-w-0"><strong>{item.plataforma}</strong><br/>
@@ -60,6 +62,17 @@ export default function FontesPolitico({pessoa}:{pessoa:Pessoa}){
           </div>
           <button type="button" className={acao} disabled={ocupado} onClick={()=>void salvar({acao:"cadastrar",plataforma:item.plataforma,url:item.url,tse:true})}>Cadastrar como pendente</button>
         </li>)}</ul>
+        {existentes.length>0&&<div className="mt-4">
+          <h5 className="font-bold">Perfis declarados ao TSE já presentes nesta ficha ({existentes.length})</h5>
+          <p className="mt-1 text-xs">A coincidência do endereço ajuda na revisão. O vínculo atual exige conferência editorial.</p>
+          <ul>{existentes.map(f=><li key={f.id} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded bg-white p-3">
+            <div className="min-w-0">
+              <strong>{f.plataforma} · {rotulos[f.estado]}</strong> · {f.classe}<br/>
+              <a target="_blank" rel="noopener noreferrer" className={acao+" break-all"} href={f.url}>{f.url}</a>
+            </div>
+            <a className={acao} href={"#fonte-"+f.id} aria-label={"Ver cadastro de "+f.url}>Ver cadastro</a>
+          </li>)}</ul>
+        </div>}
       </div>}
     </div>
     <h4 className="font-bold">Cadastro manual</h4>
@@ -83,9 +96,10 @@ export default function FontesPolitico({pessoa}:{pessoa:Pessoa}){
     {aviso&&<p role="status" className="mt-2 text-green-800">{aviso}</p>}
     {!falhou&&fontes.map(f=>{
       const chave={id:f.id,versao:f.versao};
-      return <fieldset key={f.id+"-"+f.estado} disabled={ocupado} className="mt-4 min-w-0 rounded-lg border border-black/15 p-4">
+      return <fieldset id={"fonte-"+f.id} key={f.id+"-"+f.estado} disabled={ocupado} className="mt-4 min-w-0 scroll-mt-20 rounded-lg border border-black/15 p-4 target:border-blue-600">
         <legend className="px-1 font-bold">{f.plataforma} · {rotulos[f.estado]}</legend>
         <a href={f.url} target="_blank" rel="noopener noreferrer" className={acao+" break-all"}>{f.url}</a>
+        {!falhou&&existentes.includes(f)&&<p className="mt-1 text-sm font-semibold text-blue-800">Endereço encontrado na consulta ao TSE de 2026</p>}
         {f.origem_tse&&<p className="mt-1 text-xs">Origem — <a className={acao} href={paginaTSE} target="_blank" rel="noopener noreferrer">TSE 2026</a> · consulta em {new Date(f.origem_tse).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})}</p>}
         {f.estado==="arquivada"?<p>Classificação — {f.classe}</p>:<form key={f.classe} className="my-3 flex flex-wrap items-end gap-3" onSubmit={e=>{
           e.preventDefault();
