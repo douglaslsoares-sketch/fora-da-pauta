@@ -102,6 +102,7 @@ export async function POST(req:Request){
       return linhas.length?json({mensagem:"Classificação salva. A situação da revisão foi preservada."}):conflito();
     }
     if(d.acao==="confirmar"){
+      if(!endereco(atual.url,atual.plataforma))return json({erro:"Este endereço não identifica um perfil válido. Confira o link original."},400);
       if(atual.classe==="Histórico ou inativo"&&d.preparar)return json({erro:"Perfil histórico ou inativo não pode ser selecionado para coleta."},400);
       if(atual.estado!=="pendente")return conflito();
       const limpar=(url:string)=>url.split(/[?#]/)[0].replace(/\/$/,"").replace("://www.","://").toLowerCase();
