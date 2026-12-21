@@ -3,8 +3,8 @@ import {useState} from "react";
 import {paginaTSE} from "@/lib/eleicoes/fontes-politicos";
 
 type Relatorio={
-  total:number;comPerfil:number;consultadoEm:string;quantidade:number;versao:string;salvos?:number;
-  redes:{plataforma:string;eleitos:number;novos:number;existentes:number;arquivados:number;conflitos:number}[];
+  total:number;semFicha:number;comPerfil:number;consultadoEm:string;quantidade:number;versao:string;salvos?:number;
+  redes:{plataforma:string;eleitos:number;novos:number;existentes:number;arquivados:number;conflitos:number;semFicha:number}[];
   pendencias:{id:string;nome:string;uf:string;motivo:string}[];
 };
 const botao="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50";
@@ -35,14 +35,18 @@ export default function RedesEleitos(){
     <p role="status" className="mt-2">{ocupado?"Processando…":erro}</p>
     {dados&&!ocupado&&<>
       <p className="font-semibold">{dados.comPerfil} de {dados.total} eleitos com perfil reconhecido na base do TSE</p>
+      {dados.semFicha>0&&<p className="my-2 rounded bg-amber-50 p-2 text-amber-950">
+        Eleitos sem ficha de candidatura — {dados.semFicha}. Seus perfis ficam fora da importação.
+        Para ver os nomes, abra Pesquisa complementar e filtre por “Sem ficha”.
+      </p>}
       <p>Base consultada em {new Date(dados.consultadoEm).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})}. A declaração não confirma o vínculo atual.</p>
       <div className="my-3 overflow-x-auto rounded-lg bg-white p-3">
         <table className="w-full text-right">
           <caption className="mb-2 text-left">{dados.salvos===undefined?"Prévia":"Situação antes da importação"} · Eleitos distintos por rede e quantidade de perfis por situação</caption>
-          <thead><tr>{["Rede","Eleitos","Novos","Já cadastrados","Arquivados","Conflitos"].map(t=><th key={t} className="px-2 first:text-left">{t}</th>)}</tr></thead>
+          <thead><tr>{["Rede","Eleitos","Novos","Já cadastrados","Arquivados","Conflitos","Sem ficha"].map(t=><th key={t} className="px-2 first:text-left">{t}</th>)}</tr></thead>
           <tbody>{dados.redes.map(r=><tr key={r.plataforma} className="border-t">
             <th scope="row" className="p-2 text-left">{r.plataforma}</th>
-            {[r.eleitos,r.novos,r.existentes,r.arquivados,r.conflitos].map((v,i)=><td key={i} className="px-2">{v}</td>)}
+            {[r.eleitos,r.novos,r.existentes,r.arquivados,r.conflitos,r.semFicha].map((v,i)=><td key={i} className="px-2">{v}</td>)}
           </tr>)}</tbody>
         </table>
       </div>
