@@ -1,6 +1,10 @@
 export const plataformas = ["Instagram","Facebook","YouTube","TikTok","X","Site oficial","Página institucional"] as const;
 export type Plataforma = typeof plataformas[number];
+export const classesFonte=["Não definida","Principal","Secundário","Campanha","Institucional","Histórico ou inativo"] as const;
+export type ClasseFonte=typeof classesFonte[number];
+export const paginaTSE="https://dadosabertos.tse.jus.br/dataset/candidatos-2026/resource/7c480cbf-7415-4237-8db7-8c8167542da9";
 export type FontePolitico = {
+  classe:ClasseFonte; origem_tse:string|null;
   id:string; plataforma:Plataforma; url:string; estado:"pendente"|"confirmada"|"arquivada";
   evidencia:string|null; nota:string|null; confirmada_em:string|null; preparar:boolean; versao:number;
 };
@@ -49,14 +53,19 @@ export function endereco(valor:unknown, plataforma?:Plataforma):string|null {
 }
 
 export function validarFonte(d:Record<string,unknown>){
+  if(d.acao==="descobrir")return {acao:"descobrir" as const};
   if(d.acao==="cadastrar"){
     const plataforma=plataformas.find(p=>p===d.plataforma);
     if(!plataforma)return null;
     const url=endereco(d.url,plataforma);
-    return url?{acao:"cadastrar" as const,plataforma,url}:null;
+    return url?{acao:"cadastrar" as const,plataforma,url,tse:d.tse===true}:null;
   }
   if(typeof d.id!=="string"||!/^\d{1,18}$/.test(d.id)||typeof d.versao!=="number"||!Number.isSafeInteger(d.versao)||d.versao<1)return null;
   const chave={id:d.id,versao:d.versao};
+  if(d.acao==="classificar"){
+    const classe=classesFonte.find(c=>c===d.classe);
+    return classe?{...chave,acao:"classificar" as const,classe}:null;
+  }
   if(d.acao==="arquivar"||d.acao==="reabrir")return {...chave,acao:d.acao as "arquivar"|"reabrir"};
   if(d.acao!=="confirmar"||d.conferido!==true||typeof d.preparar!=="boolean")return null;
   const evidencia=endereco(d.evidencia);
