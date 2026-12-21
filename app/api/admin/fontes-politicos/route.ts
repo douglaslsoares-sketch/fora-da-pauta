@@ -4,8 +4,10 @@ import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/
 import { consumeRateLimit } from "@/lib/rateLimit";
 import { candidaturasPorId } from "@/lib/eleicoes/acompanhamento-politico";
 import { buscarPessoaPoliticaConfirmadaPorCandidatura } from "@/lib/eleicoes/identidade-politica";
+import { descobrir } from "@/lib/eleicoes/redes-tse";
 import { endereco, validarFonte, type FontePolitico } from "@/lib/eleicoes/fontes-politicos";
 
+export const maxDuration=45;
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const json=(dados:object,status=200)=>NextResponse.json(dados,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -25,8 +27,9 @@ export async function GET(req:Request){
     const {sql}=await import("@/lib/interesses/db");
     const [t]=await sql`SELECT to_regclass('public.politicos_fontes_oficiais') IS NOT NULL AS existe`;
     if(!t.existe)return json({fontes:[]});
-    const fontes=await sql<FontePolitico[]>`SELECT id::text,plataforma,url,estado,evidencia,nota,confirmada_em,preparar,versao
-      FROM public.politicos_fontes_oficiais WHERE candidatura_id=${candidatura}
+    const fontes=await sql<FontePolitico[]>`SELECT id::text,plataforma,url,estado,evidencia,nota,confirmada_em,preparar,versao,
+        COALESCE(to_jsonb(f)->>'classe','Não definida') AS classe,to_jsonb(f)->>'origem_tse' AS origem_tse
+      FROM public.politicos_fontes_oficiais f WHERE candidatura_id=${candidatura}
       ORDER BY (estado='arquivada'),plataforma,id DESC`;
     return json({fontes});
   }catch{return json({erro:"Não foi possível carregar as fontes."},503);}
@@ -47,7 +50,18 @@ export async function POST(req:Request){
     const limite=await consumeRateLimit({request:req,scope:"admin:fontes-politicos",limit:120,windowSeconds:3600});
     if(!limite.allowed)return json({erro:"Limite temporário de alterações."},429);
     const {sql}=await import("@/lib/interesses/db");
+    if(d.acao==="descobrir"){
+      try{return json(await descobrir(candidatura));}
+      catch{return json({erro:"Não foi possível ler a base do TSE. Tente novamente mais tarde. O cadastro manual continua disponível."},503);}
+    }
     const pessoa=buscarPessoaPoliticaConfirmadaPorCandidatura(candidatura);
+    let origem:string|null=null;
+    if(d.acao==="cadastrar"&&d.tse){
+      const base=await descobrir(candidatura);
+      if(!base.perfis.some(p=>p.plataforma===d.plataforma&&p.url===d.url))
+        return json({erro:"O perfil não consta na consulta atual. Consulte o TSE novamente."},409);
+      origem=base.consultadoEm;
+    }
     if(d.acao==="cadastrar"){
       await sql`CREATE TABLE IF NOT EXISTS public.politicos_fontes_oficiais (
         id bigserial PRIMARY KEY,candidatura_id text NOT NULL,pessoa_id text,
@@ -60,15 +74,35 @@ export async function POST(req:Request){
       )`;
       await sql`CREATE UNIQUE INDEX IF NOT EXISTS politicos_fontes_ativas_url
         ON public.politicos_fontes_oficiais(url) WHERE estado<>'arquivada'`;
-      await sql`INSERT INTO public.politicos_fontes_oficiais(candidatura_id,pessoa_id,plataforma,url)
-        VALUES(${candidatura},${pessoa},${d.plataforma},${d.url})`;
+    }
+    if(d.acao==="classificar"||d.acao==="cadastrar"){
+      await sql`ALTER TABLE public.politicos_fontes_oficiais
+        ADD COLUMN IF NOT EXISTS classe text NOT NULL DEFAULT 'Não definida',
+        ADD COLUMN IF NOT EXISTS origem_tse timestamptz`;
+      await sql`CREATE UNIQUE INDEX IF NOT EXISTS politicos_fonte_principal
+        ON public.politicos_fontes_oficiais(candidatura_id,plataforma)
+        WHERE classe='Principal' AND estado<>'arquivada'`;
+    }
+    if(d.acao==="cadastrar"){
+      await sql`INSERT INTO public.politicos_fontes_oficiais(candidatura_id,pessoa_id,plataforma,url,origem_tse)
+        VALUES(${candidatura},${pessoa},${d.plataforma},${d.url},${origem})`;
       return json({mensagem:"Fonte cadastrada. A confirmação do vínculo está pendente."},201);
     }
-    const [atual]=await sql<FontePolitico[]>`SELECT url,plataforma,estado FROM public.politicos_fontes_oficiais
+    const [atual]=await sql<FontePolitico[]>`SELECT url,plataforma,estado,
+      COALESCE(to_jsonb(f)->>'classe','Não definida') AS classe FROM public.politicos_fontes_oficiais f
       WHERE id=${d.id} AND candidatura_id=${candidatura} AND versao=${d.versao}`;
     const conflito=()=>json({erro:"A fonte mudou. Atualize a lista e revise os dados."},409);
     if(!atual)return conflito();
+    if(d.acao==="classificar"){
+      if(atual.estado==="arquivada")return conflito();
+      const linhas=await sql`UPDATE public.politicos_fontes_oficiais SET classe=${d.classe},
+        preparar=CASE WHEN ${d.classe}::text='Histórico ou inativo' THEN false ELSE preparar END,
+        versao=versao+1,atualizada_em=now()
+        WHERE id=${d.id} AND candidatura_id=${candidatura} AND versao=${d.versao} RETURNING id`;
+      return linhas.length?json({mensagem:"Classificação salva. A situação da revisão foi preservada."}):conflito();
+    }
     if(d.acao==="confirmar"){
+      if(atual.classe==="Histórico ou inativo"&&d.preparar)return json({erro:"Perfil histórico ou inativo não pode ser selecionado para coleta."},400);
       if(atual.estado!=="pendente")return conflito();
       const limpar=(url:string)=>url.split(/[?#]/)[0].replace(/\/$/,"").replace("://www.","://").toLowerCase();
       if(limpar(atual.url)===limpar(d.evidencia)||endereco(d.evidencia,atual.plataforma)===atual.url)
@@ -86,6 +120,8 @@ export async function POST(req:Request){
       WHERE id=${d.id} AND candidatura_id=${candidatura} AND versao=${d.versao} RETURNING id`;
     return linhas.length?json({mensagem:estado==="arquivada"?"Fonte arquivada.":"Fonte pendente de nova confirmação."}):conflito();
   }catch(e){
+    if((e as {constraint_name?:string})?.constraint_name==="politicos_fonte_principal")
+      return json({erro:"Já existe um perfil principal para esta pessoa nessa plataforma. Reclassifique o anterior primeiro."},409);
     if((e as {code?:string})?.code==="23505")return json({erro:"Endereço já cadastrado. Confira a pessoa e o perfil antes de prosseguir."},409);
     return json({erro:"Não foi possível salvar a fonte."},503);
   }
