@@ -1,4 +1,5 @@
 "use client";
+import RedesEleitos from "./RedesEleitos";
 import FontesPolitico from "./FontesPolitico";
 import { useState, type FormEvent } from "react";
 import { verificacoesPesquisa, type PendenciaPesquisa } from "@/lib/eleicoes/pesquisa-publica";
@@ -36,6 +37,7 @@ export default function PesquisaPainel() {
     finally { setOcupado(false); }
   }
   return <div className="mt-6 space-y-5">
+    <RedesEleitos />
     <p className="text-sm text-black/70">Busque e selecione uma pessoa para cadastrar ou revisar sites e perfis oficiais.</p>
     <form onSubmit={buscar} className="flex gap-2">
       <input aria-label="Nome da figura política" className="min-w-0 flex-1 rounded-lg border border-black/20 bg-white p-3" value={nome} onChange={e=>setNome(e.target.value)} minLength={2} maxLength={120} required disabled={ocupado} placeholder="Nome da figura política"/>
