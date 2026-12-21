@@ -44,6 +44,17 @@ test("atividade: evidência, menções, contexto de grupo, fontes e segurança",
   assert.equal(investigar("Ana Modelo visitou a escola com José Exemplo. O deputado anunciou uma medida.").length,1);
   assert.equal(investigar("Ana Modelo visitou a escola. O deputado José Exemplo anunciou uma medida. O parlamentar pediu informações.").length,1);
   assert.equal(investigar("Ana Modelo visitou a escola. A parlamentar não apresentou o projeto.").length,1);
+  const htmlLinks=`<span>Publicado em 19/12/2026 08h00</span>
+    <p>Ações marcaram o mandato da deputada distrital Ana Modelo (AB).</p>
+    <p>Entre as iniciativas de destaque do mandato estão o <a href="/a">Programa Exemplo</a> e as medidas de conscientização.</p>
+    <p>O <a href="/a">Programa Exemplo</a>, de autoria da parlamentar, foi sancionado como a <a href="/b">Lei 100</a>.</p>
+    <p><a href="/c">Duas leis sancionadas marcam a atuação de Ana Modelo nessa área</a>. A primeira trata da formação.</p>
+    <p>A segunda trata da educação.</p><strong>Mais notícias sobre</strong>`;
+  const extraidos=m.extrairParagrafos(htmlLinks,"Câmara Legislativa — DF");
+  const revisao=m.analisarAtividade(extraidos,["Ana Modelo"],"Ações do mandato de Ana Modelo");
+  assert.equal(revisao.atividades.length,4);
+  assert.match(revisao.atividades[0].contexto,/Programa Exemplo,.*Lei 100\./);
+  assert.equal(revisao.atividades.filter(x=>x.atividade.includes("lei sancionada")).length,2);
   const casos=[
     ["BA","Editoria: Notícia","Reportagem:"],
     ["TO","18/12/2026 11h18 - Publicado há 2 dias","Galeria"],

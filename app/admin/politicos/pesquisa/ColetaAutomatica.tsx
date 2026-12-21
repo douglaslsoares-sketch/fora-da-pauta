@@ -240,7 +240,7 @@ function ItemTriagem({r, ocupado, revisar, analisar, salvarRascunho, rascunhosDi
       </>}
       <p className="mt-2 text-xs text-black/65">Análise automática preliminar. Consulte a fonte e confirme identidade, data e ação. Não é um registro da cronologia.</p>
     </div>}
-    {r.situacao!=="descartada" && (!r.analise||r.analise.estado!=="possivel-atividade"||!r.analise.sugestao) && <button type="button" disabled={ocupado} onClick={()=>analisar(r.chave)} className="mt-2 block text-xs font-semibold text-blue-800 underline disabled:opacity-50">{r.analise?"Tentar analisar novamente":"Analisar fonte original"}</button>}
+    {r.situacao!=="descartada" && (r.fonte==="Câmara Legislativa — DF"||!r.analise||r.analise.estado!=="possivel-atividade"||!r.analise.sugestao) && <button type="button" disabled={ocupado} onClick={()=>analisar(r.chave)} className="mt-2 block text-xs font-semibold text-blue-800 underline disabled:opacity-50">{r.analise?"Tentar analisar novamente":"Analisar fonte original"}</button>}
     {r.situacao==="descartada" && r.motivo && <p className="mt-1 text-xs text-black/65">Motivo: {motivos[r.motivo as keyof typeof motivos]??r.motivo}</p>}
     <div className="mt-3 flex flex-wrap items-center gap-3">
       {r.situacao!=="selecionada" && <button type="button" disabled={ocupado} onClick={()=>revisar({chave:r.chave,situacao:"selecionada"})} className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Selecionar para apuração</button>}

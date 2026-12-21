@@ -452,6 +452,11 @@ export function extrairParagrafos(html:string,fonte?:string):string[] {
   if(!editorial) return [];
   const semFiguras=editorial.replace(/<(figure|figcaption)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
   const paragrafos=[...semFiguras.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)].slice(0,150).map(m=>textoHtml(m[1])).filter(x=>x.length>0&&!/^Agência Senado\s*\(\s*Reprodução autorizada/i.test(x));
+  // Ao remover links da CLDF, textoHtml introduz espaços antes da pontuação.
+  // Conservá-los pode separar um programa da sua lei e ocultar enumerações.
+  if(uf==="DF"){
+    for(let i=0;i<paragrafos.length;i++)paragrafos[i]=paragrafos[i].replace(/ +([,.;:!?])/g,"$1");
+  }
   if(usaMarcadores){
     return paragrafos.filter(x=>!/^(?:Fotos?\s*:|Agência CLDF$|Álbum de fotos$|Por Supervisão de Comunicação$)/i.test(x));
   }
