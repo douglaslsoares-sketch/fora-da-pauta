@@ -219,7 +219,9 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
       {id:"c",nomePublico:"Professor André",nomeCompleto:"André Luiz Costa de Oliveira"},
       {id:"d",nomePublico:"Dr Adriano",nomeCompleto:"Adriano Machado"},
       {id:"e",nomePublico:"Joana D Arc",nomeCompleto:"Joana D Arc Baroni"},
-      {id:"f",nomePublico:"Joana D Arc",nomeCompleto:"Joana D Arc Figueiredo de Melo"}
+      {id:"f",nomePublico:"Joana D Arc",nomeCompleto:"Joana D Arc Figueiredo de Melo"},
+      {id:"g",nomePublico:"Ana Elisa",nomeCompleto:"Ana Elisa Santos Silva"},
+      {id:"h",nomePublico:"Dr. Felipe",nomeCompleto:"Felipe Augusto Francisco Borges"}
     ];
     const testar=(titulo,trecho)=>{
       const items=rss.lerRssPiloto('<rss><channel><item><title>'+titulo+'</title><link>https://agenciabrasil.ebc.com.br/noticia</link><description>'+trecho+'</description></item></channel></rss>');
@@ -238,6 +240,14 @@ test("coleta: parâmetros SQL, persistência, deduplicação, leitura e diagnós
     assert.deepEqual(testar("Homenagem a Joana D’arc Moraes",""),[]);
     assert.deepEqual(testar("Homenagem a Joana D’Arc Baroni",""),["e"]);
     assert.deepEqual(testar("Joana D’Arc, em sessão",""),["e","f"]);
+    const relacionadas='<h3>Relacionadas</h3><ul><li><a href="/outra">Notícia sobre Ana Elisa</a></li><li><a href="/outro">Adriano Machado</a></li></ul>';
+    assert.deepEqual(testar("Justiça","<![CDATA[<p>Texto.</p>"+relacionadas+"]]>"),[]);
+    assert.deepEqual(testar("Justiça","<![CDATA["+relacionadas+"<p>Adriano Machado apresentou o projeto.</p>]]>"),["d"]);
+    assert.deepEqual(testar("Justiça","<![CDATA[<p>Assuntos relacionados a <a>Ana Elisa</a>.</p>]]>"),["g"]);
+    assert.deepEqual(testar("Justiça","<![CDATA[<p>Relacionadas</p><p>A deputada <a>Ana Elisa</a> falou.</p>]]>"),["g"]);
+    assert.deepEqual(testar("Justiça","&lt;h3&gt;Relacionadas&lt;/h3&gt;&lt;a&gt;Ana Elisa&lt;/a&gt;"),[]);
+    assert.deepEqual(testar("Dr. Felipe Sampaio se despede da Alepi",""),[]);
+    assert.deepEqual(testar("Dr. Felipe Augusto Francisco Borges fala na Câmara",""),["h"]);
     // Lote distribuído pelas dez fontes, inclusive matérias sem nome no RSS.
     const novasFontes=["geral","justica","educacao","saude"];
     assert.deepEqual(rss.FONTES_AUTOMATICAS.slice(6).map(f=>f.url),
