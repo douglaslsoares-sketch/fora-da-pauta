@@ -171,9 +171,9 @@ export default function ColetaAutomatica() {
         {(Object.keys(rotulos) as Situacao[]).map(s=><button type="button" key={s} aria-pressed={situacao===s} disabled={salvando} onClick={()=>{if(s!==situacao){setFila(null);setPagina(0);setSituacao(s);}}} className={"rounded-lg px-3 py-2 text-sm font-semibold "+(s===situacao?"bg-[#152238] text-white":"border border-black/15 bg-white text-black/75")}>{rotulos[s]} ({fila.contagens?.[s] ?? (s===situacao?fila.total:0)})</button>)}
       </div>
       {fila.resumoAnalise && <div className="mt-3 rounded-lg bg-[#f1f3f5] p-3 text-sm">
-            </td><td className="p-2 text-right align-top tabular-nums">{d.total}</td></tr>)}</tbody>
-          </table></div>
-        </details>}
+        <p className="font-semibold">Possíveis atividades primeiro: {fila.resumoAnalise["possivel-atividade"]??0}</p>
+        <p className="mt-1 text-xs text-black/75">Menções sem atividade identificada: {fila.resumoAnalise["somente-mencao"]??0} · Aguardam análise: {fila.resumoAnalise["nao-analisada"]??0}</p>
+        <DiagnosticoFila itens={fila.diagnosticosAnalise} total={fila.resumoAnalise["texto-indisponivel"]??0}/>
       </div>}
       {fila.referencias.length===0 && <p className="mt-3 text-sm">Nenhuma referência nesta situação. A cobertura ainda é parcial.</p>}
       <ul className="mt-3 divide-y divide-black/10">{fila.referencias.map(r=><ItemTriagem key={r.chave+":"+r.situacao} r={r} ocupado={salvando||carregando||analisando} revisar={revisar} analisar={analisar} salvarRascunho={salvarRascunho} rascunhosDisponiveis={fila.rascunhosDisponiveis===true} publicacoesDisponiveis={fila.publicacoesDisponiveis===true} alterarPublicacao={alterarPublicacao}/>)}</ul>
