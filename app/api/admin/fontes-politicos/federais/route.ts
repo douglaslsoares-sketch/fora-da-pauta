@@ -4,7 +4,7 @@ import { consumeRateLimit } from "@/lib/rateLimit";
 import { eleitos2026 } from "@/data/eleicoes/eleitos";
 import { candidaturasPorId } from "@/lib/eleicoes/acompanhamento-politico";
 import { buscarPessoaPoliticaConfirmadaPorCandidatura } from "@/lib/eleicoes/identidade-politica";
-import { selecionarPaginas, consultarCasas, comparar, manual, arquivoCamara, listaCamara, listaSenado } from "@/lib/eleicoes/parlamento-federal";
+import { cruzarRedes, type RedeSalva, selecionarPaginas, consultarCasas, comparar, manual, arquivoCamara, listaCamara, listaSenado } from "@/lib/eleicoes/parlamento-federal";
 import { declaracoesDe } from "@/lib/eleicoes/redes-tse";
 
 export const maxDuration=60;
@@ -27,11 +27,12 @@ export async function POST(req:Request){
     const {atuais,avisos}=await consultarCasas();
     if(!atuais.length)return json({erro:avisos.join(" ")},503);
     const {sql}=await import("@/lib/interesses/db");
-    const [registros,tse]=await Promise.all([
-      sql<{candidatura_id:string;url:string;estado:string}[]>`SELECT candidatura_id,url,estado
-        FROM public.politicos_fontes_oficiais WHERE plataforma IN ('Página institucional','Site oficial')`,
-      pedido.acao==="importar"?null:declaracoesDe(new Set(atuais.flatMap(a=>a.redes))).catch(()=>null)
-    ]);
+    const fontes=await sql<RedeSalva[]>`SELECT candidatura_id,url,estado,plataforma,
+      COALESCE(classe,'Não definida') AS classe, origem_tse IS NOT NULL AS importada
+      FROM public.politicos_fontes_oficiais`;
+    const registros=fontes.filter(f=>f.plataforma==="Página institucional"||f.plataforma==="Site oficial");
+    const urls=new Set([...atuais.flatMap(a=>a.redes),...fontes.map(f=>f.url)]);
+    const tse=pedido.acao==="importar"?null:await declaracoesDe(urls,eleitos.map(e=>e.id)).catch(()=>null);
     if(!tse)avisos.push("Comparação com o TSE indisponível.");
     const linhas=comparar(eleitos,atuais,candidaturasPorId,registros,tse?.donos??null);
     if(pedido.acao==="importar"){
@@ -46,7 +47,8 @@ export async function POST(req:Request){
         ON CONFLICT DO NOTHING RETURNING candidatura_id`;
       return json({salvos:salvos.map(r=>r.candidatura_id)});
     }
-    return json({linhas,avisos,consulta:new Date().toISOString(),tse:tse?.consultadoEm,
+    const cruzamento=cruzarRedes(linhas,atuais,fontes,tse);
+    return json({linhas,cruzamento,avisos,consulta:new Date().toISOString(),tse:tse?.consultadoEm,
       fontes:{manual,arquivoCamara,listaCamara,listaSenado},
       camara:atuais.filter(a=>a.casa==="Câmara").length,senado:atuais.filter(a=>a.casa==="Senado").length});
   }catch(e){
