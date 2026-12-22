@@ -15,10 +15,11 @@ export function publico(ip:string){
 }
 
 // Isola a navegação geral e aceita somente links diretos de perfis no conteúdo.
-export function extrair(html:string){
-  const limpo=html.replace(/<!--[\s\S]*?-->/g," ")
-    .replace(/<(script|style|template|noscript|nav|footer|header|aside)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
-  const corpo=limpo.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i)?.[1]??limpo;
+export function extrair(html:string,pessoal=false){
+  const texto=html.replace(/<!--[\s\S]*?-->/g," ")
+    .replace(/<(script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  const limpo=pessoal?texto:texto.replace(/<(nav|footer|header|aside)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  const corpo=pessoal?limpo:limpo.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i)?.[1]??limpo;
   const links=new Set<string>();
   for(const [tag] of corpo.matchAll(/<a\s[^<>]{1,4096}>/gi)){
     const href=tag.match(/\shref\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
@@ -64,10 +65,27 @@ export async function conferir(f:Fonte):Promise<Pagina>{
   const url=new URL(f.url);
   const institucional=f.plataforma==="Página institucional"&&/\.(leg|gov|jus)\.br$/.test(url.hostname)&&url.pathname!=="/";
   const base={id:f.id,candidatura:f.candidatura_id,url:f.url,institucional};
+  return {...base,...await consultar(url)};
+}
+
+export async function conferirReferencia(r:{url:string;pessoal:boolean;nome:string}){
+  if(!endereco(r.url,"Site oficial"))throw Error("Endereço inválido");
+  return consultar(new URL(r.url),r.pessoal,r.nome);
+}
+
+export function identifica(html:string,nome:string){
+  const limpar=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const titulo=limpar(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]??"");
+  const alvo=limpar(nome);
+  return alvo.split(" ").length>=2&&(" "+titulo+" ").includes(" "+alvo+" ");
+}
+
+async function consultar(url:URL,pessoal=false,nome=""){
   const signal=AbortSignal.timeout(6500);
   try{
     const html=await Promise.race([ler(url,signal),new Promise<never>((_,reject)=>
       signal.addEventListener("abort",()=>reject(Error("Tempo excedido")),{once:true}))]);
-    return {...base,links:extrair(html),falha:false};
-  }catch{return {...base,links:[],falha:true};}
+    if(pessoal&&!identifica(html,nome))return {links:[],falha:false,semNome:true};
+    return {links:extrair(html,pessoal),falha:false};
+  }catch{return {links:[],falha:true};}
 }

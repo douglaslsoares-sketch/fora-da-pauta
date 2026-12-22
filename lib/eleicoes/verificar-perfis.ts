@@ -65,3 +65,14 @@ export function avaliar(p:Perfil,paginas:Pagina[]){
     p.declarado&&institucional?3:p.declarado||provas.length||p.referencias.length?2:1;
   return {nivel,motivos,provas};
 }
+
+export type LeituraFederal={id:string;url:string;origem:string;links:string[];falha:boolean;semNome?:boolean};
+export const graus=["Três fontes concordantes","Duas fontes concordantes","Divergência","Evidência insuficiente"] as const;
+export function conferirGrau(p:{url:string;rede:Fonte["plataforma"];diverge:boolean;institucional:boolean;declarado:boolean},copia:boolean,leituras:LeituraFederal[]){
+  // Todos os sites adicionais juntos valem no máximo um voto.
+  const contas=[...new Set(leituras.filter(r=>!r.falha&&!r.semNome).flatMap(r=>r.links.filter(u=>endereco(u,p.rede))))];
+  const conflito=contas.some(u=>u!==p.url);
+  const n=Number(p.declarado)+Number(p.institucional&&!copia)+Number(contas.includes(p.url));
+  const grau=p.diverge||conflito?graus[2]:n===3?graus[0]:n===2?graus[1]:graus[3];
+  return {grau,conflito,contas};
+}

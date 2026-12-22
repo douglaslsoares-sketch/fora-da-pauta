@@ -4,12 +4,21 @@ import { consumeRateLimit } from "@/lib/rateLimit";
 import { eleitos2026 } from "@/data/eleicoes/eleitos";
 import { candidaturasPorId } from "@/lib/eleicoes/acompanhamento-politico";
 import { buscarPessoaPoliticaConfirmadaPorCandidatura } from "@/lib/eleicoes/identidade-politica";
-import { selecionarRedes, cruzarRedes, type RedeSalva, selecionarPaginas, consultarCasas, comparar, manual, arquivoCamara, listaCamara, listaSenado } from "@/lib/eleicoes/parlamento-federal";
+import { conferirReferencia } from "@/lib/eleicoes/links-confirmados";
+import { referencias, selecionarRedes, cruzarRedes, type RedeSalva, selecionarPaginas, consultarCasas, comparar, manual, arquivoCamara, listaCamara, listaSenado } from "@/lib/eleicoes/parlamento-federal";
 import { declaracoesDe } from "@/lib/eleicoes/redes-tse";
 
 export const maxDuration=60;
 export const runtime="nodejs";
 const json=(dados:object,status=200)=>Response.json(dados,{status,headers:{"Cache-Control":"private, no-store"}});
+
+let ultima:{em:number;dados:Awaited<ReturnType<typeof consultarCasas>>}|undefined;
+async function casas(lote:boolean){
+  if(lote&&ultima&&Date.now()-ultima.em<300000)return ultima.dados;
+  const dados=await consultarCasas();
+  if(dados.atuais.length)ultima={em:Date.now(),dados};
+  return dados;
+}
 
 export async function POST(req:Request){
   const token=(await cookies()).get(QUESTIONS_ADMIN_COOKIE)?.value;
@@ -18,21 +27,33 @@ export async function POST(req:Request){
   if(req.headers.get("origin")!==new URL(req.url).origin)return json({erro:"Origem inválida."},403);
   if(!req.headers.get("content-type")?.startsWith("application/json"))return json({erro:"Formato inválido."},415);
   try{
-    const limite=await consumeRateLimit({request:req,scope:"admin:parlamento-federal",limit:15,windowSeconds:3600});
-    if(!limite.allowed)return json({erro:"Limite de consultas atingido. Tente mais tarde."},429);
     const texto=await req.text();
     const pedido=texto.length<=1500000?JSON.parse(texto):null;
-    if(!pedido||!["consultar","importar","cadastrarRedes","confirmarRedes"].includes(pedido.acao??"consultar"))return json({erro:"Pedido inválido."},400);
+    if(!pedido||!["terceira","consultar","importar","cadastrarRedes","confirmarRedes"].includes(pedido.acao??"consultar"))return json({erro:"Pedido inválido."},400);
+    const loteSites=pedido.acao==="terceira";
+    const chaves:unknown[]=pedido.chaves;
+    if(loteSites&&(!Array.isArray(chaves)||!chaves.length||chaves.length>6||new Set(chaves).size!==chaves.length))
+      return json({erro:"Lote inválido."},400);
+    const limite=await consumeRateLimit({request:req,scope:loteSites?"admin:terceira-federal":"admin:parlamento-federal",limit:loteSites?240:15,windowSeconds:3600});
+    if(!limite.allowed)return json({erro:"Limite de consultas atingido. Tente mais tarde."},429);
     const eleitos=eleitos2026.filter(e=>e.cargo==="deputado-federal"||e.cargo==="senador");
-    const {atuais,avisos}=await consultarCasas();
+    const {atuais,avisos:alertas}=await casas(loteSites);
+    const avisos=[...alertas];
     if(!atuais.length)return json({erro:avisos.join(" ")},503);
     const {sql}=await import("@/lib/interesses/db");
-    const fontes=await sql<RedeSalva[]>`SELECT id::text,versao,candidatura_id,url,estado,plataforma,
+    const fontes=await sql<RedeSalva[]>`SELECT id::text,preparar,versao,candidatura_id,url,estado,plataforma,
       (versao=1 AND classe='Não definida' AND nota IS NULL AND evidencia IS NULL
         AND confirmada_em IS NULL AND NOT preparar) AS intacta,
       COALESCE(classe,'Não definida') AS classe, origem_tse IS NOT NULL AS importada
       FROM public.politicos_fontes_oficiais`;
     const registros=fontes.filter(f=>f.plataforma==="Página institucional"||f.plataforma==="Site oficial");
+    if(loteSites){
+      const linhas=comparar(eleitos,atuais,candidaturasPorId,registros,null);
+      const alvos=referencias(linhas,fontes,atuais).filter(r=>chaves.includes(JSON.stringify([r.id,r.url])));
+      if(alvos.length!==chaves.length)return json({erro:"A lista de sites mudou. Consulte Câmara e Senado novamente."},409);
+      const leituras=await Promise.all(alvos.map(async r=>({...r,...await conferirReferencia(r)})));
+      return json({leituras});
+    }
     const urls=new Set([...atuais.flatMap(a=>a.redes),...fontes.map(f=>f.url)]);
     const tse=pedido.acao==="importar"?null:await declaracoesDe(urls,eleitos.map(e=>e.id)).catch(()=>null);
     if(!tse)avisos.push("Comparação com o TSE indisponível.");
@@ -81,7 +102,7 @@ export async function POST(req:Request){
         ON CONFLICT DO NOTHING RETURNING id`;
       return json({salvos:salvos.length,total:lote.length});
     }
-    return json({linhas,cruzamento,avisos,consulta:new Date().toISOString(),tse:tse?.consultadoEm,
+    return json({alvos:referencias(linhas,fontes,atuais),linhas,cruzamento,avisos,consulta:new Date().toISOString(),tse:tse?.consultadoEm,
       fontes:{manual,arquivoCamara,listaCamara,listaSenado},
       camara:atuais.filter(a=>a.casa==="Câmara").length,senado:atuais.filter(a=>a.casa==="Senado").length});
   }catch(e){
