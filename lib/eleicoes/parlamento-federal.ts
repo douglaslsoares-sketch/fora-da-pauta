@@ -221,10 +221,16 @@ export function selecionarPaginas(linhas:ReturnType<typeof comparar>,itens:unkno
   return lote;
 }
 
-export type RedeSalva=Registro&{plataforma:typeof plataformas[number];classe:string;importada:boolean};
+export type RedeSalva=Registro&{id:string;versao:number;intacta:boolean;plataforma:typeof plataformas[number];classe:string;importada:boolean};
 type BaseSocial={donos:Map<string,string[]>;declarados:Map<string,string[]>};
 const redesSociais=plataformas.slice(0,5);
 export function cruzarRedes(linhas:ReturnType<typeof comparar>,atuais:Atual[],fontes:RedeSalva[],tse:BaseSocial|null){
+  const paginasAtivas=new Map<string,RedeSalva>();
+  const arquivadas=new Set<string>();
+  for(const f of fontes){
+    if(f.plataforma==="Página institucional"&&f.estado!=="arquivada")paginasAtivas.set(f.url,f);
+    if(f.estado==="arquivada")arquivadas.add(endereco(f.url,f.plataforma)??f.url);
+  }
   const porFicha=new Map<string,Map<string,RedeSalva>>();
   const cadastros=new Map<string,Set<string>>();
   const paginas=new Map<string,Set<string>>();
@@ -251,6 +257,7 @@ export function cruzarRedes(linhas:ReturnType<typeof comparar>,atuais:Atual[],fo
   return linhas.flatMap(l=>{
     if(!l.atual)return [];
     const ficha=porFicha.get(l.id);
+    const pagina=paginasAtivas.get(l.atual.pagina);
     const institucionais=new Set(l.atual.redes);
     const declarados=new Set(tse?.declarados.get(l.id)??[]);
     const todas=new Set([...institucionais,...declarados,...(ficha?.keys()??[])]);
@@ -266,11 +273,16 @@ export function cruzarRedes(linhas:ReturnType<typeof comparar>,atuais:Atual[],fo
       if(outros.length)motivos.push("Declarado ao TSE por outra candidatura ("+outros.join(", ")+").");
       if(Array.from(cadastros.get(url)??[]).some(id=>id!==l.id))motivos.push("Endereço em outra ficha, inclusive no histórico.");
       if(Array.from(paginas.get(url)??[]).some(p=>p!==l.atual?.pagina))motivos.push("Endereço associado a outro parlamentar pela fonte federal.");
-      const conflito=motivos.length>0;
+      const causas:string[]=[];
+      if(outros.length)causas.push("Outra candidatura no TSE");
+      if(Array.from(cadastros.get(url)??[]).some(id=>id!==l.id))causas.push("Outra ficha no painel");
+      if(Array.from(paginas.get(url)??[]).some(p=>p!==l.atual?.pagina))causas.push("Outro parlamentar na fonte federal");
+      const conflito=causas.length>0;
       const mesmaRede=(links:Set<string>)=>Array.from(links).some(link=>link!==url&&endereco(link,rede));
       const diferente=(institucional&&!declarado&&mesmaRede(declarados))||
         (declarado&&!institucional&&mesmaRede(institucionais))||
         (!institucional&&!declarado&&!!salva&&(mesmaRede(institucionais)||mesmaRede(declarados)));
+      if(diferente)causas.push("Endereços diferentes na mesma rede");
       if(diferente)motivos.push("Há outro endereço na mesma rede. Confira se são contas distintas ou se houve troca de perfil.");
       const historico=salva?.classe==="Histórico ou inativo"||!!(tse&&salva?.importada&&!declarado);
       if(salva?.classe==="Histórico ou inativo")motivos.push("Classificado na ficha como histórico ou inativo.");
@@ -281,9 +293,39 @@ export function cruzarRedes(linhas:ReturnType<typeof comparar>,atuais:Atual[],fo
       const novo=institucional&&!cadastros.has(url)&&!conflito&&(!l.estado||["pendente","confirmada"].includes(l.estado));
       const coincide=institucional&&declarado&&!conflito;
       const revisar=novo||motivos.length>0||!coincide;
-      resultados.push({url,rede,institucional,declarado,estado:salva?.estado,classe:salva?.classe,
+      // A página pode estar pendente. A prova é a lista oficial consultada ao vivo.
+      const apto=tse&&pagina&&pagina.candidatura_id===l.id&&pagina.classe!=="Histórico ou inativo"&&
+        ["pendente","confirmada"].includes(l.estado)&&!l.atual.copia&&!conflito&&!arquivadas.has(url);
+      const acao=apto&&novo?"cadastrarRedes":apto&&coincide&&!revisar&&salva?.intacta&&
+        salva.estado==="pendente"&&salva.versao===1&&salva.url===url?"confirmarRedes":null;
+      const selecao=acao&&pagina?{acao,chave:JSON.stringify([acao,l.id,url,pagina.url,pagina.id,pagina.versao,
+        salva?.id,salva?.versao,diferente,declarado]),paginaId:pagina.id,paginaVersao:pagina.versao,
+        fonteId:salva?.id,versao:salva?.versao}:null;
+      resultados.push({causas,selecao,url,rede,institucional,declarado,estado:salva?.estado,classe:salva?.classe,
         motivos,novo,coincide,diverge:conflito||diferente,historico,revisar});
     }
     return [{id:l.id,resultados,invalidos:invalidos.get(l.id)??0}];
   });
+}
+
+export function selecionarRedes(cruzamento:ReturnType<typeof cruzarRedes>,linhas:ReturnType<typeof comparar>,
+  acao:"cadastrarRedes"|"confirmarRedes",itens:unknown){
+  if(!Array.isArray(itens)||!itens.length||itens.length>1000||itens.some(i=>typeof i!=="string"))return null;
+  const pedido=new Set(itens);
+  if(pedido.size!==itens.length)return null;
+  const pessoas=new Map(linhas.map(l=>[l.id,l]));
+  const lote=[];
+  for(const c of cruzamento){
+    const atual=pessoas.get(c.id)?.atual;
+    if(!atual||atual.copia)continue;
+    for(const p of c.resultados){
+      const s=p.selecao;
+      if(!s||s.acao!==acao||!pedido.has(s.chave))continue;
+      lote.push({id:c.id,url:p.url,plataforma:p.rede,pagina:atual.pagina,pagina_id:s.paginaId,
+        pagina_versao:s.paginaVersao,fonte_id:s.fonteId,versao:s.versao,
+        evidencia:atual.casa==="Senado"?manual:arquivoCamara});
+    }
+  }
+  if(lote.length!==pedido.size||new Set(lote.map(i=>i.url)).size!==lote.length)return null;
+  return lote;
 }
