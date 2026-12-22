@@ -41,6 +41,17 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
   assert.equal(comp(atuais,[],[{url:atuais[0].pagina+"/",candidatura_id:"123",estado:"arquivada"}]).estado,"arquivada");
   assert.equal(f.comparar([e],atuais,new Map(),[],null)[0].estado,"Sem ficha");
   assert.equal(f.comparar([e,e],atuais,fichas,[],null)[0].ambiguo,true);
+  await t.test("pesquisa pelo código da Câmara, partido e canal sem adivinhar domínio",()=>{
+    const a={...atuais[0],sites:[],nome:"Ana Márcia",partido:"NOVO",redes:["https://youtube.com/@anamarcia"]};
+    f.associarSites([a],["https://anamarcia.com.br","https://outra.com","https://anamarcia.com.br/teste"].map(value=>({codigo:{value:"15"},site:{value}})));
+    assert.deepEqual(a.descobertos,["https://anamarcia.com.br/"]);
+    const linha={...comp([a],[]),estado:"pendente"};
+    const lista=f.referencias([linha],[],[a]);
+    assert.deepEqual(lista.map(r=>r.url),["https://anamarcia.com.br/","https://novo.org.br/eleitos/ana-marcia/","https://youtube.com/@anamarcia"]);
+    const bloqueados=lista.map(r=>({...r,candidatura_id:linha.id,estado:"arquivada",plataforma:r.tipo==="rede"?"YouTube":"Site oficial"}));
+    assert.equal(f.referencias([linha],bloqueados,[a]).length,0);
+    assert.equal(f.referencias([linha],[],[a,{...a,pagina:"outra"}]).length,0);
+  });
   const original=global.fetch;
   t.after(()=>{global.fetch=original;});
   global.fetch=async url=>{
@@ -112,7 +123,9 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
     const {alvos}=await (await pedido()).json();
     assert.deepEqual(alvos.map(r=>r.url),["https://www.ana.com.br/"]);
     const chave=JSON.stringify(["123",alvos[0].url]);
-    assert.equal((await consultar([chave])).status,200);
+    const resposta=await consultar([chave]);
+    assert.equal(resposta.status,200);
+    assert.ok(Date.parse((await resposta.json()).leituras[0].consultadoEm));
     assert.equal((await consultar([chave,chave])).status,400);
     assert.equal((await consultar(["https://example.org"])).status,409);
     registros.push({...registros[0],url:alvos[0].url,plataforma:"Site oficial",estado:"arquivada"});
