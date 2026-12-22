@@ -5,7 +5,7 @@ export const arquivoCamara="https://dadosabertos.camara.leg.br/arquivos/deputado
 export const listaSenado="https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json";
 export const manual="https://www12.senado.leg.br/manualdecomunicacao/como-citar-os-senadores";
 export const listaCamara="https://dadosabertos.camara.leg.br/api/v2/deputados";
-type Atual={sites?:string[];copia?:boolean;casa:"Câmara"|"Senado"; nome:string; civil:string; uf:string; pagina:string; redes:string[]};
+type Atual={partido?:string;descobertos?:string[];sites?:string[];copia?:boolean;casa:"Câmara"|"Senado"; nome:string; civil:string; uf:string; pagina:string; redes:string[]};
 type Eleito={id:string; nomeUrna:string; nomeCompleto:string; uf:string; cargo:string};
 type Registro={candidatura_id:string;url:string;estado:string};
 const normal=(s:string)=>s.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").toUpperCase();
@@ -29,7 +29,7 @@ function perfis(valores:unknown){
   return Array.from(urls);
 }
 
-type Deputado={id:number;nome:string;siglaUf:string};
+type Deputado={siglaPartido?:string;id:number;nome:string;siglaUf:string};
 type Dados={urlWebsite?:string[];uri:string;nomeCivil:string;urlRedeSocial?:string[]};
 export function camara(atuais:Deputado[],arquivo:Dados[]):Atual[]{
   const porId=new Map<string,Dados>();
@@ -40,7 +40,7 @@ export function camara(atuais:Deputado[],arquivo:Dados[]):Atual[]{
   if(!atuais.length||new Set(atuais.map(d=>codigo(d.id))).size!==atuais.length)throw Error("Lista incompleta");
   return atuais.map(d=>{
     const id=codigo(d.id), ficha=porId.get(id);
-    return {casa:"Câmara",nome:campo(d.nome),civil:ficha?.nomeCivil?.trim()??"",uf:campo(d.siglaUf),
+    return {casa:"Câmara",partido:d.siglaPartido,nome:campo(d.nome),civil:ficha?.nomeCivil?.trim()??"",uf:campo(d.siglaUf),
       pagina:"https://www.camara.leg.br/deputados/"+id,sites:sitesPessoais(ficha?.urlWebsite),redes:perfis(ficha?.urlRedeSocial)};
   });
 }
@@ -129,7 +129,7 @@ export function redesSenado(lista:Senador[],guia:PromiseSettledResult<Map<string
   return copia.map(m=>({...m,copia:true}));
 }
 
-type Senador={IdentificacaoParlamentar:{CodigoParlamentar:string;NomeParlamentar:string;NomeCompletoParlamentar:string;UfParlamentar?:string};Mandato?:{UfParlamentar:string;Exercicios?:{Exercicio:{DataInicio:string;DataFim?:string}[]}}};
+type Senador={IdentificacaoParlamentar:{SiglaPartidoParlamentar?:string;CodigoParlamentar:string;NomeParlamentar:string;NomeCompletoParlamentar:string;UfParlamentar?:string};Mandato?:{UfParlamentar:string;Exercicios?:{Exercicio:{DataInicio:string;DataFim?:string}[]}}};
 export function senado(lista:Senador[],links:Map<string,string[]>):Atual[]{
   // No dia da troca, a lista pode trazer o titular e o suplente que saiu.
   const hoje=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Sao_Paulo"}).format(new Date());
@@ -140,7 +140,7 @@ export function senado(lista:Senador[],links:Map<string,string[]>):Atual[]{
   if(!ativos.length)throw Error("Lista vazia");
   return ativos.map(s=>{
     const d=s.IdentificacaoParlamentar,nome=campo(d.NomeParlamentar),uf=campo(d.UfParlamentar??s.Mandato?.UfParlamentar);
-    return {casa:"Senado",nome,uf,civil:campo(d.NomeCompletoParlamentar),
+    return {casa:"Senado",partido:d.SiglaPartidoParlamentar,nome,uf,civil:campo(d.NomeCompletoParlamentar),
       pagina:"https://www25.senado.leg.br/web/senadores/senador/-/perfil/"+codigo(d.CodigoParlamentar),
       redes:links.get(normal(nome)+"|"+uf)??[]};
   });
@@ -166,6 +166,7 @@ async function deputados(signal:AbortSignal){
 }
 export async function consultarCasas(){
   const signal=AbortSignal.timeout(24000);
+  const descoberta=diretorioSites().catch(()=>null);
   const [lista,arquivo,senadores,guia]=await Promise.allSettled([
     deputados(signal),ler(arquivoCamara,signal).then(t=>JSON.parse(t).dados as Dados[]),
     ler(listaSenado,signal).then(t=>JSON.parse(t).ListaParlamentarEmExercicio.Parlamentares.Parlamentar as Senador[]),
@@ -177,6 +178,9 @@ export async function consultarCasas(){
     const membros=camara(lista.value,arquivo.status==="fulfilled"?arquivo.value:[]);
     const faltam=membros.filter(d=>!d.civil).length;
     if(faltam)avisos.push("Câmara sem dados civis para "+faltam+" integrantes. Comparação incompleta.");
+    const diretorio=await descoberta;
+    if(diretorio)associarSites(membros,diretorio);
+    else avisos.push("Pesquisa de sites no Wikidata indisponível. As demais fontes continuam disponíveis.");
     atuais.push(...membros);
   }catch{avisos.push("Consulta da Câmara indisponível ou incompleta.");}
   try{
@@ -339,12 +343,13 @@ export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[
   return linhas.flatMap(l=>{
     const a=l.atual;
     if(!a||!["pendente","confirmada"].includes(l.estado)||a.copia)return [];
-    const lista=new Map<string,{id:string;url:string;nome:string;origem:string;pessoal:boolean}>();
+    const lista=new Map<string,{id:string;url:string;nome:string;origem:string;pessoal:boolean;
+      tipo?:"partido"|"rede";uf?:string;civil?:string}>();
     const incluir=(url:string,pessoal:boolean,origem:string)=>{
       const host=dominio(url);
       if(!host||!endereco(url,pessoal?"Site oficial":"Página institucional")||
         /(^|\.)(camara|senado)\.(leg|gov)\.br$|\.(jus|tse)\.br$|(^|\.)tse\.gov\.br$/.test(host)||
-        atuais.some(b=>b.pagina!==a.pagina&&b.sites?.some(s=>dominio(s)===host)))return;
+        atuais.some(b=>b.pagina!==a.pagina&&[...b.sites??[],...b.descobertos??[]].some(s=>dominio(s)===host)))return;
       const registros=sites.filter(f=>dominio(f.url)===host);
       if(registros.some(f=>f.candidatura_id!==l.id||f.estado!=="confirmada"||!f.preparar||f.classe==="Histórico ou inativo"))return;
       if(registros.length&&!registros.some(f=>f.url===url))return;
@@ -352,6 +357,23 @@ export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[
     };
     for(const f of sites)if(f.candidatura_id===l.id)incluir(f.url,f.plataforma==="Site oficial","Fonte confirmada na ficha");
     for(const url of a.sites??[])incluir(url,true,"Site indicado pela Câmara");
+    for(const url of a.descobertos??[])incluir(url,true,"Site localizado pelo código da Câmara no Wikidata");
+    const chave=(url:string)=>url.split(/[?#]/)[0].replace(/^https?:\/\/(?:www\.)?/,"").replace(/\/$/,"");
+    const permitido=(url:string)=>!fontes.some(f=>chave(f.url)===chave(url)&&
+      (f.candidatura_id!==l.id||f.estado==="arquivada"||f.classe==="Histórico ou inativo"||
+      (f.plataforma!=="YouTube"&&(!f.preparar||f.estado!=="confirmada"))));
+    const partido=a.partido?.toUpperCase()??"";
+    const base=diretorios.get(partido);
+    const slug=normal(a.nome).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    if(base&&slug.includes("-")&&atuais.filter(b=>normal(b.nome)===normal(a.nome)).length===1){
+      const url=base+slug+(partido==="REPUBLICANOS"?"":"/");
+      if(permitido(url))lista.set(url,{id:l.id,url,nome:a.nome,civil:a.civil,uf:a.uf,
+        tipo:"partido",pessoal:false,origem:"Diretório do "+partido});
+    }
+    for(const url of a.redes){
+      if(!endereco(url,"YouTube")||!permitido(url)||atuais.some(b=>b!==a&&b.redes.includes(url)))continue;
+      lista.set(url,{id:l.id,url,nome:a.nome,tipo:"rede",pessoal:false,origem:"Descrição pública de canal indicado pela "+a.casa});
+    }
     return [...lista.values()];
   });
 }
@@ -364,4 +386,65 @@ function sitesPessoais(valores:unknown){
     return /^(?:www\.)?[a-z0-9-]+\.(?:com|org|net)(?:\.br)?\/?$/i.test(site)
       ?[new URL("https://"+site).href]:[];
   });
+}
+
+const diretorios=new Map([
+  ["NOVO","https://novo.org.br/eleitos/"],
+  ["PT","https://pt.org.br/"],
+  ["REPUBLICANOS","https://republicanos10.org.br/quem-e-quem/"]
+]);
+
+// P7480 identifica o deputado na Câmara. P856 só sugere onde procurar.
+// A consulta é única e não envia nomes, candidaturas ou fichas do painel.
+type Entrada={codigo?:{value?:string};site?:{value?:string}};
+async function buscarSites():Promise<Entrada[]>{
+  const query="SELECT DISTINCT ?codigo ?site WHERE { ?p wdt:P7480 ?codigo ; wdt:P856 ?site . } LIMIT 10000";
+  const url="https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(query);
+  const r=await fetch(url,{signal:AbortSignal.timeout(8500),redirect:"error",cache:"no-store",
+    headers:{Accept:"application/sparql-results+json","User-Agent":"ForaDaPauta/1.0 (https://foradapauta.org/)"}});
+  if(!r.ok||!r.body)throw Error();
+  const leitor=r.body.getReader(),partes:Uint8Array[]=[];
+  let n=0;
+  for(;;){
+    const {done,value}=await leitor.read();
+    if(done)break;
+    n+=value.byteLength;
+    if(n>4000000){await leitor.cancel();throw Error();}
+    partes.push(value);
+  }
+  const linhas=JSON.parse(Buffer.concat(partes).toString("utf8")).results?.bindings;
+  if(!Array.isArray(linhas)||!linhas.length)throw Error();
+  return linhas;
+}
+
+export function associarSites(membros:Atual[],linhas:Entrada[]){
+  const urls=new Map<string,Set<string>>();
+  for(const linha of linhas){
+    const id=linha?.codigo?.value;
+    if(!id||!/^\d+$/.test(id))continue;
+    const site=sitesPessoais([linha.site?.value])[0];
+    if(!site||!endereco(site,"Site oficial"))continue;
+    const grupo=urls.get(id)??new Set<string>();
+    grupo.add(site);
+    urls.set(id,grupo);
+  }
+  for(const a of membros){
+    const id=a.pagina.split("/").pop()??"";
+    const nomes=normal(a.nome).toLowerCase().split(/[^a-z0-9]+/).filter(n=>n.length>=3);
+    const sites=[...urls.get(id)??[]].filter(u=>{
+      const host=new URL(u).hostname.replace(/^www\./,"").split(".")[0].replace(/-/g,"");
+      return nomes.length>=2&&nomes.filter(n=>host.includes(n)).length>=2;
+    });
+    if(sites.length)a.descobertos=sites.slice(0,2);
+  }
+}
+
+let pesquisa:Promise<Entrada[]>|undefined;
+let expira=0;
+function diretorioSites(){
+  if(!pesquisa||Date.now()>expira){
+    expira=Date.now()+3600000;
+    pesquisa=buscarSites().catch(e=>{pesquisa=undefined;throw e;});
+  }
+  return pesquisa;
 }
