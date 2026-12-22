@@ -52,6 +52,18 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
     assert.equal(f.referencias([linha],bloqueados,[a]).length,0);
     assert.equal(f.referencias([linha],[],[a,{...a,pagina:"outra"}]).length,0);
   });
+  await t.test("diretórios com recusa ficam manuais e Wikidata não gera votos",()=>{
+    const membro={...atuais[0],nome:"Ana Márcia",partido:"PT",redes:[],sites:[]};
+    const pista={codigo:{value:"15"},p:{value:"http://www.wikidata.org/entity/Q321"},rede:{value:"http://www.wikidata.org/prop/direct/P2003"},valor:{value:"ana"}};
+    f.associarPistas([membro],[pista,{...pista,valor:{value:"post/falso"}}]);
+    const linha={...comp([membro],[]),estado:"pendente"};
+    const lista=f.referencias([linha],[],[membro]);
+    assert.match(lista[0].manual,/403/);
+    assert.deepEqual(lista[0].alternativas,[{url:"https://instagram.com/ana",item:"https://www.wikidata.org/wiki/Q321"}]);
+    assert.equal(f.cruzarRedes([linha],[membro],[],null)[0].resultados.length,0);
+    const historico={candidatura_id:linha.id,url:"https://instagram.com/ana",estado:"arquivada"};
+    assert.deepEqual(f.referencias([linha],[historico],[membro])[0].alternativas,[]);
+  });
   const original=global.fetch;
   t.after(()=>{global.fetch=original;});
   global.fetch=async url=>{
