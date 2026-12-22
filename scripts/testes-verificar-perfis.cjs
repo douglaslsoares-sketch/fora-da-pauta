@@ -14,8 +14,8 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
     salvar(nome,ler("lib/eleicoes/"+nome+".ts").replace('import "server-only";',"")
       .replace('"./fontes-politicos"','"./fontes-politicos.mjs"').replace('"./verificar-perfis"','"./verificar-perfis.mjs"'));
   }
-  const {conferirGrau,comparar,avaliar,podeLer}=await importar("verificar-perfis");
-  const {descricaoCanal,perfilPartidario,identifica,extrair,publico}=await importar("links-confirmados");
+  const {desempenho,inconclusiva,atualizarLeituras,chaveLeitura,conferirGrau,comparar,avaliar,podeLer}=await importar("verificar-perfis");
+  const {destino,seguir,diagnostico,descricaoCanal,perfilPartidario,identifica,extrair,publico}=await importar("links-confirmados");
   for(const ip of ["127.0.0.1","::1","10.0.0.3","169.254.169.254","192.168.5.6","172.16.0.3","100.64.0.1","0.0.0.0"])assert.equal(publico(ip),false);
   assert.equal(publico("8.8.8.8"),true);
   const url="https://instagram.com/teste";
@@ -46,7 +46,53 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
   assert.equal(conferirGrau(avaliado,false,[{...leitura,falha:true}]).grau,"Duas fontes concordantes");
   assert.equal(conferirGrau(avaliado,true,[leitura,leitura]).grau,"Duas fontes concordantes");
   assert.equal(conferirGrau(avaliado,true,[]).grau,"Evidência insuficiente");
-  assert.equal(conferirGrau(avaliado,false,[{links:[url,"https://instagram.com/outra"]}]).grau,"Divergência");
+  await t.test("redirecionamentos canônicos, ciclos e diagnósticos",async()=>{
+    const inicio=new URL("https://pt.org.br/exemplo");
+    const fim=destino(inicio,"https://www.pt.org.br/exemplo/");
+    assert.equal(fim.hostname,"www.pt.org.br");
+    for(const u of ["https://pt.org.br.evil.com/exemplo","http://pt.org.br/exemplo","//127.0.0.1/exemplo","/outra","/exemplo?foo","https://user@pt.org.br/exemplo","https://pt.org.br:444/exemplo"])
+      assert.throws(()=>destino(inicio,u));
+    const signal=new AbortController().signal;
+    assert.equal((await seguir(inicio,signal,async u=>u===inicio?fim:"ok")).saltos,1);
+    await assert.rejects(seguir(inicio,signal,async()=>inicio),/Ciclo/);
+    assert.match(diagnostico({code:"ENOTFOUND"}),/DNS/);
+    assert.match(diagnostico({code:"CERT_HAS_EXPIRED"}),/HTTPS/);
+  });
+  await t.test("metadados do canal e equivalência explícita sem apagar conflitos de terceiros",()=>{
+    const id="UCRI9yh8JLZm8_4KfrggBbUA",canal="https://youtube.com/channel/"+id,handle="https://youtube.com/@acaroldartora";
+    const html='<head><meta property="og:title" content="Carol Dartora"><meta itemprop="channelId" content="'+id+'"><link rel="canonical" href="'+handle+'"><meta name="description" content="https://instagram.com/acaroldartora"></head>';
+    const prova=descricaoCanal(html,"Carol Dartora",canal);
+    assert.deepEqual(prova.equivalentes,[canal,handle]);
+    assert.deepEqual(prova.links,["https://instagram.com/acaroldartora"]);
+    assert.equal(descricaoCanal(html,"Carol Dartora",canal+"1").semNome,true);
+    assert.equal(descricaoCanal(html.replace(id,""),"Carol Dartora",canal).equivalentes,undefined);
+    const p={...avaliado,rede:"YouTube",url:handle},site={...prova,links:[canal,handle]};
+    assert.equal(conferirGrau(p,false,[site]).grau,"Três fontes concordantes");
+    assert.ok(conferirGrau(p,false,[{links:[canal,handle]}]).revisar);
+    const a={...p,diverge:true,declarado:false,causas:["Endereços diferentes na mesma rede"]};
+    const b={...a,url:canal,declarado:true,institucional:false};
+    assert.equal(conferirGrau(a,false,[site],{},[a,b]).grau,"Três fontes concordantes");
+    assert.equal(conferirGrau(a,false,[site],{},[a,{...b,causas:["Outra ficha no painel"]}]).grau,"Divergência");
+  });
+  await t.test("contas de projetos não validam nem contradizem o perfil pessoal",()=>{
+    const extra="https://instagram.com/projeto",r={id:"1",links:[url,extra]};
+    assert.ok(conferirGrau(avaliado,false,[r]).revisar);
+    const tipos={[chaveLeitura({id:"1",url:extra})]:"Projeto relacionado"};
+    assert.equal(conferirGrau(avaliado,false,[r],tipos).grau,"Três fontes concordantes");
+    assert.ok(conferirGrau({...avaliado,url:extra},false,[r],tipos).revisar);
+    assert.equal(conferirGrau(avaliado,false,[{links:[extra]}]).grau,"Divergência");
+  });
+  await t.test("repetição substitui só a leitura da mesma ficha e endereço",()=>{
+    const a={id:"1",url,origem:"A",links:[url]},b={...a,id:"2",falha:true,motivo:"HTTP 404"},c={...a,url:"outra",semNome:true};
+    assert.deepEqual([a,b,c].filter(inconclusiva),[b,c]);
+    const novas=atualizarLeituras([a,b,c],[{...b,falha:false,links:[]}]);
+    assert.equal(novas.length,3);
+    assert.equal(novas[0],a);
+    assert.equal(novas[2],c);
+    assert.equal(desempenho([a,b,c])[0].motivos["HTTP 404"],1);
+    assert.equal(desempenho(novas)[0].semLinks,1);
+  });
+
   assert.equal(conferirGrau({...avaliado,diverge:true},false,[leitura]).grau,"Divergência");
   const pessoas=new Map([["001",{id:"001"}]]);
   const dono=new Map([[url,["1"]]]);

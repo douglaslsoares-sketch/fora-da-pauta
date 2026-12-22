@@ -66,13 +66,53 @@ export function avaliar(p:Perfil,paginas:Pagina[]){
   return {nivel,motivos,provas};
 }
 
-export type LeituraFederal={consultadoEm:string;tipo?:"partido"|"rede";id:string;url:string;origem:string;links:string[];falha:boolean;semNome?:boolean};
+export type LeituraFederal={
+  consultadoEm:string;tipo?:"partido"|"rede";id:string;url:string;origem:string;links:string[];
+  falha:boolean;semNome?:boolean;motivo?:string;final?:string;saltos?:number;notaCanal?:string;
+  equivalentes?:string[];
+};
+export const categorias=["A conferir","Pessoal","Institucional","Projeto relacionado"] as const;
+export type Rotulos=Record<string,string>;
+export const chaveLeitura=(r:{id:string;url:string})=>JSON.stringify([r.id,r.url]);
+export const inconclusiva=(r:LeituraFederal)=>!!(r.falha||r.semNome);
+export function atualizarLeituras(antes:LeituraFederal[],novas:LeituraFederal[]){
+  const mapa=new Map(antes.map(r=>[chaveLeitura(r),r]));
+  for(const r of novas)mapa.set(chaveLeitura(r),r);
+  return [...mapa.values()];
+}
+export function desempenho(leituras:LeituraFederal[]){
+  return [...new Set(leituras.map(r=>r.origem))].map(origem=>{
+    const lista=leituras.filter(r=>r.origem===origem);
+    const motivos=new Map<string,number>();
+    for(const r of lista.filter(inconclusiva)){
+      const m=r.motivo||"Sem diagnóstico";
+      motivos.set(m,(motivos.get(m)??0)+1);
+    }
+    return {origem,total:lista.length,comLinks:lista.filter(r=>!inconclusiva(r)&&r.links.length).length,
+      semLinks:lista.filter(r=>!inconclusiva(r)&&!r.links.length).length,indisponiveis:lista.filter(r=>r.falha).length,
+      identidade:lista.filter(r=>!r.falha&&r.semNome).length,motivos:Object.fromEntries(motivos)};
+  });
+}
 export const graus=["Três fontes concordantes","Duas fontes concordantes","Divergência","Evidência insuficiente"] as const;
-export function conferirGrau(p:{url:string;rede:Fonte["plataforma"];diverge:boolean;institucional:boolean;declarado:boolean},copia:boolean,leituras:LeituraFederal[]){
-  // Todos os sites adicionais juntos valem no máximo um voto.
-  const contas=[...new Set(leituras.filter(r=>r.tipo!=="rede"&&!r.falha&&!r.semNome).flatMap(r=>r.links.filter(u=>endereco(u,p.rede))))];
-  const conflito=contas.some(u=>u!==p.url);
-  const n=Number(p.declarado)+Number(p.institucional&&!copia)+Number(contas.includes(p.url));
-  const grau=p.diverge||conflito?graus[2]:n===3?graus[0]:n===2?graus[1]:graus[3];
-  return {grau,conflito,contas};
+type Base={url:string;rede:Fonte["plataforma"];diverge:boolean;institucional:boolean;declarado:boolean;causas?:string[]};
+export function conferirGrau(p:Base,copia:boolean,leituras:LeituraFederal[],rotulos:Rotulos={},base:Base[]=[]){
+  const validas=leituras.filter(r=>!inconclusiva(r));
+  const pares=validas.flatMap(r=>r.equivalentes?.length===2?[r.equivalentes]:[]);
+  const igual=(u:string)=>u===p.url||p.rede==="YouTube"&&pares.some(par=>par.includes(u)&&par.includes(p.url)&&
+    !pares.some(outro=>outro.some(x=>par.includes(x))&&outro.some(x=>!par.includes(x))));
+  const rotulo=(u:string)=>rotulos[chaveLeitura({id:leituras[0]?.id??"",url:u})];
+  const relacionadas=(u:string)=>["Projeto relacionado","Institucional"].includes(rotulo(u));
+  const contas=[...new Set(validas.filter(r=>r.tipo!=="rede").flatMap(r=>r.links.filter(u=>endereco(u,p.rede)&&!relacionadas(u))))];
+  const outras=contas.filter(u=>!igual(u));
+  const ambigua=outras.length>0&&contas.length>1&&outras.some(u=>rotulo(u)!=="Pessoal");
+  const conflito=outras.length>0&&!ambigua;
+  const equivalentes=base.filter(b=>b.rede===p.rede&&igual(b.url));
+  const unificado=equivalentes.length>1&&base.filter(b=>b.rede===p.rede&&(b.declarado||b.institucional)).every(b=>igual(b.url))&&
+    equivalentes.every(b=>!b.diverge||b.causas?.every(c=>c==="Endereços diferentes na mesma rede"));
+  const declarado=p.declarado||unificado&&equivalentes.some(b=>b.declarado);
+  const institucional=p.institucional||unificado&&equivalentes.some(b=>b.institucional);
+  const n=Number(declarado)+Number(institucional&&!copia)+Number(!ambigua&&contas.some(igual));
+  const revisar=ambigua||relacionadas(p.url);
+  const grau=(p.diverge&&!unificado)||conflito?graus[2]:revisar?graus[3]:n===3?graus[0]:n===2?graus[1]:graus[3];
+  return {grau,conflito,contas,revisar,unificado};
 }
