@@ -49,7 +49,7 @@ export async function POST(req:Request){
     const registros=fontes.filter(f=>f.plataforma==="Página institucional"||f.plataforma==="Site oficial");
     if(loteSites){
       const linhas=comparar(eleitos,atuais,candidaturasPorId,registros,null);
-      const alvos=referencias(linhas,fontes,atuais).filter(r=>chaves.includes(JSON.stringify([r.id,r.url])));
+      const alvos=referencias(linhas,fontes,atuais).filter(r=>!r.manual&&chaves.includes(JSON.stringify([r.id,r.url])));
       if(alvos.length!==chaves.length)return json({erro:"A lista de sites mudou. Consulte Câmara e Senado novamente."},409);
       const leituras=await Promise.all(alvos.map(async r=>({...r,...await conferirReferencia(r),consultadoEm:new Date().toISOString()})));
       return json({leituras});
@@ -102,7 +102,8 @@ export async function POST(req:Request){
         ON CONFLICT DO NOTHING RETURNING id`;
       return json({salvos:salvos.length,total:lote.length});
     }
-    return json({alvos:referencias(linhas,fontes,atuais),linhas,cruzamento,avisos,consulta:new Date().toISOString(),tse:tse?.consultadoEm,
+    const todas=referencias(linhas,fontes,atuais);
+    return json({alvos:todas.filter(r=>!r.manual),manuais:todas.filter(r=>r.manual),linhas,cruzamento,avisos,consulta:new Date().toISOString(),tse:tse?.consultadoEm,
       fontes:{manual,arquivoCamara,listaCamara,listaSenado},
       camara:atuais.filter(a=>a.casa==="Câmara").length,senado:atuais.filter(a=>a.casa==="Senado").length});
   }catch(e){

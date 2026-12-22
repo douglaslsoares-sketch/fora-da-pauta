@@ -48,7 +48,7 @@ export function destino(origem:URL,local:string){
   return proxima;
 }
 export function diagnostico(e:unknown,tempo=false){
-  if(tempo)return "Tempo de leitura excedido";
+  if(tempo||(e instanceof Error&&e.name==="TimeoutError"))return "Tempo de leitura excedido";
   if(e instanceof Falha)return e.message;
   const codigo=String((e as NodeJS.ErrnoException)?.code??"");
   if(/^(ENOTFOUND|ENODATA|EAI_AGAIN|ESERVFAIL|EREFUSED)$/.test(codigo))return "Falha de DNS ("+codigo+")";
@@ -75,14 +75,17 @@ async function requisitar(url:URL,signal:AbortSignal){
       if(status!==200||!/^text\/html\b/i.test(res.headers["content-type"]??"")){
         reject(new Falha(status!==200?"HTTP "+status:"Resposta sem HTML"));res.destroy();return;
       }
-      const partes:Buffer[]=[];
+      const parser=htmlUtil(),decoder=new TextDecoder();
       let n=0;
       res.on("data",(b:Buffer)=>{
         n+=b.length;
-        if(n>1500000){res.destroy(new Falha("Página acima de 1,5 MB"));return;}
-        partes.push(b);
+        if(n>4500000){res.destroy(new Falha("Tráfego acima de 4,5 MB"));return;}
+        try{parser.adicionar(decoder.decode(b,{stream:true}));}
+        catch(e){res.destroy(e as Error);}
       });
-      res.on("end",()=>resolve(Buffer.concat(partes).toString("utf8")));
+      res.on("end",()=>{
+        try{parser.adicionar(decoder.decode());resolve(parser.finalizar());}catch(e){reject(e);}
+      });
     });
     req.on("error",reject);
   });
@@ -113,11 +116,11 @@ export async function conferir(f:Fonte):Promise<Pagina>{
   return {...base,...await consultar(url)};
 }
 
-type Referencia={url:string;pessoal:boolean;nome:string;tipo?:"partido"|"rede";uf?:string;civil?:string};
+type Referencia={url:string;pessoal:boolean;nome:string;tipo?:"partido"|"rede";uf?:string;civil?:string;casa?:string};
 export async function conferirReferencia(r:Referencia){
   if(!endereco(r.url,r.tipo==="rede"?"YouTube":"Site oficial"))throw Error("Endereço inválido");
   const url=new URL(r.url);
-  if(r.tipo==="rede")url.hostname="www.youtube.com";
+
   return consultar(url,r.pessoal,r.nome,r);
 }
 
@@ -130,20 +133,19 @@ export function identifica(html:string,nome:string){
 
 async function consultar(url:URL,pessoal=false,nome="",referencia?:Referencia){
   try{
+    if(referencia?.tipo==="rede")return await consultarCanal(referencia.url,nome);
     const {html,final,saltos}=await baixar(url);
+    const peloCorpo=pessoal&&!identifica(html,nome)&&referencia&&identidadeNoConteudo(html,referencia);
     const resultado=referencia?.tipo==="partido"?perfilPartidario(html,referencia):
-      referencia?.tipo==="rede"?descricaoCanal(html,nome,referencia.url):
-      pessoal&&!identifica(html,nome)?{...semIdentidade,motivo:"Nome ausente ou diferente no título do site"}:
-      {links:extrair(html,pessoal),falha:false};
-    if(referencia&&referencia.tipo!=="rede"){
+      pessoal&&!identifica(html,nome)&&!peloCorpo?{...semIdentidade,motivo:"Identidade não comprovada no título ou no conteúdo"}:
+      {links:extrair(html,pessoal),falha:false,criterio:peloCorpo?"Nome no cabeçalho, cargo e UF ou nome civil":pessoal?"Título do site":"Ficha confirmada"};
+    if(referencia){
       const canais=resultado.links.filter(u=>endereco(u,"YouTube"));
       // Um site pode publicar o ID e o @ do mesmo canal. Verifique no próprio YouTube.
       const id=canais.find(u=>u.includes("/channel/UC"));
       if(id&&canais.length>1){
         try{
-          const canal=new URL(id);
-          canal.hostname="www.youtube.com";
-          const prova=descricaoCanal((await baixar(canal)).html,nome,id);
+          const prova=await consultarCanal(id,nome);
           return {...resultado,final,saltos,equivalentes:prova.equivalentes,notaCanal:prova.motivo};
         }catch(e){return {...resultado,final,saltos,notaCanal:diagnostico(e)};}
       }
@@ -173,46 +175,30 @@ export function perfilPartidario(html:string,r:Referencia){
   return {links,falha:false};
 }
 
-// Somente os metadados do canal, sem vídeos, comentários ou recomendações.
-function canalJson(html:string){
-  const pos=html.indexOf('"channelMetadataRenderer"');
-  if(pos<0)return {};
-  const trecho=html.slice(pos,pos+48000);
-  const inicio=trecho.indexOf("{");
-  if(inicio<0)return {};
-  let nivel=0,aspas=false;
-  for(let i=inicio;i<trecho.length;i++){
-    if(aspas&&trecho[i]==="\\"){i++;continue;}
-    if(trecho[i]==='"')aspas=!aspas;
-    if(aspas)continue;
-    if(trecho[i]==="{")nivel++;
-    if(trecho[i]==="}"&&--nivel===0){
-      try{return JSON.parse(trecho.slice(inicio,i+1));}catch{return {};}
-    }
-  }
-  return {};
+// Dados públicos de canais. A chave é enviada somente ao endpoint oficial.
+export function filtroCanal(url:string){
+  const canal=endereco(url,"YouTube");
+  if(!canal)return null;
+  const caminho=decodeURIComponent(new URL(canal).pathname);
+  const id=caminho.match(/^\/channel\/(UC[\w-]{22})$/)?.[1];
+  if(id)return ["id",id];
+  if(caminho.startsWith("/@"))return ["forHandle",caminho.slice(1)];
+  if(caminho.startsWith("/user/"))return ["forUsername",caminho.slice(6)];
+  return null;
 }
-
-export function descricaoCanal(html:string,nome:string,origem?:string):{
-  links:string[];falha:boolean;semNome?:boolean;motivo?:string;equivalentes?:string[]
-}{
-  const dados=canalJson(html);
-  const campo=(chave:string):string=>typeof dados?.[chave]==="string"?dados[chave]:"";
-  const meta=new Map<string,string>();
-  const cabeca=html.split(/<\/head\s*>/i,1)[0].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");
-  for(const [tag] of cabeca.matchAll(/<(?:meta|link)\s[^<>]{1,4096}>/gi)){
-    const attrs=new Map<string,string>();
-    for(const m of tag.matchAll(/\s([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))
-      attrs.set(m[1].toLowerCase(),(m[2]??m[3]).replace(/&amp;/gi,"&").replace(/&#39;/g,"'"));
-    const k=attrs.get("property")||attrs.get("name")||attrs.get("itemprop")||attrs.get("rel");
-    if(k)meta.set(k.toLowerCase(),attrs.get("content")||attrs.get("href")||"");
-  }
-  const titulo=campo("title")||meta.get("og:title")||cabeca.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]||"";
+type RetornoCanal={links:string[];falha:boolean;semNome?:boolean;motivo?:string;equivalentes?:string[]};
+type Canal={id?:string;snippet?:{title?:string;customUrl?:string;description?:string}};
+export function analisarCanal(dados:Canal,nome:string,origem:string):RetornoCanal{
+  const id=dados?.id;
+  const filtro=filtroCanal(origem);
+  if(!filtro||!id||!/^UC[\w-]{22}$/.test(id)||(filtro[0]==="id"&&id!==filtro[1]))
+    return {...semIdentidade,motivo:"Identificadores de canal incompatíveis"};
+  const titulo=dados.snippet?.title;
   if(!titulo)return {...semIdentidade,motivo:"Metadados do canal ausentes"};
   if(!palavras(nome).includes(" ")||!(" "+palavras(titulo)+" ").includes(" "+palavras(nome)+" "))
     return {...semIdentidade,motivo:"Nome do canal diferente ou insuficiente"};
+  const descricao=dados.snippet?.description??"";
   const links=new Set<string>();
-  const descricao=campo("description")||meta.get("og:description")||meta.get("description")||"";
   for(const [url] of descricao.matchAll(/https?:\/\/[^\s<>"']+/gi)){
     for(const rede of plataformas.slice(0,5)){
       if(rede==="YouTube")continue;
@@ -220,15 +206,83 @@ export function descricaoCanal(html:string,nome:string,origem?:string):{
       if(link)links.add(link);
     }
   }
-  const urls=[campo("channelUrl"),campo("vanityChannelUrl"),meta.get("og:url"),meta.get("canonical")]
-    .map(u=>endereco(u,"YouTube")).filter((u):u is string=>!!u);
-  const ids=new Set([campo("externalId"),meta.get("channelid")||"",...urls.map(u=>u.split("/channel/")[1])].filter(Boolean));
-  const id=[...ids][0];
-  const esperado=origem?.split("/channel/")[1];
-  if(ids.size>1||(esperado&&id&&esperado!==id))return {...semIdentidade,motivo:"Identificadores de canal incompatíveis"};
   const canonico="https://youtube.com/channel/"+id;
-  const nomes=[...new Set(urls.filter(u=>u.includes("/@")))];
-  const equivalentes=id&&/^UC[\w-]{22}$/.test(id)&&nomes.length===1&&
-    (origem===canonico||origem===nomes[0])?[canonico,nomes[0]]:undefined;
-  return {links:[...links],falha:false,equivalentes,motivo:!descricao?"Canal identificado sem descrição pública":undefined};
+  const alias=dados.snippet?.customUrl;
+  const handle=alias?.startsWith("@")?endereco("https://youtube.com/"+alias,"YouTube"):null;
+  if(filtro[0]==="forHandle"&&handle&&handle!==origem)return {...semIdentidade,motivo:"Identificador público incompatível"};
+  const outro=origem===canonico?handle:origem;
+  return {links:[...links],falha:false,equivalentes:outro?[canonico,outro]:undefined,
+    motivo:!descricao?"Canal identificado sem descrição pública":undefined};
+}
+
+export async function consultarCanal(origem:string,nome:string):Promise<RetornoCanal>{
+  const chave=process.env.YOUTUBE_API_KEY?.trim();
+  if(!chave)throw new Falha("YouTube Data API sem chave configurada");
+  const filtro=filtroCanal(origem);
+  if(!filtro)throw new Falha("Formato de canal para revisão manual");
+  const params=new URLSearchParams({part:"snippet",fields:"items(id,snippet(title,customUrl,description))",[filtro[0]]:filtro[1]});
+  const resposta=await fetch("https://www.googleapis.com/youtube/v3/channels?"+params,{
+    headers:{"X-Goog-Api-Key":chave},redirect:"error",cache:"no-store",signal:AbortSignal.timeout(7000)});
+  if(!resposta.ok)throw new Falha("HTTP "+resposta.status+" na API do YouTube");
+  const {items}=await resposta.json();
+  if(!Array.isArray(items)||items.length!==1)return {...semIdentidade,motivo:"Canal sem correspondência única na API"};
+  return analisarCanal(items[0],nome,origem);
+}
+// Descarta blocos pesados conforme chegam, inclusive quando as tags cruzam pacotes.
+// O limite de tráfego é separado do limite do HTML útil mantido em memória.
+export function htmlUtil(){
+  let resto="",bloco="",total=0;
+  const partes:string[]=[];
+  function guardar(t:string){
+    total+=Buffer.byteLength(t);
+    if(total>1500000)throw new Falha("HTML útil acima de 1,5 MB");
+    if(t)partes.push(t);
+  }
+  function adicionar(texto:string){
+    let s=resto+texto;
+    resto="";
+    while(s){
+      if(bloco){
+        const fim=s.toLowerCase().indexOf(bloco);
+        if(fim<0){resto=s.slice(-bloco.length);return;}
+        s=s.slice(fim+bloco.length);
+        bloco="";
+        continue;
+      }
+      const pos=s.search(/<!--|<(?:script|style|noscript|template|svg)\b/i);
+      if(pos<0){
+        const ultimo=s.lastIndexOf("<");
+        if(ultimo>=0&&s.length-ultimo<12){guardar(s.slice(0,ultimo));resto=s.slice(ultimo);}
+        else guardar(s);
+        return;
+      }
+      guardar(s.slice(0,pos));
+      s=s.slice(pos);
+      if(s.length<12){resto=s;return;}
+      const tag=s.match(/^<(script|style|noscript|template|svg)\b/i)?.[1]?.toLowerCase();
+      if(tag||s.startsWith("<!--")){
+        bloco=tag?"</"+tag+">":"-->";
+        guardar(" ");
+        s=s.slice(1);
+      }else{
+        guardar("<");s=s.slice(1);
+      }
+    }
+  }
+  return {adicionar,finalizar:()=>{if(!bloco)guardar(resto);return partes.join("");}};
+}
+
+export function identidadeNoConteudo(html:string,r:Referencia){
+  const corpo=html.replace(/<(aside|footer|nav|article|script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  const nome=palavras(r.nome);
+  const texto=(s:string)=>palavras(s.replace(/<[^>]*>/g," ").replace(/&nbsp;/gi," "));
+  const topo=" "+texto(corpo.slice(0,80000))+" ";
+  const titulo=[...corpo.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
+  const funcao=r.casa==="Senado"?"SENADOR(?:A)?":"DEPUTAD[OA] FEDERAL";
+  const uf=r.uf;
+  if(!uf||!(/^[A-Z]{2}$/).test(uf)||!r.casa||!nome.includes(" ")||titulo.length!==1)return false;
+  const cabecalho=" "+texto(titulo[0][1])+" ";
+  if(!cabecalho.includes(" "+nome+" "))return false;
+  const civil=r.civil&&palavras(r.civil)!==nome&&topo.includes(" "+palavras(r.civil)+" ");
+  return new RegExp(" "+funcao+" ").test(topo)&&!!(civil||new RegExp(" "+funcao+" (?:[A-Z0-9]+ ){0,5}"+uf+" ").test(topo));
 }

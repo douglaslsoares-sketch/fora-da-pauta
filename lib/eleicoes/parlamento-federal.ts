@@ -5,7 +5,7 @@ export const arquivoCamara="https://dadosabertos.camara.leg.br/arquivos/deputado
 export const listaSenado="https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json";
 export const manual="https://www12.senado.leg.br/manualdecomunicacao/como-citar-os-senadores";
 export const listaCamara="https://dadosabertos.camara.leg.br/api/v2/deputados";
-type Atual={partido?:string;descobertos?:string[];sites?:string[];copia?:boolean;casa:"Câmara"|"Senado"; nome:string; civil:string; uf:string; pagina:string; redes:string[]};
+type Atual={alternativas?:{item:string;url:string}[];partido?:string;descobertos?:string[];sites?:string[];copia?:boolean;casa:"Câmara"|"Senado"; nome:string; civil:string; uf:string; pagina:string; redes:string[]};
 type Eleito={id:string; nomeUrna:string; nomeCompleto:string; uf:string; cargo:string};
 type Registro={candidatura_id:string;url:string;estado:string};
 const normal=(s:string)=>s.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").toUpperCase();
@@ -178,7 +178,9 @@ export async function consultarCasas(){
     const membros=camara(lista.value,arquivo.status==="fulfilled"?arquivo.value:[]);
     const faltam=membros.filter(d=>!d.civil).length;
     if(faltam)avisos.push("Câmara sem dados civis para "+faltam+" integrantes. Comparação incompleta.");
-    const diretorio=await descoberta;
+    const [diretorio,pistas]=await Promise.all([descoberta,redesPublicas(membros).catch(()=>null)]);
+    if(pistas)associarPistas(membros,pistas);
+    else avisos.push("Consulta complementar de redes no Wikidata indisponível.");
     if(diretorio)associarSites(membros,diretorio);
     else avisos.push("Pesquisa de sites no Wikidata indisponível. As demais fontes continuam disponíveis.");
     atuais.push(...membros);
@@ -344,7 +346,7 @@ export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[
     const a=l.atual;
     if(!a||!["pendente","confirmada"].includes(l.estado)||a.copia)return [];
     const lista=new Map<string,{id:string;url:string;nome:string;origem:string;pessoal:boolean;
-      tipo?:"partido"|"rede";uf?:string;civil?:string}>();
+      tipo?:"partido"|"rede";uf?:string;civil?:string;casa?:string;manual?:string;alternativas?:{item:string;url:string}[]}>();
     const incluir=(url:string,pessoal:boolean,origem:string)=>{
       const host=dominio(url);
       if(!host||!endereco(url,pessoal?"Site oficial":"Página institucional")||
@@ -353,7 +355,7 @@ export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[
       const registros=sites.filter(f=>dominio(f.url)===host);
       if(registros.some(f=>f.candidatura_id!==l.id||f.estado!=="confirmada"||!f.preparar||f.classe==="Histórico ou inativo"))return;
       if(registros.length&&!registros.some(f=>f.url===url))return;
-      if(!lista.has(host))lista.set(host,{id:l.id,url,nome:a.nome,origem,pessoal});
+      if(!lista.has(host))lista.set(host,{id:l.id,url,nome:a.nome,origem,pessoal,uf:a.uf,casa:a.casa,civil:a.civil});
     };
     for(const f of sites)if(f.candidatura_id===l.id)incluir(f.url,f.plataforma==="Site oficial","Fonte confirmada na ficha");
     for(const url of a.sites??[])incluir(url,true,"Site indicado pela Câmara");
@@ -368,11 +370,15 @@ export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[
     if(base&&slug.includes("-")&&atuais.filter(b=>normal(b.nome)===normal(a.nome)).length===1){
       const url=base+slug+(partido==="REPUBLICANOS"?"":"/");
       if(permitido(url))lista.set(url,{id:l.id,url,nome:a.nome,civil:a.civil,uf:a.uf,
-        tipo:"partido",pessoal:false,origem:"Diretório do "+partido});
+        tipo:"partido",pessoal:false,origem:"Diretório do "+partido,
+        manual:partido==="NOVO"?undefined:"Revisão manual após recusas HTTP 403",
+        alternativas:a.alternativas?.filter(p=>!fontes.some(f=>f.url===p.url&&(f.candidatura_id!==l.id||f.estado==="arquivada"||f.classe==="Histórico ou inativo")))});
     }
     for(const url of a.redes){
       if(!endereco(url,"YouTube")||!permitido(url)||atuais.some(b=>b!==a&&b.redes.includes(url)))continue;
-      lista.set(url,{id:l.id,url,nome:a.nome,tipo:"rede",pessoal:false,origem:"Descrição pública de canal indicado pela "+a.casa});
+      lista.set(url,{id:l.id,url,nome:a.nome,tipo:"rede",pessoal:false,origem:"YouTube Data API · "+a.casa,
+        manual:!process.env.YOUTUBE_API_KEY?.trim()?"YouTube Data API sem chave configurada":
+          url.includes("/c/")?"Endereço antigo de canal":undefined});
     }
     return [...lista.values()];
   });
@@ -396,9 +402,12 @@ const diretorios=new Map([
 
 // P7480 identifica o deputado na Câmara. P856 só sugere onde procurar.
 // A consulta é única e não envia nomes, candidaturas ou fichas do painel.
-type Entrada={codigo?:{value?:string};site?:{value?:string}};
+type Entrada={p?:{value:string};rede?:{value:string};valor?:{value:string};codigo?:{value?:string};site?:{value?:string}};
 async function buscarSites():Promise<Entrada[]>{
   const query="SELECT DISTINCT ?codigo ?site WHERE { ?p wdt:P7480 ?codigo ; wdt:P856 ?site . } LIMIT 10000";
+  return consultarWiki(query);
+}
+async function consultarWiki(query:string):Promise<Entrada[]>{
   const url="https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(query);
   const r=await fetch(url,{signal:AbortSignal.timeout(8500),redirect:"error",cache:"no-store",
     headers:{Accept:"application/sparql-results+json","User-Agent":"ForaDaPauta/1.0 (https://foradapauta.org/)"}});
@@ -413,7 +422,7 @@ async function buscarSites():Promise<Entrada[]>{
     partes.push(value);
   }
   const linhas=JSON.parse(Buffer.concat(partes).toString("utf8")).results?.bindings;
-  if(!Array.isArray(linhas)||!linhas.length)throw Error();
+  if(!Array.isArray(linhas))throw Error();
   return linhas;
 }
 
@@ -447,4 +456,47 @@ function diretorioSites(){
     pesquisa=buscarSites().catch(e=>{pesquisa=undefined;throw e;});
   }
   return pesquisa;
+}
+
+// IDs legislativos públicos. Nenhum dado das fichas é enviado.
+// As sugestões não entram na pontuação nem na lista de importação.
+const propriedades=new Map([
+  ["P2003","https://instagram.com/"],["P2002","https://x.com/"],
+  ["P2013","https://facebook.com/"],["P2397","https://youtube.com/channel/"],
+  ["P7085","https://tiktok.com/@"]
+]);
+let cacheRedes:{ids:string;ate:number;dados:Promise<Entrada[]>}|undefined;
+async function redesPublicas(membros:Atual[]){
+  const ids=membros.filter(m=>["PT","REPUBLICANOS"].includes(m.partido?.toUpperCase()??""))
+    .map(m=>m.pagina.split("/").pop()??"").filter(id=>/^\d{1,10}$/.test(id)).sort().map(id=>JSON.stringify(id)).join(" ");
+  if(!ids)return [];
+  if(cacheRedes&&cacheRedes.ids===ids&&cacheRedes.ate>Date.now())return cacheRedes.dados;
+  const props=[...propriedades.keys()].map(k=>"wdt:"+k).join(" ");
+  const query="SELECT DISTINCT ?p ?codigo ?rede ?valor WHERE { VALUES ?codigo { "+ids+
+    " } ?p wdt:P7480 ?codigo . VALUES ?rede { "+props+" } ?p ?rede ?valor . } LIMIT 2500";
+  const dados=consultarWiki(query).catch(e=>{cacheRedes=undefined;throw e;});
+  cacheRedes={ids,ate:Date.now()+3600000,dados};
+  return dados;
+}
+
+export function associarPistas(membros:Atual[],linhas:Entrada[]){
+  const grupos=new Map<string,Map<string,string>>();
+  const donos=new Map<string,Set<string>>();
+  for(const l of linhas){
+    const id=l?.codigo?.value,item=l?.p?.value?.match(/^https?:\/\/www\.wikidata\.org\/entity\/(Q\d+)$/)?.[1];
+    const prop=l?.rede?.value?.split("/").pop()??"",prefixo=propriedades.get(prop),v=l?.valor?.value;
+    if(!id||!item||!prefixo||!v||!/^@?[\w.-]{1,100}$/.test(v))continue;
+    if(prop==="P2397"&&!/^UC[\w-]{22}$/.test(v))continue;
+    const url=perfis([prefixo+v.replace(/^@/,"")])[0];
+    if(!url)continue;
+    const mapa=grupos.get(id)??new Map<string,string>();
+    grupos.set(id,mapa.set(url,item));
+    donos.set(url,(donos.get(url)??new Set<string>()).add(id));
+  }
+  for(const m of membros){
+    const grupo=grupos.get(m.pagina.split("/").pop()??"");
+    if(!grupo||new Set(grupo.values()).size!==1)continue;
+    m.alternativas=[...grupo].filter(([url])=>donos.get(url)?.size===1)
+      .map(([url,item])=>({url,item:"https://www.wikidata.org/wiki/"+item}));
+  }
 }

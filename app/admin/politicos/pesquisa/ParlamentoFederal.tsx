@@ -1,12 +1,13 @@
 "use client";
 import {useState} from "react";
-import {atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
+import {temporaria,atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
 import {paginaTSE} from "@/lib/eleicoes/fontes-politicos";
 import FontesPolitico from "./FontesPolitico";
 import type {comparar,cruzarRedes} from "@/lib/eleicoes/parlamento-federal";
 
 type Linhas=ReturnType<typeof comparar>;
-type Dados={alvos:{id:string;url:string;tipo?:"partido"|"rede"}[];cruzamento:ReturnType<typeof cruzarRedes>;linhas:Linhas;avisos:string[];consulta:string;tse?:string;camara:number;senado:number;
+type Manual={id:string;url:string;origem:string;manual:string;alternativas?:{url:string;item:string}[]};
+type Dados={manuais:Manual[];alvos:{id:string;url:string;tipo?:"partido"|"rede"}[];cruzamento:ReturnType<typeof cruzarRedes>;linhas:Linhas;avisos:string[];consulta:string;tse?:string;camara:number;senado:number;
   fontes:{manual:string;arquivoCamara:string;listaSenado:string;listaCamara:string}};
 const normal=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const data=(s:string)=>new Date(s).toLocaleString("pt-BR");
@@ -137,15 +138,18 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   const [progresso,setProgresso]=useState("");
   const resumo=desempenho(leituras);
   const pendentes=leituras.filter(inconclusiva);
+  const transitorias=pendentes.filter(temporaria);
+  const [buscaManual,setBuscaManual]=useState("");
+  const sugestoes=dados.manuais.flatMap(r=>r.alternativas??[]);
   const pistas=leituras.filter(r=>r.tipo==="rede"&&r.links.length);
   function exportar(){
     const relatorio={
       consultaFederal:dados.consulta,consultaTSE:dados.tse,baseTSE:paginaTSE,fontes:dados.fontes,
-      desempenho:resumo,previstas:dados.alvos.length,processadas:leituras.length,
+      revisaoManual:dados.manuais,temporarias:transitorias.length,desempenho:resumo,previstas:dados.alvos.length,processadas:leituras.length,
       observacao:"Consulta preliminar. Referências entre redes não contam como fonte independente.",
       evidencias:leituras.map(r=>{
         const l=pessoas.get(r.id);
-        return {...r,tipos:r.tipo==="rede"?undefined:r.links.map(url=>({url,tipo:rotulos[chaveLeitura({id:r.id,url})]??categorias[0]})),parlamentar:l?.nome,uf:l?.uf,pagina:l?.atual?.pagina,
+        return {...r,encaminhamento:temporaria(r)?"Tentar mais tarde":inconclusiva(r)?"Revisão manual":"Leitura concluída",tipos:r.tipo==="rede"?undefined:r.links.map(url=>({url,tipo:rotulos[chaveLeitura({id:r.id,url})]??categorias[0]})),parlamentar:l?.nome,uf:l?.uf,pagina:l?.atual?.pagina,
           resultado:r.falha?"Indisponível":r.semNome?"Identidade inconclusiva":!r.links.length?"Sem link reconhecido":"Links localizados"};
       })
     };
@@ -157,12 +161,12 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   async function verificar(repetir=false){
     if(ocupado)return;
     const feitas=new Set(leituras.map(chaveLeitura));
-    const fila=repetir?pendentes:dados.alvos.filter(r=>!feitas.has(chaveLeitura(r)));
+    const fila=repetir?transitorias:dados.alvos.filter(r=>!feitas.has(chaveLeitura(r)));
     setVersao(v=>v+1);
     travar(true);setNivel("");limpar();setAviso("");
     try{
       for(let i=0;i<fila.length;i+=6){
-        setProgresso((repetir?"Repetindo inconclusivas":"Verificando páginas")+" · "+i+" de "+fila.length+" concluídas nesta etapa");
+        setProgresso((repetir?"Repetindo falhas temporárias":"Verificando páginas")+" · "+i+" de "+fila.length+" concluídas nesta etapa");
         const chaves=fila.slice(i,i+6).map(chaveLeitura);
         const res=await fetch("/api/admin/fontes-politicos/federais",{method:"POST",
           headers:{"Content-Type":"application/json"},body:JSON.stringify({acao:"terceira",chaves})});
@@ -219,9 +223,20 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
     </div>}
     <section className="space-y-2 rounded-lg border border-blue-200 bg-white p-3">
       <h5 className="font-bold">Terceira fonte · conferência de links</h5>
-      <p>Comparamos TSE e Câmara ou Senado com sites pessoais, páginas selecionadas na ficha e diretórios do PT, NOVO e Republicanos. O Wikidata ajuda a localizar sites pelo código do deputado. As páginas adicionais valem juntas como uma fonte.</p>
-      <p>Links na descrição pública de canais do YouTube indicados pelo Legislativo são pistas para revisão. Não aumentam o grau de concordância.</p>
-      <p>{dados.alvos.filter(a=>!a.tipo).length} sites e páginas de fichas · {dados.alvos.filter(a=>a.tipo==="partido").length} páginas partidárias a verificar · {dados.alvos.filter(a=>a.tipo==="rede").length} canais</p>
+      <p>O TSE e o Legislativo são comparados com sites pessoais, páginas selecionadas na ficha e o diretório do NOVO. Todas as páginas adicionais contam juntas como uma fonte.</p>
+      <p>Os diretórios do PT e Republicanos ficam para revisão manual após recusas de acesso. Sugestões do Wikidata e links nas descrições do YouTube são pistas sem efeito na pontuação.</p>
+      <p>{dados.alvos.length} verificações automáticas · {dados.manuais.length} endereços para revisão manual · {sugestoes.length} sugestões do Wikidata</p>
+      {dados.manuais.some(r=>r.manual.includes("sem chave"))&&<p className="text-amber-900">YouTube Data API sem chave configurada. Os canais ficam disponíveis para consulta manual.</p>}
+      {dados.manuais.length>0&&<details className="rounded border p-3">
+        <summary className="cursor-pointer font-semibold">Revisão manual e fontes alternativas ({dados.manuais.length})</summary>
+        <p className="my-2">A lista independe dos filtros acima. Confira a identidade atual em cada fonte antes de registrar um vínculo.</p>
+        <input className="w-full rounded border p-2" aria-label="Filtrar revisão manual" placeholder="Nome, UF, fonte ou perfil" value={buscaManual} onChange={e=>setBuscaManual(e.target.value)}/>
+        <ul className="max-h-80 overflow-auto">{dados.manuais.filter(r=>normal([pessoas.get(r.id)?.nome,pessoas.get(r.id)?.uf,r.origem,r.url,r.manual,...r.alternativas?.map(p=>p.url)??[]].join(" ")).includes(normal(buscaManual.trim()))).map(r=>
+          <li key={chaveLeitura(r)} className="border-t py-2">
+            <strong>{pessoas.get(r.id)?.nome} · {pessoas.get(r.id)?.uf}</strong> · <Link url={r.url} texto={r.url}/> · {r.manual}
+            {r.alternativas?.map(p=><p key={p.url}><Link url={p.item} texto="Wikidata"/> · <Link url={p.url} texto={p.url}/> · {dados.cruzamento.find(c=>c.id===r.id)?.resultados.some(x=>x.url===p.url)?"Já no cruzamento":"Para apurar"}</p>)}
+          </li>)}</ul>
+      </details>}
       <p>A leitura abrange todos os sites elegíveis, independentemente do filtro. Os resultados valem para esta consulta e não confirmam vínculos.</p>
       <button type="button" className={botao} disabled={ocupado||leituras.length===dados.alvos.length} onClick={()=>verificar()}>
         {leituras.length&&leituras.length<dados.alvos.length?"Retomar verificação":"Verificar terceira fonte"}
@@ -236,16 +251,17 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
             <td>{f.total}</td><td>{f.comLinks}</td><td>{f.semLinks}</td><td>{f.indisponiveis}</td><td>{f.identidade}</td>
           </tr>)}</tbody>
         </table></div>
+        <p>{transitorias.length} falhas possivelmente temporárias · {pendentes.length-transitorias.length} inconclusivas para revisão manual</p>
         {pendentes.length>0&&<details><summary className="cursor-pointer text-blue-800 underline">Ver páginas inconclusivas ({pendentes.length})</summary>
           <ul className="max-h-64 overflow-auto">{pendentes.map(r=><li key={chaveLeitura(r)} className="border-t py-2">
-            {pessoas.get(r.id)?.nome} · <Link texto={r.url} url={r.url}/> · {r.motivo}
+            {pessoas.get(r.id)?.nome} · <Link texto={r.url} url={r.url}/> · {r.motivo} · {temporaria(r)?"Tentar mais tarde":"Revisão manual"}
           </li>)}</ul>
         </details>}
-        {pendentes.length>0&&leituras.length===dados.alvos.length&&<button className={botao+" mt-2"} type="button" disabled={ocupado}
-          onClick={()=>verificar(true)}>Repetir somente inconclusivas ({pendentes.length})</button>}
+        {transitorias.length>0&&leituras.length===dados.alvos.length&&<button className={botao+" mt-2"} type="button" disabled={ocupado}
+          onClick={()=>verificar(true)}>Repetir falhas temporárias ({transitorias.length})</button>}
       </details>}
       {progresso&&<p role="status">{progresso}</p>}
-      {leituras.length>0&&<div className="flex flex-wrap gap-4">
+      {(leituras.length>0||dados.manuais.length>0)&&<div className="flex flex-wrap gap-4">
         <button type="button" className="text-blue-800 underline" onClick={exportar}>Baixar evidências desta consulta (JSON)</button>
         <button type="button" aria-pressed={somentePistas} className="text-blue-800 underline" onClick={()=>{setSomentePistas(!somentePistas);setNivel("");limpar();}}>
           {somentePistas?"Mostrar todas as candidaturas":"Filtrar candidaturas com referências entre redes"} ({new Set(pistas.map(r=>r.id)).size})
@@ -266,11 +282,13 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
       {visiveis.slice(0,limite).map(({l,a,resultados,invalidos,fontes})=><article key={l.id} className="mt-3 rounded-lg bg-white p-3">
         <strong>{l.nome} · {l.uf} · {l.id}</strong> · <Link url={a.pagina} texto={a.casa}/>
         <p>{l.civil} · Página institucional {l.estado||"sem cadastro"}</p>
+        {dados.manuais.filter(r=>r.id===l.id).map(r=><p key={r.url}>Revisão manual · <Link url={r.url} texto={r.url}/> · {r.manual}</p>)}
         {!dados.alvos.some(r=>r.id===l.id)?<p>Sem site adicional elegível.</p>:!fontes.length&&<p>Site adicional ainda não consultado.</p>}
         {fontes.map(r=><div className="my-2 border-l-2 border-blue-200 pl-2" key={r.url}>
           <Link texto={r.origem+" · "+r.url} url={r.url}/> · {data(r.consultadoEm)}
           {!!r.saltos&&r.final&&<> · <Link texto={"Destino após redirecionamento ("+r.saltos+")"} url={r.final}/></>}
           {r.motivo?<p className="text-amber-900">{r.motivo}</p>:!r.links.length&&<p>Nenhum link direto reconhecido</p>}
+          {r.criterio&&<p>Identificação · {r.criterio}</p>}
           {r.notaCanal&&<p>Checagem adicional do YouTube · {r.notaCanal}</p>}
           {r.equivalentes&&<p>Mesmo canal segundo o YouTube · {r.equivalentes.join(" · ")}</p>}
           {r.links.map(u=>{

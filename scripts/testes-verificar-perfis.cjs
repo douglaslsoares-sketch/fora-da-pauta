@@ -14,8 +14,8 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
     salvar(nome,ler("lib/eleicoes/"+nome+".ts").replace('import "server-only";',"")
       .replace('"./fontes-politicos"','"./fontes-politicos.mjs"').replace('"./verificar-perfis"','"./verificar-perfis.mjs"'));
   }
-  const {desempenho,inconclusiva,atualizarLeituras,chaveLeitura,conferirGrau,comparar,avaliar,podeLer}=await importar("verificar-perfis");
-  const {destino,seguir,diagnostico,descricaoCanal,perfilPartidario,identifica,extrair,publico}=await importar("links-confirmados");
+  const {temporaria,desempenho,inconclusiva,atualizarLeituras,chaveLeitura,conferirGrau,comparar,avaliar,podeLer}=await importar("verificar-perfis");
+  const {destino,seguir,diagnostico,analisarCanal,consultarCanal,filtroCanal,identidadeNoConteudo,htmlUtil,perfilPartidario,identifica,extrair,publico}=await importar("links-confirmados");
   for(const ip of ["127.0.0.1","::1","10.0.0.3","169.254.169.254","192.168.5.6","172.16.0.3","100.64.0.1","0.0.0.0"])assert.equal(publico(ip),false);
   assert.equal(publico("8.8.8.8"),true);
   const url="https://instagram.com/teste";
@@ -37,9 +37,10 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
       '<a href="https://instagram.com/ptbrasil">PT</a><footer><a href="https://x.com/teste">rodapé</a></footer>';
     assert.deepEqual(perfilPartidario(pagina,cadastro).links,[url]);
     assert.equal(perfilPartidario(pagina,{...cadastro,uf:"RJ"}).semNome,true);
-    const canal=JSON.stringify({channelMetadataRenderer:{title:"Ana Marcia",avatar:{},description:"Veja https://instagram.com/teste e https://x.com/ana"},video:"https://x.com/outro"});
-    assert.deepEqual(descricaoCanal(canal,cadastro.nome).links,[url,"https://x.com/ana"]);
-    assert.ok(descricaoCanal(canal,"Ana Souza").semNome);
+    const canal={id:"UCRI9yh8JLZm8_4KfrggBbUA",snippet:{title:"Ana Marcia",description:"Veja https://instagram.com/teste e https://x.com/ana"}};
+    const origem="https://youtube.com/channel/"+canal.id;
+    assert.deepEqual(analisarCanal(canal,cadastro.nome,origem).links,[url,"https://x.com/ana"]);
+    assert.ok(analisarCanal(canal,"Ana Souza",origem).semNome);
     assert.equal(conferirGrau(avaliado,false,[{...leitura,tipo:"rede"}]).grau,"Duas fontes concordantes");
   });
   assert.equal(conferirGrau(avaliado,false,[leitura]).grau,"Três fontes concordantes");
@@ -60,12 +61,12 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
   });
   await t.test("metadados do canal e equivalência explícita sem apagar conflitos de terceiros",()=>{
     const id="UCRI9yh8JLZm8_4KfrggBbUA",canal="https://youtube.com/channel/"+id,handle="https://youtube.com/@acaroldartora";
-    const html='<head><meta property="og:title" content="Carol Dartora"><meta itemprop="channelId" content="'+id+'"><link rel="canonical" href="'+handle+'"><meta name="description" content="https://instagram.com/acaroldartora"></head>';
-    const prova=descricaoCanal(html,"Carol Dartora",canal);
+    const dados={id,snippet:{title:"Carol Dartora",customUrl:"@acaroldartora",description:"https://instagram.com/acaroldartora"}};
+    const prova=analisarCanal(dados,"Carol Dartora",canal);
     assert.deepEqual(prova.equivalentes,[canal,handle]);
     assert.deepEqual(prova.links,["https://instagram.com/acaroldartora"]);
-    assert.equal(descricaoCanal(html,"Carol Dartora",canal+"1").semNome,true);
-    assert.equal(descricaoCanal(html.replace(id,""),"Carol Dartora",canal).equivalentes,undefined);
+    assert.equal(analisarCanal(dados,"Carol Dartora",canal+"1").semNome,true);
+    assert.equal(analisarCanal({...dados,id:""},"Carol Dartora",canal).equivalentes,undefined);
     const p={...avaliado,rede:"YouTube",url:handle},site={...prova,links:[canal,handle]};
     assert.equal(conferirGrau(p,false,[site]).grau,"Três fontes concordantes");
     assert.ok(conferirGrau(p,false,[{links:[canal,handle]}]).revisar);
@@ -94,6 +95,50 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
   });
 
   assert.equal(conferirGrau({...avaliado,diverge:true},false,[leitura]).grau,"Divergência");
+  await t.test("YouTube oficial por identificador, usuário e arroba, sem chave na URL",async()=>{
+    const original=global.fetch,antes=process.env.YOUTUBE_API_KEY;
+    const id="UCRI9yh8JLZm8_4KfrggBbUA",origem="https://youtube.com/channel/"+id;
+    try{
+      delete process.env.YOUTUBE_API_KEY;
+      await assert.rejects(consultarCanal(origem,"Carol Dartora"),/sem chave/);
+      process.env.YOUTUBE_API_KEY="somente-teste";
+      let chamadas=0;
+      global.fetch=async(u,o)=>{
+        const destino=new URL(u);
+        chamadas++;
+        assert.equal(destino.hostname,"www.googleapis.com");
+        assert.equal(destino.searchParams.get("id"),id);
+        assert.ok(!u.includes("somente-teste"));
+        assert.equal(o.headers["X-Goog-Api-Key"],"somente-teste");
+        return Response.json({items:[{id,snippet:{title:"Carol Dartora",customUrl:"@acaroldartora"}}]});
+      };
+      assert.deepEqual((await consultarCanal(origem,"Carol Dartora")).equivalentes,[origem,"https://youtube.com/@acaroldartora"]);
+      assert.equal(chamadas,1);
+      assert.equal(filtroCanal("https://youtube.com/user/ana")[0],"forUsername");
+      assert.equal(filtroCanal("https://youtube.com/@ana")[0],"forHandle");
+      assert.equal(filtroCanal("https://youtube.com/c/ana"),null);
+      await assert.rejects(consultarCanal("https://x.com/ana","Ana Souza"),/Formato/);
+    }finally{
+      global.fetch=original;
+      if(antes===undefined)delete process.env.YOUTUBE_API_KEY;
+      else process.env.YOUTUBE_API_KEY=antes;
+    }
+  });
+  await t.test("HTML em blocos descarta scripts e valida o cabeçalho com cargo e UF",()=>{
+    const parser=htmlUtil(),r={nome:"Ana Márcia",casa:"Câmara",uf:"DF"};
+    for(const parte of ["<scr","ipt>",link,"x".repeat(1600000),"</scr","ipt><h1>Ana Márcia</h1>Deputada Federal (DF)",link])parser.adicionar(parte);
+    const corpo=parser.finalizar();
+    assert.ok(corpo.length<200);
+    assert.ok(identidadeNoConteudo(corpo,r));
+    assert.ok(!identidadeNoConteudo(corpo,{...r,uf:"SP"}));
+    assert.ok(!identidadeNoConteudo("<article>"+corpo+"</article>",r));
+    assert.ok(!identidadeNoConteudo(corpo.replace("Federal","Estadual"),r));
+    assert.throws(()=>htmlUtil().adicionar("x".repeat(1600000)),/1,5 MB/);
+  });
+  await t.test("somente falhas transitórias voltam à fila",()=>{
+    for(const motivo of ["HTTP 503","HTTP 429 na API do YouTube","Tempo de leitura excedido","Falha de DNS (EAI_AGAIN)"])assert.ok(temporaria({falha:true,motivo}));
+    for(const motivo of ["HTTP 403","HTTP 404","Falha de DNS (ENOTFOUND)","Identidade não comprovada"])assert.ok(!temporaria({falha:true,motivo}));
+  });
   const pessoas=new Map([["001",{id:"001"}]]);
   const dono=new Map([[url,["1"]]]);
   const antigo={...perfil,plataforma:"Facebook",url:"https://facebook.com/photo.php"};
