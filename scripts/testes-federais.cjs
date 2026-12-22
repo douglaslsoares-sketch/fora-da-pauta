@@ -53,7 +53,7 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
   assert.match(parcial.avisos.join(" "),/Senado/);
   const rota=ler("app/api/admin/fontes-politicos/federais/route.ts");
   assert.match(rota,/verifyQuestionsAdminSessionToken\(token\)/);
-  assert.doesNotMatch(rota,/\b(UPDATE|DELETE)\b/i);
+  assert.doesNotMatch(rota,/\bDELETE\b/i);
   const manual=f.lerManual(html("Instagram").replace("<td>Ana</td>","<th>Ana</th>").replace("@Ana","<span>&#64;Ana</span>"));
   assert.deepEqual(manual.get("ANA|DF"),["https://instagram.com/ana"]);
   const lista=[{IdentificacaoParlamentar:{NomeParlamentar:"Davi Alcolumbre",NomeCompletoParlamentar:"Davi",CodigoParlamentar:"123",UfParlamentar:"AP"}}];
@@ -84,7 +84,7 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
     assert.deepEqual(f.cruzarRedes([comp([],[])],[],[salva],base),[]);
   });
   const mock=[
-    'import {cruzarRedes,comparar,selecionarPaginas,manual,arquivoCamara,listaCamara,listaSenado} from "./federal.mjs";',
+    'import {selecionarRedes,cruzarRedes,comparar,selecionarPaginas,manual,arquivoCamara,listaCamara,listaSenado} from "./federal.mjs";',
     'const QUESTIONS_ADMIN_COOKIE="adm",cookies=async()=>new Map(),verifyQuestionsAdminSessionToken=()=>true;',
     'const consumeRateLimit=async()=>({allowed:true}),declaracoesDe=async()=>null;',
     'const eleitos2026='+JSON.stringify([e])+',candidaturasPorId=new Map([["123",{}]]);',
@@ -109,4 +109,63 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
   registros[0].estado="arquivada";
   assert.equal((await pedido([item])).status,409);
   assert.equal(registros.length,1);
+  await t.test("lotes sociais revalidam a prévia e preservam decisões",async()=>{
+    const x="https://x.com/ana";
+    const pagina={id:"11",versao:1,candidatura_id:"123",plataforma:"Página institucional",url:atuais[0].pagina,estado:"pendente",classe:"Não definida"};
+    const perfil={...pagina,id:"22",plataforma:"X",url:x,intacta:true};
+    const base={donos:new Map([[x,["123"]]]),declarados:new Map([["123",[x]]])};
+    const linhas=[comp(atuais,["123"],[pagina])];
+    const cruzar=(fontes,fonte=base)=>f.cruzarRedes(linhas,atuais,[pagina,...fontes],fonte);
+    const chave=cruzar([perfil])[0].resultados[0].selecao.chave;
+    const confirmar=(fontes,itens=[chave])=>f.selecionarRedes(cruzar(fontes),linhas,"confirmarRedes",itens);
+    assert.equal(confirmar([perfil])[0].evidencia,f.arquivoCamara);
+    assert.equal(confirmar([perfil],[chave,chave]),null);
+    assert.equal(confirmar([perfil],[chave+"x"]),null);
+    for(const mudanca of [{versao:2},{estado:"arquivada"},{estado:"confirmada"},{intacta:false},{classe:"Histórico ou inativo"}]){
+      assert.equal(confirmar([{...perfil,...mudanca}]),null);
+    }
+    assert.equal(confirmar([perfil,{...perfil,id:"23",estado:"arquivada"}]),null);
+    assert.equal(cruzar([],null)[0].resultados[0].selecao,null);
+    assert.equal(cruzar([])[0].resultados[0].selecao.acao,"cadastrarRedes");
+    const outro={...base,donos:new Map([[x,["123","9"]]])};
+    assert.deepEqual(cruzar([],outro)[0].resultados[0].causas,["Outra candidatura no TSE"]);
+    assert.equal(cruzar([],outro)[0].resultados[0].selecao,null);
+    const copia=[{...linhas[0],atual:{...atuais[0],copia:true}}];
+    assert.equal(f.cruzarRedes(copia,atuais,[pagina,perfil],base)[0].resultados[0].selecao,null);
+    pagina.versao++;
+    assert.equal(confirmar([perfil]),null);
+  });
+  await t.test("rota social exige ateste, grava só a seleção e bloqueia repetição",async()=>{
+    const x="https://x.com/ana";
+    const stub=mock.slice(0,mock.indexOf("async function sql")).replace("declaracoesDe=async()=>null",
+      'declaracoesDe=async()=>({consultadoEm:"hoje",donos:new Map([["https://x.com/ana",["123"]]]),declarados:new Map([["123",["https://x.com/ana"]]])})');
+    const sql=async(q,...v)=>{
+      if(q[0].startsWith("SELECT"))return registros;
+      const itens=JSON.parse(v[0]);
+      if(q[0].startsWith("INSERT")){
+        for(const i of itens)registros.push({...i,id:"20",candidatura_id:i.id,versao:1,intacta:true,classe:"Não definida",estado:"pendente"});
+      }else if(q[0].startsWith("UPDATE")){
+        for(const i of itens)Object.assign(registros.find(r=>r.id===i.fonte_id),{estado:"confirmada",nota:i.nota,evidencia:i.evidencia,versao:2});
+      }else throw Error();
+      return itens;
+    };
+    salvar("social",stub+"\nconst sql="+sql.toString()+";\n"+rota.replace(/^import .* from "(?:@|next).*$/gm,"").replace('const {sql}=await import("@/lib/interesses/db");',"").replace("process.env.VERCEL_ENV",'"production"'));
+    const api=await importar("social");
+    api.registros.push({id:"11",versao:1,candidatura_id:"123",plataforma:"Página institucional",url:atuais[0].pagina,estado:"pendente",classe:"Não definida"});
+    const pedir=(acao,itens,conferido)=>api.POST(new Request("https://example.org/api",{method:"POST",headers:{origin:"https://example.org","content-type":"application/json"},body:JSON.stringify({acao,itens,conferido})}));
+    const previa=async()=>(await (await pedir("consultar")).json()).cruzamento[0].resultados[0].selecao.chave;
+    const novo=await previa();
+    assert.equal((await pedir("confirmarRedes",[novo],true)).status,409);
+    assert.deepEqual(await (await pedir("cadastrarRedes",[novo])).json(),{salvos:1,total:1});
+    assert.equal(api.registros[1].url,x);
+    assert.equal((await pedir("cadastrarRedes",[novo])).status,409);
+    const pendente=await previa();
+    assert.equal((await pedir("confirmarRedes",[pendente],false)).status,400);
+    assert.equal(api.registros[1].estado,"pendente");
+    assert.equal((await pedir("confirmarRedes",[pendente],true)).status,200);
+    assert.equal(api.registros[1].evidencia,f.arquivoCamara);
+    assert.match(api.registros[1].nota,/123/);
+    assert.equal((await pedir("confirmarRedes",[pendente],true)).status,409);
+    assert.equal(api.registros[0].estado,"pendente");
+  });
 });
