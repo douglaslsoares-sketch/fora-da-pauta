@@ -1,9 +1,10 @@
 "use client";
 import {useState} from "react";
-import type {comparar} from "@/lib/eleicoes/parlamento-federal";
+import FontesPolitico from "./FontesPolitico";
+import type {comparar,cruzarRedes} from "@/lib/eleicoes/parlamento-federal";
 
 type Linhas=ReturnType<typeof comparar>;
-type Dados={linhas:Linhas;avisos:string[];consulta:string;tse?:string;camara:number;senado:number;
+type Dados={cruzamento:ReturnType<typeof cruzarRedes>;linhas:Linhas;avisos:string[];consulta:string;tse?:string;camara:number;senado:number;
   fontes:{manual:string;arquivoCamara:string;listaSenado:string;listaCamara:string}};
 const normal=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const data=(s:string)=>new Date(s).toLocaleString("pt-BR");
@@ -70,6 +71,8 @@ export default function ParlamentoFederal(){
         <p><Link url={dados.fontes.listaCamara} texto="Deputados em exercício"/> · <Link url={dados.fontes.arquivoCamara} texto="Cadastro e redes da Câmara"/> · <Link url={dados.fontes.listaSenado} texto="Senadores em exercício"/> · <Link url={dados.fontes.manual} texto="Manual do Senado"/></p>
         <p>Para o Senado, só usamos identificadores com rede explícita no manual. Os links sugeridos não confirmam a titularidade atual.</p>
       </details>
+      <Cruzamento key={dados.consulta} dados={dados}/>
+      <h4 className="font-bold">Páginas institucionais · Filtros independentes do cruzamento</h4>
       <div className="flex flex-wrap gap-2 [&>*]:rounded-lg [&>*]:border [&>*]:p-2">
         <input disabled={!!ocupado} className="min-w-0 flex-1" aria-label="Buscar eleito federal" placeholder="Nome, UF, candidatura ou perfil" value={busca} onChange={e=>{setBusca(e.target.value);setQuantidade(10);}}/>
         <select disabled={!!ocupado} aria-label="Casa da eleição de 2026" value={casa} onChange={e=>{setCasa(e.target.value);setQuantidade(10);}}>
@@ -107,4 +110,66 @@ export default function ParlamentoFederal(){
       {filtrados.length>quantidade&&<button className="text-blue-800 underline" onClick={()=>setQuantidade(q=>q+10)}>Mostrar mais 10</button>}
     </>}
   </section>;
+}
+const grupos=[
+  ["diverge","Divergências"],["novo","Novos na instituição"],["historico","Histórico ou possível troca"],
+  ["revisar","Revisão manual"],["coincide","Coincidências"]
+] as const;
+type Grupo=typeof grupos[number][0];
+function Cruzamento({dados}:{dados:Dados}){
+  const [grupo,setGrupo]=useState<Grupo|"">("");
+  const [rede,setRede]=useState(""),[termo,setTermo]=useState(""),[aberta,setAberta]=useState("");
+  const [limite,setLimite]=useState(8);
+  const pessoas=new Map(dados.linhas.map(l=>[l.id,l]));
+  const todos=dados.cruzamento.flatMap(c=>c.resultados);
+  const busca=normal(termo.trim());
+  const visiveis=dados.cruzamento.flatMap(c=>{
+    const l=pessoas.get(c.id);
+    if(!l?.atual)return [];
+    const nome=normal([l.nome,l.civil,l.uf,l.id,l.atual.nome].join(" ")).includes(busca);
+    const resultados=c.resultados.filter(p=>(!grupo||p[grupo])&&(!rede||p.rede===rede)&&(nome||normal(p.url).includes(busca)));
+    const invalidos=nome&&!rede&&(!grupo||grupo==="revisar")?c.invalidos:0;
+    return resultados.length||invalidos?[{l,a:l.atual,resultados,invalidos}]:[];
+  });
+  function limpar(){setLimite(8);setAberta("");}
+  return <div className="space-y-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
+    <h4 className="font-bold text-base">Cruzamento de redes sociais · {todos.length} endereços por candidatura</h4>
+    <p>Somente eleitos com correspondência institucional. Um endereço pode aparecer em mais de um grupo. Clique em um grupo para conferir os casos.</p>
+    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      {grupos.map(([id,titulo])=><button key={id} type="button" aria-pressed={grupo===id}
+        onClick={()=>{setGrupo(grupo===id?"":id);limpar();}}
+        className={"rounded-lg border p-3 text-left "+(grupo===id?"border-blue-800 bg-blue-800 text-white":"border-black/15 bg-white")}>
+        {titulo}<strong className="block text-xl">{id==="coincide"&&!dados.tse?"—":todos.filter(p=>p[id]).length}</strong>
+      </button>)}
+    </div>
+    <details><summary className="cursor-pointer text-blue-800 underline">Como interpretar o cruzamento</summary>
+      <p className="mt-2">Coincidência exige o mesmo endereço na instituição e no TSE, sem conflito com outra pessoa. Novo indica um perfil institucional ainda sem cadastro e sem conflito de titularidade detectado.</p>
+      <p>Endereços diferentes na mesma rede podem pertencer à mesma pessoa. A ausência na declaração atual pode indicar mudança. O painel não consulta a atividade das contas nem determina se estão desativadas.</p>
+      <p>Revisão manual inclui novos endereços, diferenças, alertas e casos sem coincidência. Links inválidos aparecem separadamente na ficha. Após uma edição, consulte Câmara e Senado novamente.</p>
+    </details>
+    <div className="flex flex-wrap gap-2">
+      <input className="min-w-0 flex-1 rounded-lg border bg-white p-2" aria-label="Buscar no cruzamento" placeholder="Nome, UF, candidatura ou perfil" value={termo} onChange={e=>{setTermo(e.target.value);limpar();}}/>
+      <select className="rounded-lg border bg-white p-2" aria-label="Rede social do cruzamento" value={rede} onChange={e=>{setRede(e.target.value);limpar();}}>
+        <option value="">Todas as redes</option>{Array.from(new Set(todos.map(p=>p.rede))).sort().map(r=><option key={r}>{r}</option>)}
+      </select>
+      <button type="button" className="text-blue-800 underline" onClick={()=>{setRede("");setTermo("");setGrupo("");limpar();}}>Limpar filtros</button>
+    </div>
+    <details open={!!grupo||!!rede||!!termo} key={grupo+"-"+rede+"-"+!!termo}>
+      <summary className="cursor-pointer font-semibold text-blue-900">Conferir perfis · {visiveis.length} candidaturas · {visiveis.reduce((n,c)=>n+c.resultados.length,0)} endereços válidos</summary>
+      {visiveis.slice(0,limite).map(({l,a,resultados,invalidos})=><article key={l.id} className="mt-3 rounded-lg bg-white p-3">
+        <strong>{l.nome} · {l.uf} · {l.id}</strong> · <Link url={a.pagina} texto={a.casa}/>
+        <p>{l.civil} · Página institucional {l.estado||"sem cadastro"}</p>
+        {invalidos>0&&<p className="text-amber-900">Endereços inválidos para revisão na ficha — {invalidos}</p>}
+        {resultados.map(p=><div className="my-2 space-y-1 border-t border-black/10 pt-2" key={p.url}>
+          <strong>{p.rede}</strong> · <Link texto={p.url} url={p.url}/>
+          <p>{p.institucional?(a.copia?"Manual do Senado (21/12/2026)":a.casa):"Sem registro institucional localizado"} · {!dados.tse?"TSE indisponível":p.declarado?"Declarado ao TSE":"Não localizado no TSE para esta candidatura"} · {p.estado?[p.estado,p.classe].join(" · "):"Sem cadastro nesta ficha"}</p>
+          <p className="font-semibold">{grupos.filter(([id])=>p[id]).map(([,titulo])=>titulo).join(" · ")}</p>
+          {p.motivos.map(m=><p className="text-amber-900" key={m}>{m}</p>)}
+        </div>)}
+        {l.estado!=="Sem ficha"&&<button type="button" className="text-blue-800 underline" aria-expanded={aberta===l.id} onClick={()=>setAberta(aberta===l.id?"":l.id)}>{aberta===l.id?"Fechar ficha":"Revisar ficha"}</button>}
+        {aberta===l.id&&<FontesPolitico pessoa={{id:l.id,nomeUrna:l.nome,nomeCompleto:l.civil,uf:l.uf,cargoLabel:"Eleição 2026 · "+l.eleicao}}/>}
+      </article>)}
+      {visiveis.length>limite&&<button type="button" className="mt-3 text-blue-800 underline" onClick={()=>setLimite(n=>n+8)}>Mostrar mais 8 candidaturas</button>}
+    </details>
+  </div>;
 }

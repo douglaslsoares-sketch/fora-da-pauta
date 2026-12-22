@@ -220,3 +220,70 @@ export function selecionarPaginas(linhas:ReturnType<typeof comparar>,itens:unkno
   }
   return lote;
 }
+
+export type RedeSalva=Registro&{plataforma:typeof plataformas[number];classe:string;importada:boolean};
+type BaseSocial={donos:Map<string,string[]>;declarados:Map<string,string[]>};
+const redesSociais=plataformas.slice(0,5);
+export function cruzarRedes(linhas:ReturnType<typeof comparar>,atuais:Atual[],fontes:RedeSalva[],tse:BaseSocial|null){
+  const porFicha=new Map<string,Map<string,RedeSalva>>();
+  const cadastros=new Map<string,Set<string>>();
+  const paginas=new Map<string,Set<string>>();
+  const invalidos=new Map<string,number>();
+  for(const a of atuais){
+    for(const url of a.redes){
+      const ids=paginas.get(url)??new Set<string>();
+      paginas.set(url,ids.add(a.pagina));
+    }
+  }
+  for(const f of fontes){
+    if(!redesSociais.includes(f.plataforma))continue;
+    const url=endereco(f.url,f.plataforma);
+    if(!url){
+      if(f.estado!=="arquivada")invalidos.set(f.candidatura_id,(invalidos.get(f.candidatura_id)??0)+1);
+      continue;
+    }
+    const salvas=porFicha.get(f.candidatura_id)??new Map<string,RedeSalva>();
+    if(!salvas.has(url)||f.estado!=="arquivada")salvas.set(url,f);
+    porFicha.set(f.candidatura_id,salvas);
+    const ids=cadastros.get(url)??new Set<string>();
+    cadastros.set(url,ids.add(f.candidatura_id));
+  }
+  return linhas.flatMap(l=>{
+    if(!l.atual)return [];
+    const ficha=porFicha.get(l.id);
+    const institucionais=new Set(l.atual.redes);
+    const declarados=new Set(tse?.declarados.get(l.id)??[]);
+    const todas=new Set([...institucionais,...declarados,...(ficha?.keys()??[])]);
+    const resultados=[];
+    for(const url of todas){
+      const rede=redesSociais.find(p=>endereco(url,p));
+      if(!rede)continue;
+      const salva=ficha?.get(url);
+      const institucional=institucionais.has(url),declarado=declarados.has(url);
+      if(salva?.estado==="arquivada"&&!institucional&&!declarado)continue;
+      const motivos:string[]=[];
+      const outros=tse?.donos.get(url)?.filter(id=>id!==l.id.replace(/^0+(?=\d)/,""))??[];
+      if(outros.length)motivos.push("Declarado ao TSE por outra candidatura ("+outros.join(", ")+").");
+      if(Array.from(cadastros.get(url)??[]).some(id=>id!==l.id))motivos.push("Endereço em outra ficha, inclusive no histórico.");
+      if(Array.from(paginas.get(url)??[]).some(p=>p!==l.atual?.pagina))motivos.push("Endereço associado a outro parlamentar pela fonte federal.");
+      const conflito=motivos.length>0;
+      const mesmaRede=(links:Set<string>)=>Array.from(links).some(link=>link!==url&&endereco(link,rede));
+      const diferente=(institucional&&!declarado&&mesmaRede(declarados))||
+        (declarado&&!institucional&&mesmaRede(institucionais))||
+        (!institucional&&!declarado&&!!salva&&(mesmaRede(institucionais)||mesmaRede(declarados)));
+      if(diferente)motivos.push("Há outro endereço na mesma rede. Confira se são contas distintas ou se houve troca de perfil.");
+      const historico=salva?.classe==="Histórico ou inativo"||!!(tse&&salva?.importada&&!declarado);
+      if(salva?.classe==="Histórico ou inativo")motivos.push("Classificado na ficha como histórico ou inativo.");
+      if(tse&&salva?.importada&&!declarado)motivos.push("Importado antes do TSE e ausente da declaração atual. Verifique se o endereço mudou.");
+      if(salva?.estado==="arquivada")motivos.push("Já arquivado nesta ficha.");
+      if(l.estado==="Sem ficha"||l.estado==="Página em outra ficha"||l.estado==="Página repetida na fonte"||l.estado==="arquivada")motivos.push("Confira o vínculo da página institucional.");
+      if(l.atual.copia&&institucional)motivos.push("Referência de 21/12/2026. Confira o manual atualizado.");
+      const novo=institucional&&!cadastros.has(url)&&!conflito&&(!l.estado||["pendente","confirmada"].includes(l.estado));
+      const coincide=institucional&&declarado&&!conflito;
+      const revisar=novo||motivos.length>0||!coincide;
+      resultados.push({url,rede,institucional,declarado,estado:salva?.estado,classe:salva?.classe,
+        motivos,novo,coincide,diverge:conflito||diferente,historico,revisar});
+    }
+    return [{id:l.id,resultados,invalidos:invalidos.get(l.id)??0}];
+  });
+}

@@ -115,18 +115,25 @@ async function baseRedes(){
 }
 
 // Inclui declarações de candidaturas não eleitas para detectar endereços compartilhados.
-export async function declaracoesDe(urls:Set<string>){
+export async function declaracoesDe(urls:Set<string>,candidaturas:string[]=[]){
   const {mapa,consultadoEm}=await baseRedes();
+  const procurados=new Set(urls);
+  const declarados=new Map<string,string[]>();
+  for(const id of candidaturas){
+    const links=perfis(mapa,id).perfis.map(p=>p.url);
+    declarados.set(id,links);
+    for(const url of links)procurados.add(url);
+  }
   const donos=new Map<string,string[]>();
   for(const id of mapa.keys()){
     for(const {url} of perfis(mapa,id).perfis){
-      if(!urls.has(url))continue;
+      if(!procurados.has(url))continue;
       const lista=donos.get(url)??[];
       lista.push(id);
       donos.set(url,lista);
     }
   }
-  return {donos,consultadoEm};
+  return {donos,consultadoEm,declarados};
 }
 
 export async function descobrir(id:string){
