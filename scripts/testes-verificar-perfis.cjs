@@ -14,8 +14,8 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
     salvar(nome,ler("lib/eleicoes/"+nome+".ts").replace('import "server-only";',"")
       .replace('"./fontes-politicos"','"./fontes-politicos.mjs"').replace('"./verificar-perfis"','"./verificar-perfis.mjs"'));
   }
-  const {comparar,avaliar,podeLer}=await importar("verificar-perfis");
-  const {extrair,publico}=await importar("links-confirmados");
+  const {conferirGrau,comparar,avaliar,podeLer}=await importar("verificar-perfis");
+  const {identifica,extrair,publico}=await importar("links-confirmados");
   for(const ip of ["127.0.0.1","::1","10.0.0.3","169.254.169.254","192.168.5.6","172.16.0.3","100.64.0.1","0.0.0.0"])assert.equal(publico(ip),false);
   assert.equal(publico("8.8.8.8"),true);
   const url="https://instagram.com/teste";
@@ -26,6 +26,17 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
   const html='<header>'+link+'</header><footer>'+link+'</footer><script>'+link+'</script><nav>'+link+'</nav><a href="https://instagram.com/p/post">Post</a>';
   assert.deepEqual(extrair(html),[]);
   assert.deepEqual(extrair(html+'<main>'+link+link+'</main>'),[url]);
+  assert.deepEqual(extrair(html,true),[url]);
+  assert.ok(identifica("<title>Ana Márcia | Site</title>","ANA MARCIA"));
+  assert.ok(!identifica("<title>Ana Marcias</title>","ANA MARCIA"));
+  const avaliado={url,rede:"Instagram",diverge:false,institucional:true,declarado:true};
+  const leitura={links:[url]};
+  assert.equal(conferirGrau(avaliado,false,[leitura]).grau,"Três fontes concordantes");
+  assert.equal(conferirGrau(avaliado,false,[{...leitura,falha:true}]).grau,"Duas fontes concordantes");
+  assert.equal(conferirGrau(avaliado,true,[leitura,leitura]).grau,"Duas fontes concordantes");
+  assert.equal(conferirGrau(avaliado,true,[]).grau,"Evidência insuficiente");
+  assert.equal(conferirGrau(avaliado,false,[{links:[url,"https://instagram.com/outra"]}]).grau,"Divergência");
+  assert.equal(conferirGrau({...avaliado,diverge:true},false,[leitura]).grau,"Divergência");
   const pessoas=new Map([["001",{id:"001"}]]);
   const dono=new Map([[url,["1"]]]);
   const antigo={...perfil,plataforma:"Facebook",url:"https://facebook.com/photo.php"};
