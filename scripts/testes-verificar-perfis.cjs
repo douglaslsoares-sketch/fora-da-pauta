@@ -15,7 +15,7 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
       .replace('"./fontes-politicos"','"./fontes-politicos.mjs"').replace('"./verificar-perfis"','"./verificar-perfis.mjs"'));
   }
   const {conferirGrau,comparar,avaliar,podeLer}=await importar("verificar-perfis");
-  const {identifica,extrair,publico}=await importar("links-confirmados");
+  const {descricaoCanal,perfilPartidario,identifica,extrair,publico}=await importar("links-confirmados");
   for(const ip of ["127.0.0.1","::1","10.0.0.3","169.254.169.254","192.168.5.6","172.16.0.3","100.64.0.1","0.0.0.0"])assert.equal(publico(ip),false);
   assert.equal(publico("8.8.8.8"),true);
   const url="https://instagram.com/teste";
@@ -31,6 +31,17 @@ test("central de verificação: evidências, conflitos, perfis protegidos e cons
   assert.ok(!identifica("<title>Ana Marcias</title>","ANA MARCIA"));
   const avaliado={url,rede:"Instagram",diverge:false,institucional:true,declarado:true};
   const leitura={links:[url]};
+  await t.test("diretórios e referências cruzadas isolam conta, estado e autoria",()=>{
+    const cadastro={nome:"Ana Márcia",uf:"SP"};
+    const pagina='<h1>Ana Márcia</h1> Deputada Federal (SP) Informações de contato <h2>Redes sociais</h2>'+link+
+      '<a href="https://instagram.com/ptbrasil">PT</a><footer><a href="https://x.com/teste">rodapé</a></footer>';
+    assert.deepEqual(perfilPartidario(pagina,cadastro).links,[url]);
+    assert.equal(perfilPartidario(pagina,{...cadastro,uf:"RJ"}).semNome,true);
+    const canal=JSON.stringify({channelMetadataRenderer:{title:"Ana Marcia",avatar:{},description:"Veja https://instagram.com/teste e https://x.com/ana"},video:"https://x.com/outro"});
+    assert.deepEqual(descricaoCanal(canal,cadastro.nome).links,[url,"https://x.com/ana"]);
+    assert.ok(descricaoCanal(canal,"Ana Souza").semNome);
+    assert.equal(conferirGrau(avaliado,false,[{...leitura,tipo:"rede"}]).grau,"Duas fontes concordantes");
+  });
   assert.equal(conferirGrau(avaliado,false,[leitura]).grau,"Três fontes concordantes");
   assert.equal(conferirGrau(avaliado,false,[{...leitura,falha:true}]).grau,"Duas fontes concordantes");
   assert.equal(conferirGrau(avaliado,true,[leitura,leitura]).grau,"Duas fontes concordantes");
