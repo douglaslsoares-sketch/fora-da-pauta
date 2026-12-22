@@ -15,7 +15,7 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
     .replace('"./fontes-politicos"','"./fontes-politicos.mjs"'));
   const f=await importar("federal");
   const deputados=[{id:15,nome:"Ana",siglaUf:"DF"}];
-  const arquivo=[{uri:"/deputados/99",nomeCivil:"Ex"},{uri:"/deputados/15",nomeCivil:"Ana Márcia",ufNascimento:"BA",
+  const arquivo=[{uri:"/deputados/99",nomeCivil:"Ex"},{uri:"/deputados/15",nomeCivil:"Ana Márcia",ufNascimento:"BA",urlWebsite:[" http://www.ana.com.br ","https://example.org/path"],
     urlRedeSocial:["http://www.twitter.com/Ana","https://x.com/ana","https://facebook.com/photo.php","https://example.com/ana"]}];
   const atuais=f.camara(deputados,arquivo);
   assert.equal(atuais.length,1);
@@ -84,7 +84,8 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
     assert.deepEqual(f.cruzarRedes([comp([],[])],[],[salva],base),[]);
   });
   const mock=[
-    'import {selecionarRedes,cruzarRedes,comparar,selecionarPaginas,manual,arquivoCamara,listaCamara,listaSenado} from "./federal.mjs";',
+    'const conferirReferencia=async()=>({links:[],falha:false});',
+    'import {referencias,selecionarRedes,cruzarRedes,comparar,selecionarPaginas,manual,arquivoCamara,listaCamara,listaSenado} from "./federal.mjs";',
     'const QUESTIONS_ADMIN_COOKIE="adm",cookies=async()=>new Map(),verifyQuestionsAdminSessionToken=()=>true;',
     'const consumeRateLimit=async()=>({allowed:true}),declaracoesDe=async()=>null;',
     'const eleitos2026='+JSON.stringify([e])+',candidaturasPorId=new Map([["123",{}]]);',
@@ -106,6 +107,19 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
   assert.equal(registros.length,0);
   assert.deepEqual(await (await pedido([item])).json(),{salvos:["123"]});
   assert.equal((await pedido([item])).status,409);
+  await t.test("terceira fonte só lê destinos autorizados, sem escrita",async()=>{
+    const consultar=chaves=>POST(new Request("https://example.org/api",{method:"POST",headers:{origin:"https://example.org","content-type":"application/json"},body:JSON.stringify({acao:"terceira",chaves})}));
+    const {alvos}=await (await pedido()).json();
+    assert.deepEqual(alvos.map(r=>r.url),["https://www.ana.com.br/"]);
+    const chave=JSON.stringify(["123",alvos[0].url]);
+    assert.equal((await consultar([chave])).status,200);
+    assert.equal((await consultar([chave,chave])).status,400);
+    assert.equal((await consultar(["https://example.org"])).status,409);
+    registros.push({...registros[0],url:alvos[0].url,plataforma:"Site oficial",estado:"arquivada"});
+    assert.equal((await consultar([chave])).status,409);
+    registros.pop();
+    assert.equal(registros.length,1);
+  });
   registros[0].estado="arquivada";
   assert.equal((await pedido([item])).status,409);
   assert.equal(registros.length,1);
