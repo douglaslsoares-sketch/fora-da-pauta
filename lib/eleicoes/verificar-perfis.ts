@@ -68,7 +68,7 @@ export function avaliar(p:Perfil,paginas:Pagina[]){
 
 export type LeituraFederal={
   consultadoEm:string;tipo?:"partido"|"rede";id:string;url:string;origem:string;links:string[];
-  falha:boolean;semNome?:boolean;motivo?:string;final?:string;saltos?:number;notaCanal?:string;
+  criterio?:string;falha:boolean;semNome?:boolean;motivo?:string;final?:string;saltos?:number;notaCanal?:string;
   equivalentes?:string[];
 };
 export const categorias=["A conferir","Pessoal","Institucional","Projeto relacionado"] as const;
@@ -115,4 +115,9 @@ export function conferirGrau(p:Base,copia:boolean,leituras:LeituraFederal[],rotu
   const revisar=ambigua||relacionadas(p.url);
   const grau=(p.diverge&&!unificado)||conflito?graus[2]:revisar?graus[3]:n===3?graus[0]:n===2?graus[1]:graus[3];
   return {grau,conflito,contas,revisar,unificado};
+}
+
+// Repetição iniciada pelo editor. Falhas permanentes e identidades duvidosas ficam fora.
+export function temporaria(r:LeituraFederal){
+  return r.falha&&/^(HTTP (408|425|429|500|502|503|504)\b|Tempo de leitura excedido|Falha de conexão|Falha de DNS \((EAI_AGAIN|ESERVFAIL)\))/.test(r.motivo??"");
 }
