@@ -51,7 +51,7 @@ export async function POST(req:Request){
       const linhas=comparar(eleitos,atuais,candidaturasPorId,registros,null);
       const alvos=referencias(linhas,fontes,atuais).filter(r=>chaves.includes(JSON.stringify([r.id,r.url])));
       if(alvos.length!==chaves.length)return json({erro:"A lista de sites mudou. Consulte Câmara e Senado novamente."},409);
-      const leituras=await Promise.all(alvos.map(async r=>({...r,...await conferirReferencia(r)})));
+      const leituras=await Promise.all(alvos.map(async r=>({...r,...await conferirReferencia(r),consultadoEm:new Date().toISOString()})));
       return json({leituras});
     }
     const urls=new Set([...atuais.flatMap(a=>a.redes),...fontes.map(f=>f.url)]);
