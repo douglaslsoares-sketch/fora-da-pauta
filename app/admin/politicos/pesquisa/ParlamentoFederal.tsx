@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {conferirGrau,graus,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
+import {atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
 import {paginaTSE} from "@/lib/eleicoes/fontes-politicos";
 import FontesPolitico from "./FontesPolitico";
 import type {comparar,cruzarRedes} from "@/lib/eleicoes/parlamento-federal";
@@ -132,15 +132,20 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   const [leituras,setLeituras]=useState<LeituraFederal[]>([]);
   const [aviso,setAviso]=useState("");
   const [somentePistas,setSomentePistas]=useState(false);
+  const [rotulos,setRotulos]=useState<Rotulos>({});
+  const [versao,setVersao]=useState(0);
+  const [progresso,setProgresso]=useState("");
+  const resumo=desempenho(leituras);
+  const pendentes=leituras.filter(inconclusiva);
   const pistas=leituras.filter(r=>r.tipo==="rede"&&r.links.length);
   function exportar(){
     const relatorio={
       consultaFederal:dados.consulta,consultaTSE:dados.tse,baseTSE:paginaTSE,fontes:dados.fontes,
-      previstas:dados.alvos.length,processadas:leituras.length,
+      desempenho:resumo,previstas:dados.alvos.length,processadas:leituras.length,
       observacao:"Consulta preliminar. Referências entre redes não contam como fonte independente.",
       evidencias:leituras.map(r=>{
         const l=pessoas.get(r.id);
-        return {...r,parlamentar:l?.nome,uf:l?.uf,pagina:l?.atual?.pagina,
+        return {...r,tipos:r.tipo==="rede"?undefined:r.links.map(url=>({url,tipo:rotulos[chaveLeitura({id:r.id,url})]??categorias[0]})),parlamentar:l?.nome,uf:l?.uf,pagina:l?.atual?.pagina,
           resultado:r.falha?"Indisponível":r.semNome?"Identidade inconclusiva":!r.links.length?"Sem link reconhecido":"Links localizados"};
       })
     };
@@ -149,20 +154,24 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
     a.download="evidencias-federais-"+dados.consulta.slice(0,10)+".json";
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   }
-  async function verificar(){
+  async function verificar(repetir=false){
     if(ocupado)return;
+    const feitas=new Set(leituras.map(chaveLeitura));
+    const fila=repetir?pendentes:dados.alvos.filter(r=>!feitas.has(chaveLeitura(r)));
+    setVersao(v=>v+1);
     travar(true);setNivel("");limpar();setAviso("");
     try{
-      for(let i=leituras.length;i<dados.alvos.length;i+=6){
-        const chaves=dados.alvos.slice(i,i+6).map(r=>JSON.stringify([r.id,r.url]));
+      for(let i=0;i<fila.length;i+=6){
+        setProgresso((repetir?"Repetindo inconclusivas":"Verificando páginas")+" · "+i+" de "+fila.length+" concluídas nesta etapa");
+        const chaves=fila.slice(i,i+6).map(chaveLeitura);
         const res=await fetch("/api/admin/fontes-politicos/federais",{method:"POST",
           headers:{"Content-Type":"application/json"},body:JSON.stringify({acao:"terceira",chaves})});
         const corpo=await res.json();
         if(!res.ok){setAviso(corpo.erro||"Falha ao verificar sites.");return;}
-        setLeituras(antes=>antes.concat(corpo.leituras));
+        setLeituras(antes=>atualizarLeituras(antes,corpo.leituras));
       }
     }catch{setAviso("Consulta interrompida. Retome a verificação.");}
-    finally{travar(false);}
+    finally{setProgresso("");travar(false);}
   }
   const filtrados=dados.cruzamento.flatMap(c=>{
     const l=pessoas.get(c.id);
@@ -170,7 +179,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
     const nome=normal([l.nome,l.civil,l.uf,l.id,l.atual.nome].join(" ")).includes(busca);
     const fontes=leituras.filter(r=>r.id===l.id);
     const resultados=c.resultados.filter(p=>(!grupo||p[grupo])&&(grupo!=="diverge"||!causa||p.causas.includes(causa))&&(!rede||p.rede===rede)&&(nome||normal(p.url).includes(busca)))
-      .map(p=>({...p,...conferirGrau(p,!!l.atual?.copia,fontes)}));
+      .map(p=>({...p,...conferirGrau(p,!!l.atual?.copia,fontes,rotulos,c.resultados)}));
     const invalidos=nome&&!rede&&(!grupo||grupo==="revisar")?c.invalidos:0;
     return resultados.length||invalidos?[{l,a:l.atual,resultados,invalidos,fontes}]:[];
   });
@@ -214,10 +223,28 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
       <p>Links na descrição pública de canais do YouTube indicados pelo Legislativo são pistas para revisão. Não aumentam o grau de concordância.</p>
       <p>{dados.alvos.filter(a=>!a.tipo).length} sites e páginas de fichas · {dados.alvos.filter(a=>a.tipo==="partido").length} páginas partidárias a verificar · {dados.alvos.filter(a=>a.tipo==="rede").length} canais</p>
       <p>A leitura abrange todos os sites elegíveis, independentemente do filtro. Os resultados valem para esta consulta e não confirmam vínculos.</p>
-      <button type="button" className={botao} disabled={ocupado||leituras.length===dados.alvos.length} onClick={verificar}>
+      <button type="button" className={botao} disabled={ocupado||leituras.length===dados.alvos.length} onClick={()=>verificar()}>
         {leituras.length&&leituras.length<dados.alvos.length?"Retomar verificação":"Verificar terceira fonte"}
       </button>
       <span role="status"> {leituras.length} de {dados.alvos.length} páginas processadas · {leituras.filter(r=>r.falha||r.semNome).length} inconclusivas</span>
+      {leituras.length>0&&<details className="rounded border p-3" open>
+        <summary className="cursor-pointer font-semibold">Desempenho por fonte · consulta completa, sem filtros</summary>
+        <div className="overflow-x-auto"><table className="w-full text-left text-sm [&_td]:p-2 [&_th]:p-2">
+          <thead><tr><th>Fonte</th><th>Lidas ou tentadas</th><th>Com links</th><th>Sem links</th><th>Indisponíveis</th><th>Identidade inconclusiva</th></tr></thead>
+          <tbody>{resumo.map(f=><tr key={f.origem} className="border-t">
+            <td>{f.origem}{Object.entries(f.motivos).map(([m,n])=><div key={m} className="text-xs text-amber-900">{m} ({n})</div>)}</td>
+            <td>{f.total}</td><td>{f.comLinks}</td><td>{f.semLinks}</td><td>{f.indisponiveis}</td><td>{f.identidade}</td>
+          </tr>)}</tbody>
+        </table></div>
+        {pendentes.length>0&&<details><summary className="cursor-pointer text-blue-800 underline">Ver páginas inconclusivas ({pendentes.length})</summary>
+          <ul className="max-h-64 overflow-auto">{pendentes.map(r=><li key={chaveLeitura(r)} className="border-t py-2">
+            {pessoas.get(r.id)?.nome} · <Link texto={r.url} url={r.url}/> · {r.motivo}
+          </li>)}</ul>
+        </details>}
+        {pendentes.length>0&&leituras.length===dados.alvos.length&&<button className={botao+" mt-2"} type="button" disabled={ocupado}
+          onClick={()=>verificar(true)}>Repetir somente inconclusivas ({pendentes.length})</button>}
+      </details>}
+      {progresso&&<p role="status">{progresso}</p>}
       {leituras.length>0&&<div className="flex flex-wrap gap-4">
         <button type="button" className="text-blue-800 underline" onClick={exportar}>Baixar evidências desta consulta (JSON)</button>
         <button type="button" aria-pressed={somentePistas} className="text-blue-800 underline" onClick={()=>{setSomentePistas(!somentePistas);setNivel("");limpar();}}>
@@ -225,25 +252,42 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
         </button>
       </div>}
       {aviso&&<p role="alert">{aviso}</p>}
-      <p>Contagem dentro dos filtros acima. Uma conta diferente na mesma rede exige revisão e fica fora da confirmação em lote.</p>
+      <p>Contagem dentro dos filtros acima. Se houver várias contas na mesma rede, revise o tipo em Conferir perfis. A classificação vale para esta consulta e o JSON. Contas institucionais e de projetos não comprovam o perfil pessoal. Casos ambíguos ficam fora da confirmação em lote.</p>
       <div className="flex flex-wrap gap-2">{graus.map((g,i)=>
         <button type="button" key={g} aria-pressed={nivel===g} onClick={()=>{setNivel(nivel===g?"":g);limpar();}}
           className={"rounded border p-2 font-semibold "+(nivel===g?"bg-blue-800 text-white":["text-green-800","text-amber-800","text-red-800","text-gray-700"][i])}>
           {g} ({filtrados.reduce((n,c)=>n+c.resultados.filter(p=>p.grau===g).length,0)})
         </button>)}</div>
     </section>
-    {(grupo==="novo"||grupo==="coincide")&&<RevisaoSocial key={JSON.stringify([grupo,rede,termo,nivel,leituras.length,somentePistas])} dados={dados} confirmar={grupo==="coincide"}
-      itens={visiveis.flatMap(({l,resultados})=>resultados.filter(p=>grupo!=="coincide"||!p.conflito).map(p=>({l,p})))} ocupado={ocupado} travar={travar} concluir={concluir}/>}
+    {(grupo==="novo"||grupo==="coincide")&&<RevisaoSocial key={JSON.stringify([grupo,rede,termo,nivel,leituras.length,somentePistas,versao])} dados={dados} confirmar={grupo==="coincide"}
+      itens={visiveis.flatMap(({l,resultados})=>resultados.filter(p=>grupo!=="coincide"||(!p.conflito&&!p.revisar)).map(p=>({l,p})))} ocupado={ocupado} travar={travar} concluir={concluir}/>}
     <details open={somentePistas||!!nivel||!!grupo||!!rede||!!termo} key={String(somentePistas)+nivel+grupo+"-"+rede+"-"+!!termo}>
       <summary className="cursor-pointer font-semibold text-blue-900">Conferir perfis · {visiveis.length} candidaturas · {visiveis.reduce((n,c)=>n+c.resultados.length,0)} endereços válidos</summary>
       {visiveis.slice(0,limite).map(({l,a,resultados,invalidos,fontes})=><article key={l.id} className="mt-3 rounded-lg bg-white p-3">
         <strong>{l.nome} · {l.uf} · {l.id}</strong> · <Link url={a.pagina} texto={a.casa}/>
         <p>{l.civil} · Página institucional {l.estado||"sem cadastro"}</p>
         {!dados.alvos.some(r=>r.id===l.id)?<p>Sem site adicional elegível.</p>:!fontes.length&&<p>Site adicional ainda não consultado.</p>}
-        {fontes.map(r=><p key={r.url}><Link texto={r.origem+" · "+r.url} url={r.url}/> · {data(r.consultadoEm)} · {r.falha?"Leitura indisponível":r.semNome?"Identidade não verificada na página":!r.links.length?"Nenhum link direto reconhecido":r.links.map(u=><span key={u}> <Link texto={u} url={u}/>{r.tipo==="rede"&&(dados.cruzamento.find(c=>c.id===l.id)?.resultados.some(p=>p.url===u)?" (já no cruzamento)":" (pista para apurar)")}</span>)}</p>)}
+        {fontes.map(r=><div className="my-2 border-l-2 border-blue-200 pl-2" key={r.url}>
+          <Link texto={r.origem+" · "+r.url} url={r.url}/> · {data(r.consultadoEm)}
+          {!!r.saltos&&r.final&&<> · <Link texto={"Destino após redirecionamento ("+r.saltos+")"} url={r.final}/></>}
+          {r.motivo?<p className="text-amber-900">{r.motivo}</p>:!r.links.length&&<p>Nenhum link direto reconhecido</p>}
+          {r.notaCanal&&<p>Checagem adicional do YouTube · {r.notaCanal}</p>}
+          {r.equivalentes&&<p>Mesmo canal segundo o YouTube · {r.equivalentes.join(" · ")}</p>}
+          {r.links.map(u=>{
+            const chave=chaveLeitura({id:l.id,url:u});
+            return <div className="flex flex-wrap items-center gap-2 py-1" key={u}>
+              <Link texto={u} url={u}/>
+              {r.tipo==="rede"?(dados.cruzamento.find(c=>c.id===l.id)?.resultados.some(p=>p.url===u)?" (já no cruzamento)":" (pista para apurar)"):
+                <select className="rounded border p-1" aria-label={"Tipo de conta para "+l.nome+" em "+u}
+                  value={rotulos[chave]??categorias[0]} onChange={ev=>{
+                    setRotulos({...rotulos,[chave]:ev.target.value});setVersao(v=>v+1);
+                  }}>{categorias.map(t=><option key={t}>{t}</option>)}</select>}
+            </div>;
+          })}
+        </div>)}
         {invalidos>0&&<p className="text-amber-900">Endereços inválidos para revisão na ficha — {invalidos}</p>}
         {resultados.map(p=><div className="my-2 space-y-1 border-t border-black/10 pt-2" key={p.url}>
-          <p className="font-semibold">{p.grau}{p.conflito?" · Outro endereço na mesma rede":""}</p>
+          <p className="font-semibold">{p.grau}{p.revisar?" · Revisar o tipo de conta":p.unificado?" · Mesmo canal do YouTube":p.conflito?" · Outro endereço na mesma rede":""}</p>
           <strong>{p.rede}</strong> · <Link texto={p.url} url={p.url}/>
           <p>{p.institucional?(a.copia?"Manual do Senado (21/12/2026)":a.casa):"Sem registro institucional localizado"} · {!dados.tse?"TSE indisponível":p.declarado?"Declarado ao TSE":"Não localizado no TSE para esta candidatura"} · {p.estado?[p.estado,p.classe].join(" · "):"Sem cadastro nesta ficha"}</p>
           <p className="font-semibold">{grupos.filter(([id])=>p[id]).map(([,titulo])=>titulo).join(" · ")}</p>
