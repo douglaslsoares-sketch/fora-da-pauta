@@ -5,7 +5,7 @@ export const arquivoCamara="https://dadosabertos.camara.leg.br/arquivos/deputado
 export const listaSenado="https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json";
 export const manual="https://www12.senado.leg.br/manualdecomunicacao/como-citar-os-senadores";
 export const listaCamara="https://dadosabertos.camara.leg.br/api/v2/deputados";
-type Atual={copia?:boolean;casa:"Câmara"|"Senado"; nome:string; civil:string; uf:string; pagina:string; redes:string[]};
+type Atual={sites?:string[];copia?:boolean;casa:"Câmara"|"Senado"; nome:string; civil:string; uf:string; pagina:string; redes:string[]};
 type Eleito={id:string; nomeUrna:string; nomeCompleto:string; uf:string; cargo:string};
 type Registro={candidatura_id:string;url:string;estado:string};
 const normal=(s:string)=>s.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").toUpperCase();
@@ -30,7 +30,7 @@ function perfis(valores:unknown){
 }
 
 type Deputado={id:number;nome:string;siglaUf:string};
-type Dados={uri:string;nomeCivil:string;urlRedeSocial?:string[]};
+type Dados={urlWebsite?:string[];uri:string;nomeCivil:string;urlRedeSocial?:string[]};
 export function camara(atuais:Deputado[],arquivo:Dados[]):Atual[]{
   const porId=new Map<string,Dados>();
   for(const d of arquivo){
@@ -41,7 +41,7 @@ export function camara(atuais:Deputado[],arquivo:Dados[]):Atual[]{
   return atuais.map(d=>{
     const id=codigo(d.id), ficha=porId.get(id);
     return {casa:"Câmara",nome:campo(d.nome),civil:ficha?.nomeCivil?.trim()??"",uf:campo(d.siglaUf),
-      pagina:"https://www.camara.leg.br/deputados/"+id,redes:perfis(ficha?.urlRedeSocial)};
+      pagina:"https://www.camara.leg.br/deputados/"+id,sites:sitesPessoais(ficha?.urlWebsite),redes:perfis(ficha?.urlRedeSocial)};
   });
 }
 
@@ -221,7 +221,7 @@ export function selecionarPaginas(linhas:ReturnType<typeof comparar>,itens:unkno
   return lote;
 }
 
-export type RedeSalva=Registro&{id:string;versao:number;intacta:boolean;plataforma:typeof plataformas[number];classe:string;importada:boolean};
+export type RedeSalva=Registro&{preparar?:boolean;id:string;versao:number;intacta:boolean;plataforma:typeof plataformas[number];classe:string;importada:boolean};
 type BaseSocial={donos:Map<string,string[]>;declarados:Map<string,string[]>};
 const redesSociais=plataformas.slice(0,5);
 export function cruzarRedes(linhas:ReturnType<typeof comparar>,atuais:Atual[],fontes:RedeSalva[],tse:BaseSocial|null){
@@ -328,4 +328,40 @@ export function selecionarRedes(cruzamento:ReturnType<typeof cruzarRedes>,linhas
   }
   if(lote.length!==pedido.size||new Set(lote.map(i=>i.url)).size!==lote.length)return null;
   return lote;
+}
+
+// Só o servidor escolhe os destinos. A ficha tem precedência sobre o diretório.
+export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[],atuais:Atual[]){
+  const sites=fontes.filter(f=>f.plataforma==="Site oficial"||f.plataforma==="Página institucional");
+  function dominio(url:string){
+    try{return new URL(url).hostname.replace(/^www\./,"");}catch{return "";}
+  }
+  return linhas.flatMap(l=>{
+    const a=l.atual;
+    if(!a||!["pendente","confirmada"].includes(l.estado)||a.copia)return [];
+    const lista=new Map<string,{id:string;url:string;nome:string;origem:string;pessoal:boolean}>();
+    const incluir=(url:string,pessoal:boolean,origem:string)=>{
+      const host=dominio(url);
+      if(!host||!endereco(url,pessoal?"Site oficial":"Página institucional")||
+        /(^|\.)(camara|senado)\.(leg|gov)\.br$|\.(jus|tse)\.br$|(^|\.)tse\.gov\.br$/.test(host)||
+        atuais.some(b=>b.pagina!==a.pagina&&b.sites?.some(s=>dominio(s)===host)))return;
+      const registros=sites.filter(f=>dominio(f.url)===host);
+      if(registros.some(f=>f.candidatura_id!==l.id||f.estado!=="confirmada"||!f.preparar||f.classe==="Histórico ou inativo"))return;
+      if(registros.length&&!registros.some(f=>f.url===url))return;
+      if(!lista.has(host))lista.set(host,{id:l.id,url,nome:a.nome,origem,pessoal});
+    };
+    for(const f of sites)if(f.candidatura_id===l.id)incluir(f.url,f.plataforma==="Site oficial","Fonte confirmada na ficha");
+    for(const url of a.sites??[])incluir(url,true,"Site indicado pela Câmara");
+    return [...lista.values()];
+  });
+}
+
+function sitesPessoais(valores:unknown){
+  if(!Array.isArray(valores))return [];
+  return valores.flatMap(s=>{
+    if(typeof s!=="string")return [];
+    const site=s.trim().replace(/^https?:\/\//i,"");
+    return /^(?:www\.)?[a-z0-9-]+\.(?:com|org|net)(?:\.br)?\/?$/i.test(site)
+      ?[new URL("https://"+site).href]:[];
+  });
 }
