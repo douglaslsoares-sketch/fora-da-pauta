@@ -62,8 +62,29 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
   assert.match(avisos.join(" "),/HTTP 503/);
   assert.equal(f.redesSenado(lista,falha,[],Date.parse("2027-02-02"))[0].redes.length,0);
   assert.equal(f.redesSenado(lista,{status:"fulfilled",value:manual},[],Date.parse("2026-12-22"))[0].redes.length,0);
+  await t.test("cruzamento federal por endereço, rede, ficha e histórico",()=>{
+    const x="https://x.com/ana",antigo="https://x.com/antigo",ig="https://instagram.com/ana";
+    const base={donos:new Map([[x,["123"]]]),declarados:new Map([["123",[x,ig]]])};
+    const salva={url:x,candidatura_id:"123",plataforma:"X",estado:"pendente",classe:"Não definida",importada:true};
+    const avaliar=(fontes,tse=base,casas=atuais)=>f.cruzarRedes([comp(atuais,["123"])],casas,fontes,tse)[0].resultados;
+    const [ok,soTse,velho]=avaliar([salva,{...salva,url:antigo}]);
+    assert.ok(ok.coincide&&!ok.revisar&&!ok.novo);
+    assert.ok(soTse.declarado&&!soTse.diverge&&!soTse.historico);
+    assert.ok(velho.historico&&velho.diverge&&velho.revisar);
+    assert.ok(avaliar([])[0].novo);
+    assert.ok(!avaliar([{...salva,estado:"arquivada"}])[0].novo);
+    assert.ok(avaliar([{...salva,classe:"Histórico ou inativo"}])[0].revisar);
+    assert.ok(!avaliar([salva],null)[0].historico);
+    assert.ok(avaliar([{...salva,candidatura_id:"789"}])[0].diverge);
+    const compartilhado=avaliar([],{...base,donos:new Map([[x,["123","456"]]])})[0];
+    assert.ok(compartilhado.diverge&&!compartilhado.coincide&&!compartilhado.novo);
+    assert.ok(avaliar([],base,[...atuais,{...atuais[0],pagina:"outra"}])[0].diverge);
+    const troca=avaliar([],{donos:new Map(),declarados:new Map([["123",[antigo]]])});
+    assert.ok(troca.every(p=>p.diverge&&p.revisar&&!p.historico));
+    assert.deepEqual(f.cruzarRedes([comp([],[])],[],[salva],base),[]);
+  });
   const mock=[
-    'import {comparar,selecionarPaginas,manual,arquivoCamara,listaCamara,listaSenado} from "./federal.mjs";',
+    'import {cruzarRedes,comparar,selecionarPaginas,manual,arquivoCamara,listaCamara,listaSenado} from "./federal.mjs";',
     'const QUESTIONS_ADMIN_COOKIE="adm",cookies=async()=>new Map(),verifyQuestionsAdminSessionToken=()=>true;',
     'const consumeRateLimit=async()=>({allowed:true}),declaracoesDe=async()=>null;',
     'const eleitos2026='+JSON.stringify([e])+',candidaturasPorId=new Map([["123",{}]]);',
@@ -72,7 +93,7 @@ test("Câmara e Senado, comparação e cadastro de páginas pendentes",async t=>
     'export const registros=[];',
     'async function sql(q,...v){if(q[0].startsWith("SELECT"))return registros;',
     'if(!q[0].startsWith("INSERT")||!q.join("").includes("ON CONFLICT DO NOTHING")||!q.join("").includes("\'pendente\',false"))throw Error();',
-    'for(const n of JSON.parse(v[0]))registros.push({candidatura_id:n.id,url:n.url,estado:"pendente"});return registros;}'
+    'for(const n of JSON.parse(v[0]))registros.push({candidatura_id:n.id,url:n.url,plataforma:"Página institucional",estado:"pendente"});return registros;}'
   ].join("\n");
   salvar("rota",mock+"\n"+rota.replace(/^import .* from "(?:@|next).*$/gm,"").replace('const {sql}=await import("@/lib/interesses/db");',"").replace("process.env.VERCEL_ENV",'"production"'));
   const {POST,registros}=await importar("rota");
