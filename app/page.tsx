@@ -6,10 +6,10 @@ import { imagemCompartilhamento } from "@/lib/compartilhamento";
 
 export const metadata: Metadata = {
   title: "Fora da Pauta",
-  description: "Investigamos interesses e motivações que possam existir na escolha dos assuntos que ganham destaque e daqueles que ficam de fora. Procuramos desvendar o que está por trás das informações e os motivos pelos quais elas são apresentadas de uma determinada maneira e não de outra, para que você tire suas próprias conclusões. Será que, por trás da informação que chega até você, existe alguma intenção de direcionar sua opinião para determinada conclusão?",
+  description: "Comunicação popular e independente: conhecer, entender e agir. Investigamos o que está por trás dos fatos, reconhecemos boas iniciativas e acompanhamos resultados. O Brasil é nosso ponto de partida. A humanidade é nosso horizonte.",
   openGraph: {
     title: "Fora da Pauta",
-    description: "Leia, ouça e compartilhe as publicações do Fora da Pauta.",
+    description: "Comunicação popular e independente: conhecer, entender e agir. Investigamos o que está por trás dos fatos, reconhecemos boas iniciativas e acompanhamos resultados. O Brasil é nosso ponto de partida. A humanidade é nosso horizonte.",
     url: "https://www.foradapauta.org/",
     type: "website",
     locale: "pt_BR",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     images: [imagemCompartilhamento],
     title: "Fora da Pauta",
-    description: "Leia, ouça e compartilhe as publicações do Fora da Pauta.",
+    description: "Comunicação popular e independente: conhecer, entender e agir. Investigamos o que está por trás dos fatos, reconhecemos boas iniciativas e acompanhamos resultados. O Brasil é nosso ponto de partida. A humanidade é nosso horizonte.",
   },
 };
 

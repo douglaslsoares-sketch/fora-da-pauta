@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
 import styles from "./AberturaHome.module.css";
 
-const chave = "fdp.abertura-institucional.v1";
+const chave = "fdp.abertura-institucional.v2";
 const evento = "fdp-abertura-concluida";
 
 function aberturaConcluida() {
@@ -38,8 +38,18 @@ export function AberturaHome({ children }: { children: ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [estado, setEstado] = useState<"pronto" | "carregando" | "tocando" | "pausado" | "erro">("pronto");
 
+  const [audioDisponivel, setAudioDisponivel] = useState(false);
+
   useEffect(() => {
-    if (mostrarMenu) audio.current?.pause();
+    if (mostrarMenu) {
+      audio.current?.pause();
+      return;
+    }
+    const controller = new AbortController();
+    fetch("/api/institucional/audio", { method: "HEAD", cache: "no-store", signal: controller.signal })
+      .then((resposta) => { if (!controller.signal.aborted) setAudioDisponivel(resposta.ok); })
+      .catch(() => { /* A apresentação escrita permanece disponível. */ });
+    return () => controller.abort();
   }, [mostrarMenu]);
 
   function entrar() {
@@ -81,7 +91,8 @@ export function AberturaHome({ children }: { children: ReactNode }) {
       <section className={styles.abertura} aria-labelledby="titulo-abertura" data-fdp-abertura>
         <LogoForaDaPauta className={styles.logo} />
         <div className={styles.centro}>
-          <h1 id="titulo-abertura">Por que criamos o Fora da Pauta?</h1>
+          <h1 id="titulo-abertura">O que é o Fora da Pauta?</h1>
+          {audioDisponivel && <>
           <audio
             ref={audio}
             src="/api/institucional/audio"
@@ -100,9 +111,11 @@ export function AberturaHome({ children }: { children: ReactNode }) {
             <span className={styles.simbolo} aria-hidden="true">{estado === "tocando" ? "Ⅱ" : "▶"}</span>
             {estado === "tocando" ? "Pausar" : estado === "pausado" ? "Continuar ouvindo" : estado === "carregando" ? "Carregando…" : "Ouvir"}
           </button>
+          </>}
+          <a className={audioDisponivel ? styles.pular : styles.ouvir} href="/por-que-estamos-aqui">Ler a apresentação</a>
           {estado === "erro" && (
             <p className={styles.erro} role="status">
-              Não foi possível reproduzir o áudio. <a href="/por-que-estamos-aqui">Ler a apresentação</a>.
+              Não foi possível reproduzir o áudio.
             </p>
           )}
           <a
