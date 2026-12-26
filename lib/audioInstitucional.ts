@@ -1,24 +1,30 @@
 import "server-only";
 import {createHash} from "node:crypto";
 import {sql} from "@/lib/interesses/db";
-export const tituloInstitucional="O que nos levou a criar o Fora da Pauta?";
+export const tituloInstitucional="O que é o Fora da Pauta?";
 export const paragrafosInstitucionais=[
-  "Algumas inquietações.",
-  "Será que conhecemos verdadeiramente o país em que vivemos?",
-  "Conhecemos nossas riquezas, nossa história, nossas capacidades e nossas potencialidades?",
-  "Compreendemos o que o Brasil representa para o mundo e os interesses econômicos que existem sobre nossas riquezas?",
-  "Como podemos desenvolver nossa autoestima se não conhecemos nosso próprio valor?",
-  "Como podemos conquistar nossa autonomia se não compreendemos os interesses que influenciam os destinos do nosso país?",
-  "Precisamos conhecer a terra em que pisamos.",
-  "Precisamos questionar a maneira como as informações chegam até nós, compreender os interesses presentes nos grandes meios de comunicação e perceber também aquilo que deixa de ser noticiado.",
-  "Desde o período colonial, as riquezas brasileiras despertam interesses econômicos dentro e fora do país. Conhecer essa história e compreender como esses interesses se manifestam no presente é fundamental para avaliarmos as decisões que afetam nossas vidas.",
-  "Não queremos alimentar um sentimento de superioridade em relação a outros povos. Queremos superar o sentimento de inferioridade em relação a eles.",
-  "Não queremos ficar esperando por um salvador da pátria. Queremos assumir nossa responsabilidade na construção do nosso futuro.",
-  "Ou assumimos as rédeas do nosso país, ou deixamos que outros decidam por nós.",
-  "Acreditamos em uma sociedade consciente de seu valor, de sua força e de sua capacidade de transformação.",
-  "Foi dessa inquietação que nasceu o Fora da Pauta.",
-  "Um projeto de comunicação popular e independente, comprometido com o combate à desinformação, a conscientização crítica e a participação da sociedade.",
-  "Nosso país é nossa casa. E é assim que deve permanecer."
+  "O Brasil é nosso. De todos nós.",
+  "Somos nós, coletivamente, que fazemos a sociedade funcionar. Mas por que as riquezas que possuímos e produzimos nem sempre se traduzem em uma vida melhor para todos?",
+  "Para que trabalhamos? Para quem? Para onde estamos indo? De que serve o desenvolvimento se ele não nos proporciona mais liberdade, tempo para viver, dignidade, felicidade e bem-estar?",
+  "A vida é a finalidade. A economia, a política, o dinheiro e a tecnologia são instrumentos a seu serviço. E nossa existência é inseparável da natureza.",
+  "O Fora da Pauta nasce desses questionamentos.",
+  "Não existimos simplesmente para narrar acontecimentos. Queremos investigar as estruturas, os mecanismos de exploração, as formas de concentração da riqueza e do poder e os interesses que estão por trás dos fatos. Queremos compreender como as coisas funcionam, quem decide, quem se beneficia e quais são os resultados para a sociedade.",
+  "Mas não queremos apenas revelar o que está errado.",
+  "Queremos revelar o Brasil para os brasileiros: suas riquezas, suas capacidades, suas realizações e o que ele representa para o mundo. Conhecer aquilo que possuímos e somos capazes de realizar é também aprender a valorizar, cuidar, defender e aperfeiçoar nosso patrimônio coletivo.",
+  "Há pessoas comuns que fazem coisas extraordinárias e boas iniciativas que acontecem silenciosamente. Queremos dar-lhes visibilidade, reconhecer seus protagonistas e estimular outras pessoas a multiplicar seus exemplos.",
+  "Há também muitas vozes espalhadas pelo mundo que precisam ser ouvidas. Queremos fazê-las ecoar, aproximar conhecimentos e experiências e aprender com diferentes povos.",
+  "O Brasil é nosso ponto de partida. A humanidade é nosso horizonte.",
+  "Não somos meras peças de uma engrenagem. Somos a razão de sua existência. Não somos dependentes de favores. Somos titulares de direitos.",
+  "Precisamos assumir nossa condição de protagonistas: tomar posse daquilo que é nosso de direito. Isso significa superar a passividade, tomar a iniciativa, exercer nossos direitos, participar das decisões e combater os mecanismos de exploração e privação de direitos por meios conscientes, coletivos, democráticos e pacíficos.",
+  "Não queremos simplesmente denunciar problemas, alimentar a indignação e esperar que alguém faça alguma coisa. Queremos investigar alternativas, impulsionar ações e acompanhar seus resultados, divulgando avanços, dificuldades e insucessos.",
+  "Por que Fora da Pauta?",
+  "Porque queremos colocar em pauta aquilo que nem sempre encontra espaço nos meios de comunicação. Porque não queremos transformar a informação em espetáculo, a política em novela, as divergências em antagonismos ou a indignação em mercadoria.",
+  "A audiência é um meio, não nossa finalidade. Não queremos dizer às pessoas o que pensar, nem criar uma audiência dependente de nós. Queremos promover o conhecimento, o entendimento, a cooperação e a autonomia de pensamento e de ação.",
+  "Não queremos espectadores permanentes. Queremos cidadãos protagonistas.",
+  "Queremos ouvir você. Suas experiências, suas críticas, suas perguntas, seus conhecimentos e suas propostas.",
+  "Aquilo que a sociedade construiu pode ser transformado pela própria sociedade. Não queremos apenas esperar pelo futuro. Queremos participar de sua construção.",
+  "É por isso que somos o Fora da Pauta.",
+  "Conhecer é importante.\nEntender é fundamental.\nAgir é necessário."
 ];
 export const textoInstitucional=[tituloInstitucional,...paragrafosInstitucionais].join("\n\n");
 // Instruções de interpretação exclusivas desta gravação (Eleven v4).
@@ -26,7 +32,7 @@ export const roteiroNarracaoInstitucional=[tituloInstitucional,...paragrafosInst
  if(i===0)return "[clear, firm documentary narration, natural question, measured pace] "+texto;
  if(i===1)return "[short pause] [firmly, confidently] "+texto;
  if(i===2)return "[steady, natural documentary narration] "+texto;
- if(i===paragrafosInstitucionais.length)return "[long pause] [firm and sincere] "+texto.replace("Nosso país é nossa casa. ","Nosso país é nossa casa. [pause] ");
+ if(i===paragrafosInstitucionais.length)return "[long pause] [firm and sincere] "+texto.replaceAll("\n", " [pause] ");
  return texto;
 }).join("\n\n");
 export const hashInstitucional=createHash("sha256").update(roteiroNarracaoInstitucional).digest("hex");
