@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 
 type IconName = "ear" | "overview" | "mail" | "help" | "file" | "bell" | "users" | "landmark" | "settings";
@@ -34,10 +35,12 @@ const desenhos: Record<IconName, React.ReactNode> = {
 };
 export function AdminNavigation() {
   const pathname = usePathname();
+  const [menuAberto, setMenuAberto] = useState(false);
   return <aside className="admin-desktop-nav" aria-label="Navegação administrativa">
     <div className="admin-desktop-brand"><span className="admin-desktop-eyebrow">FORA DA PAUTA</span><strong>Administração</strong><small>Central de trabalho</small></div>
-    <nav aria-label="Módulos do painel">
-      {itens.map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} className={"admin-desktop-navlink" + (pathname === item.href ? " is-active" : "")}><span aria-hidden="true" className="admin-desktop-symbol"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{desenhos[item.icone]}</svg></span>{item.nome}</Link>)}
+    <button type="button" className="sm:hidden rounded-lg border border-white/30 px-3 py-3 text-left font-semibold text-white" aria-expanded={menuAberto} aria-controls="admin-modulos" onClick={() => setMenuAberto(v => !v)}>{menuAberto ? "Fechar menu" : "Abrir menu administrativo"}</button>
+    <nav id="admin-modulos" aria-label="Módulos do painel" className={menuAberto ? "max-sm:!grid" : "max-sm:!hidden"}>
+      {itens.map(item => <Link key={item.href} href={item.href} onClick={() => setMenuAberto(false)} aria-current={pathname === item.href ? "page" : undefined} className={"admin-desktop-navlink" + (pathname === item.href ? " is-active" : "")}><span aria-hidden="true" className="admin-desktop-symbol"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{desenhos[item.icone]}</svg></span>{item.nome}</Link>)}
     </nav>
     <Link href="/" className="admin-desktop-back">← Voltar ao site</Link>
   </aside>;
