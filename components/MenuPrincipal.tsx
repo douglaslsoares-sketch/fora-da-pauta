@@ -19,8 +19,8 @@ export function MenuPrincipal() {
         <header className="flex justify-center pt-5 pb-8 sm:pt-8 sm:pb-10">
           <h1 className="w-full max-w-[340px]"><LogoForaDaPauta className="block w-full h-auto"/></h1>
         </header>
-        <div className="mb-6 space-y-3 text-center"><p className="text-base font-semibold">Conhecer é importante.<br/>Entender é fundamental.</p><p className="text-lg font-bold">O que existe por trás das notícias que chegam até nós?</p><p className="text-sm text-slate-300">Um projeto de combate à desinformação, de conscientização crítica e de participação da sociedade.</p></div>
-        <Link href="/por-que-estamos-aqui" className="mb-5 block rounded-xl border border-[#536579] px-4 py-3 text-center font-semibold text-[#F4C64D] hover:bg-[#18283A] focus-visible:outline focus-visible:outline-[#F4C64D]">O que nos levou a criar o Fora da Pauta?</Link>
+        <div className="mb-6 space-y-3 text-center"><p className="text-base font-semibold">Conhecer é importante.<br/>Entender é fundamental.<br/>Agir é necessário.</p><p className="text-lg font-bold">O Brasil é nosso ponto de partida. A humanidade é nosso horizonte.</p><p className="text-sm text-slate-300">Conhecimento, investigação, participação e ação a serviço da vida.</p></div>
+        <Link href="/por-que-estamos-aqui" className="mb-5 block rounded-xl border border-[#536579] px-4 py-3 text-center font-semibold text-[#F4C64D] hover:bg-[#18283A] focus-visible:outline focus-visible:outline-[#F4C64D]">O que é o Fora da Pauta?</Link>
         <nav className="grid grid-cols-2 gap-3 [&>*:only-child]:col-span-2" aria-label="Iniciativas">
           {iniciativas.filter(item => item.href !== null && item.nome !== "Políticos").map(({nome,href,desenho}) => {
             const conteudo = <><svg viewBox="0 0 24 24" className="h-8 w-8 sm:h-10 sm:w-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{desenho}</svg><span className="text-lg font-bold sm:text-2xl">{nome}</span></>;
