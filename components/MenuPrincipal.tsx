@@ -3,6 +3,8 @@ import { RodapeEcossistema } from "@/components/RodapeEcossistema";
 import { InstalarAplicativo } from "@/components/InstalarAplicativo";
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
 
+export const descricaoInstitucional = "Comunicação independente para ampliar a compreensão da realidade, fortalecer a autonomia de pensamento e contribuir para a transformação positiva da sociedade.";
+
 const iniciativas = [
   { nome: "Políticos", href: "/politicos", descricao: "Trajetória, atuação e conduta pública.", destaque: true,
     desenho: <><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v2"/></> },
@@ -20,7 +22,7 @@ export function MenuPrincipal() {
       <div className="mx-auto w-full max-w-xl px-5 pt-6 sm:px-8 sm:pt-9">
         <header className="mb-5">
           <h1 className="w-full max-w-[320px]"><LogoForaDaPauta className="block h-auto w-full" /></h1>
-          <p className="mt-3 text-sm leading-5 text-slate-200">Comunicação independente a serviço da vida.</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-slate-200 sm:text-base">{descricaoInstitucional}</p>
         </header>
 
         <nav className="grid gap-2.5" aria-label="Iniciativas">
@@ -43,6 +45,7 @@ export function MenuPrincipal() {
           <Link href="/loja" className="flex min-h-11 items-center justify-center rounded-lg text-sm font-semibold text-[#F4C64D] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Quero apoiar</Link>
         </div>
         <div className="text-center [&_button]:!text-[#F4C64D]"><InstalarAplicativo tema="escuro" /></div>
+        <Link href="/por-que-estamos-aqui" className="mx-auto mt-2 flex min-h-11 w-fit items-center justify-center text-sm text-slate-300 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Sobre o Fora da Pauta</Link>
       </div>
       <RodapeEcossistema base=""/>
     </section>
