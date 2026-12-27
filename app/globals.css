@@ -113,3 +113,13 @@ summary::-webkit-details-marker {
 body:has([data-fdp-abertura-gate][data-menu="false"]):not(:has(#menu:target)) [data-fdp-editorial-avisos] {
   display: none;
 }
+
+/* Administração móvel: preservar layout desktop e permitir rolagem de tabelas. */
+@media (max-width: 640px) {
+  .admin-desktop-shell { grid-template-columns: minmax(0,1fr); }
+  .admin-desktop-nav { padding: 16px 10px; gap: 10px; }
+  .admin-desktop-navlink { padding: 8px; gap: 6px; overflow-wrap: anywhere; }
+  .admin-desktop-content { overflow-x: auto; }
+  .admin-desktop-content > main { padding: 16px 12px 40px; }
+  .admin-desktop-content > main > section > div[class*="grid"] { grid-template-columns: minmax(0,1fr); }
+}

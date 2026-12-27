@@ -31,9 +31,9 @@ export function AdminLogin() {
     } finally { setEnviando(false); }
   }
 
-  return <main className="min-h-[75vh] bg-[#eeeee9] px-8 py-16 text-[#151515]">
-    <section className="mx-auto max-w-lg rounded-2xl border border-black/10 bg-white p-9 shadow-sm">
-      <p className="text-xs font-bold uppercase tracking-widest text-black/50">Área restrita · Desktop</p>
+  return <main className="min-h-[75vh] bg-[#eeeee9] px-3 py-6 sm:px-8 sm:py-16 text-[#151515]">
+    <section className="mx-auto max-w-lg rounded-2xl border border-black/10 bg-white p-5 sm:p-9 shadow-sm">
+      <p className="text-xs font-bold uppercase tracking-widest text-black/50">Área restrita</p>
       <h1 className="mt-3 text-3xl font-bold">Administração</h1>
       <p className="mt-3 text-sm leading-6 text-black/60">Use o código de acesso administrativo do Fora da Pauta, salvo no Gerenciador de Senhas do Google como “Admin Perguntas Fora da Pauta”. Não é o PIN do notebook.</p>
       <form onSubmit={entrar} className="mt-8">
