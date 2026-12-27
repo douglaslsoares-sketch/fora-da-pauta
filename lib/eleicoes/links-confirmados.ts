@@ -108,6 +108,19 @@ async function baixar(url:URL){
   return Promise.race([seguir(url,signal),new Promise<never>((_,reject)=>
     signal.addEventListener("abort",()=>reject(new Falha("Tempo de leitura excedido")),{once:true}))]);
 }
+// As duas páginas do PDT são compartilhadas por todos os parlamentares da Casa.
+// Reutilize a leitura em andamento por um intervalo curto, sem armazenar fichas.
+const pdtDiretorios=new Set(["https://pdt.org.br/index.php/o-pdt/quem-e-quem/deputados-federais/","https://pdt.org.br/index.php/o-pdt/quem-e-quem/senadores/"]);
+const cacheDiretorios=new Map<string,{ate:number;dados:ReturnType<typeof baixar>}>();
+function baixarReferencia(url:URL,partidaria:boolean){
+  if(!partidaria||!pdtDiretorios.has(url.href))return baixar(url);
+  const anterior=cacheDiretorios.get(url.href);
+  if(anterior&&anterior.ate>Date.now())return anterior.dados;
+  const dados=baixar(url);
+  cacheDiretorios.set(url.href,{ate:Date.now()+45000,dados});
+  void dados.catch(()=>{if(cacheDiretorios.get(url.href)?.dados===dados)cacheDiretorios.delete(url.href);});
+  return dados;
+}
 export async function conferir(f:Fonte):Promise<Pagina>{
   if(!podeLer(f))throw Error("Fonte não selecionada");
   const url=new URL(f.url);
@@ -134,7 +147,7 @@ export function identifica(html:string,nome:string){
 async function consultar(url:URL,pessoal=false,nome="",referencia?:Referencia){
   try{
     if(referencia?.tipo==="rede")return await consultarCanal(referencia.url,nome);
-    const {html,final,saltos}=await baixar(url);
+    const {html,final,saltos}=await baixarReferencia(url,referencia?.tipo==="partido");
     const peloCorpo=pessoal&&!identifica(html,nome)&&referencia&&identidadeNoConteudo(html,referencia);
     const resultado=referencia?.tipo==="partido"?perfilPartidario(html,referencia):
       pessoal&&!identifica(html,nome)&&!peloCorpo?{...semIdentidade,motivo:"Identidade não comprovada no título ou no conteúdo"}:
@@ -158,6 +171,7 @@ const semIdentidade={links:[] as string[],falha:false,semNome:true,motivo:"Nome,
 const palavras=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
   .toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
 export function perfilPartidario(html:string,r:Referencia){
+  if(pdtDiretorios.has(r.url))return perfilPDT(html,r);
   const corpo=html.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|footer|nav|header|aside|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
   const url=new URL(r.url);
   if(url.hostname.replace(/^www\./,"")==="mdb.org.br"&&/^\/parlamentares\/[a-z0-9-]+\/$/.test(url.pathname))return perfilMDB(corpo,r);
@@ -213,6 +227,44 @@ export function perfilMDB(html:string,r:Referencia){
   }
   if(links.size>10)return {...semIdentidade,motivo:"Contatos individuais do MDB ambíguos"};
   return {links:[...links],falha:false,criterio:"Contatos individuais MDB · nome, cargo e UF"};
+}
+
+// Diretório público do PDT: cada cartão tem nome-mandato, localização,
+// telefone-mandato, links rotulados e seu próprio marcador lgc-clear.
+export function perfilPDT(html:string,r:Referencia){
+  const casa=r.casa==="Câmara"?"deputados-federais":r.casa==="Senado"?"senadores":"";
+  if(!casa||r.url!=="https://pdt.org.br/index.php/o-pdt/quem-e-quem/"+casa+"/")return semIdentidade;
+  const estado=estadosMDB[r.uf??""],nome=palavras(r.nome);
+  if(!estado||!nome.includes(" "))return semIdentidade;
+  const principal=html.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i)?.[1]??"";
+  const artigo=principal.match(/<article\b[^>]*>([\s\S]*?)<\/article\s*>/i)?.[1]??"";
+  const texto=(s:string)=>palavras(s.replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," "));
+  const titulos=[...artigo.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/gi)];
+  if(titulos.length!==1||texto(titulos[0][1])!==(casa==="senadores"?"SENADORES":"DEPUTADOS FEDERAIS"))return semIdentidade;
+  const conteudo=artigo.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|footer|nav|header|aside|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  const nomes=[...conteudo.matchAll(/<div\b[^>]*\bclass\s*=\s*["']nome-mandato["'][^>]*>([\s\S]*?)<\/div\s*>/gi)].filter(m=>texto(m[1])===nome);
+  if(nomes.length!==1)return semIdentidade;
+  const inicio=nomes[0].index!+nomes[0][0].length;
+  const restante=conteudo.slice(inicio,inicio+12000);
+  const fim=restante.search(/<div\b[^>]*\bclass\s*=\s*["']lgc-clear["'][^>]*>/i);
+  if(fim<0||/\bclass\s*=\s*["']nome-mandato["']/i.test(restante.slice(0,fim)))return {...semIdentidade,motivo:"Limite do cartão PDT não identificado"};
+  const ficha=restante.slice(0,fim);
+  const telefone=ficha.search(/<div\b[^>]*\bclass\s*=\s*["']telefone-mandato["'][^>]*>/i);
+  if(telefone<0)return semIdentidade;
+  const local=ficha.slice(0,telefone).replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").trim().split("/");
+  if(local.length!==2||!palavras(local[0])||palavras(local[1])!==estado)return semIdentidade;
+  const links=new Set<string>();
+  for(const a of ficha.matchAll(/<a\s[^<>]{1,4096}>([\s\S]*?)<\/a\s*>/gi)){
+    if(!/\bclass\s*=\s*["']link-info["']/.test(a[0]))continue;
+    const label=texto(a[1]);
+    const rede=plataformas.slice(0,5).find(p=>palavras(p)===label||(p==="X"&&label==="TWITTER"));
+    const href=a[0].match(/\shref\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
+    const alvo=(href?.[1]??href?.[2]??"").replace(/&amp;/gi,"&");
+    const link=rede?endereco(alvo,rede):null;
+    if(link&&!/(?:^|\/)(?:@)?(?:pdt|pdtbrasil|pdtnacional|partidopdt|pdt12)(?:[_.-]|$)/i.test(link))links.add(link);
+  }
+  if(links.size>10)return {...semIdentidade,motivo:"Contatos do cartão PDT ambíguos"};
+  return {links:[...links],falha:false,criterio:"Contatos individuais PDT · nome, Casa e UF"};
 }
 
 // Dados públicos de canais. A chave é enviada somente ao endpoint oficial.
