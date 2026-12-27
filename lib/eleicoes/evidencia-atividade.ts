@@ -1,6 +1,7 @@
 import { FONTES_ESTADUAIS, urlArtigoEstadual } from "./fontes-estaduais";
 import { decodificarHtmlEstadual, diagnosticoListaEstadual } from "./coleta-estadual";
 import { FONTES_ARTIGOS, FONTE_ACERVO_PARANA, urlPublicacaoDaFonte } from "./rss-piloto";
+import { urlReferenciaWebParaPublicacao } from "./referencia-web";
 
 export type AtividadeDetectada = {
   atividade:string;
@@ -509,7 +510,7 @@ function destinoEditorial(origem:string,local:string|null,uf:string):string|null
 export async function obterConteudoArtigo(url:string,fonte:string,fetcher:typeof fetch=fetch):Promise<LeituraArtigo> {
   const falha=(diagnostico:string):LeituraArtigo=>({paragrafos:[],diagnostico});
   const segura=urlArtigoPermitida(url,fonte);
-  if(!segura) return falha("Endereço da matéria fora do formato cadastrado.");
+  if(!segura) return falha(urlReferenciaWebParaPublicacao(url,fonte)?"Referência descoberta por nome: consultar diretamente o documento original.":"Endereço da matéria fora do formato cadastrado.");
   try {
     const estadual=FONTES_ESTADUAIS.find(f=>f.nome===fonte);
     const uf=estadual?.uf;
