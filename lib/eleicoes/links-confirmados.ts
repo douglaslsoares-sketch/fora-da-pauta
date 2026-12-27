@@ -18,7 +18,7 @@ export function publico(ip:string){
 export function extrair(html:string,pessoal=false){
   const texto=html.replace(/<!--[\s\S]*?-->/g," ")
     .replace(/<(script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
-  const limpo=pessoal?texto:texto.replace(/<(nav|footer|header|aside)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  const limpo=pessoal?texto.replace(/<(article|aside)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," "):texto.replace(/<(nav|footer|header|aside)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
   const corpo=pessoal?limpo:limpo.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i)?.[1]??limpo;
   const links=new Set<string>();
   for(const [tag] of corpo.matchAll(/<a\s[^<>]{1,4096}>/gi)){
