@@ -15,6 +15,7 @@ export function urlReferenciaWeb(valor:unknown):string|null {
   }catch{return null;}
 }
 export const PREFIXO_BUSCA_WEB="Busca web · ";
+export const PREFIXO_GDELT="GDELT · ";
 export function identificarReferenciaWeb(url:string):string|null {
   const endereco=urlReferenciaWeb(url);
   return endereco?PREFIXO_BUSCA_WEB+new URL(endereco).hostname:null;
@@ -22,7 +23,7 @@ export function identificarReferenciaWeb(url:string):string|null {
 // O rótulo deve corresponder exatamente ao domínio original identificado na descoberta.
 export function urlReferenciaWebParaPublicacao(url:string,fonte:string):string|null {
   const endereco=urlReferenciaWeb(url);
-  return endereco&&identificarReferenciaWeb(endereco)===fonte?endereco:null;
+  return endereco&&(identificarReferenciaWeb(endereco)===fonte||PREFIXO_GDELT+new URL(endereco).hostname===fonte)?endereco:null;
 }
 type Objeto=Record<string,unknown>;
 function obj(x:unknown):Objeto|null{return x&&typeof x==="object"&&!Array.isArray(x)?x as Objeto:null;}
@@ -55,7 +56,7 @@ export function extrairReferenciasBuscaWeb(resposta:unknown):ReferenciaDescobert
 export type PessoaRodizio={id:string;eleita:boolean;tentadaEm:number;ordem:string;tentadaHoje:boolean};
 export function selecionarRodizio(pessoas:readonly PessoaRodizio[],limite:number):string[]{
   const aptas=pessoas.filter(p=>!p.tentadaHoje).sort((a,b)=>a.tentadaEm-b.tentadaEm||a.ordem.localeCompare(b.ordem)||a.id.localeCompare(b.id));
-  const total=Math.max(0,Math.min(10,Math.trunc(limite)));
+  const total=Math.max(0,Math.min(24,Math.trunc(limite)));
   const cotaEleitos=Math.ceil(total*0.7);
   const escolhidas=[...aptas.filter(p=>p.eleita).slice(0,cotaEleitos),...aptas.filter(p=>!p.eleita).slice(0,total-cotaEleitos)];
   const ids=new Set(escolhidas.map(p=>p.id));
