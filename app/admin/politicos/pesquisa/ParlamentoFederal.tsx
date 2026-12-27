@@ -178,13 +178,20 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   const pendentes=leituras.filter(inconclusiva);
   const transitorias=pendentes.filter(temporaria);
   const [buscaManual,setBuscaManual]=useState("");
-  const sugestoes=dados.manuais.flatMap(r=>r.alternativas??[]);
+  const sugestoes=dados.linhas.flatMap(l=>{
+    if(!l.atual||l.atual.casa!==l.eleicao||!["pendente","confirmada"].includes(l.estado))return [];
+    const base=dados.cruzamento.find(c=>c.id===l.id)?.resultados??[];
+    return (l.atual.alternativas??[]).filter(p=>!dados.cruzamento.some(c=>c.id!==l.id&&c.resultados.some(r=>r.url===p.url))&&
+      !base.some(r=>r.url===p.url&&(r.diverge||r.historico||r.estado==="arquivada"))).map(p=>({...p,id:l.id,nome:l.nome,uf:l.uf,
+        presente:base.some(r=>r.url===p.url),concorda:base.some(r=>r.url===p.url&&r.institucional&&r.declarado&&!r.diverge)}));
+  });
   const pistas=leituras.filter(r=>r.tipo==="rede"&&r.links.length);
   function exportar(){
     const relatorio={
       consultaFederal:dados.consulta,consultaTSE:dados.tse,baseTSE:paginaTSE,fontes:dados.fontes,
       revisaoManual:dados.manuais,temporarias:transitorias.length,desempenho:resumo,previstas:dados.alvos.length,processadas:leituras.length,
       observacao:"Consulta preliminar. Referências entre redes não contam como fonte independente.",
+      pistasWikidata:sugestoes.map(p=>({...p,observacao:"Pista pública sem peso de evidência, não confirma vínculo."})),
       preLeiturasDocumentais:{data:preLeituras.data,observacao:preLeituras.observacao,sugestoes:antecipadas.map(([chave,fontes])=>{const [id,url]=JSON.parse(chave) as [string,string];return {id,url,tipo:"Pessoal (sugestão)",fontes};})},
       evidencias:leituras.map(r=>{
         const l=pessoas.get(r.id);
@@ -192,7 +199,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
           const chave=chaveLeitura({id:r.id,url});
           const revisao=loteRevisado.rotulos[chave]?referenciasRevisadas.get(chave):undefined;
           return {url,tipo:rotulos[chave]??categorias[0],...(revisao?{revisaoEditorial:{data:revisaoFederal.data,nota:revisao.nota,fontes:revisao.fontes}}:{}),
-            ...(documentais.rotulos[chave]?{sugestaoDocumental:{criterio:"Contatos individuais no diretório partidário (MDB, PDT, PSOL ou PP), mesmo endereço no TSE e fonte federal, sem alternativas ou divergências",fontes:documentais.fontes[chave]}}:{})};
+            ...(documentais.rotulos[chave]?{sugestaoDocumental:{criterio:"Contatos individuais no diretório partidário (MDB, PDT, PSOL, PP ou PCdoB), mesmo endereço no TSE e fonte federal, sem alternativas ou divergências",fontes:documentais.fontes[chave]}}:{})};
         }),parlamentar:l?.nome,uf:l?.uf,pagina:l?.atual?.pagina,
           resultado:r.falha?"Indisponível":r.semNome?"Identidade inconclusiva":!r.links.length?"Sem link reconhecido":"Links localizados"};
       })
@@ -268,8 +275,13 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
     <section className="space-y-2 rounded-lg border border-blue-200 bg-white p-3">
       <h5 className="font-bold">Terceira fonte · conferência de links</h5>
       <p>O TSE e o Legislativo são comparados com sites pessoais, páginas selecionadas na ficha e o diretório do NOVO. Todas as páginas adicionais contam juntas como uma fonte.</p>
-      <p>Os diretórios do NOVO, MDB, PDT, PSOL e PP são consultados quando elegíveis. PT e Republicanos ficam para revisão manual após recusas de acesso. Sugestões do Wikidata e links nas descrições do YouTube são pistas sem efeito na pontuação.</p>
+      <p>Os diretórios do NOVO, MDB, PDT, PSOL, PP e PCdoB são consultados quando elegíveis. PT e Republicanos ficam para revisão manual após recusas de acesso. Sugestões do Wikidata e links nas descrições do YouTube são pistas sem efeito na pontuação.</p>
       <p>{dados.alvos.length} verificações automáticas · {dados.manuais.length} endereços para revisão manual · {sugestoes.length} sugestões do Wikidata</p>
+      {!!sugestoes.length&&<details className="rounded-lg border border-slate-300 p-3">
+        <summary className="cursor-pointer font-semibold">Pistas do Wikidata · {sugestoes.length} endereços</summary>
+        <p>{sugestoes.filter(p=>p.concorda).length} já concordam entre TSE e a fonte federal · {sugestoes.filter(p=>!p.presente).length} não constam no cruzamento. Pistas de todos os partidos, sem peso na confirmação.</p>
+        <ul className="max-h-80 overflow-auto">{sugestoes.filter(p=>normal([p.nome,p.uf,p.url].join(" ")).includes(normal(buscaManual.trim()))).map(p=><li className="border-t py-2 break-words" key={chaveLeitura(p)}><strong>{p.nome} · {p.uf}</strong><p><Link url={p.item} texto="Wikidata"/> · <Link url={p.url} texto={p.url}/></p><p>{p.concorda?"Já concorda entre TSE e fonte federal":p.presente?"Já no cruzamento":"Pista ainda não verificada"}</p></li>)}</ul>
+      </details>}
       {dados.manuais.some(r=>r.manual.includes("sem chave"))&&<p className="text-amber-900">YouTube Data API sem chave configurada. Os canais ficam disponíveis para consulta manual.</p>}
       {dados.manuais.length>0&&<details className="rounded border p-3">
         <summary className="cursor-pointer font-semibold">Revisão manual e fontes alternativas ({dados.manuais.length})</summary>
@@ -330,7 +342,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
       </div>
       <div className="space-y-2 rounded-lg border border-emerald-200 bg-white p-3">
         <h6 className="font-bold">Classificação documental automática · {Object.keys(documentais.rotulos).length} sugestões</h6>
-        <p>Nos diretórios do MDB, PDT, PSOL e PP, a indicação provisória de perfil pessoal exige ficha individual com nome, cargo e UF, mesmo endereço na fonte federal e no TSE, sem alternativas na rede, divergências, histórico ou escolhas editoriais. Não confirma vínculo nem comprova atividade atual.</p>
+        <p>Nos diretórios do MDB, PDT, PSOL, PP e PCdoB, a indicação provisória de perfil pessoal exige ficha individual com nome, cargo e UF, mesmo endereço na fonte federal e no TSE, sem alternativas na rede, divergências, histórico ou escolhas editoriais. Não confirma vínculo nem comprova atividade atual.</p>
         {antecipadas.length>0&&<p><strong>{antecipadas.length} pré-classificações de {preLeituras.data.split("-").reverse().join("/")}</strong>, reavaliadas com os dados atuais; não contam como terceira fonte lida ao vivo. Substituídas por nova leitura ou descartadas após sete dias.</p>}
         {Object.keys(documentais.rotulos).length>0&&<details>
           <summary className="cursor-pointer text-blue-800 underline">Ver sugestões e fontes</summary>
