@@ -273,7 +273,7 @@ export function htmlUtil(){
 }
 
 export function identidadeNoConteudo(html:string,r:Referencia){
-  const corpo=html.replace(/<(aside|footer|nav|article|script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  const corpo=html.replace(/<!--[\s\S]*?-->/g," ").replace(/<(aside|footer|nav|article|script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
   const nome=palavras(r.nome);
   const texto=(s:string)=>palavras(s.replace(/<[^>]*>/g," ").replace(/&nbsp;/gi," "));
   const topo=" "+texto(corpo.slice(0,80000))+" ";
@@ -282,14 +282,13 @@ export function identidadeNoConteudo(html:string,r:Referencia){
   const uf=r.uf;
   if(!uf||!(/^[A-Z]{2}$/).test(uf)||!r.casa||!nome.includes(" "))return false;
   const nomes=[nome,...(r.civil&&palavras(r.civil).includes(" ")?[palavras(r.civil)]:[])];
-  const corresponde=(s:string)=>nomes.some(n=>texto(s)===n);
   const cabecalho=titulo.length===1&&(" "+texto(titulo[0][1])+" ").includes(" "+nome+" ");
   const rotulos=[...corpo.matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi)].map(m=>m[1]);
   const meta=[...corpo.matchAll(/<meta\b[^<>]{1,4096}>/gi)].flatMap(([tag])=>{
     const atributo=(chave:string)=>tag.match(new RegExp("\\s"+chave+"\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')","i"))?.slice(1).find(v=>v!==undefined)??"";
     return atributo("property").toLowerCase()==="og:site_name"?[atributo("content")]:[];
   });
-  const identidadeAlternativa=rotulos.some(corresponde)&&meta.some(corresponde);
+  const identidadeAlternativa=nomes.some(n=>rotulos.some(s=>texto(s)===n)&&meta.some(s=>texto(s)===n));
   if(!cabecalho&&!identidadeAlternativa)return false;
   const civil=r.civil&&palavras(r.civil)!==nome&&topo.includes(" "+palavras(r.civil)+" ");
   return new RegExp(" "+funcao+" ").test(topo)&&!!(civil||new RegExp(" "+funcao+" (?:[A-Z0-9]+ ){0,5}"+uf+" ").test(topo));
