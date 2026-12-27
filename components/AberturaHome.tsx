@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
 import styles from "./AberturaHome.module.css";
+import { LeituraVoz } from "@/components/LeituraVoz";
 
 // A preferência permanente só é gravada mediante escolha explícita.
 const chaveOcultar = "fdp.abertura-institucional.nao-exibir";
@@ -38,12 +39,12 @@ function serverSnapshot() {
   return false;
 }
 
-export function AberturaHome({ children }: { children: ReactNode }) {
+export function AberturaHome({ children, texto }: { children: ReactNode; texto: string }) {
   const mostrarMenu = useSyncExternalStore(subscribe, aberturaConcluida, serverSnapshot);
   const audio = useRef<HTMLAudioElement>(null);
   const [estado, setEstado] = useState<"pronto" | "carregando" | "tocando" | "pausado" | "erro">("pronto");
 
-  const [audioDisponivel, setAudioDisponivel] = useState(false);
+  const [audioDisponivel, setAudioDisponivel] = useState<boolean | null>(null);
   const [erroPreferencia, setErroPreferencia] = useState(false);
 
   useEffect(() => {
@@ -52,10 +53,14 @@ export function AberturaHome({ children }: { children: ReactNode }) {
       return;
     }
     const controller = new AbortController();
+    const limite = window.setTimeout(() => {
+      if (!controller.signal.aborted) { controller.abort(); setAudioDisponivel(false); }
+    }, 2500);
     fetch("/api/institucional/audio", { method: "HEAD", cache: "no-store", signal: controller.signal })
       .then((resposta) => { if (!controller.signal.aborted) setAudioDisponivel(resposta.ok); })
-      .catch(() => { /* A apresentação escrita permanece disponível. */ });
-    return () => controller.abort();
+      .catch(() => { if (!controller.signal.aborted) setAudioDisponivel(false); })
+      .finally(() => window.clearTimeout(limite));
+    return () => { window.clearTimeout(limite); controller.abort(); };
   }, [mostrarMenu]);
 
   function marcarSessao() {
@@ -100,7 +105,7 @@ export function AberturaHome({ children }: { children: ReactNode }) {
       if (elemento.error) elemento.load();
       await elemento.play();
     } catch {
-      if (!aberturaConcluida()) setEstado("erro");
+      if (!aberturaConcluida()) { setEstado("erro"); setAudioDisponivel(false); }
     }
   }
 
@@ -118,7 +123,7 @@ export function AberturaHome({ children }: { children: ReactNode }) {
             onPlaying={() => setEstado("tocando")}
             onPause={() => setEstado((atual) => atual === "erro" ? atual : "pausado")}
             onEnded={() => entrar()}
-            onError={() => setEstado("erro")}
+            onError={() => { setEstado("erro"); setAudioDisponivel(false); }}
           />
           <button
             type="button"
@@ -130,12 +135,9 @@ export function AberturaHome({ children }: { children: ReactNode }) {
             {estado === "tocando" ? "Pausar" : estado === "pausado" ? "Continuar ouvindo" : estado === "carregando" ? "Carregando…" : "Ouvir"}
           </button>
           </>}
-          <a className={audioDisponivel ? styles.pular : styles.ouvir} href="/por-que-estamos-aqui" onClick={marcarSessao}>Ler a apresentação</a>
-          {estado === "erro" && (
-            <p className={styles.erro} role="status">
-              Não foi possível reproduzir o áudio.
-            </p>
-          )}
+          {audioDisponivel === null && <button type="button" className={styles.ouvir} disabled>Preparando áudio…</button>}
+          {audioDisponivel === false && !mostrarMenu && <LeituraVoz texto={texto} classeBotao={styles.ouvir} onConcluir={() => entrar()} />}
+          <a className={styles.pular} href="/por-que-estamos-aqui" onClick={marcarSessao}>Ler a apresentação</a>
           <a
             className={styles.pular}
             href="#menu"

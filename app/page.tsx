@@ -1,5 +1,6 @@
 import { MenuPrincipal } from "@/components/MenuPrincipal";
 import { AberturaHome } from "@/components/AberturaHome";
+import { textoInstitucional } from "@/lib/audioInstitucional";
 import type { Metadata } from "next";
 import styles from "./page.module.css";
 import { imagemCompartilhamento } from "@/lib/compartilhamento";
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main className={styles.page}>
-      <AberturaHome>
+      <AberturaHome texto={textoInstitucional}>
         <MenuPrincipal />
       </AberturaHome>
     </main>
