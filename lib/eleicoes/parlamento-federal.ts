@@ -370,6 +370,12 @@ export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[
       if(permitido(url)&&atuais.filter(b=>b.casa===a.casa&&b.uf===a.uf&&normal(b.nome)===normal(a.nome)).length===1)
         lista.set(url,{id:l.id,url,nome:a.nome,civil:a.civil,uf:a.uf,casa:a.casa,tipo:"partido",pessoal:false,origem:"Diretório do PDT"});
     }
+    if(partido==="PSOL"&&a.casa==="Câmara"||["PP","PROGRESSISTAS"].includes(partido)){
+      const ePsol=partido==="PSOL";
+      const url=ePsol?"https://psol50.org.br/parlamentares/":"https://progressistas.org.br/cargo/"+(a.casa==="Câmara"?"deputado-federal":"senador")+"/";
+      if(permitido(url)&&atuais.filter(b=>b.casa===a.casa&&b.uf===a.uf&&normal(b.nome)===normal(a.nome)).length===1)
+        lista.set(url,{id:l.id,url,nome:a.nome,civil:a.civil,uf:a.uf,casa:a.casa,tipo:"partido",pessoal:false,origem:"Diretório do "+(ePsol?"PSOL":"PP")});
+    }
     const base=diretorios.get(partido);
     const slug=normal(a.nome).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     if(base&&slug.includes("-")&&atuais.filter(b=>normal(b.nome)===normal(a.nome)).length===1){
