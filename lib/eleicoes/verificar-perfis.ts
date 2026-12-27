@@ -151,6 +151,22 @@ export function prepararImportacaoRotulos(documento:unknown,leituras:LeituraFede
   return {rotulos,ignorados,conflitos,preservados};
 }
 
+/** Reaproveita apenas pré-leituras documentais recentes de alvos ainda autorizados
+ * nesta consulta. Qualquer leitura ao vivo do mesmo alvo, inclusive uma falha,
+ * substitui a anterior. Não inserir estas leituras na prova de grau ou no lote
+ * de confirmação: são insumos para sugestão provisória de tipo. */
+export function preLeiturasValidas(pre:LeituraFederal[],atuais:LeituraFederal[],alvos:{id:string;url:string;tipo?:string}[],consulta:string){
+  const agora=Date.parse(consulta);
+  if(!Number.isFinite(agora))return [];
+  const permitidos=new Set(alvos.filter(a=>a.tipo==="partido").map(chaveLeitura));
+  const lidos=new Set(atuais.map(chaveLeitura));
+  return pre.filter(r=>{
+    const tempo=agora-Date.parse(r.consultadoEm);
+    const chave=chaveLeitura(r);
+    return r.tipo==="partido"&&!inconclusiva(r)&&tempo>=0&&tempo<=7*86400000&&permitidos.has(chave)&&!lidos.has(chave);
+  });
+}
+
 /** Sugestão de tipo individual pelo diretório nominal do MDB, PDT, PSOL ou PP, TSE e fonte federal.
  * Nunca grava vínculos. Protege inclusive os endereços editoriais A conferir. */
 type CandidatoDocumental={id:string;resultados:(Base&{historico?:boolean;classe?:string;estado?:string})[]};
