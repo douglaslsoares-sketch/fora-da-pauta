@@ -159,6 +159,8 @@ const palavras=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
   .toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
 export function perfilPartidario(html:string,r:Referencia){
   const corpo=html.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|footer|nav|header|aside|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  const url=new URL(r.url);
+  if(url.hostname.replace(/^www\./,"")==="mdb.org.br"&&/^\/parlamentares\/[a-z0-9-]+\/$/.test(url.pathname))return perfilMDB(corpo,r);
   const rotulo=(s:string)=>palavras(s.replace(/<[^>]*>/g," ").replace(/&nbsp;/gi," "));
   const nome=palavras(r.nome);
   const cabecalho=[...corpo.matchAll(/<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/gi)].some(m=>rotulo(m[1])===nome);
@@ -173,6 +175,44 @@ export function perfilPartidario(html:string,r:Referencia){
   const links=extrair(trecho.replace(/href=(["'])http:\/\//gi,"href=$1https://"))
     .filter(url=>!/(?:^|\/)(?:@)?(?:partidonovo\w*|novo30|ptbrasil|ptnacional|republicanos10\w*|partidorepublicanos\w*)$/i.test(url));
   return {links,falha:false};
+}
+
+// A ficha do MDB lista contatos do parlamentar, antes de "Outros Integrantes".
+const estadosMDB:Record<string,string>={AC:"ACRE",AL:"ALAGOAS",AP:"AMAPA",AM:"AMAZONAS",BA:"BAHIA",CE:"CEARA",DF:"DISTRITO FEDERAL",ES:"ESPIRITO SANTO",GO:"GOIAS",MA:"MARANHAO",MT:"MATO GROSSO",MS:"MATO GROSSO DO SUL",MG:"MINAS GERAIS",PA:"PARA",PB:"PARAIBA",PR:"PARANA",PE:"PERNAMBUCO",PI:"PIAUI",RJ:"RIO DE JANEIRO",RN:"RIO GRANDE DO NORTE",RS:"RIO GRANDE DO SUL",RO:"RONDONIA",RR:"RORAIMA",SC:"SANTA CATARINA",SP:"SAO PAULO",SE:"SERGIPE",TO:"TOCANTINS"};
+export function perfilMDB(html:string,r:Referencia){
+  const texto=(s:string)=>palavras(s.replace(/<[^>]*>/g," ").replace(/&nbsp;/gi," "));
+  const nome=palavras(r.nome),estado=estadosMDB[r.uf??""];
+  if(!nome.includes(" ")||!estado)return semIdentidade;
+  const titulos=[...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/gi)].filter(m=>texto(m[1])===nome);
+  if(titulos.length!==1)return semIdentidade;
+  const inicio=titulos[0].index!+titulos[0][0].length;
+  const anterior=texto(html.slice(Math.max(0,titulos[0].index!-16000),titulos[0].index));
+  if(!anterior.includes("PARLAMENTARES EM EXERCICIO"))return semIdentidade;
+  const trecho=html.slice(inicio,inicio+30000);
+  const fim=[...trecho.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]\s*>/gi)].find(m=>texto(m[1])==="OUTROS INTEGRANTES");
+  if(!fim||fim.index===undefined)return {...semIdentidade,motivo:"Limite da ficha individual do MDB não identificado"};
+  const ficha=trecho.slice(0,fim.index);
+  const primeiroLink=ficha.search(/(?:facebook|instagram|twitter|x|youtube|tiktok)\.com/i);
+  if(primeiroLink<0)return {...semIdentidade,motivo:"Contatos individuais do MDB não identificados"};
+  const identificacao=" "+texto(ficha.slice(0,primeiroLink))+" ";
+  const cargo=r.casa==="Câmara"?/\bDEPUTAD[OA] FEDERAL\b/:r.casa==="Senado"?/\bSENADOR(?:A)?\b/:null;
+  // Use a denominação por extenso, excluindo estados cujo nome contém o esperado.
+  const estados=Object.values(estadosMDB).sort((a,b)=>b.length-a.length).filter(e=>identificacao.includes(" "+e+" "));
+  const especificos=estados.filter(e=>!estados.some(outro=>outro!==e&&(" "+outro+" ").includes(" "+e+" ")));
+  if(!cargo?.test(identificacao)||especificos.length!==1||especificos[0]!==estado)return semIdentidade;
+  const links=new Set<string>();
+  for(const a of ficha.matchAll(/<a\s[^<>]{1,4096}>([\s\S]*?)<\/a\s*>/gi)){
+    const href=a[0].match(/\shref\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
+    const visivel=a[1].replace(/<[^>]*>/g,"").trim().replace(/&amp;/gi,"&").replace(/^http:/i,"https:");
+    const alvo=(href?.[1]??href?.[2]??"").replace(/&amp;/gi,"&").replace(/^http:/i,"https:");
+    for(const rede of plataformas.slice(0,5)){
+      const link=endereco(alvo,rede);
+      // A própria ficha exibe a URL como texto. Não use ícones ou links de rodapé.
+      if(link&&link===endereco(visivel,rede)&&!/(?:^|\/)(?:@)?(?:mdb|mdbnacional|mdbbrasil|partidomdb|mdbmulher)(?:[_.-]|$)/i.test(link))links.add(link);
+    }
+  }
+  if(links.size>10)return {...semIdentidade,motivo:"Contatos individuais do MDB ambíguos"};
+  return {links:[...links],falha:false,criterio:"Contatos individuais MDB · nome, cargo e UF"};
 }
 
 // Dados públicos de canais. A chave é enviada somente ao endpoint oficial.

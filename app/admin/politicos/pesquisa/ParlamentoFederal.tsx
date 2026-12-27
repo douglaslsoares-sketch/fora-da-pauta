@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {temporaria,atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,prepararImportacaoRotulos,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
+import {temporaria,atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,prepararImportacaoRotulos,sugestoesDocumentais,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
 import revisaoFederal from "@/lib/eleicoes/revisao-federal-2026-12-27.json";
 import {paginaTSE} from "@/lib/eleicoes/fontes-politicos";
 import FontesPolitico from "./FontesPolitico";
@@ -140,7 +140,9 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   const [somentePistas,setSomentePistas]=useState(false);
   const [rotulosManuais,setRotulosManuais]=useState<Rotulos>({});
   const loteRevisado=prepararImportacaoRotulos(revisaoFederal,leituras,rotulosManuais);
-  const rotulos={...loteRevisado.rotulos,...rotulosManuais};
+  const documentais=sugestoesDocumentais(dados.cruzamento,leituras,new Set([...referenciasRevisadas.keys(),...Object.keys(rotulosManuais)]),
+    new Set(dados.linhas.filter(l=>l.atual?.copia).map(l=>l.id)));
+  const rotulos={...documentais.rotulos,...loteRevisado.rotulos,...rotulosManuais};
   const aplicados=Object.entries(loteRevisado.rotulos);
   const [versao,setVersao]=useState(0);
   const [arquivoRotulos,setArquivoRotulos]=useState<{nome:string;documento:unknown}|null>(null);
@@ -162,7 +164,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
     const p=prepararImportacaoRotulos(arquivoRotulos.documento,leituras,rotulos);
     const n=Object.keys(p.rotulos).length;
     if(!n)return;
-    setRotulosManuais(antes=>({...antes,...prepararImportacaoRotulos(arquivoRotulos.documento,leituras,{...loteRevisado.rotulos,...antes}).rotulos}));
+    setRotulosManuais(antes=>({...antes,...prepararImportacaoRotulos(arquivoRotulos.documento,leituras,{...documentais.rotulos,...loteRevisado.rotulos,...antes}).rotulos}));
     setVersao(v=>v+1);setArquivoRotulos(null);
     setAvisoRotulos(n+" classificações aplicadas à consulta. Nenhum vínculo foi confirmado ou publicado.");
   }
@@ -183,7 +185,8 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
         return {...r,encaminhamento:temporaria(r)?"Tentar mais tarde":inconclusiva(r)?"Revisão manual":"Leitura concluída",tipos:r.tipo==="rede"?undefined:r.links.map(url=>{
           const chave=chaveLeitura({id:r.id,url});
           const revisao=loteRevisado.rotulos[chave]?referenciasRevisadas.get(chave):undefined;
-          return {url,tipo:rotulos[chave]??categorias[0],...(revisao?{revisaoEditorial:{data:revisaoFederal.data,nota:revisao.nota,fontes:revisao.fontes}}:{})};
+          return {url,tipo:rotulos[chave]??categorias[0],...(revisao?{revisaoEditorial:{data:revisaoFederal.data,nota:revisao.nota,fontes:revisao.fontes}}:{}),
+            ...(documentais.rotulos[chave]?{sugestaoDocumental:{criterio:"Contatos individuais no diretório MDB, mesmo endereço no TSE e fonte federal, sem alternativas ou divergências",fontes:documentais.fontes[chave]}}:{})};
         }),parlamentar:l?.nome,uf:l?.uf,pagina:l?.atual?.pagina,
           resultado:r.falha?"Indisponível":r.semNome?"Identidade inconclusiva":!r.links.length?"Sem link reconhecido":"Links localizados"};
       })
@@ -259,7 +262,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
     <section className="space-y-2 rounded-lg border border-blue-200 bg-white p-3">
       <h5 className="font-bold">Terceira fonte · conferência de links</h5>
       <p>O TSE e o Legislativo são comparados com sites pessoais, páginas selecionadas na ficha e o diretório do NOVO. Todas as páginas adicionais contam juntas como uma fonte.</p>
-      <p>Os diretórios do PT e Republicanos ficam para revisão manual após recusas de acesso. Sugestões do Wikidata e links nas descrições do YouTube são pistas sem efeito na pontuação.</p>
+      <p>Os diretórios do NOVO e MDB são consultados quando elegíveis. PT e Republicanos ficam para revisão manual após recusas de acesso. Sugestões do Wikidata e links nas descrições do YouTube são pistas sem efeito na pontuação.</p>
       <p>{dados.alvos.length} verificações automáticas · {dados.manuais.length} endereços para revisão manual · {sugestoes.length} sugestões do Wikidata</p>
       {dados.manuais.some(r=>r.manual.includes("sem chave"))&&<p className="text-amber-900">YouTube Data API sem chave configurada. Os canais ficam disponíveis para consulta manual.</p>}
       {dados.manuais.length>0&&<details className="rounded border p-3">
@@ -316,6 +319,17 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
               <strong>{t.nome} · {tipo}</strong><p><Link url={t.url} texto={t.url}/></p><p>{t.nota}</p>
               {t.fontes.map(url=><p key={url}><Link url={url} texto={url}/></p>)}
             </li>;
+          })}</ul>
+        </details>}
+      </div>
+      <div className="space-y-2 rounded-lg border border-emerald-200 bg-white p-3">
+        <h6 className="font-bold">Classificação documental automática · {Object.keys(documentais.rotulos).length} sugestões</h6>
+        <p>Para o diretório do MDB, a indicação provisória de perfil pessoal exige ficha individual com nome, cargo e UF, mesmo endereço na fonte federal e no TSE, sem alternativas na rede, divergências, histórico ou escolhas editoriais. Não confirma vínculo nem comprova atividade atual.</p>
+        {Object.keys(documentais.rotulos).length>0&&<details>
+          <summary className="cursor-pointer text-blue-800 underline">Ver sugestões e fontes</summary>
+          <ul className="max-h-80 overflow-auto">{Object.entries(documentais.fontes).map(([chave,urls])=>{
+            const [id,url]=JSON.parse(chave) as [string,string];
+            return <li className="border-t py-2 break-words" key={chave}><strong>{pessoas.get(id)?.nome??id} · Pessoal (sugestão)</strong><p><Link url={url} texto={url}/></p>{urls.map(f=><p key={f}><Link url={f} texto={f}/></p>)}</li>;
           })}</ul>
         </details>}
       </div>
