@@ -24,3 +24,6 @@ const casos=[
 ["nome civil divergente no metadado",m+"<h2>Pessoa Civil Exemplo</h2>"+p,false]
 ];
 for(const [nome,html,esperado] of casos){assert.equal(verificar(html,r),esperado,nome);console.log("OK",nome);}
+
+const mandato='<h2>Conheça a Deputada Federal Pessoa Exemplo (PARTIDO/PR) e o seu mandato</h2>';
+for(const [nome,html,esperado] of [["mandato",mandato,true],["mandato UF divergente",mandato.replace("/PR","/SP"),false],["mandato em notícia","<article>"+mandato+"</article>",false]]){assert.equal(verificar(html,r),esperado,nome);console.log("OK",nome);}
