@@ -3,10 +3,20 @@ import ParlamentoFederal from "./ParlamentoFederal";
 import CentralVerificacao from "./CentralVerificacao";
 import RedesEleitos from "./RedesEleitos";
 import FontesPolitico from "./FontesPolitico";
+import ColetaAutomatica from "./ColetaAutomatica";
 import { useState, type FormEvent } from "react";
 import { verificacoesPesquisa, type PendenciaPesquisa } from "@/lib/eleicoes/pesquisa-publica";
 type Pessoa = { id: string; nomeUrna: string; nomeCompleto: string; uf: string; cargoLabel: string; pessoaPoliticaId?: string | null };
-type Resultado = { fonte: string; consultadaEm: string; pendencias: PendenciaPesquisa[] };
+type AcervoRef = {chave:string; titulo:string; url:string; fonte:string; publicadaEm:string|null; localizadaEm:string; situacao:string};
+type Resultado = {
+  consultadaEm: string;
+  pendencias: (PendenciaPesquisa & {fonte:string})[];
+  acervo: {estado:"disponivel"|"indisponivel"|"ainda-nao-iniciado"|"preview"; referencias:AcervoRef[]; mais:boolean};
+  fontes: {nome:string; estado:"consultada"|"indisponivel"; publicacoes:number; referencias:number}[];
+};
+const dataPesquisa = (data?:string|null) => data ? new Date(data).toLocaleDateString("pt-BR", {timeZone:"America/Sao_Paulo"}) : "Data não informada";
+const situacaoAcervo: Record<string,string> = {"aguardando-revisao":"Aguardando revisão", selecionada:"Selecionada na triagem", descartada:"Descartada na triagem"};
+
 export default function PesquisaPainel() {
   const [nome, setNome] = useState("");
   const [pessoas, setPessoas] = useState<Pessoa[]>([]);
@@ -15,6 +25,8 @@ export default function PesquisaPainel() {
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [buscou, setBuscou] = useState(false);
+  const [ferramentasMontadas,setFerramentasMontadas] = useState(false);
+  const [coletaMontada,setColetaMontada] = useState(false);
   async function buscar(e: FormEvent) {
     e.preventDefault();
     if (ocupado || nome.trim().length < 2) return;
@@ -27,11 +39,12 @@ export default function PesquisaPainel() {
     } catch { setErro("Não foi possível buscar na base eleitoral."); }
     finally { setOcupado(false); }
   }
-  async function consultar() {
-    if (!selecionada || ocupado) return;
+  async function consultar(pessoa: Pessoa) {
+    if (ocupado) return;
+    setSelecionada(pessoa);
     setOcupado(true); setErro(""); setResultado(null);
     try {
-      const r = await fetch("/api/admin/pesquisa-publica?" + new URLSearchParams({id: selecionada.id}), {method:"POST",cache:"no-store"});
+      const r = await fetch("/api/admin/pesquisa-publica?" + new URLSearchParams({id: pessoa.id}), {method:"POST",cache:"no-store"});
       const dados = await r.json();
       if (!r.ok) { setErro(dados.erro ?? "Falha na consulta."); return; }
       setResultado(dados);
@@ -39,31 +52,93 @@ export default function PesquisaPainel() {
     finally { setOcupado(false); }
   }
   return <div className="mt-6 space-y-5">
-    <RedesEleitos />
-    <ParlamentoFederal />
-    <CentralVerificacao />
-    <p className="text-sm text-black/70">Busque e selecione uma pessoa para cadastrar ou revisar sites e perfis oficiais.</p>
+    <p className="text-sm text-black/70">Digite o nome e selecione a pessoa na base eleitoral. A pesquisa consulta seu nome público e completo no acervo já coletado e nas fontes recentes, sem depender de perfis cadastrados.</p>
     <form onSubmit={buscar} className="flex gap-2">
       <input aria-label="Nome da figura política" className="min-w-0 flex-1 rounded-lg border border-black/20 bg-white p-3" value={nome} onChange={e=>setNome(e.target.value)} minLength={2} maxLength={120} required disabled={ocupado} placeholder="Nome da figura política"/>
       <button disabled={ocupado} className="rounded-lg bg-[#075cf0] px-5 font-semibold text-white disabled:opacity-50">Buscar</button>
     </form>
     {buscou && !pessoas.length && <p>Nenhum nome encontrado na base eleitoral.</p>}
-    {pessoas.length>0 && <div className="space-y-2">{pessoas.map(p=><button key={p.id} disabled={ocupado} onClick={()=>{setSelecionada(p);setResultado(null);setErro("");}} aria-pressed={selecionada?.id===p.id} className={"block w-full rounded-lg border p-3 text-left "+(selecionada?.id===p.id?"border-blue-600 bg-blue-50":"border-black/10 bg-white")}><strong>{p.nomeUrna}</strong> — {p.nomeCompleto}<span className="block text-sm">{p.cargoLabel} · {p.uf} (candidatura)</span></button>)}<p className="text-xs">Até 40 resultados. Refine o nome se necessário.</p></div>}
-    {selecionada && <FontesPolitico key={selecionada.id} pessoa={selecionada} />}
-    {selecionada && <div className="rounded-lg bg-white p-4"><p><strong>{selecionada.nomeUrna}</strong></p><p className="mt-2 text-sm">Fonte piloto: Agência Brasil — Política. Apenas publicações recentes.</p><button disabled={ocupado} onClick={consultar} className="mt-3 rounded-lg bg-[#075cf0] p-3 font-semibold text-white disabled:opacity-50">Consultar fonte piloto</button></div>}
-    {ocupado && <p role="status">Consultando…</p>}
-    {erro && <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">{erro}</p>}
-    {resultado && <section className="space-y-3" aria-live="polite">
-      <h2 className="text-xl font-bold">{resultado.pendencias.length} possíveis referências</h2>
-      <p className="text-sm">Consulta em {new Date(resultado.consultadaEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}. Resultados não confirmados e não armazenados. Ausência de referências não significa ausência de atividades.</p>
-      {resultado.pendencias.map(p=><article key={p.chave} className="rounded-lg bg-white p-4">
-        <h3 className="font-bold">{p.descoberta.titulo}</h3>
-        <p className="text-sm">Publicação: {p.descoberta.publicadaEm ?? "Data não informada"}</p>
-        <a href={p.descoberta.fonteUrl} target="_blank" rel="noopener noreferrer" className="text-blue-800 underline">Consultar fonte original</a>
-        <details className="mt-3"><summary className="cursor-pointer font-semibold">Verificações necessárias</summary><ul className="list-disc pl-6 text-sm">{p.verificacoes.map(v=><li key={v}>{v}</li>)}</ul></details>
-      </article>)}
+    {pessoas.length>0 && <div className="space-y-2">{pessoas.map(p=><button key={p.id} disabled={ocupado} onClick={()=>void consultar(p)} aria-pressed={selecionada?.id===p.id} className={"block w-full rounded-lg border p-3 text-left "+(selecionada?.id===p.id?"border-blue-600 bg-blue-50":"border-black/10 bg-white")}><strong>{p.nomeUrna}</strong> — {p.nomeCompleto}<span className="block text-sm">{p.cargoLabel} · {p.uf} (candidatura)</span></button>)}<p className="text-xs">Até 40 resultados. Refine o nome se necessário.</p></div>}
+    {selecionada && <section className="rounded-xl border border-black/10 bg-white p-4">
+      <h2 className="text-lg font-bold">{selecionada.nomeUrna}</h2>
+      <p className="text-sm text-black/70">{selecionada.nomeCompleto} · {selecionada.cargoLabel} · {selecionada.uf}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button disabled={ocupado} onClick={()=>void consultar(selecionada)} className="rounded-lg bg-[#075cf0] px-4 py-3 font-semibold text-white disabled:opacity-50">Consultar novamente</button>
+      </div>
+      <PesquisaWeb pessoa={selecionada} />
     </section>}
-    <PesquisaHistorica selecionada={selecionada} />
+    {ocupado && <p role="status">Pesquisando…</p>}
+    {erro && <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">{erro}</p>}
+    {resultado && <section className="space-y-4" aria-live="polite">
+      <h2 className="text-xl font-bold">Referências encontradas</h2>
+      <p className="text-sm">Consulta em {new Date(resultado.consultadaEm).toLocaleString("pt-BR", {timeZone:"America/Sao_Paulo"})}. Os resultados indicam possíveis menções, não necessariamente atividades ou fatos confirmados. Nenhum resultado novo é armazenado ou publicado por esta consulta.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-lg bg-white p-4"><strong className="text-xl">{resultado.acervo.referencias.length}{resultado.acervo.mais?"+":""}</strong><p className="text-sm">Referências no acervo</p></div>
+        <div className="rounded-lg bg-white p-4"><strong className="text-xl">{resultado.pendencias.length}</strong><p className="text-sm">Possíveis referências recentes fora do resultado do acervo</p></div>
+      </div>
+      {resultado.acervo.estado!=="disponivel" && <p className="rounded-lg bg-amber-50 p-3 text-sm">{resultado.acervo.estado==="preview"?"O acervo só está disponível em produção.":resultado.acervo.estado==="ainda-nao-iniciado"?"O acervo ainda não foi iniciado.":"Não foi possível consultar o acervo."} Isso não indica ausência de referências.</p>}
+      <details className="rounded-lg bg-white p-4">
+        <summary className="cursor-pointer font-semibold">{resultado.fontes.filter(f=>f.estado==="consultada").length} de {resultado.fontes.length} fontes recentes consultadas</summary>
+        <ul className="mt-3 space-y-2 text-sm">{resultado.fontes.map(f=><li key={f.nome}>{f.nome} — {f.estado==="consultada"?`${f.publicacoes} itens examinados · ${f.referencias} possíveis menções`:"Indisponível"}</li>)}</ul>
+      </details>
+      {resultado.acervo.mais && <p className="text-sm">Exibindo até 100 referências do acervo, por data de publicação e coleta.</p>}
+      {resultado.acervo.referencias.length>0 && <div className="space-y-2">
+        <h3 className="font-bold">Acervo de referências</h3>
+        {resultado.acervo.referencias.map(r=><article key={r.chave} className="rounded-lg bg-white p-4">
+          <h4 className="font-semibold">{r.titulo}</h4>
+          <p className="mt-1 text-sm">{r.fonte} · {dataPesquisa(r.publicadaEm)}</p>
+          <p className="mt-1 text-sm">{situacaoAcervo[r.situacao]??"Situação a conferir"}</p>
+          <a href={r.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-blue-800 underline">Consultar fonte original</a>
+        </article>)}
+      </div>}
+      {resultado.pendencias.length>0 && <div className="space-y-2">
+        <h3 className="font-bold">Possíveis menções recentes</h3>
+        {resultado.pendencias.map(p=><article key={p.chave} className="rounded-lg bg-white p-4">
+          <h4 className="font-semibold">{p.descoberta.titulo}</h4>
+          <p className="mt-1 text-sm">{p.fonte} · {dataPesquisa(p.descoberta.publicadaEm)}</p>
+          <a href={p.descoberta.fonteUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-blue-800 underline">Consultar fonte original</a>
+          <details className="mt-3"><summary className="cursor-pointer font-semibold">Verificações necessárias</summary><ul className="list-disc pl-6 text-sm">{p.verificacoes.map(v=><li key={v}>{v}</li>)}</ul></details>
+        </article>)}
+      </div>}
+      {!resultado.acervo.referencias.length&&!resultado.pendencias.length&&<p className="rounded-lg bg-white p-4 text-sm">Nenhuma referência retornada pelas consultas concluídas. Isso não significa ausência de atividades; amplie a pesquisa para outras fontes.</p>}
+    </section>}
+    <details className="rounded-xl border border-black/10 bg-white p-4">
+      <summary className="cursor-pointer font-semibold text-blue-800">Pesquisa histórica e registro de referências</summary>
+      <PesquisaHistorica selecionada={selecionada} />
+    </details>
+    <details className="rounded-xl border border-black/10 bg-white p-4" onToggle={e=>{if(e.currentTarget.open)setFerramentasMontadas(true);}}>
+      <summary className="cursor-pointer font-semibold text-blue-800">Ferramentas complementares: sites, perfis e verificação</summary>
+      {ferramentasMontadas && <>
+        {selecionada && <FontesPolitico key={selecionada.id} pessoa={selecionada} />}
+        <RedesEleitos />
+        <ParlamentoFederal />
+        <CentralVerificacao />
+      </>}
+    </details>
+    <details className="rounded-xl border border-black/10 bg-white p-4" onToggle={e=>{if(e.currentTarget.open)setColetaMontada(true);}}>
+      <summary className="cursor-pointer font-semibold text-blue-800">Coleta automática e fila editorial</summary>
+      {coletaMontada && <ColetaAutomatica />}
+    </details>
+  </div>;
+}
+
+function PesquisaWeb({pessoa}:{pessoa:Pessoa}) {
+  const nome = (valor:string) => '"' + valor.replace(/"/g,"").trim() + '"';
+  const publico = nome(pessoa.nomeUrna), completo = nome(pessoa.nomeCompleto);
+  const consulta = publico===completo ? publico : "(" + publico + " OR " + completo + ")";
+  const buscar = (q:string, noticias=false) => "https://www.google.com/search?" + new URLSearchParams(noticias?{q,tbm:"nws"}:{q}).toString();
+  const redes = [["YouTube","youtube.com"],["Instagram","instagram.com"],["Facebook","facebook.com"],["X","x.com"],["TikTok","tiktok.com"]] as const;
+  const link = "rounded-lg border border-blue-700 px-3 py-2 text-sm font-semibold text-blue-800";
+  return <div className="mt-4 border-t border-black/10 pt-4">
+    <h3 className="font-bold">Ampliar a pesquisa na web</h3>
+    <p className="mt-1 text-sm text-black/70">Links de busca por nome. Abrem resultados externos, inclusive publicações de terceiros, sem cadastro de contas. Não são consultados automaticamente neste painel.</p>
+    <div className="mt-3 flex flex-wrap gap-2">
+      <a href={buscar(consulta)} target="_blank" rel="noopener noreferrer" className={link}>Web</a>
+      <a href={buscar(consulta,true)} target="_blank" rel="noopener noreferrer" className={link}>Notícias</a>
+      <a href={buscar(consulta+" ("+pessoa.uf+" OR "+pessoa.cargoLabel+")")} target="_blank" rel="noopener noreferrer" className={link}>Com contexto eleitoral</a>
+      <a href={buscar(consulta+" (site:leg.br OR site:gov.br)")} target="_blank" rel="noopener noreferrer" className={link}>Fontes oficiais</a>
+      {redes.map(([rotulo,dominio])=><a key={dominio} href={buscar(consulta+" site:"+dominio)} target="_blank" rel="noopener noreferrer" className={link}>{rotulo}</a>)}
+    </div>
   </div>;
 }
 

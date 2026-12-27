@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/questionsAdminAuth";
 import { consumeRateLimit } from "@/lib/rateLimit";
 import { candidaturasPorId } from "@/lib/eleicoes/acompanhamento-politico";
-import { consultarFontePiloto, FONTE_PILOTO } from "@/lib/eleicoes/rss-piloto";
+import { pesquisarPessoa } from "@/lib/eleicoes/pesquisa-por-pessoa";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,9 +25,9 @@ export async function POST(request: Request) {
   const pessoa = candidaturasPorId.get(id);
   if (!pessoa) return json({ erro: "Pessoa não encontrada na base." }, 404);
   try {
-    const pendencias = await consultarFontePiloto([{ id: pessoa.id, nomeCompleto: pessoa.nomeCompleto, nomePublico: pessoa.nomeUrna }]);
-    return json({ fonte: FONTE_PILOTO, consultadaEm: new Date().toISOString(), pendencias });
+    const resultado = await pesquisarPessoa({ id: pessoa.id, nomeCompleto: pessoa.nomeCompleto, nomePublico: pessoa.nomeUrna });
+    return json(resultado);
   } catch {
-    return json({ erro: "Não foi possível consultar ou interpretar a fonte piloto. Isso não indica ausência de acontecimentos." }, 502);
+    return json({ erro: "Não foi possível concluir a pesquisa. Isso não indica ausência de acontecimentos." }, 502);
   }
 }
