@@ -37,7 +37,12 @@ export async function executarVarreduraGdelt() {
     const porPessoa=new Map(progresso.map(p=>[String(p.candidatura_id),Number(p.tentativa)]));
     const pessoas=Array.from(candidaturasPorId.values(),p=>({id:p.id,eleita:idsEleitosEm2026.has(p.id),
       tentadaEm:porPessoa.get(p.id)??0,ordem:createHash("sha256").update(p.id).digest("hex"),tentadaHoje:false}));
-    return {estado:"reservada",ids:selecionarRodizio(pessoas,LIMITE_PESSOAS),dia:String(dia[0].dia)};
+    const ids=new Set<string>();
+    while(ids.size<LIMITE_PESSOAS){
+      const lote=selecionarRodizio(pessoas.map(p=>({...p,tentadaHoje:ids.has(p.id)})),Math.min(10,LIMITE_PESSOAS-ids.size));
+      if(!lote.length)break;for(const id of lote)ids.add(id);
+    }
+    return {estado:"reservada",ids:[...ids],dia:String(dia[0].dia)};
   });
   if(!reserva.dia)return {estado:reserva.estado,consultas:0,novas:0};
   let consultas=0,consultadas=0,artigos=0,referencias=0,novas=0,estado="concluida",ultimaConsulta=0;
