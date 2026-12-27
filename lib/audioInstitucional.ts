@@ -2,12 +2,15 @@ import "server-only";
 import {createHash} from "node:crypto";
 import {sql} from "@/lib/interesses/db";
 export const tituloInstitucional="O que é o Fora da Pauta?";
+// Apresentação institucional v1.10 — 27/12/2026 (versão consolidada no Google Drive).
 export const paragrafosInstitucionais=[
   "O Brasil é nosso. De todos nós.",
   "Somos nós, coletivamente, que fazemos a sociedade funcionar. Mas por que as riquezas que possuímos e produzimos nem sempre se traduzem em uma vida melhor para todos?",
   "Para que trabalhamos? Para quem? Para onde estamos indo? De que serve o desenvolvimento se ele não nos proporciona mais liberdade, tempo para viver, dignidade, felicidade e bem-estar?",
   "A vida é a finalidade. A economia, a política, o dinheiro e a tecnologia são instrumentos a seu serviço. E nossa existência é inseparável da natureza.",
-  "O Fora da Pauta nasce desses questionamentos.",
+  "O Fora da Pauta nasce desses questionamentos e da observação da própria comunicação. Por que, mesmo diante de tanta informação, nem sempre conseguimos compreender e transformar a realidade em que vivemos?",
+  "A informação não é uma finalidade em si mesma. Seu valor social está na capacidade de ampliar o conhecimento, desenvolver a compreensão e contribuir para a melhoria da vida humana. Assim como a política, a economia e o desenvolvimento, a comunicação deve servir à vida. A comunicação deve contribuir para a compreensão mútua, a cooperação e o bem-estar da coletividade, e não servir para fabricar antagonismos, alimentar hostilidades ou desagregar a sociedade em benefício de interesses particulares.",
+  "O Fora da Pauta é, ele próprio, uma proposta de solução. Queremos fazer da informação um instrumento de transformação positiva da sociedade: conhecer a realidade, entender como ela funciona, reconhecer nossas possibilidades, construir alternativas e agir para melhorar concretamente a vida das pessoas.",
   "Não existimos simplesmente para narrar acontecimentos. Queremos investigar as estruturas, os mecanismos de exploração, as formas de concentração da riqueza e do poder e os interesses que estão por trás dos fatos. Queremos compreender como as coisas funcionam, quem decide, quem se beneficia e quais são os resultados para a sociedade.",
   "Mas não queremos apenas revelar o que está errado.",
   "Queremos revelar o Brasil para os brasileiros: suas riquezas, suas capacidades, suas realizações e o que ele representa para o mundo. Conhecer aquilo que possuímos e somos capazes de realizar é também aprender a valorizar, cuidar, defender e aperfeiçoar nosso patrimônio coletivo.",
@@ -19,6 +22,8 @@ export const paragrafosInstitucionais=[
   "Não queremos simplesmente denunciar problemas, alimentar a indignação e esperar que alguém faça alguma coisa. Queremos investigar alternativas, impulsionar ações e acompanhar seus resultados, divulgando avanços, dificuldades e insucessos.",
   "Por que Fora da Pauta?",
   "Porque queremos colocar em pauta aquilo que nem sempre encontra espaço nos meios de comunicação. Porque não queremos transformar a informação em espetáculo, a política em novela, as divergências em antagonismos ou a indignação em mercadoria.",
+  "O Brasil é como uma casa que todos habitamos. Se a casa começa a pegar fogo, vamos deixá-la queimar porque discordamos uns dos outros? Temos diferenças, mas compartilhamos a responsabilidade pelo lugar em que vivemos. A informação deve nos ajudar a compreender os problemas comuns e a construir soluções, sem ocultar verdades ou impedir a divergência legítima.",
+  "O bem-estar da coletividade é o propósito maior que deve orientar os demais interesses e iniciativas. Como um guarda-chuva, ele abriga nossas diferenças sem exigir unanimidade. Todas as nossas pautas e iniciativas devem preservar essa consciência de conjunto. Se perdermos essa consciência de pertencimento, enfraquecemos nossa capacidade de defender a casa que compartilhamos. Respeitar as diferenças, os direitos e a liberdade de pensamento é parte dessa responsabilidade. O Fora da Pauta busca atender aos interesses coletivos e promover o bem comum. É esse propósito maior que norteia o Fora da Pauta.",
   "A audiência é um meio, não nossa finalidade. Não queremos dizer às pessoas o que pensar, nem criar uma audiência dependente de nós. Queremos promover o conhecimento, o entendimento, a cooperação e a autonomia de pensamento e de ação.",
   "Não queremos espectadores permanentes. Queremos cidadãos protagonistas.",
   "Queremos ouvir você. Suas experiências, suas críticas, suas perguntas, seus conhecimentos e suas propostas.",

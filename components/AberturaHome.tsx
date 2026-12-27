@@ -4,13 +4,18 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
 import styles from "./AberturaHome.module.css";
 
-const chave = "fdp.abertura-institucional.v2";
+// A preferência permanente só é gravada mediante escolha explícita.
+const chaveOcultar = "fdp.abertura-institucional.nao-exibir";
+const chaveSessao = "fdp.abertura-institucional.pular-sessao";
 const evento = "fdp-abertura-concluida";
 
 function aberturaConcluida() {
   if (window.location.hash === "#menu") return true;
   try {
-    return window.localStorage.getItem(chave) === "1";
+    if (window.localStorage.getItem(chaveOcultar) === "1") return true;
+  } catch { /* A sessão ainda pode estar disponível. */ }
+  try {
+    return window.sessionStorage.getItem(chaveSessao) === "1";
   } catch {
     return false;
   }
@@ -39,6 +44,7 @@ export function AberturaHome({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<"pronto" | "carregando" | "tocando" | "pausado" | "erro">("pronto");
 
   const [audioDisponivel, setAudioDisponivel] = useState(false);
+  const [erroPreferencia, setErroPreferencia] = useState(false);
 
   useEffect(() => {
     if (mostrarMenu) {
@@ -52,13 +58,25 @@ export function AberturaHome({ children }: { children: ReactNode }) {
     return () => controller.abort();
   }, [mostrarMenu]);
 
-  function entrar() {
-    audio.current?.pause();
+  function marcarSessao() {
     try {
-      window.localStorage.setItem(chave, "1");
+      window.sessionStorage.setItem(chaveSessao, "1");
     } catch {
-      // O endereço #menu também permite continuar sem armazenamento local.
+      // O endereço #menu permite continuar mesmo sem armazenamento de sessão.
     }
+  }
+
+  function entrar(naoExibir = false) {
+    if (naoExibir) {
+      try {
+        window.localStorage.setItem(chaveOcultar, "1");
+      } catch {
+        setErroPreferencia(true);
+        return;
+      }
+    }
+    audio.current?.pause();
+    marcarSessao();
     const destino = new URL(window.location.href);
     destino.hash = "menu";
     window.history.replaceState(window.history.state, "", destino);
@@ -99,7 +117,7 @@ export function AberturaHome({ children }: { children: ReactNode }) {
             preload="none"
             onPlaying={() => setEstado("tocando")}
             onPause={() => setEstado((atual) => atual === "erro" ? atual : "pausado")}
-            onEnded={entrar}
+            onEnded={() => entrar()}
             onError={() => setEstado("erro")}
           />
           <button
@@ -112,7 +130,7 @@ export function AberturaHome({ children }: { children: ReactNode }) {
             {estado === "tocando" ? "Pausar" : estado === "pausado" ? "Continuar ouvindo" : estado === "carregando" ? "Carregando…" : "Ouvir"}
           </button>
           </>}
-          <a className={audioDisponivel ? styles.pular : styles.ouvir} href="/por-que-estamos-aqui">Ler a apresentação</a>
+          <a className={audioDisponivel ? styles.pular : styles.ouvir} href="/por-que-estamos-aqui" onClick={marcarSessao}>Ler a apresentação</a>
           {estado === "erro" && (
             <p className={styles.erro} role="status">
               Não foi possível reproduzir o áudio.
@@ -126,8 +144,12 @@ export function AberturaHome({ children }: { children: ReactNode }) {
               entrar();
             }}
           >
-            Pular abertura
+            Pular desta vez
           </a>
+          <button type="button" className={`${styles.pular} cursor-pointer border-0 bg-transparent`} onClick={() => entrar(true)}>
+            Não exibir novamente
+          </button>
+          {erroPreferencia && <p className={styles.erro} role="status">Não foi possível guardar sua preferência neste navegador. Você ainda pode pular desta vez.</p>}
         </div>
       </section>
       <div className={styles.conteudo}>{children}</div>
