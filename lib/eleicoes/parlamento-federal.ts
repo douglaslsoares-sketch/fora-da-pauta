@@ -370,6 +370,11 @@ export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[
       if(permitido(url)&&atuais.filter(b=>b.casa===a.casa&&b.uf===a.uf&&normal(b.nome)===normal(a.nome)).length===1)
         lista.set(url,{id:l.id,url,nome:a.nome,civil:a.civil,uf:a.uf,casa:a.casa,tipo:"partido",pessoal:false,origem:"Diretório do PDT"});
     }
+    if(partido==="PCDOB"&&a.casa==="Câmara"){
+      const url="https://pcdobnacamara.org.br/deputados-federais/";
+      if(permitido(url)&&atuais.filter(b=>b.casa===a.casa&&b.uf===a.uf&&normal(b.nome)===normal(a.nome)).length===1)
+        lista.set(url,{id:l.id,url,nome:a.nome,civil:a.civil,uf:a.uf,casa:a.casa,tipo:"partido",pessoal:false,origem:"Diretório do PCdoB"});
+    }
     if(partido==="PSOL"&&a.casa==="Câmara"||["PP","PROGRESSISTAS"].includes(partido)){
       const ePsol=partido==="PSOL";
       const url=ePsol?"https://psol50.org.br/parlamentares/":"https://progressistas.org.br/cargo/"+(a.casa==="Câmara"?"deputado-federal":"senador")+"/";
@@ -478,27 +483,32 @@ const propriedades=new Map([
   ["P2013","https://facebook.com/"],["P2397","https://youtube.com/channel/"],
   ["P7085","https://tiktok.com/@"]
 ]);
-let cacheRedes:{ids:string;ate:number;dados:Promise<Entrada[]>}|undefined;
+let cacheRedes:{ate:number;dados:Promise<Entrada[]>}|undefined;
 async function redesPublicas(membros:Atual[]){
-  const ids=membros.filter(m=>["PT","REPUBLICANOS"].includes(m.partido?.toUpperCase()??""))
-    .map(m=>m.pagina.split("/").pop()??"").filter(id=>/^\d{1,10}$/.test(id)).sort().map(id=>JSON.stringify(id)).join(" ");
-  if(!ids)return [];
-  if(cacheRedes&&cacheRedes.ids===ids&&cacheRedes.ate>Date.now())return cacheRedes.dados;
+  if(!membros.length)return [];
+  if(cacheRedes&&cacheRedes.ate>Date.now())return cacheRedes.dados;
   const props=[...propriedades.keys()].map(k=>"wdt:"+k).join(" ");
-  const query="SELECT DISTINCT ?p ?codigo ?rede ?valor WHERE { VALUES ?codigo { "+ids+
-    " } ?p wdt:P7480 ?codigo . VALUES ?rede { "+props+" } ?p ?rede ?valor . } LIMIT 2500";
-  const dados=consultarWiki(query).catch(e=>{cacheRedes=undefined;throw e;});
-  cacheRedes={ids,ate:Date.now()+3600000,dados};
+  // O conjunto global de códigos legislativos permite detectar endereço
+  // compartilhado com outro parlamentar, mesmo fora do partido consultado.
+  const query="SELECT DISTINCT ?p ?codigo ?rede ?valor WHERE { ?p wdt:P7480 ?codigo . VALUES ?rede { "+props+" } ?p ?rede ?valor . } LIMIT 10000";
+  const dados=consultarWiki(query).then(linhas=>{
+    if(linhas.length>=10000)throw Error("Consulta de pistas truncada");
+    return linhas;
+  }).catch(e=>{cacheRedes=undefined;throw e;});
+  cacheRedes={ate:Date.now()+3600000,dados};
   return dados;
 }
 
 export function associarPistas(membros:Atual[],linhas:Entrada[]){
   const grupos=new Map<string,Map<string,string>>();
+  const identidades=new Map<string,Set<string>>();
   const donos=new Map<string,Set<string>>();
   for(const l of linhas){
     const id=l?.codigo?.value,item=l?.p?.value?.match(/^https?:\/\/www\.wikidata\.org\/entity\/(Q\d+)$/)?.[1];
     const prop=l?.rede?.value?.split("/").pop()??"",prefixo=propriedades.get(prop),v=l?.valor?.value;
-    if(!id||!item||!prefixo||!v||!/^@?[\w.-]{1,100}$/.test(v))continue;
+    if(!id||!/^\d{1,10}$/.test(id)||!item)continue;
+    const itens=identidades.get(id)??new Set<string>();itens.add(item);identidades.set(id,itens);
+    if(!prefixo||!v||!/^@?[\w.-]{1,100}$/.test(v))continue;
     if(prop==="P2397"&&!/^UC[\w-]{22}$/.test(v))continue;
     const url=perfis([prefixo+v.replace(/^@/,"")])[0];
     if(!url)continue;
@@ -508,7 +518,7 @@ export function associarPistas(membros:Atual[],linhas:Entrada[]){
   }
   for(const m of membros){
     const grupo=grupos.get(m.pagina.split("/").pop()??"");
-    if(!grupo||new Set(grupo.values()).size!==1)continue;
+    if(!grupo||identidades.get(m.pagina.split("/").pop()??"")?.size!==1)continue;
     m.alternativas=[...grupo].filter(([url])=>donos.get(url)?.size===1)
       .map(([url,item])=>({url,item:"https://www.wikidata.org/wiki/"+item}));
   }
