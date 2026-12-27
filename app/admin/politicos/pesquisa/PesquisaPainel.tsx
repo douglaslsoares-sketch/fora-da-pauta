@@ -53,6 +53,7 @@ export default function PesquisaPainel() {
   }
   return <div className="mt-6 space-y-5">
     <p className="text-sm text-black/70">Digite o nome e selecione a pessoa na base eleitoral. A pesquisa consulta seu nome público e completo no acervo já coletado e nas fontes recentes, sem depender de perfis cadastrados.</p>
+    <p className="text-xs text-black/60">Referências identificadas pelo índice <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer" className="text-blue-800 underline">Projeto GDELT</a> são pistas de pesquisa, não fatos confirmados. O índice cobre notícias, não toda a internet.</p>
     <form onSubmit={buscar} className="flex gap-2">
       <input aria-label="Nome da figura política" className="min-w-0 flex-1 rounded-lg border border-black/20 bg-white p-3" value={nome} onChange={e=>setNome(e.target.value)} minLength={2} maxLength={120} required disabled={ocupado} placeholder="Nome da figura política"/>
       <button disabled={ocupado} className="rounded-lg bg-[#075cf0] px-5 font-semibold text-white disabled:opacity-50">Buscar</button>
