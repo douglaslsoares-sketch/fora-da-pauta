@@ -4,7 +4,7 @@ import { InstalarAplicativo } from "@/components/InstalarAplicativo";
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
 
 const iniciativas = [
-  { nome: "Políticos", href: "/politicos", descricao: "Conheça a trajetória de quem nos representa.", destaque: true,
+  { nome: "Políticos", href: "/politicos", descricao: "Acompanhe a trajetória, a atuação e a conduta pública de quem nos representa.", destaque: true,
     desenho: <><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v2"/></> },
   { nome: "Editoriais", href: "/editoriais", descricao: null, destaque: false,
     desenho: <><path d="m3 3 14 4 4 10-4 4-10-4L3 3Zm0 0 9 9m3 5 5-5"/><circle cx="12" cy="12" r="2"/></> },
@@ -18,19 +18,14 @@ export function MenuPrincipal() {
   return (
     <section id="menu" tabIndex={-1} className="flex min-h-screen min-h-[100dvh] flex-col bg-[#0C192B] pb-[calc(120px+env(safe-area-inset-bottom))] text-white" aria-label="Menu do Fora da Pauta">
       <div className="mx-auto w-full max-w-xl px-5 pt-6 sm:px-8 sm:pt-9">
-        <header className="mb-6">
+        <header className="mb-5">
           <h1 className="w-full max-w-[320px]"><LogoForaDaPauta className="block h-auto w-full" /></h1>
           <p className="mt-5 text-base font-semibold leading-6 text-white">
             Conhecer é importante.<br/>
             Entender é fundamental.<br/>
             <span className="text-[#F4C64D]">Agir é necessário.</span>
           </p>
-          <p className="mt-4 text-base font-medium leading-6 text-slate-200">O Brasil é nosso ponto de partida. A humanidade é nosso horizonte.</p>
-          <p className="mt-2 text-sm leading-5 text-slate-300">Conhecimento, investigação, participação e ação a serviço da vida.</p>
-          <Link href="/por-que-estamos-aqui" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-[#F4C64D] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
-            O que é o Fora da Pauta?
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          </Link>
+          <p className="mt-4 text-sm leading-5 text-slate-200">É na política que se tomam as decisões coletivas que afetam a vida de todos nós.</p>
         </header>
 
         <nav className="grid gap-2.5" aria-label="Iniciativas">
@@ -45,6 +40,11 @@ export function MenuPrincipal() {
             </Link>
           ))}
         </nav>
+
+          <Link href="/por-que-estamos-aqui" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-[#F4C64D] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
+            O que é o Fora da Pauta?
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </Link>
 
         <div className="mt-6 space-y-3 border-t border-[#344760] pt-5">
           <p className="text-sm text-slate-200">Receba avisos de novas publicações.</p>
