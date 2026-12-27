@@ -151,7 +151,7 @@ export function prepararImportacaoRotulos(documento:unknown,leituras:LeituraFede
   return {rotulos,ignorados,conflitos,preservados};
 }
 
-/** Sugestão de tipo individual pelo diretório nominal do MDB, TSE e fonte federal.
+/** Sugestão de tipo individual pelo diretório nominal do MDB ou PDT, TSE e fonte federal.
  * Nunca grava vínculos. Protege inclusive os endereços editoriais A conferir. */
 type CandidatoDocumental={id:string;resultados:(Base&{historico?:boolean;classe?:string;estado?:string})[]};
 export function sugestoesDocumentais(cruzamento:CandidatoDocumental[],leituras:LeituraFederal[],protegidos:Set<string>,copias:Set<string>){
@@ -173,11 +173,12 @@ export function sugestoesDocumentais(cruzamento:CandidatoDocumental[],leituras:L
         !p.declarado||!p.institucional||donos.get(p.url)?.size!==1)continue;
       if(c.resultados.some(q=>q.rede===p.rede&&q.url!==p.url)||
         leiturasPessoa.some(r=>r.links.some(url=>url!==p.url&&endereco(url,p.rede))))continue;
-      const mdb=leiturasPessoa.filter(r=>r.tipo==="partido"&&r.criterio==="Contatos individuais MDB · nome, cargo e UF"&&
-        /^https:\/\/(?:www\.)?mdb\.org\.br\/parlamentares\/[a-z0-9-]+\/$/.test(r.url)&&r.links.includes(p.url));
-      if(!mdb.length)continue;
+      const diretorios=leiturasPessoa.filter(r=>r.tipo==="partido"&&r.links.includes(p.url)&&(
+        r.criterio==="Contatos individuais MDB · nome, cargo e UF"&&/^https:\/\/(?:www\.)?mdb\.org\.br\/parlamentares\/[a-z0-9-]+\/$/.test(r.url)||
+        r.criterio==="Contatos individuais PDT · nome, Casa e UF"&&/^https:\/\/pdt\.org\.br\/index\.php\/o-pdt\/quem-e-quem\/(?:deputados-federais|senadores)\/$/.test(r.url)));
+      if(!diretorios.length)continue;
       rotulos[chave]="Pessoal";
-      fontes[chave]=[...new Set(mdb.map(r=>r.url))];
+      fontes[chave]=[...new Set(diretorios.map(r=>r.url))];
     }
   }
   return {rotulos,fontes};
