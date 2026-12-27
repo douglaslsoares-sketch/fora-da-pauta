@@ -1,6 +1,7 @@
 "use client";
 import {useState} from "react";
 import {temporaria,atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,prepararImportacaoRotulos,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
+import revisaoFederal from "@/lib/eleicoes/revisao-federal-2026-12-27.json";
 import {paginaTSE} from "@/lib/eleicoes/fontes-politicos";
 import FontesPolitico from "./FontesPolitico";
 import type {comparar,cruzarRedes} from "@/lib/eleicoes/parlamento-federal";
@@ -121,6 +122,10 @@ const grupos=[
   ["revisar","Revisão manual"],["coincide","Coincidências"]
 ] as const;
 type Grupo=typeof grupos[number][0];
+const referenciasRevisadas=new Map(revisaoFederal.evidencias.flatMap(e=>e.tipos.map(t=>[chaveLeitura({id:e.id,url:t.url}),{...t,nome:e.nome}] as const)));
+const totalRevisado=[...referenciasRevisadas.values()].filter(t=>t.tipo!=="A conferir").length;
+const totalPendente=referenciasRevisadas.size-totalRevisado;
+
 function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean;travar:(ativo:boolean)=>void;concluir:(texto:string)=>void}){
   const [causa,setCausa]=useState("");
   const [grupo,setGrupo]=useState<Grupo|"">("");
@@ -133,7 +138,10 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   const [leituras,setLeituras]=useState<LeituraFederal[]>([]);
   const [aviso,setAviso]=useState("");
   const [somentePistas,setSomentePistas]=useState(false);
-  const [rotulos,setRotulos]=useState<Rotulos>({});
+  const [rotulosManuais,setRotulosManuais]=useState<Rotulos>({});
+  const loteRevisado=prepararImportacaoRotulos(revisaoFederal,leituras,rotulosManuais);
+  const rotulos={...loteRevisado.rotulos,...rotulosManuais};
+  const aplicados=Object.entries(loteRevisado.rotulos);
   const [versao,setVersao]=useState(0);
   const [arquivoRotulos,setArquivoRotulos]=useState<{nome:string;documento:unknown}|null>(null);
   const [avisoRotulos,setAvisoRotulos]=useState("");
@@ -154,7 +162,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
     const p=prepararImportacaoRotulos(arquivoRotulos.documento,leituras,rotulos);
     const n=Object.keys(p.rotulos).length;
     if(!n)return;
-    setRotulos(antes=>({...antes,...prepararImportacaoRotulos(arquivoRotulos.documento,leituras,antes).rotulos}));
+    setRotulosManuais(antes=>({...antes,...prepararImportacaoRotulos(arquivoRotulos.documento,leituras,{...loteRevisado.rotulos,...antes}).rotulos}));
     setVersao(v=>v+1);setArquivoRotulos(null);
     setAvisoRotulos(n+" classificações aplicadas à consulta. Nenhum vínculo foi confirmado ou publicado.");
   }
@@ -172,7 +180,11 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
       observacao:"Consulta preliminar. Referências entre redes não contam como fonte independente.",
       evidencias:leituras.map(r=>{
         const l=pessoas.get(r.id);
-        return {...r,encaminhamento:temporaria(r)?"Tentar mais tarde":inconclusiva(r)?"Revisão manual":"Leitura concluída",tipos:r.tipo==="rede"?undefined:r.links.map(url=>({url,tipo:rotulos[chaveLeitura({id:r.id,url})]??categorias[0]})),parlamentar:l?.nome,uf:l?.uf,pagina:l?.atual?.pagina,
+        return {...r,encaminhamento:temporaria(r)?"Tentar mais tarde":inconclusiva(r)?"Revisão manual":"Leitura concluída",tipos:r.tipo==="rede"?undefined:r.links.map(url=>{
+          const chave=chaveLeitura({id:r.id,url});
+          const revisao=loteRevisado.rotulos[chave]?referenciasRevisadas.get(chave):undefined;
+          return {url,tipo:rotulos[chave]??categorias[0],...(revisao?{revisaoEditorial:{data:revisaoFederal.data,nota:revisao.nota,fontes:revisao.fontes}}:{})};
+        }),parlamentar:l?.nome,uf:l?.uf,pagina:l?.atual?.pagina,
           resultado:r.falha?"Indisponível":r.semNome?"Identidade inconclusiva":!r.links.length?"Sem link reconhecido":"Links localizados"};
       })
     };
@@ -291,6 +303,22 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
         </button>
       </div>}
       {aviso&&<p role="alert">{aviso}</p>}
+      <div className="space-y-2 rounded-lg border border-emerald-300 bg-white p-3">
+        <h6 className="font-bold text-emerald-900">Revisão editorial integrada · 27/12/2026</h6>
+        <p><strong>{aplicados.length} de {totalRevisado} classificações aplicadas nesta consulta</strong>{loteRevisado.preservados>0&&<> · {loteRevisado.preservados} escolhas anteriores preservadas</>}.</p>
+        <p>{leituras.length?"A revisão é aplicada apenas ao mesmo endereço da mesma candidatura reencontrado numa leitura válida.":"Use Verificar terceira fonte para aplicar automaticamente as classificações aos links reencontrados."} {totalPendente} endereços do lote permanecem a conferir. Não confirma vínculos, atividade atual ou publicação.</p>
+        {aplicados.length>0&&<details>
+          <summary className="cursor-pointer text-blue-800 underline">Ver justificativas e fontes ({aplicados.length})</summary>
+          <ul className="mt-2 max-h-80 overflow-auto">{aplicados.map(([chave,tipo])=>{
+            const t=referenciasRevisadas.get(chave);
+            if(!t)return null;
+            return <li key={chave} className="space-y-1 border-t py-2 break-words">
+              <strong>{t.nome} · {tipo}</strong><p><Link url={t.url} texto={t.url}/></p><p>{t.nota}</p>
+              {t.fontes.map(url=><p key={url}><Link url={url} texto={url}/></p>)}
+            </li>;
+          })}</ul>
+        </details>}
+      </div>
       {leituras.length>0&&<div className="space-y-2 rounded-lg border border-blue-200 p-3">
         <h6 className="font-bold">Importar classificações revisadas (JSON)</h6>
         <p>Use um arquivo de evidências com os tipos revisados. Somente os endereços lidos nesta consulta serão aceitos; decisões já realizadas e conflitos serão preservados. A importação não confirma vínculos nem ativa publicação.</p>
@@ -339,7 +367,8 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
               {r.tipo==="rede"?(dados.cruzamento.find(c=>c.id===l.id)?.resultados.some(p=>p.url===u)?" (já no cruzamento)":" (pista para apurar)"):
                 <select className="rounded border p-1" aria-label={"Tipo de conta para "+l.nome+" em "+u}
                   value={rotulos[chave]??categorias[0]} onChange={ev=>{
-                    setRotulos({...rotulos,[chave]:ev.target.value});setVersao(v=>v+1);
+                    const tipo=ev.target.value;
+                    setRotulosManuais(antes=>({...antes,[chave]:tipo}));setVersao(v=>v+1);
                   }}>{categorias.map(t=><option key={t}>{t}</option>)}</select>}
             </div>;
           })}
