@@ -368,10 +368,11 @@ export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[
     const base=diretorios.get(partido);
     const slug=normal(a.nome).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     if(base&&slug.includes("-")&&atuais.filter(b=>normal(b.nome)===normal(a.nome)).length===1){
-      const url=base+slug+(partido==="REPUBLICANOS"?"":"/");
-      if(permitido(url))lista.set(url,{id:l.id,url,nome:a.nome,civil:a.civil,uf:a.uf,
+      const caminho=partido==="MDB"&&normal(a.nome)==="DELEGADO PALUMBO"?"mario-palumbo":slug;
+      const url=base+caminho+(partido==="REPUBLICANOS"?"":"/");
+      if(permitido(url))lista.set(url,{id:l.id,url,nome:a.nome,civil:a.civil,uf:a.uf,casa:a.casa,
         tipo:"partido",pessoal:false,origem:"Diretório do "+partido,
-        manual:partido==="NOVO"?undefined:"Revisão manual após recusas HTTP 403",
+        manual:["NOVO","MDB"].includes(partido)?undefined:"Revisão manual após recusas HTTP 403",
         alternativas:a.alternativas?.filter(p=>!fontes.some(f=>f.url===p.url&&(f.candidatura_id!==l.id||f.estado==="arquivada"||f.classe==="Histórico ou inativo")))});
     }
     for(const url of a.redes){
@@ -396,6 +397,7 @@ function sitesPessoais(valores:unknown){
 
 const diretorios=new Map([
   ["NOVO","https://novo.org.br/eleitos/"],
+  ["MDB","https://www.mdb.org.br/parlamentares/"],
   ["PT","https://pt.org.br/"],
   ["REPUBLICANOS","https://republicanos10.org.br/quem-e-quem/"]
 ]);
