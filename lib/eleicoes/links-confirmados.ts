@@ -138,7 +138,7 @@ async function consultar(url:URL,pessoal=false,nome="",referencia?:Referencia){
     const peloCorpo=pessoal&&!identifica(html,nome)&&referencia&&identidadeNoConteudo(html,referencia);
     const resultado=referencia?.tipo==="partido"?perfilPartidario(html,referencia):
       pessoal&&!identifica(html,nome)&&!peloCorpo?{...semIdentidade,motivo:"Identidade não comprovada no título ou no conteúdo"}:
-      {links:extrair(html,pessoal),falha:false,criterio:peloCorpo?"Nome no cabeçalho, cargo e UF ou nome civil":pessoal?"Título do site":"Ficha confirmada"};
+      {links:extrair(html,pessoal),falha:false,criterio:peloCorpo?"Nome no cabeçalho ou metadados corroborados, cargo e UF ou nome civil":pessoal?"Título do site":"Ficha confirmada"};
     if(referencia){
       const canais=resultado.links.filter(u=>endereco(u,"YouTube"));
       // Um site pode publicar o ID e o @ do mesmo canal. Verifique no próprio YouTube.
@@ -280,9 +280,17 @@ export function identidadeNoConteudo(html:string,r:Referencia){
   const titulo=[...corpo.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
   const funcao=r.casa==="Senado"?"SENADOR(?:A)?":"DEPUTAD[OA] FEDERAL";
   const uf=r.uf;
-  if(!uf||!(/^[A-Z]{2}$/).test(uf)||!r.casa||!nome.includes(" ")||titulo.length!==1)return false;
-  const cabecalho=" "+texto(titulo[0][1])+" ";
-  if(!cabecalho.includes(" "+nome+" "))return false;
+  if(!uf||!(/^[A-Z]{2}$/).test(uf)||!r.casa||!nome.includes(" "))return false;
+  const nomes=[nome,...(r.civil&&palavras(r.civil).includes(" ")?[palavras(r.civil)]:[])];
+  const corresponde=(s:string)=>nomes.some(n=>texto(s)===n);
+  const cabecalho=titulo.length===1&&(" "+texto(titulo[0][1])+" ").includes(" "+nome+" ");
+  const rotulos=[...corpo.matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi)].map(m=>m[1]);
+  const meta=[...corpo.matchAll(/<meta\b[^<>]{1,4096}>/gi)].flatMap(([tag])=>{
+    const atributo=(chave:string)=>tag.match(new RegExp("\\s"+chave+"\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')","i"))?.slice(1).find(v=>v!==undefined)??"";
+    return atributo("property").toLowerCase()==="og:site_name"?[atributo("content")]:[];
+  });
+  const identidadeAlternativa=rotulos.some(corresponde)&&meta.some(corresponde);
+  if(!cabecalho&&!identidadeAlternativa)return false;
   const civil=r.civil&&palavras(r.civil)!==nome&&topo.includes(" "+palavras(r.civil)+" ");
   return new RegExp(" "+funcao+" ").test(topo)&&!!(civil||new RegExp(" "+funcao+" (?:[A-Z0-9]+ ){0,5}"+uf+" ").test(topo));
 }
