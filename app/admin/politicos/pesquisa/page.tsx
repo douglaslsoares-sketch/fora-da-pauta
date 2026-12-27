@@ -16,10 +16,13 @@ export default async function Page() {
     <section className="mx-auto max-w-4xl">
       <p className="text-xs font-semibold uppercase tracking-widest text-black/50">Área administrativa</p>
       <h1 className="mt-3 text-3xl font-bold">Pesquisa de informações públicas</h1>
-      <p className="mt-3 text-sm leading-6 text-black/70">Localize referências sobre figuras políticas, com ou sem mandato, para análise editorial. A coleta automática cobre as fontes cadastradas; a pesquisa individual complementa lacunas históricas e outras fontes. Nenhum resultado é publicado automaticamente.</p>
-      <ColetaAutomatica />
-      <h2 className="mt-8 text-xl font-bold">Pesquisa individual e histórica</h2>
+      <p className="mt-3 text-sm leading-6 text-black/70">Pesquise onde uma figura política aparece, com ou sem mandato. Comece pelo nome; o cadastro de perfis não é necessário. Nenhuma descoberta é publicada automaticamente.</p>
+      <h2 className="mt-8 text-xl font-bold">Pesquisa por pessoa</h2>
       <PesquisaPainel />
+      <details className="mt-6 rounded-xl border border-black/10 bg-white p-4">
+        <summary className="cursor-pointer text-lg font-bold text-blue-800">Coleta automática e fila editorial</summary>
+        <ColetaAutomatica />
+      </details>
       <p className="mt-8 text-center"><Link href="/admin/politicos" className="font-semibold text-blue-800 underline">Voltar a Políticos</Link></p>
     </section>
   </main>;
