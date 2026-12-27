@@ -167,7 +167,7 @@ export function preLeiturasValidas(pre:LeituraFederal[],atuais:LeituraFederal[],
   });
 }
 
-/** Sugestão de tipo individual pelo diretório nominal do MDB, PDT, PSOL ou PP, TSE e fonte federal.
+/** Sugestão de tipo individual pelo diretório nominal do MDB, PDT, PSOL, PP ou PCdoB, TSE e fonte federal.
  * Nunca grava vínculos. Protege inclusive os endereços editoriais A conferir. */
 type CandidatoDocumental={id:string;resultados:(Base&{historico?:boolean;classe?:string;estado?:string})[]};
 export function sugestoesDocumentais(cruzamento:CandidatoDocumental[],leituras:LeituraFederal[],protegidos:Set<string>,copias:Set<string>){
@@ -193,6 +193,7 @@ export function sugestoesDocumentais(cruzamento:CandidatoDocumental[],leituras:L
         r.criterio==="Contatos individuais MDB · nome, cargo e UF"&&/^https:\/\/(?:www\.)?mdb\.org\.br\/parlamentares\/[a-z0-9-]+\/$/.test(r.url)||
         r.criterio==="Contatos individuais PDT · nome, Casa e UF"&&/^https:\/\/pdt\.org\.br\/index\.php\/o-pdt\/quem-e-quem\/(?:deputados-federais|senadores)\/$/.test(r.url)||
         r.criterio==="Contatos individuais PSOL · nome, Casa e UF"&&r.url==="https://psol50.org.br/parlamentares/"||
+        r.criterio==="Contatos individuais PCdoB · nome, Casa e UF"&&r.url==="https://pcdobnacamara.org.br/deputados-federais/"||
         r.criterio==="Contatos individuais PP · nome, Casa e UF"&&/^https:\/\/progressistas\.org\.br\/cargo\/(?:deputado-federal|senador)\/$/.test(r.url)));
       if(!diretorios.length)continue;
       rotulos[chave]="Pessoal";

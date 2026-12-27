@@ -663,6 +663,119 @@
       "criterio": "Contatos individuais PP · nome, Casa e UF",
       "origem": "Diretório do PP",
       "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "50002538772",
+      "url": "https://pcdobnacamara.org.br/deputados-federais/",
+      "origem": "Diretório do PCdoB",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/deputadaaliceportugal",
+        "https://instagram.com/aliceportugal",
+        "https://x.com/alice_portugal"
+      ],
+      "criterio": "Contatos individuais PCdoB · nome, Casa e UF",
+      "falha": false,
+      "consultadoEm": "2026-12-27T11:32:37.111Z"
+    },
+    {
+      "id": "210002534588",
+      "url": "https://pcdobnacamara.org.br/deputados-federais/",
+      "origem": "Diretório do PCdoB",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/daianasantospoa",
+        "https://instagram.com/daianasantospoa",
+        "https://x.com/daianasantospoa"
+      ],
+      "criterio": "Contatos individuais PCdoB · nome, Casa e UF",
+      "falha": false,
+      "consultadoEm": "2026-12-27T11:32:37.111Z"
+    },
+    {
+      "id": "50002538766",
+      "url": "https://pcdobnacamara.org.br/deputados-federais/",
+      "origem": "Diretório do PCdoB",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/depdanielalmeida",
+        "https://instagram.com/danielalmeida",
+        "https://x.com/daniel_pcdob"
+      ],
+      "criterio": "Contatos individuais PCdoB · nome, Casa e UF",
+      "falha": false,
+      "consultadoEm": "2026-12-27T11:32:37.111Z"
+    },
+    {
+      "id": "150002544178",
+      "url": "https://pcdobnacamara.org.br/deputados-federais/",
+      "origem": "Diretório do PCdoB",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/gervasiomaiapb",
+        "https://instagram.com/gervasiomaia",
+        "https://x.com/gervasiomaia"
+      ],
+      "criterio": "Contatos individuais PCdoB · nome, Casa e UF",
+      "falha": false,
+      "consultadoEm": "2026-12-27T11:32:37.111Z"
+    },
+    {
+      "id": "190002543096",
+      "url": "https://pcdobnacamara.org.br/deputados-federais/",
+      "origem": "Diretório do PCdoB",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/jandirafeghalioficial",
+        "https://instagram.com/jandira_feghali",
+        "https://x.com/jandira_feghali"
+      ],
+      "criterio": "Contatos individuais PCdoB · nome, Casa e UF",
+      "falha": false,
+      "consultadoEm": "2026-12-27T11:32:37.111Z"
+    },
+    {
+      "id": "100002546927",
+      "url": "https://pcdobnacamara.org.br/deputados-federais/",
+      "origem": "Diretório do PCdoB",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/marciojerry",
+        "https://instagram.com/marciojerry",
+        "https://x.com/marciojerry"
+      ],
+      "criterio": "Contatos individuais PCdoB · nome, Casa e UF",
+      "falha": false,
+      "consultadoEm": "2026-12-27T11:32:37.111Z"
+    },
+    {
+      "id": "30002533096",
+      "url": "https://pcdobnacamara.org.br/deputados-federais/",
+      "origem": "Diretório do PCdoB",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/profmarcivania",
+        "https://instagram.com/profmarcivania",
+        "https://x.com/profmarcivania"
+      ],
+      "criterio": "Contatos individuais PCdoB · nome, Casa e UF",
+      "falha": false,
+      "consultadoEm": "2026-12-27T11:32:37.111Z"
     }
-  ]
+  ],
+  "complemento": {
+    "data": "2026-12-27",
+    "diretorio": "https://pcdobnacamara.org.br/deputados-federais/",
+    "candidaturas": 7,
+    "links": 21,
+    "novasSugestoes": 8,
+    "pistasWiki": {
+      "total": 149,
+      "candidaturas": 74,
+      "concordamTseFederal": 60,
+      "ausentesNoCruzamento": 42,
+      "novasForaDosDoisPartidos": 103,
+      "observacao": "Pistas públicas, sem confirmação independente, sem pontuação."
+    }
+  }
 }

@@ -113,7 +113,8 @@ async function baixar(url:URL){
 const pdtDiretorios=new Set(["https://pdt.org.br/index.php/o-pdt/quem-e-quem/deputados-federais/","https://pdt.org.br/index.php/o-pdt/quem-e-quem/senadores/"]);
 const psolDiretorio="https://psol50.org.br/parlamentares/";
 const ppDiretorios=new Set(["https://progressistas.org.br/cargo/deputado-federal/","https://progressistas.org.br/cargo/senador/"]);
-const diretoriosCompartilhados=new Set([...pdtDiretorios,psolDiretorio,...ppDiretorios]);
+const pcdobDiretorio="https://pcdobnacamara.org.br/deputados-federais/";
+const diretoriosCompartilhados=new Set([...pdtDiretorios,psolDiretorio,...ppDiretorios,pcdobDiretorio]);
 const cacheDiretorios=new Map<string,{ate:number;dados:ReturnType<typeof baixar>}>();
 function baixarReferencia(url:URL,partidaria:boolean){
   if(!partidaria||!diretoriosCompartilhados.has(url.href))return baixar(url);
@@ -176,6 +177,7 @@ const palavras=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
 export function perfilPartidario(html:string,r:Referencia){
   if(pdtDiretorios.has(r.url))return perfilPDT(html,r);
   if(r.url===psolDiretorio)return perfilPSOL(html,r);
+  if(r.url===pcdobDiretorio)return perfilPCdoB(html,r);
   if(ppDiretorios.has(r.url))return perfilPP(html,r);
   const corpo=html.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|footer|nav|header|aside|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
   const url=new URL(r.url);
@@ -302,6 +304,36 @@ export function perfilPSOL(html:string,r:Referencia){
   }
   if(assinaturas.size!==1)return {...semIdentidade,motivo:"Ficha social individual do PSOL ausente ou ambígua"};
   return {links:JSON.parse([...assinaturas][0]) as string[],falha:false,criterio:"Contatos individuais PSOL · nome, Casa e UF"};
+}
+
+
+// A liderança do PCdoB apresenta nome e UF no rótulo da ficha, seguido de
+// um único grupo de ícones. Não inclua redes da liderança ou links da biografia.
+export function perfilPCdoB(html:string,r:Referencia){
+  if(r.url!==pcdobDiretorio||r.casa!=="Câmara"||!r.uf||!estadosMDB[r.uf])return semIdentidade;
+  const titulo=palavras(html.match(/<title\b[^>]*>([^<]{1,160})<\/title>/i)?.[1]??"");
+  if(titulo!=="DEPUTADOS FEDERAIS PCDOB NA CAMARA")return semIdentidade;
+  const nome=palavras(r.nome);
+  if(!nome.includes(" "))return semIdentidade;
+  const corpo=html.replace(/<!--[\s\S]*?-->/g," ").replace(/<(header|footer|nav|aside|script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ");
+  const fichas=[...corpo.matchAll(/<p\b[^>]*>\s*<strong>\s*Deputad[oa]\s+([^<]{1,150}?)\s*\(([A-Z]{2})\)\s*<\/strong>\s*<\/p>/gi)]
+    .filter(m=>palavras(m[1])===nome&&m[2].toUpperCase()===r.uf);
+  if(fichas.length!==1)return semIdentidade;
+  const m=fichas[0],trecho=corpo.slice(m.index!+m[0].length,m.index!+m[0].length+12000);
+  const grupo=trecho.match(/^\s*<div\b[^>]*\bclass=["'][^"']*\bwp-block-group\b[^"']*\bis-nowrap\b[^"']*\bis-layout-flex\b[^"']*["'][^>]*>([\s\S]{1,10000}?)<\/div\s*>/i)?.[1];
+  if(!grupo||/<(?:div|p|strong|h[1-6])\b/i.test(grupo))return semIdentidade;
+  const links=new Set<string>();
+  for(const fig of grupo.matchAll(/<figure\b[^>]*>([\s\S]{1,4000}?)<\/figure>/gi)){
+    const a=[...fig[1].matchAll(/<a\s[^<>]{1,4096}>/gi)];
+    if(a.length!==1)continue;
+    const href=a[0][0].match(/\shref\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
+    for(const rede of plataformas.slice(0,5)){
+      const link=endereco((href?.[1]??href?.[2]??"").replace(/&amp;/gi,"&"),rede);
+      if(link&&!/(?:^|\/)(?:@)?(?:pcdobnacamara|pcdob|pcdobnacional|liderancapcdob)(?:[_.-]|$)/i.test(link))links.add(link);
+    }
+  }
+  if(links.size>5)return semIdentidade;
+  return {links:[...links],falha:false,criterio:"Contatos individuais PCdoB · nome, Casa e UF"};
 }
 
 // O Progressistas mostra os contatos num cabeçalho de ficha modal. O campo
