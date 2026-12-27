@@ -4,7 +4,7 @@ import {redirect} from "next/navigation";
 import {QUESTIONS_ADMIN_COOKIE,verifyQuestionsAdminSessionToken} from "@/lib/questionsAdminAuth";
 import {AdminLogin} from "@/components/AdminLogin";
 import {sql} from "@/lib/interesses/db";
-import {audioInstitucionalDisponivel,hashInstitucional,textoInstitucional,roteiroNarracaoInstitucional} from "@/lib/audioInstitucional";
+import {audioInstitucionalDisponivel,audioProvisorioInstitucional,hashInstitucional,textoInstitucional,roteiroNarracaoInstitucional} from "@/lib/audioInstitucional";
 import {localizarRoberta,narrarRoberta,ErroVoz} from "@/lib/elevenlabsNarracao";
 export const dynamic="force-dynamic";
 export const maxDuration=300;
@@ -54,6 +54,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{aviso?:
  return <main className="mx-auto max-w-3xl space-y-5 px-5 py-8 text-[#151515]">
  <h1 className="text-3xl font-bold">Narração institucional</h1>
  <p>O que é o Fora da Pauta? — voz Roberta, com leitura pausada. Utiliza apenas créditos incluídos, sem cobrança excedente. Uma gravação é reutilizada para todos os visitantes.</p>
+ {!pronto&&audioProvisorioInstitucional&&<p role="status">Uma narração provisória está publicada; quando a gravação oficial da Roberta for gerada ou importada, ela terá prioridade automaticamente.</p>}
  <Link href="/por-que-estamos-aqui" target="_blank" rel="noopener noreferrer" className="underline">Abrir apresentação pública</Link>
  {aviso&&<p role="status">{aviso==="importado"?"Gravação aprovada publicada sem gerar novos créditos.":aviso==="arquivo"?"Selecione um MP3 válido de até 4 MB.":aviso==="versao"?"O roteiro mudou. Recarregue a página.":aviso==="salvo"?"Narração salva e disponível.":aviso==="confirmacao"?"Digite GERAR para confirmar.":aviso==="cota-consulta"?"Não foi possível confirmar o saldo da ElevenLabs. Nenhum áudio foi gerado.":aviso==="cota-saldo"?"Saldo insuficiente para este roteiro. Nenhum áudio foi gerado.":aviso==="cota-excedente"?"A cobrança excedente não está desabilitada de forma verificável. Nenhum áudio foi gerado.":aviso==="voz"?"Falha no serviço de voz. Confira a configuração e os créditos da ElevenLabs.": "Não foi possível salvar a narração."}</p>}
  {pronto?<audio controls preload="none" src="/api/institucional/audio" className="w-full"/>:<form action={gerar} className="space-y-3 rounded-xl border bg-white p-5"><p>Digite GERAR para autorizar uma única geração, após a verificação de créditos incluídos.</p><input name="confirmacao" required pattern="GERAR" autoComplete="off" aria-label="Confirmação" className="block rounded border p-3"/><button className="rounded-lg bg-[#0C192B] px-5 py-3 font-bold text-white">Gerar narração da Roberta</button></form>}
