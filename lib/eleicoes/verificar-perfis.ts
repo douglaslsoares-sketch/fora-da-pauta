@@ -151,7 +151,7 @@ export function prepararImportacaoRotulos(documento:unknown,leituras:LeituraFede
   return {rotulos,ignorados,conflitos,preservados};
 }
 
-/** Sugestão de tipo individual pelo diretório nominal do MDB ou PDT, TSE e fonte federal.
+/** Sugestão de tipo individual pelo diretório nominal do MDB, PDT, PSOL ou PP, TSE e fonte federal.
  * Nunca grava vínculos. Protege inclusive os endereços editoriais A conferir. */
 type CandidatoDocumental={id:string;resultados:(Base&{historico?:boolean;classe?:string;estado?:string})[]};
 export function sugestoesDocumentais(cruzamento:CandidatoDocumental[],leituras:LeituraFederal[],protegidos:Set<string>,copias:Set<string>){
@@ -175,7 +175,9 @@ export function sugestoesDocumentais(cruzamento:CandidatoDocumental[],leituras:L
         leiturasPessoa.some(r=>r.links.some(url=>url!==p.url&&endereco(url,p.rede))))continue;
       const diretorios=leiturasPessoa.filter(r=>r.tipo==="partido"&&r.links.includes(p.url)&&(
         r.criterio==="Contatos individuais MDB · nome, cargo e UF"&&/^https:\/\/(?:www\.)?mdb\.org\.br\/parlamentares\/[a-z0-9-]+\/$/.test(r.url)||
-        r.criterio==="Contatos individuais PDT · nome, Casa e UF"&&/^https:\/\/pdt\.org\.br\/index\.php\/o-pdt\/quem-e-quem\/(?:deputados-federais|senadores)\/$/.test(r.url)));
+        r.criterio==="Contatos individuais PDT · nome, Casa e UF"&&/^https:\/\/pdt\.org\.br\/index\.php\/o-pdt\/quem-e-quem\/(?:deputados-federais|senadores)\/$/.test(r.url)||
+        r.criterio==="Contatos individuais PSOL · nome, Casa e UF"&&r.url==="https://psol50.org.br/parlamentares/"||
+        r.criterio==="Contatos individuais PP · nome, Casa e UF"&&/^https:\/\/progressistas\.org\.br\/cargo\/(?:deputado-federal|senador)\/$/.test(r.url)));
       if(!diretorios.length)continue;
       rotulos[chave]="Pessoal";
       fontes[chave]=[...new Set(diretorios.map(r=>r.url))];
