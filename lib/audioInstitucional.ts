@@ -3,7 +3,7 @@ import {createHash} from "node:crypto";
 import {sql} from "@/lib/interesses/db";
 export const tituloInstitucional="O que é o Fora da Pauta?";
 // Apresentação institucional v1.10 — 27/12/2026 (versão consolidada no Google Drive).
-export const paragrafosInstitucionais=[
+export const paragrafosInstitucionaisCompletos=[
   "O Brasil é nosso. De todos nós.",
   "Somos nós, coletivamente, que fazemos a sociedade funcionar. Mas por que as riquezas que possuímos e produzimos nem sempre se traduzem em uma vida melhor para todos?",
   "Para que trabalhamos? Para quem? Para onde estamos indo? De que serve o desenvolvimento se ele não nos proporciona mais liberdade, tempo para viver, dignidade, felicidade e bem-estar?",
@@ -31,18 +31,25 @@ export const paragrafosInstitucionais=[
   "É por isso que somos o Fora da Pauta.",
   "Conhecer é importante.\nEntender é fundamental.\nAgir é necessário."
 ];
+// Apresentação curta aprovada em 27/12/2026. O texto completo é preservado acima.
+export const paragrafosInstitucionais=[
+  "O Fora da Pauta é uma iniciativa de comunicação independente a serviço da vida e do bem-estar coletivo.",
+  "Investigamos os fatos, os interesses e os mecanismos de poder que influenciam nossas vidas.",
+  "Damos publicidade a boas iniciativas para que inspirem outras pessoas a seguir o mesmo caminho. Acompanhamos a atuação de nossos representantes e estimulamos a participação da sociedade na construção de soluções.",
+  "Nosso propósito é transformar informação em conhecimento e conhecimento em ação."
+];
 export const textoInstitucional=[tituloInstitucional,...paragrafosInstitucionais].join("\n\n");
-// Instruções de interpretação exclusivas desta gravação (Eleven v4).
+// A Roberta deve narrar a apresentação curta com um ritmo direto e natural.
 export const roteiroNarracaoInstitucional=[tituloInstitucional,...paragrafosInstitucionais].map((texto,i)=>{
- if(i===0)return "[clear, firm documentary narration, natural question, measured pace] "+texto;
- if(i===1)return "[short pause] [firmly, confidently] "+texto;
- if(i===2)return "[steady, natural documentary narration] "+texto;
- if(i===paragrafosInstitucionais.length)return "[long pause] [firm and sincere] "+texto.replaceAll("\n", " [pause] ");
+ if(i===0)return "[clear, direct institutional narration, conversational pace, natural question] "+texto;
+ if(i===1)return "[brief pause] [firm and clear] "+texto;
+ if(i===paragrafosInstitucionais.length)return "[firm and sincere] "+texto;
  return texto;
 }).join("\n\n");
 export const hashInstitucional=createHash("sha256").update(roteiroNarracaoInstitucional).digest("hex");
-// Narração provisória específica do roteiro v1.10. Uma gravação oficial no banco tem prioridade.
-export const audioProvisorioInstitucional=hashInstitucional==="5ac0648c57d241576801f9050a07b822aadd883a8d341b7960979de48a533636"?"/audio/apresentacao-institucional-v1-10-provisoria.mp3":null;
+// A gravação provisória só é usada enquanto corresponder ao texto curto atual.
+export const audioProvisorioInstitucional=hashInstitucional==="9e00a00f95999d3e8d6695e24cfbed7ad748ba608370cc1b778de0e6c0b0fa92"?"/audio/apresentacao-institucional-curta-provisoria.mp3":null;
+export const audioApresentacaoCompleta="/audio/apresentacao-institucional-v1-10-provisoria.mp3";
 export async function audioInstitucionalDisponivel(){
  try{const [r]=await sql<{existe:boolean}[]>`SELECT EXISTS(SELECT 1 FROM public.fdp_audio_institucional WHERE texto_hash=${hashInstitucional}) AS existe`;return r?.existe===true;}catch{return false;}
 }
