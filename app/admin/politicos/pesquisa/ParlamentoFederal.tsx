@@ -1,7 +1,8 @@
 "use client";
 import {useState} from "react";
-import {temporaria,atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,prepararImportacaoRotulos,sugestoesDocumentais,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
+import {temporaria,atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,prepararImportacaoRotulos,sugestoesDocumentais,preLeiturasValidas,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
 import revisaoFederal from "@/lib/eleicoes/revisao-federal-2026-12-27.json";
+import preLeituras from "@/lib/eleicoes/pre-leituras-federais-2026-12-27.json";
 import {paginaTSE} from "@/lib/eleicoes/fontes-politicos";
 import FontesPolitico from "./FontesPolitico";
 import type {comparar,cruzarRedes} from "@/lib/eleicoes/parlamento-federal";
@@ -140,8 +141,12 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   const [somentePistas,setSomentePistas]=useState(false);
   const [rotulosManuais,setRotulosManuais]=useState<Rotulos>({});
   const loteRevisado=prepararImportacaoRotulos(revisaoFederal,leituras,rotulosManuais);
-  const documentais=sugestoesDocumentais(dados.cruzamento,leituras,new Set([...referenciasRevisadas.keys(),...Object.keys(rotulosManuais)]),
-    new Set(dados.linhas.filter(l=>l.atual?.copia).map(l=>l.id)));
+  const protegidos=new Set([...referenciasRevisadas.keys(),...Object.keys(rotulosManuais)]);
+  const copias=new Set(dados.linhas.filter(l=>l.atual?.copia).map(l=>l.id));
+  const pre=dados.tse?preLeiturasValidas(preLeituras.leituras as LeituraFederal[],leituras,dados.alvos,dados.consulta):[];
+  const documentaisAoVivo=sugestoesDocumentais(dados.cruzamento,leituras,protegidos,copias);
+  const documentais=sugestoesDocumentais(dados.cruzamento,[...leituras,...pre],protegidos,copias);
+  const antecipadas=Object.entries(documentais.fontes).filter(([chave])=>!documentaisAoVivo.rotulos[chave]);
   const rotulos={...documentais.rotulos,...loteRevisado.rotulos,...rotulosManuais};
   const aplicados=Object.entries(loteRevisado.rotulos);
   const [versao,setVersao]=useState(0);
@@ -180,6 +185,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
       consultaFederal:dados.consulta,consultaTSE:dados.tse,baseTSE:paginaTSE,fontes:dados.fontes,
       revisaoManual:dados.manuais,temporarias:transitorias.length,desempenho:resumo,previstas:dados.alvos.length,processadas:leituras.length,
       observacao:"Consulta preliminar. Referências entre redes não contam como fonte independente.",
+      preLeiturasDocumentais:{data:preLeituras.data,observacao:preLeituras.observacao,sugestoes:antecipadas.map(([chave,fontes])=>{const [id,url]=JSON.parse(chave) as [string,string];return {id,url,tipo:"Pessoal (sugestão)",fontes};})},
       evidencias:leituras.map(r=>{
         const l=pessoas.get(r.id);
         return {...r,encaminhamento:temporaria(r)?"Tentar mais tarde":inconclusiva(r)?"Revisão manual":"Leitura concluída",tipos:r.tipo==="rede"?undefined:r.links.map(url=>{
@@ -325,11 +331,12 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
       <div className="space-y-2 rounded-lg border border-emerald-200 bg-white p-3">
         <h6 className="font-bold">Classificação documental automática · {Object.keys(documentais.rotulos).length} sugestões</h6>
         <p>Nos diretórios do MDB, PDT, PSOL e PP, a indicação provisória de perfil pessoal exige ficha individual com nome, cargo e UF, mesmo endereço na fonte federal e no TSE, sem alternativas na rede, divergências, histórico ou escolhas editoriais. Não confirma vínculo nem comprova atividade atual.</p>
+        {antecipadas.length>0&&<p><strong>{antecipadas.length} pré-classificações de {preLeituras.data.split("-").reverse().join("/")}</strong>, reavaliadas com os dados atuais; não contam como terceira fonte lida ao vivo. Substituídas por nova leitura ou descartadas após sete dias.</p>}
         {Object.keys(documentais.rotulos).length>0&&<details>
           <summary className="cursor-pointer text-blue-800 underline">Ver sugestões e fontes</summary>
           <ul className="max-h-80 overflow-auto">{Object.entries(documentais.fontes).map(([chave,urls])=>{
             const [id,url]=JSON.parse(chave) as [string,string];
-            return <li className="border-t py-2 break-words" key={chave}><strong>{pessoas.get(id)?.nome??id} · Pessoal (sugestão)</strong><p><Link url={url} texto={url}/></p>{urls.map(f=><p key={f}><Link url={f} texto={f}/></p>)}</li>;
+            return <li className="border-t py-2 break-words" key={chave}><strong>{pessoas.get(id)?.nome??id} · Pessoal (sugestão){!documentaisAoVivo.rotulos[chave]?" · pré-leitura":""}</strong><p><Link url={url} texto={url}/></p>{urls.map(f=><p key={f}><Link url={f} texto={f}/></p>)}</li>;
           })}</ul>
         </details>}
       </div>
