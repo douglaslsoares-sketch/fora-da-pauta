@@ -394,8 +394,7 @@ export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[
     for(const url of a.redes){
       if(!endereco(url,"YouTube")||!permitido(url)||atuais.some(b=>b!==a&&b.redes.includes(url)))continue;
       lista.set(url,{id:l.id,url,nome:a.nome,tipo:"rede",pessoal:false,origem:"YouTube Data API · "+a.casa,
-        manual:!process.env.YOUTUBE_API_KEY?.trim()?"YouTube Data API sem chave configurada":
-          url.includes("/c/")?"Endereço antigo de canal":undefined});
+        manual:url.includes("/c/")||(!process.env.YOUTUBE_API_KEY?.trim()&&url.includes("/user/"))?"Endereço antigo de canal para revisão manual":undefined});
     }
     return [...lista.values()];
   });

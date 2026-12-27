@@ -1,8 +1,9 @@
 "use client";
 import {useState} from "react";
-import {temporaria,atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,prepararImportacaoRotulos,sugestoesDocumentais,preLeiturasValidas,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
+import {temporaria,atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,prepararImportacaoRotulos,sugestoesDocumentais,preLeiturasValidas,preEquivalenciasValidas,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
 import revisaoFederal from "@/lib/eleicoes/revisao-federal-2026-12-27.json";
 import preLeituras from "@/lib/eleicoes/pre-leituras-federais-2026-12-27.json";
+import equivalenciasPublicas from "@/lib/eleicoes/equivalencias-youtube-2026-12-27.json";
 import {paginaTSE} from "@/lib/eleicoes/fontes-politicos";
 import FontesPolitico from "./FontesPolitico";
 import type {comparar,cruzarRedes} from "@/lib/eleicoes/parlamento-federal";
@@ -133,7 +134,6 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   const [rede,setRede]=useState(""),[termo,setTermo]=useState(""),[aberta,setAberta]=useState("");
   const [limite,setLimite]=useState(8);
   const pessoas=new Map(dados.linhas.map(l=>[l.id,l]));
-  const todos=dados.cruzamento.flatMap(c=>c.resultados);
   const busca=normal(termo.trim());
   const [nivel,setNivel]=useState("");
   const [leituras,setLeituras]=useState<LeituraFederal[]>([]);
@@ -148,6 +148,22 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   const documentais=sugestoesDocumentais(dados.cruzamento,[...leituras,...pre],protegidos,copias);
   const antecipadas=Object.entries(documentais.fontes).filter(([chave])=>!documentaisAoVivo.rotulos[chave]);
   const rotulos={...documentais.rotulos,...loteRevisado.rotulos,...rotulosManuais};
+  const bloquearEquiv=new Set([...referenciasRevisadas].filter(([,t])=>t.tipo!=="Pessoal").map(([k])=>k));
+  for(const [k,t] of Object.entries(rotulosManuais))if(t!=="Pessoal")bloquearEquiv.add(k);
+  const equivalenciasPre=dados.tse?preEquivalenciasValidas(equivalenciasPublicas.equivalencias,dados.cruzamento,
+    leituras,dados.alvos,dados.consulta,bloquearEquiv,copias):[];
+  const fontesGrau=[...leituras,...equivalenciasPre];
+  const reconciliadas=new Set<string>();
+  const todos=dados.cruzamento.flatMap(c=>{
+    const f=fontesGrau.filter(r=>r.id===c.id);
+    return c.resultados.map(p=>{
+      const g=conferirGrau(p,copias.has(c.id),f,rotulos,c.resultados);
+      const resolvida=p.diverge&&g.unificado&&!g.conflito&&g.grau!==graus[2];
+      if(resolvida)reconciliadas.add(chaveLeitura({id:c.id,url:p.url}));
+      return resolvida?{...p,diverge:false,causas:[]}:p;
+    });
+  });
+
   const aplicados=Object.entries(loteRevisado.rotulos);
   const [versao,setVersao]=useState(0);
   const [arquivoRotulos,setArquivoRotulos]=useState<{nome:string;documento:unknown}|null>(null);
@@ -191,6 +207,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
       consultaFederal:dados.consulta,consultaTSE:dados.tse,baseTSE:paginaTSE,fontes:dados.fontes,
       revisaoManual:dados.manuais,temporarias:transitorias.length,desempenho:resumo,previstas:dados.alvos.length,processadas:leituras.length,
       observacao:"Consulta preliminar. Referências entre redes não contam como fonte independente.",
+      equivalenciasYouTube:{data:equivalenciasPublicas.data,preVerificadas:equivalenciasPre,reconciliadas:reconciliadas.size,observacao:equivalenciasPublicas.observacao},
       pistasWikidata:sugestoes.map(p=>({...p,observacao:"Pista pública sem peso de evidência, não confirma vínculo."})),
       preLeiturasDocumentais:{data:preLeituras.data,observacao:preLeituras.observacao,sugestoes:antecipadas.map(([chave,fontes])=>{const [id,url]=JSON.parse(chave) as [string,string];return {id,url,tipo:"Pessoal (sugestão)",fontes};})},
       evidencias:leituras.map(r=>{
@@ -233,8 +250,9 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
     if(!l?.atual||(somentePistas&&!pistas.some(r=>r.id===c.id)))return [];
     const nome=normal([l.nome,l.civil,l.uf,l.id,l.atual.nome].join(" ")).includes(busca);
     const fontes=leituras.filter(r=>r.id===l.id);
-    const resultados=c.resultados.filter(p=>(!grupo||p[grupo])&&(grupo!=="diverge"||!causa||p.causas.includes(causa))&&(!rede||p.rede===rede)&&(nome||normal(p.url).includes(busca)))
-      .map(p=>({...p,...conferirGrau(p,!!l.atual?.copia,fontes,rotulos,c.resultados)}));
+    const paraGrau=fontesGrau.filter(r=>r.id===l.id);
+    const resultados=c.resultados.filter(p=>(!grupo||(p[grupo]&&(grupo!=="diverge"||!reconciliadas.has(chaveLeitura({id:c.id,url:p.url})))))&&(grupo!=="diverge"||!causa||p.causas.includes(causa))&&(!rede||p.rede===rede)&&(nome||normal(p.url).includes(busca)))
+      .map(p=>({...p,...conferirGrau(p,!!l.atual?.copia,paraGrau,rotulos,c.resultados)}));
     const invalidos=nome&&!rede&&(!grupo||grupo==="revisar")?c.invalidos:0;
     return resultados.length||invalidos?[{l,a:l.atual,resultados,invalidos,fontes}]:[];
   });
@@ -246,6 +264,12 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   function limpar(){setLimite(8);setAberta("");}
   return <fieldset disabled={ocupado} className="min-w-0 space-y-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
     <h4 className="font-bold text-base">Cruzamento de redes sociais · {todos.length} endereços por candidatura</h4>
+    {reconciliadas.size>0&&<details className="rounded-lg border border-green-200 bg-white p-3">
+      <summary className="cursor-pointer font-semibold text-green-900">YouTube · {reconciliadas.size} endereços com equivalência técnica verificada</summary>
+      <p>O identificador permanente e o endereço com @ apontam para o mesmo canal. Esses endereços saem da divergência técnica, mas nenhum vínculo é confirmado, cadastrado ou publicado.</p>
+      {equivalenciasPre.length>0&&<><p>{equivalenciasPre.length} pares pré-verificados em {equivalenciasPublicas.data.split("-").reverse().join("/")}, revalidados com a consulta atual. Uma leitura nova substitui a anterior.</p>
+      <ul className="max-h-64 overflow-auto">{equivalenciasPre.map(r=><li key={chaveLeitura(r)} className="border-t py-2 break-words"><strong>{pessoas.get(r.id)?.nome??r.id}</strong>{r.equivalentes?.map(url=><p key={url}><Link url={url} texto={url}/></p>)}</li>)}</ul></>}
+    </details>}
     <p>Somente eleitos com correspondência institucional. Um endereço pode aparecer em mais de um grupo. Abra Novos na instituição para cadastrar pendentes ou Coincidências para revisar vínculos em lote. Alterar os filtros limpa a seleção.</p>
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
       {grupos.map(([id,titulo])=><button key={id} type="button" aria-pressed={grupo===id}
@@ -282,7 +306,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
         <p>{sugestoes.filter(p=>p.concorda).length} já concordam entre TSE e a fonte federal · {sugestoes.filter(p=>!p.presente).length} não constam no cruzamento. Pistas de todos os partidos, sem peso na confirmação.</p>
         <ul className="max-h-80 overflow-auto">{sugestoes.filter(p=>normal([p.nome,p.uf,p.url].join(" ")).includes(normal(buscaManual.trim()))).map(p=><li className="border-t py-2 break-words" key={chaveLeitura(p)}><strong>{p.nome} · {p.uf}</strong><p><Link url={p.item} texto="Wikidata"/> · <Link url={p.url} texto={p.url}/></p><p>{p.concorda?"Já concorda entre TSE e fonte federal":p.presente?"Já no cruzamento":"Pista ainda não verificada"}</p></li>)}</ul>
       </details>}
-      {dados.manuais.some(r=>r.manual.includes("sem chave"))&&<p className="text-amber-900">YouTube Data API sem chave configurada. Os canais ficam disponíveis para consulta manual.</p>}
+      <p>O YouTube é verificado pela API quando configurada, ou pelos metadados públicos de ambos os endereços. A equivalência não conta como terceira fonte independente.</p>
       {dados.manuais.length>0&&<details className="rounded border p-3">
         <summary className="cursor-pointer font-semibold">Revisão manual e fontes alternativas ({dados.manuais.length})</summary>
         <p className="my-2">A lista independe dos filtros acima. Confira a identidade atual em cada fonte antes de registrar um vínculo.</p>

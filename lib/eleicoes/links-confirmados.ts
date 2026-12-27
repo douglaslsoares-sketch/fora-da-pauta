@@ -404,9 +404,79 @@ export function analisarCanal(dados:Canal,nome:string,origem:string):RetornoCana
     motivo:!descricao?"Canal identificado sem descrição pública":undefined};
 }
 
+
+// O HTML público do canal contém metadados JSON, sem precisar carregar
+// vídeos, fazer login ou executar JavaScript. Só o objeto de identidade
+// do canal é usado; os demais dados da página nunca entram nas evidências.
+type MetaCanalPublico={canonico:string;alias?:string;titulo:string};
+export function metadadosCanalPublico(html:string,origem:string,nome:string):MetaCanalPublico|null{
+  const filtro=filtroCanal(origem);
+  if(!filtro||html.length>4500000)return null;
+  const marcadores=[...html.matchAll(/\bvar\s+ytInitialData\s*=\s*(?=\{)/g)];
+  if(marcadores.length!==1)return null;
+  const inicio=marcadores[0].index!+marcadores[0][0].length;
+  let nivel=0,aspas=false,escape=false,fim=0;
+  for(let i=inicio;i<html.length;i++){
+    const c=html[i];
+    if(aspas){if(escape)escape=false;else if(c==="\\")escape=true;else if(c==='"')aspas=false;continue;}
+    if(c==='"')aspas=true;
+    else if(c==="{")nivel++;
+    else if(c==="}"&&--nivel===0){fim=i+1;break;}
+  }
+  if(!fim)return null;
+  try{
+    const dados=JSON.parse(html.slice(inicio,fim));
+    const meta=dados?.metadata?.channelMetadataRenderer,micro=dados?.microformat?.microformatDataRenderer;
+    const id=meta?.externalId;
+    if(typeof id!=="string"||!/^UC[\w-]{22}$/.test(id))return null;
+    const canonico="https://youtube.com/channel/"+id;
+    if(endereco(meta.channelUrl,"YouTube")!==canonico||endereco(micro?.urlCanonical,"YouTube")!==canonico||
+      (filtro[0]==="id"&&origem!==canonico))return null;
+    if(typeof meta.title!=="string"||typeof micro?.title!=="string"||!palavras(nome).includes(" ")||
+      palavras(meta.title)!==palavras(micro.title)||!(" "+palavras(meta.title)+" ").includes(" "+palavras(nome)+" "))return null;
+    const normalizar=(u:unknown)=>typeof u==="string"?endereco(u.replace(/^http:/i,"https:"),"YouTube"):null;
+    const alias=normalizar(meta.vanityChannelUrl);
+    const proprietario=Array.isArray(meta.ownerUrls)?meta.ownerUrls.map(normalizar).filter((x:unknown)=>typeof x==="string"):[] as string[];
+    const unico=[...new Set(proprietario.filter((u:string)=>u.includes("/@")))];
+    const handle=alias?.includes("/@")&&unico.length===1&&unico[0]===alias?alias:undefined;
+    // Exija que o endereço com @ seja o identificador publicado pelo próprio
+    // canal; não converta um nome antigo ou um destino aproximado.
+    if(filtro[0]!=="id"&&origem!==handle)return null;
+    return {canonico,alias:handle,titulo:meta.title.trim()};
+  }catch{return null;}
+}
+
+async function baixarCanalPublico(origem:string){
+  if(!filtroCanal(origem))throw new Falha("Formato de canal para revisão manual");
+  const caminho=new URL(origem).pathname;
+  const r=await fetch("https://www.youtube.com"+caminho,{redirect:"error",cache:"no-store",credentials:"omit",
+    signal:AbortSignal.timeout(8000),headers:{Accept:"text/html"}});
+  if(!r.ok)throw new Falha("HTTP "+r.status+" na página pública do YouTube");
+  if(!/^text\/html\b/i.test(r.headers.get("content-type")??"")||!r.body)throw new Falha("Página pública do YouTube sem HTML");
+  const leitor=r.body.getReader(),partes:Uint8Array[]=[];let n=0;
+  for(;;){
+    const {value,done}=await leitor.read();if(done)break;
+    n+=value.byteLength;
+    if(n>4500000){await leitor.cancel();throw new Falha("Página pública do YouTube acima de 4,5 MB");}
+    partes.push(value);
+  }
+  return Buffer.concat(partes).toString("utf8");
+}
+
+export async function consultarCanalPublico(origem:string,nome:string,ler=baixarCanalPublico):Promise<RetornoCanal>{
+  const primeira=metadadosCanalPublico(await ler(origem),origem,nome);
+  if(!primeira)return {...semIdentidade,motivo:"Identidade não corroborada nos metadados públicos do YouTube"};
+  if(!primeira.alias)return {links:[],falha:false,motivo:"Canal identificado; endereço alternativo não demonstrado"};
+  const outro=origem===primeira.canonico?primeira.alias:primeira.canonico;
+  const segunda=metadadosCanalPublico(await ler(outro),outro,nome);
+  if(!segunda||segunda.canonico!==primeira.canonico||segunda.alias!==primeira.alias||palavras(segunda.titulo)!==palavras(primeira.titulo))
+    return {...semIdentidade,motivo:"Os dois endereços não corroboraram o mesmo canal público"};
+  return {links:[],falha:false,equivalentes:[primeira.canonico,primeira.alias],motivo:"Mesmo identificador nos metadados públicos de ambos os endereços"};
+}
+
 export async function consultarCanal(origem:string,nome:string):Promise<RetornoCanal>{
   const chave=process.env.YOUTUBE_API_KEY?.trim();
-  if(!chave)throw new Falha("YouTube Data API sem chave configurada");
+  if(!chave)return consultarCanalPublico(origem,nome);
   const filtro=filtroCanal(origem);
   if(!filtro)throw new Falha("Formato de canal para revisão manual");
   const params=new URLSearchParams({part:"snippet",fields:"items(id,snippet(title,customUrl,description))",[filtro[0]]:filtro[1]});
