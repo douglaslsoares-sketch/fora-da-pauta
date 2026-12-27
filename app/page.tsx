@@ -1,16 +1,13 @@
-import { MenuPrincipal } from "@/components/MenuPrincipal";
-import { AberturaHome } from "@/components/AberturaHome";
-import { textoInstitucional } from "@/lib/audioInstitucional";
+import { MenuPrincipal, descricaoInstitucional } from "@/components/MenuPrincipal";
 import type { Metadata } from "next";
-import styles from "./page.module.css";
 import { imagemCompartilhamento } from "@/lib/compartilhamento";
 
 export const metadata: Metadata = {
   title: "Fora da Pauta",
-  description: "Comunicação popular e independente: conhecer, entender e agir. Investigamos o que está por trás dos fatos, reconhecemos boas iniciativas e acompanhamos resultados. O Brasil é nosso ponto de partida. A humanidade é nosso horizonte.",
+  description: descricaoInstitucional,
   openGraph: {
     title: "Fora da Pauta",
-    description: "Comunicação popular e independente: conhecer, entender e agir. Investigamos o que está por trás dos fatos, reconhecemos boas iniciativas e acompanhamos resultados. O Brasil é nosso ponto de partida. A humanidade é nosso horizonte.",
+    description: descricaoInstitucional,
     url: "https://www.foradapauta.org/",
     type: "website",
     locale: "pt_BR",
@@ -21,16 +18,14 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     images: [imagemCompartilhamento],
     title: "Fora da Pauta",
-    description: "Comunicação popular e independente: conhecer, entender e agir. Investigamos o que está por trás dos fatos, reconhecemos boas iniciativas e acompanhamos resultados. O Brasil é nosso ponto de partida. A humanidade é nosso horizonte.",
+    description: descricaoInstitucional,
   },
 };
 
 export default function Home() {
   return (
-    <main className={styles.page}>
-      <AberturaHome texto={textoInstitucional}>
-        <MenuPrincipal />
-      </AberturaHome>
+    <main className="min-h-[100dvh] bg-[#0C192B]">
+      <MenuPrincipal />
     </main>
   );
 }
