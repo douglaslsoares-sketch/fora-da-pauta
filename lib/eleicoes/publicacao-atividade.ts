@@ -1,6 +1,7 @@
 import "server-only";
 import { candidaturasPorId } from "@/lib/eleicoes/acompanhamento-politico";
 import { urlArtigoPermitida } from "@/lib/eleicoes/evidencia-atividade";
+import { urlReferenciaWebParaPublicacao } from "./referencia-web";
 import { impedimentoPublicacao, validarComandoPublicacao, validarRascunhoAtividade, NATUREZAS_APURACAO, type ComandoPublicacao, type EstadoPublicacaoAtividade, type NaturezaApuracao } from "./rascunho-atividade-modelo";
 
 export type RegistroEditorialPublico = {
@@ -42,7 +43,7 @@ export async function alterarPublicacaoAtividade(comando:ComandoPublicacao) {
     if(!v) return {estado:"invalida" as const,erro:"O rascunho salvo está incompleto."};
     const impedimento=impedimentoPublicacao(v);
     if(impedimento) return {estado:"invalida" as const,erro:impedimento};
-    const url=urlArtigoPermitida(r.fonte_url,r.fonte);
+    const url=urlArtigoPermitida(r.fonte_url,r.fonte)??urlReferenciaWebParaPublicacao(r.fonte_url,r.fonte);
     if(!url||!candidaturasPorId.has(r.candidatura_id)) return {estado:"invalida" as const,erro:"A pessoa ou a fonte original não pôde ser vinculada com segurança."};
     // A cronologia lê SOMENTE esta cópia pública. Notas e verificações internas
     // não são copiadas. Salvar/alterar rascunhos não modifica o registro público.
