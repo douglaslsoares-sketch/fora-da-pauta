@@ -14,7 +14,7 @@ export default function Politicos() {
           <h1 className="mb-6 text-center text-4xl font-bold tracking-tight">Políticos</h1>
         ) : (
           <header className="mb-8">
-            <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-slate-300 transition-colors hover:text-[#F4C64D] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
+            <Link href="/#menu" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-slate-300 transition-colors hover:text-[#F4C64D] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
               Fora da Pauta
             </Link>
