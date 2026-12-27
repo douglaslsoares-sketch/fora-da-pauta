@@ -20,7 +20,7 @@ export default function Politicos() {
             </Link>
             <h1 className="mt-5 text-[2.75rem] font-bold leading-none tracking-tight sm:mt-7 sm:text-5xl">Políticos</h1>
             <p className="mt-2 text-sm font-medium text-slate-300">Seguir <span aria-hidden="true">·</span> Conhecer <span aria-hidden="true">·</span> Cobrar</p>
-            <p className="mt-4 max-w-md text-base leading-6 text-slate-200">Conheça a <strong className="font-semibold text-[#F4C64D]">trajetória</strong>, a atuação e a conduta pública de cada político.</p>
+            <p className="mt-4 max-w-md text-base leading-6 text-slate-200">As decisões políticas afetam a vida de todos nós. Conheça a <strong className="font-semibold text-[#F4C64D]">trajetória</strong>, a atuação e a conduta pública de cada político.</p>
           </header>
         )}
 
