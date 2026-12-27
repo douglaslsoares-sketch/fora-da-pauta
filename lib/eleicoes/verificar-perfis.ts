@@ -93,8 +93,45 @@ export function desempenho(leituras:LeituraFederal[]){
       identidade:lista.filter(r=>!r.falha&&r.semNome).length,motivos:Object.fromEntries(motivos)};
   });
 }
+
+/** Equivalências técnicas já verificadas nas páginas públicas do próprio
+ * YouTube. A fonte é informativa: não cria terceiro voto nem autoriza
+ * importação/confirmacão, e permanece válida só enquanto as duas fontes
+ * federais/TSE atuais exibirem exatamente o mesmo par, sem conflitos. */
+export type EquivalenciaPublica={id:string;canonico:string;alias:string;consultadoEm:string;titulo:string};
+export function preEquivalenciasValidas(
+  pre:EquivalenciaPublica[],cruzamento:{id:string;resultados:Base[]}[],
+  leituras:LeituraFederal[],alvos:{id:string;url:string;tipo?:string}[],
+  consulta:string,protegidos:Set<string>,copias:Set<string>
+):LeituraFederal[]{
+  const agora=Date.parse(consulta);
+  if(!Number.isFinite(agora))return [];
+  const alvosPermitidos=new Set(alvos.filter(a=>a.tipo==="rede").map(chaveLeitura));
+  const resultados:LeituraFederal[]=[];
+  for(const r of pre){
+    const idade=agora-Date.parse(r.consultadoEm);
+    if(!(idade>=0&&idade<=7*86400000)||copias.has(r.id)||
+      !/^https:\/\/youtube\.com\/channel\/UC[\w-]{22}$/.test(r.canonico)||
+      !r.alias.startsWith("https://youtube.com/@")||endereco(r.alias,"YouTube")!==r.alias)continue;
+    const chaves=[r.canonico,r.alias].map(url=>chaveLeitura({id:r.id,url}));
+    if(chaves.some(k=>protegidos.has(k))||!chaves.some(k=>alvosPermitidos.has(k)))continue;
+    if(leituras.some(l=>l.id===r.id&&(chaves.includes(chaveLeitura(l))||
+      l.equivalentes?.some(url=>[r.canonico,r.alias].includes(url)))))continue;
+    const base=cruzamento.find(c=>c.id===r.id)?.resultados.filter(b=>b.rede==="YouTube");
+    if(!base||base.length!==2||base.some(b=>b.historico||b.estado==="arquivada"||b.classe==="Histórico ou inativo"||
+      !b.diverge||b.causas?.length!==1||b.causas[0]!=="Endereços diferentes na mesma rede"))continue;
+    const c=base.find(b=>b.url===r.canonico),a=base.find(b=>b.url===r.alias);
+    if(!c||!a||!c.institucional||c.declarado||!a.declarado||a.institucional)continue;
+    if(cruzamento.some(o=>o.id!==r.id&&o.resultados.some(b=>b.url===r.canonico||b.url===r.alias)))continue;
+    resultados.push({id:r.id,url:r.canonico,tipo:"rede",origem:"YouTube · pré-verificação pública de ambos os endereços",
+      consultadoEm:r.consultadoEm,links:[],falha:false,equivalentes:[r.canonico,r.alias],
+      motivo:"Mesmo canal segundo metadados públicos; não é terceira fonte independente"});
+  }
+  return resultados;
+}
+
 export const graus=["Três fontes concordantes","Duas fontes concordantes","Divergência","Evidência insuficiente"] as const;
-type Base={url:string;rede:Fonte["plataforma"];diverge:boolean;institucional:boolean;declarado:boolean;causas?:string[]};
+type Base={url:string;rede:Fonte["plataforma"];diverge:boolean;institucional:boolean;declarado:boolean;causas?:string[];historico?:boolean;classe?:string;estado?:string};
 export function conferirGrau(p:Base,copia:boolean,leituras:LeituraFederal[],rotulos:Rotulos={},base:Base[]=[]){
   const validas=leituras.filter(r=>!inconclusiva(r));
   const pares=validas.flatMap(r=>r.equivalentes?.length===2?[r.equivalentes]:[]);
@@ -108,7 +145,8 @@ export function conferirGrau(p:Base,copia:boolean,leituras:LeituraFederal[],rotu
   const conflito=outras.length>0&&!ambigua;
   const equivalentes=base.filter(b=>b.rede===p.rede&&igual(b.url));
   const unificado=equivalentes.length>1&&base.filter(b=>b.rede===p.rede&&(b.declarado||b.institucional)).every(b=>igual(b.url))&&
-    equivalentes.every(b=>!b.diverge||b.causas?.every(c=>c==="Endereços diferentes na mesma rede"));
+    equivalentes.every(b=>!b.historico&&b.estado!=="arquivada"&&b.classe!=="Histórico ou inativo"&&!relacionadas(b.url)&&
+      (!b.diverge||!!b.causas?.length&&b.causas.every(c=>c==="Endereços diferentes na mesma rede")));
   const declarado=p.declarado||unificado&&equivalentes.some(b=>b.declarado);
   const institucional=p.institucional||unificado&&equivalentes.some(b=>b.institucional);
   const n=Number(declarado)+Number(institucional&&!copia)+Number(!ambigua&&contas.some(igual));
