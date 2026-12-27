@@ -365,6 +365,11 @@ export function referencias(linhas:ReturnType<typeof comparar>,fontes:RedeSalva[
       (f.candidatura_id!==l.id||f.estado==="arquivada"||f.classe==="Histórico ou inativo"||
       (f.plataforma!=="YouTube"&&(!f.preparar||f.estado!=="confirmada"))));
     const partido=a.partido?.toUpperCase()??"";
+    if(partido==="PDT"){
+      const url="https://pdt.org.br/index.php/o-pdt/quem-e-quem/"+(a.casa==="Câmara"?"deputados-federais":"senadores")+"/";
+      if(permitido(url)&&atuais.filter(b=>b.casa===a.casa&&b.uf===a.uf&&normal(b.nome)===normal(a.nome)).length===1)
+        lista.set(url,{id:l.id,url,nome:a.nome,civil:a.civil,uf:a.uf,casa:a.casa,tipo:"partido",pessoal:false,origem:"Diretório do PDT"});
+    }
     const base=diretorios.get(partido);
     const slug=normal(a.nome).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     if(base&&slug.includes("-")&&atuais.filter(b=>normal(b.nome)===normal(a.nome)).length===1){
