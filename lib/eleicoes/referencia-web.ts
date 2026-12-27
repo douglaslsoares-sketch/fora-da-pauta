@@ -15,6 +15,7 @@ export function urlReferenciaWeb(valor:unknown):string|null {
   }catch{return null;}
 }
 export const PREFIXO_BUSCA_WEB="Busca web · ";
+export const PREFIXO_GDELT="GDELT · ";
 export function identificarReferenciaWeb(url:string):string|null {
   const endereco=urlReferenciaWeb(url);
   return endereco?PREFIXO_BUSCA_WEB+new URL(endereco).hostname:null;
@@ -22,7 +23,7 @@ export function identificarReferenciaWeb(url:string):string|null {
 // O rótulo deve corresponder exatamente ao domínio original identificado na descoberta.
 export function urlReferenciaWebParaPublicacao(url:string,fonte:string):string|null {
   const endereco=urlReferenciaWeb(url);
-  return endereco&&identificarReferenciaWeb(endereco)===fonte?endereco:null;
+  return endereco&&(identificarReferenciaWeb(endereco)===fonte||PREFIXO_GDELT+new URL(endereco).hostname===fonte)?endereco:null;
 }
 type Objeto=Record<string,unknown>;
 function obj(x:unknown):Objeto|null{return x&&typeof x==="object"&&!Array.isArray(x)?x as Objeto:null;}

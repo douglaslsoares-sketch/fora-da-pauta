@@ -1,7 +1,7 @@
 import "server-only";
 import { candidaturasPorId } from "@/lib/eleicoes/acompanhamento-politico";
 import { urlArtigoPermitida } from "@/lib/eleicoes/evidencia-atividade";
-import { urlReferenciaWebParaPublicacao } from "./referencia-web";
+import { PREFIXO_GDELT, urlReferenciaWebParaPublicacao } from "./referencia-web";
 import { impedimentoPublicacao, validarComandoPublicacao, validarRascunhoAtividade, NATUREZAS_APURACAO, type ComandoPublicacao, type EstadoPublicacaoAtividade, type NaturezaApuracao } from "./rascunho-atividade-modelo";
 
 export type RegistroEditorialPublico = {
@@ -92,6 +92,6 @@ export async function consultarCronologiaEditorial(id:string):Promise<RegistroEd
   const linhas=await sql`SELECT chave,titulo,resumo,data_fato::text AS data_fato,natureza,fonte,titulo_fonte,fonte_url,mandato,ambiente
     FROM public.politicos_publicacoes_atividade WHERE candidatura_id=${id}::text AND retirada_em IS NULL ORDER BY data_fato DESC,chave`;
   return linhas.map(r=>({chave:"editorial-"+r.chave,data:r.data_fato,categoria:NATUREZAS_APURACAO[r.natureza as NaturezaApuracao]??"Registro público",
-    titulo:r.titulo,resumo:r.resumo,fontes:[{titulo:r.fonte+" — "+r.titulo_fonte,url:r.fonte_url}],
+    titulo:r.titulo,resumo:r.resumo,fontes:[{titulo:r.fonte+" — "+r.titulo_fonte,url:r.fonte_url},...(String(r.fonte).startsWith(PREFIXO_GDELT)?[{titulo:"Índice de descoberta: Projeto GDELT (não é a fonte do fato)",url:"https://www.gdeltproject.org/"}]:[])],
     detalhes:[{titulo:"Mandato na data do fato",texto:mandatos[r.mandato]??"Não confirmado"},{titulo:"Ambiente da atividade",texto:ambientes[r.ambiente]??"Não confirmado"}]}));
 }
