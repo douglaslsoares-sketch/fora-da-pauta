@@ -3,6 +3,7 @@ import ParlamentoFederal from "./ParlamentoFederal";
 import CentralVerificacao from "./CentralVerificacao";
 import RedesEleitos from "./RedesEleitos";
 import FontesPolitico from "./FontesPolitico";
+import ColetaAutomatica from "./ColetaAutomatica";
 import { useState, type FormEvent } from "react";
 import { verificacoesPesquisa, type PendenciaPesquisa } from "@/lib/eleicoes/pesquisa-publica";
 type Pessoa = { id: string; nomeUrna: string; nomeCompleto: string; uf: string; cargoLabel: string; pessoaPoliticaId?: string | null };
@@ -24,6 +25,8 @@ export default function PesquisaPainel() {
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [buscou, setBuscou] = useState(false);
+  const [ferramentasMontadas,setFerramentasMontadas] = useState(false);
+  const [coletaMontada,setColetaMontada] = useState(false);
   async function buscar(e: FormEvent) {
     e.preventDefault();
     if (ocupado || nome.trim().length < 2) return;
@@ -103,12 +106,18 @@ export default function PesquisaPainel() {
       <summary className="cursor-pointer font-semibold text-blue-800">Pesquisa histórica e registro de referências</summary>
       <PesquisaHistorica selecionada={selecionada} />
     </details>
-    <details className="rounded-xl border border-black/10 bg-white p-4">
+    <details className="rounded-xl border border-black/10 bg-white p-4" onToggle={e=>{if(e.currentTarget.open)setFerramentasMontadas(true);}}>
       <summary className="cursor-pointer font-semibold text-blue-800">Ferramentas complementares: sites, perfis e verificação</summary>
-      {selecionada && <FontesPolitico key={selecionada.id} pessoa={selecionada} />}
-      <RedesEleitos />
-      <ParlamentoFederal />
-      <CentralVerificacao />
+      {ferramentasMontadas && <>
+        {selecionada && <FontesPolitico key={selecionada.id} pessoa={selecionada} />}
+        <RedesEleitos />
+        <ParlamentoFederal />
+        <CentralVerificacao />
+      </>}
+    </details>
+    <details className="rounded-xl border border-black/10 bg-white p-4" onToggle={e=>{if(e.currentTarget.open)setColetaMontada(true);}}>
+      <summary className="cursor-pointer font-semibold text-blue-800">Coleta automática e fila editorial</summary>
+      {coletaMontada && <ColetaAutomatica />}
     </details>
   </div>;
 }
