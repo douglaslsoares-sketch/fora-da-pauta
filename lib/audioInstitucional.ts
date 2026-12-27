@@ -41,6 +41,8 @@ export const roteiroNarracaoInstitucional=[tituloInstitucional,...paragrafosInst
  return texto;
 }).join("\n\n");
 export const hashInstitucional=createHash("sha256").update(roteiroNarracaoInstitucional).digest("hex");
+// Narração provisória específica do roteiro v1.10. Uma gravação oficial no banco tem prioridade.
+export const audioProvisorioInstitucional=hashInstitucional==="5ac0648c57d241576801f9050a07b822aadd883a8d341b7960979de48a533636"?"/audio/apresentacao-institucional-v1-10-provisoria.mp3":null;
 export async function audioInstitucionalDisponivel(){
  try{const [r]=await sql<{existe:boolean}[]>`SELECT EXISTS(SELECT 1 FROM public.fdp_audio_institucional WHERE texto_hash=${hashInstitucional}) AS existe`;return r?.existe===true;}catch{return false;}
 }
