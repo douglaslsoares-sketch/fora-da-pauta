@@ -56,7 +56,7 @@ export function extrairReferenciasBuscaWeb(resposta:unknown):ReferenciaDescobert
 export type PessoaRodizio={id:string;eleita:boolean;tentadaEm:number;ordem:string;tentadaHoje:boolean};
 export function selecionarRodizio(pessoas:readonly PessoaRodizio[],limite:number):string[]{
   const aptas=pessoas.filter(p=>!p.tentadaHoje).sort((a,b)=>a.tentadaEm-b.tentadaEm||a.ordem.localeCompare(b.ordem)||a.id.localeCompare(b.id));
-  const total=Math.max(0,Math.min(24,Math.trunc(limite)));
+  const total=Math.max(0,Math.min(10,Math.trunc(limite)));
   const cotaEleitos=Math.ceil(total*0.7);
   const escolhidas=[...aptas.filter(p=>p.eleita).slice(0,cotaEleitos),...aptas.filter(p=>!p.eleita).slice(0,total-cotaEleitos)];
   const ids=new Set(escolhidas.map(p=>p.id));
