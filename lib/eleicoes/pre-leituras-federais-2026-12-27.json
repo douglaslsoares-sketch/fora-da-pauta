@@ -1,0 +1,668 @@
+{
+  "data": "2026-12-27",
+  "observacao": "Pré-leituras públicas documentais fora do painel; não confirmam vínculo, atividade ou publicação. Só reutilizar se houver correspondência exata e atual com TSE e Câmara/Senado, alvos permitidos na consulta e nenhum conflito ou decisão editorial. As leituras ao vivo prevalecem.",
+  "fontes": [
+    "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/rede_social_candidato_2026.zip",
+    "https://dadosabertos.camara.leg.br/api/v2/deputados",
+    "https://dadosabertos.camara.leg.br/arquivos/deputados/json/deputados.json",
+    "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json",
+    "https://www12.senado.leg.br/manualdecomunicacao/como-citar-os-senadores"
+  ],
+  "resumo": {
+    "eleitos": 559,
+    "vinculosNominais": 305,
+    "enderecos": 1267,
+    "concordanciasTseFederal": 376,
+    "divergencias": 171,
+    "semCorrespondencia": 720,
+    "diretoriosLidos": 57,
+    "enderecosEncontradosNosDiretorios": 89,
+    "sugestoesPublicas": 23,
+    "novasForaDoLoteEditorial": 21,
+    "diretoriosComIdentidade": 52
+  },
+  "leituras": [
+    {
+      "id": "90002543239",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/adrianodobaldyoficial"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "210002537712",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "150002549636",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/depaguinaldoribeiro"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "60002534881",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/albuquerque.aj"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "210002541514",
+      "url": "https://www.mdb.org.br/parlamentares/alceu-moreira/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/depalceumoreira",
+        "https://instagram.com/alceu_moreira",
+        "https://x.com/alceu_moreira"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:23:54.197740Z"
+    },
+    {
+      "id": "100002542869",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "140002540462",
+      "url": "https://www.mdb.org.br/parlamentares/antonio-doido/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/antoniodoidooficial",
+        "https://instagram.com/antoniodoidooficial",
+        "https://x.com/antoniodoidoofc"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:23:54.065739Z"
+    },
+    {
+      "id": "210002537714",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "250002533647",
+      "url": "https://www.mdb.org.br/parlamentares/baleia-rossi/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/baleiarossi",
+        "https://instagram.com/baleia.rossi",
+        "https://x.com/baleia_rossi"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:23:53.909739Z"
+    },
+    {
+      "id": "90002543226",
+      "url": "https://www.mdb.org.br/parlamentares/celio-silveira/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/deputadoceliosilveira2",
+        "https://instagram.com/celiosilveiradeputado"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:23:54.057739Z"
+    },
+    {
+      "id": "170002544062",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "50002535007",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "210002537718",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/covatti.filho"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "80002542409",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "20002547841",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "60002534888",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "260002533084",
+      "url": "https://www.mdb.org.br/parlamentares/alessandro-vieira/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/alessandrovieirase",
+        "https://instagram.com/alessandrovieirase",
+        "https://x.com/_alessandrose"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:02.569757Z"
+    },
+    {
+      "id": "20002547849",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "130002542743",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "40002531447",
+      "url": "https://www.mdb.org.br/parlamentares/eduardo-braga/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/eduardobraga15",
+        "https://instagram.com/eduardobraga_am",
+        "https://x.com/eduardobraga_am"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:02.745757Z"
+    },
+    {
+      "id": "50002531399",
+      "url": "https://pdt.org.br/index.php/o-pdt/quem-e-quem/deputados-federais/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/felixjunior1234",
+        "https://x.com/felixmendoncajr"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PDT · nome, Casa e UF",
+      "origem": "Diretório do PDT",
+      "consultadoEm": "2026-12-27T10:40:32.524281Z"
+    },
+    {
+      "id": "210002533902",
+      "url": "https://psol50.org.br/parlamentares/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/fernandapsol",
+        "https://instagram.com/fernandapsol",
+        "https://tiktok.com/@fernandapsol",
+        "https://x.com/fernandapsol"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PSOL · nome, Casa e UF",
+      "origem": "Diretório do PSOL",
+      "consultadoEm": "2026-12-27T11:06:13.107444Z"
+    },
+    {
+      "id": "190002536155",
+      "url": "https://psol50.org.br/parlamentares/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/glauber.braga1",
+        "https://instagram.com/glauberbraga_oficial",
+        "https://tiktok.com/@glauberbraga_oficial",
+        "https://x.com/glauber_braga"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PSOL · nome, Casa e UF",
+      "origem": "Diretório do PSOL",
+      "consultadoEm": "2026-12-27T11:06:13.107444Z"
+    },
+    {
+      "id": "260002547411",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "190002539336",
+      "url": "https://www.mdb.org.br/parlamentares/gutemberg-reis/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/gutembergreisoficial",
+        "https://instagram.com/gutembergreisoficial",
+        "https://x.com/guth_reis"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:02.675941Z"
+    },
+    {
+      "id": "20002546941",
+      "url": "https://www.mdb.org.br/parlamentares/isnaldo-bulhoes-jr/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/isnaldobulhoesjr",
+        "https://instagram.com/isnaldobulhoes",
+        "https://x.com/bulhoesjr"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:11.549769Z"
+    },
+    {
+      "id": "170002537254",
+      "url": "https://www.mdb.org.br/parlamentares/iza-arruda/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/izaarrudape",
+        "https://instagram.com/izaarrudape",
+        "https://x.com/izaarrudape"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:11.497769Z"
+    },
+    {
+      "id": "200002535715",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "180002539127",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "170002544063",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "180002533967",
+      "url": "https://www.mdb.org.br/parlamentares/marcelo-castro/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/marcelocastropiauii",
+        "https://instagram.com/marcelocastropi",
+        "https://x.com/marcelocastropi"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:11.501769Z"
+    },
+    {
+      "id": "250002532379",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "130002547896",
+      "url": "https://www.mdb.org.br/parlamentares/newton-cardoso-jr/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/newtoncardosojr",
+        "https://instagram.com/newtoncardosojr",
+        "https://x.com/newton1510"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:17.561780Z"
+    },
+    {
+      "id": "190002536145",
+      "url": "https://psol50.org.br/parlamentares/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/pastorhenriquevieira",
+        "https://instagram.com/pastorhenriquevieira",
+        "https://tiktok.com/@pastorhenriquevieira",
+        "https://x.com/pastorhenriquev"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PSOL · nome, Casa e UF",
+      "origem": "Diretório do PSOL",
+      "consultadoEm": "2026-12-27T11:06:13.107444Z"
+    },
+    {
+      "id": "210002537717",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/pedrowestphalen11"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "210002537066",
+      "url": "https://pdt.org.br/index.php/o-pdt/quem-e-quem/deputados-federais/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/pompeodemattospdt",
+        "https://x.com/pompeodemattos"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PDT · nome, Casa e UF",
+      "origem": "Diretório do PDT",
+      "consultadoEm": "2026-12-27T10:40:32.524281Z"
+    },
+    {
+      "id": "140002540452",
+      "url": "https://www.mdb.org.br/parlamentares/jose-priante/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/prianteofederalquefaz",
+        "https://instagram.com/prianteoficial",
+        "https://x.com/priante15"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:17.509780Z"
+    },
+    {
+      "id": "250002539622",
+      "url": "https://psol50.org.br/parlamentares/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/proflucienecavalcante",
+        "https://instagram.com/proflucienecavalcante",
+        "https://x.com/_lucavalcante"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PSOL · nome, Casa e UF",
+      "origem": "Diretório do PSOL",
+      "consultadoEm": "2026-12-27T11:06:13.107444Z"
+    },
+    {
+      "id": "20002546939",
+      "url": "https://www.mdb.org.br/parlamentares/rafael-brito/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/dep.rafaelgbrito",
+        "https://instagram.com/rafaelgbrito",
+        "https://x.com/rafaelgbrito"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:17.513780Z"
+    },
+    {
+      "id": "70002538935",
+      "url": "https://www.mdb.org.br/parlamentares/rafael-prudente/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/rafaelprudentedep",
+        "https://instagram.com/rafaelprudentedep",
+        "https://x.com/rafaelprudente_"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:17.637780Z"
+    },
+    {
+      "id": "140002540454",
+      "url": "https://www.mdb.org.br/parlamentares/renilce-nicodemos/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/renilcenicodemos",
+        "https://instagram.com/renilcenicodemoss",
+        "https://x.com/renilceoficial"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:21.073784Z"
+    },
+    {
+      "id": "160002532857",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/ricardobarrosoficial"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "50002536627",
+      "url": "https://www.mdb.org.br/parlamentares/ricardo-maia/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/ricardomaia.dabahia",
+        "https://instagram.com/ricardomaia.dabahia"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:21.161784Z"
+    },
+    {
+      "id": "250002539604",
+      "url": "https://psol50.org.br/parlamentares/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/samia.bomfim.psol",
+        "https://instagram.com/samiabomfim",
+        "https://tiktok.com/@samiabomfim",
+        "https://x.com/samiabomfim"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PSOL · nome, Casa e UF",
+      "origem": "Diretório do PSOL",
+      "consultadoEm": "2026-12-27T11:06:13.107444Z"
+    },
+    {
+      "id": "160002540782",
+      "url": "https://www.mdb.org.br/parlamentares/sergio-souza/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/sergiosouzapr",
+        "https://instagram.com/sergiosouzapr",
+        "https://x.com/_sergiosouza"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:26.061793Z"
+    },
+    {
+      "id": "10002545231",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "250002539593",
+      "url": "https://psol50.org.br/parlamentares/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/guajajarasonias",
+        "https://instagram.com/guajajarasonia",
+        "https://tiktok.com/@guajajarasonia",
+        "https://x.com/guajajarasonia"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PSOL · nome, Casa e UF",
+      "origem": "Diretório do PSOL",
+      "consultadoEm": "2026-12-27T11:06:13.107444Z"
+    },
+    {
+      "id": "190002536156",
+      "url": "https://psol50.org.br/parlamentares/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/taliriapetronepsol",
+        "https://instagram.com/taliriapetrone",
+        "https://tiktok.com/@taliriapetrone",
+        "https://x.com/taliriapetrone"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais PSOL · nome, Casa e UF",
+      "origem": "Diretório do PSOL",
+      "consultadoEm": "2026-12-27T11:06:13.107444Z"
+    },
+    {
+      "id": "160002532858",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "160002532851",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    },
+    {
+      "id": "150002544905",
+      "url": "https://www.mdb.org.br/parlamentares/veneziano-vital-do-rego/",
+      "tipo": "partido",
+      "links": [
+        "https://facebook.com/venegovernador",
+        "https://instagram.com/venezianovitalpb",
+        "https://x.com/venezianovital"
+      ],
+      "falha": false,
+      "criterio": "Contatos individuais MDB · nome, cargo e UF",
+      "origem": "Diretório do MDB",
+      "consultadoEm": "2026-12-27T11:24:26.053793Z"
+    },
+    {
+      "id": "10002545229",
+      "url": "https://progressistas.org.br/cargo/deputado-federal/",
+      "tipo": "partido",
+      "links": [],
+      "falha": false,
+      "criterio": "Contatos individuais PP · nome, Casa e UF",
+      "origem": "Diretório do PP",
+      "consultadoEm": "2026-12-27T11:06:12.323441Z"
+    }
+  ]
+}
