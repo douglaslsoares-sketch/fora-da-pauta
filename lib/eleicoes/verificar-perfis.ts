@@ -121,3 +121,32 @@ export function conferirGrau(p:Base,copia:boolean,leituras:LeituraFederal[],rotu
 export function temporaria(r:LeituraFederal){
   return r.falha&&/^(HTTP (408|425|429|500|502|503|504)\b|Tempo de leitura excedido|Falha de conexão|Falha de DNS \((EAI_AGAIN|ESERVFAIL)\))/.test(r.motivo??"");
 }
+
+
+/** Importa apenas classificações editoriais de links efetivamente lidos nesta consulta.
+ * Não confirma vínculos, não altera o banco e preserva decisões já tomadas nesta sessão.
+ */
+export function prepararImportacaoRotulos(documento:unknown,leituras:LeituraFederal[],atuais:Rotulos){
+  const obj=(v:unknown):v is Record<string,unknown>=>typeof v==="object"&&v!==null&&!Array.isArray(v);
+  if(!obj(documento)||!Array.isArray(documento.evidencias))throw new Error("JSON de evidências inválido: falta a lista evidencias.");
+  const elegiveis=new Set(leituras.filter(r=>r.tipo!=="rede"&&!inconclusiva(r)).flatMap(r=>r.links.map(url=>chaveLeitura({id:r.id,url}))));
+  const encontrados=new Map<string,Set<string>>();
+  let ignorados=0;
+  for(const e of documento.evidencias){
+    if(!obj(e)||typeof e.id!=="string"||!Array.isArray(e.tipos))continue;
+    for(const t of e.tipos){
+      if(!obj(t)||typeof t.url!=="string"||typeof t.tipo!=="string"||!categorias.some(c=>c!=="A conferir"&&c===t.tipo))continue;
+      const chave=chaveLeitura({id:e.id,url:t.url});
+      if(!elegiveis.has(chave)){ignorados++;continue;}
+      const tipos=encontrados.get(chave)??new Set<string>();
+      tipos.add(t.tipo);encontrados.set(chave,tipos);
+    }
+  }
+  const rotulos:Rotulos={};let conflitos=0,preservados=0;
+  for(const [chave,tipos] of encontrados){
+    if(tipos.size!==1){conflitos++;continue;}
+    if(Object.prototype.hasOwnProperty.call(atuais,chave)){preservados++;continue;}
+    rotulos[chave]=[...tipos][0];
+  }
+  return {rotulos,ignorados,conflitos,preservados};
+}
