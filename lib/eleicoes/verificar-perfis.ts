@@ -150,3 +150,35 @@ export function prepararImportacaoRotulos(documento:unknown,leituras:LeituraFede
   }
   return {rotulos,ignorados,conflitos,preservados};
 }
+
+/** Sugestão de tipo individual pelo diretório nominal do MDB, TSE e fonte federal.
+ * Nunca grava vínculos. Protege inclusive os endereços editoriais A conferir. */
+type CandidatoDocumental={id:string;resultados:(Base&{historico?:boolean;classe?:string;estado?:string})[]};
+export function sugestoesDocumentais(cruzamento:CandidatoDocumental[],leituras:LeituraFederal[],protegidos:Set<string>,copias:Set<string>){
+  const rotulos:Rotulos={},fontes:Record<string,string[]>={};
+  const validas=leituras.filter(r=>r.tipo!=="rede"&&!inconclusiva(r));
+  const donos=new Map<string,Set<string>>();
+  for(const c of cruzamento)for(const p of c.resultados){
+    const ids=donos.get(p.url)??new Set<string>();ids.add(c.id);donos.set(p.url,ids);
+  }
+  for(const r of validas)for(const url of r.links){
+    const ids=donos.get(url)??new Set<string>();ids.add(r.id);donos.set(url,ids);
+  }
+  for(const c of cruzamento){
+    if(copias.has(c.id))continue;
+    const leiturasPessoa=validas.filter(r=>r.id===c.id);
+    for(const p of c.resultados){
+      const chave=chaveLeitura({id:c.id,url:p.url});
+      if(protegidos.has(chave)||p.diverge||p.historico||p.estado==="arquivada"||(p.classe&&p.classe!=="Não definida")||
+        !p.declarado||!p.institucional||donos.get(p.url)?.size!==1)continue;
+      if(c.resultados.some(q=>q.rede===p.rede&&q.url!==p.url)||
+        leiturasPessoa.some(r=>r.links.some(url=>url!==p.url&&endereco(url,p.rede))))continue;
+      const mdb=leiturasPessoa.filter(r=>r.tipo==="partido"&&r.criterio==="Contatos individuais MDB · nome, cargo e UF"&&
+        /^https:\/\/(?:www\.)?mdb\.org\.br\/parlamentares\/[a-z0-9-]+\/$/.test(r.url)&&r.links.includes(p.url));
+      if(!mdb.length)continue;
+      rotulos[chave]="Pessoal";
+      fontes[chave]=[...new Set(mdb.map(r=>r.url))];
+    }
+  }
+  return {rotulos,fontes};
+}
