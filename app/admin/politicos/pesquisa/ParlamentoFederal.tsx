@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {temporaria,atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
+import {temporaria,atualizarLeituras,categorias,chaveLeitura,desempenho,inconclusiva,type Rotulos,conferirGrau,graus,prepararImportacaoRotulos,type LeituraFederal} from "@/lib/eleicoes/verificar-perfis";
 import {paginaTSE} from "@/lib/eleicoes/fontes-politicos";
 import FontesPolitico from "./FontesPolitico";
 import type {comparar,cruzarRedes} from "@/lib/eleicoes/parlamento-federal";
@@ -135,6 +135,29 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
   const [somentePistas,setSomentePistas]=useState(false);
   const [rotulos,setRotulos]=useState<Rotulos>({});
   const [versao,setVersao]=useState(0);
+  const [arquivoRotulos,setArquivoRotulos]=useState<{nome:string;documento:unknown}|null>(null);
+  const [avisoRotulos,setAvisoRotulos]=useState("");
+  const [lendoRotulos,setLendoRotulos]=useState(false);
+  const previaRotulos=arquivoRotulos?prepararImportacaoRotulos(arquivoRotulos.documento,leituras,rotulos):null;
+  async function lerRotulos(arquivo:File){
+    setArquivoRotulos(null);setAvisoRotulos("");setLendoRotulos(true);
+    try{
+      if(arquivo.size>2_000_000)throw new Error("Arquivo excede 2 MB.");
+      const documento:unknown=JSON.parse(await arquivo.text());
+      prepararImportacaoRotulos(documento,leituras,rotulos);
+      setArquivoRotulos({nome:arquivo.name,documento});
+    }catch(e){setAvisoRotulos(e instanceof Error?e.message:"Não foi possível ler o JSON.");}
+    finally{setLendoRotulos(false);}
+  }
+  function aplicarRotulos(){
+    if(!arquivoRotulos)return;
+    const p=prepararImportacaoRotulos(arquivoRotulos.documento,leituras,rotulos);
+    const n=Object.keys(p.rotulos).length;
+    if(!n)return;
+    setRotulos(antes=>({...antes,...prepararImportacaoRotulos(arquivoRotulos.documento,leituras,antes).rotulos}));
+    setVersao(v=>v+1);setArquivoRotulos(null);
+    setAvisoRotulos(n+" classificações aplicadas à consulta. Nenhum vínculo foi confirmado ou publicado.");
+  }
   const [progresso,setProgresso]=useState("");
   const resumo=desempenho(leituras);
   const pendentes=leituras.filter(inconclusiva);
@@ -268,6 +291,24 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
         </button>
       </div>}
       {aviso&&<p role="alert">{aviso}</p>}
+      {leituras.length>0&&<div className="space-y-2 rounded-lg border border-blue-200 p-3">
+        <h6 className="font-bold">Importar classificações revisadas (JSON)</h6>
+        <p>Use um arquivo de evidências com os tipos revisados. Somente os endereços lidos nesta consulta serão aceitos; decisões já realizadas e conflitos serão preservados. A importação não confirma vínculos nem ativa publicação.</p>
+        <label className="block font-semibold">Arquivo de evidências revisadas
+          <input type="file" accept=".json,application/json" disabled={lendoRotulos} className="mt-1 block w-full text-sm" onChange={ev=>{const arquivo=ev.target.files?.[0];ev.target.value="";if(arquivo)void lerRotulos(arquivo);}}/>
+        </label>
+        {lendoRotulos&&<p role="status">Lendo arquivo…</p>}
+        {previaRotulos&&arquivoRotulos&&<div className="space-y-2">
+          <p className="break-all">{arquivoRotulos.nome}</p>
+          <p><strong>{Object.keys(previaRotulos.rotulos).length} classificações para aplicar</strong> · {previaRotulos.preservados} preservadas · {previaRotulos.conflitos} conflitos · {previaRotulos.ignorados} fora da consulta</p>
+          <details><summary className="cursor-pointer text-blue-800 underline">Conferir classificações do arquivo</summary>
+            <ul className="max-h-60 overflow-auto">{Object.entries(previaRotulos.rotulos).map(([chave,tipo])=>{const [id,url]=JSON.parse(chave) as [string,string];return <li key={chave} className="border-t py-1">{pessoas.get(id)?.nome??id} · <Link url={url} texto={url}/> · {tipo}</li>;})}</ul>
+          </details>
+          <button type="button" className={botao} disabled={!Object.keys(previaRotulos.rotulos).length} onClick={aplicarRotulos}>Aplicar classificações à consulta</button>
+          <button type="button" className="ml-2 text-blue-800 underline" onClick={()=>setArquivoRotulos(null)}>Cancelar</button>
+        </div>}
+        {avisoRotulos&&<p role="status">{avisoRotulos}</p>}
+      </div>}
       <p>Contagem dentro dos filtros acima. Se houver várias contas na mesma rede, revise o tipo em Conferir perfis. A classificação vale para esta consulta e o JSON. Contas institucionais e de projetos não comprovam o perfil pessoal. Casos ambíguos ficam fora da confirmação em lote.</p>
       <div className="flex flex-wrap gap-2">{graus.map((g,i)=>
         <button type="button" key={g} aria-pressed={nivel===g} onClick={()=>{setNivel(nivel===g?"":g);limpar();}}
