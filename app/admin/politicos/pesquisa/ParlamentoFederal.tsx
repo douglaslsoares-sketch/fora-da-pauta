@@ -186,7 +186,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
           const chave=chaveLeitura({id:r.id,url});
           const revisao=loteRevisado.rotulos[chave]?referenciasRevisadas.get(chave):undefined;
           return {url,tipo:rotulos[chave]??categorias[0],...(revisao?{revisaoEditorial:{data:revisaoFederal.data,nota:revisao.nota,fontes:revisao.fontes}}:{}),
-            ...(documentais.rotulos[chave]?{sugestaoDocumental:{criterio:"Contatos individuais no diretório partidário (MDB ou PDT), mesmo endereço no TSE e fonte federal, sem alternativas ou divergências",fontes:documentais.fontes[chave]}}:{})};
+            ...(documentais.rotulos[chave]?{sugestaoDocumental:{criterio:"Contatos individuais no diretório partidário (MDB, PDT, PSOL ou PP), mesmo endereço no TSE e fonte federal, sem alternativas ou divergências",fontes:documentais.fontes[chave]}}:{})};
         }),parlamentar:l?.nome,uf:l?.uf,pagina:l?.atual?.pagina,
           resultado:r.falha?"Indisponível":r.semNome?"Identidade inconclusiva":!r.links.length?"Sem link reconhecido":"Links localizados"};
       })
@@ -262,7 +262,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
     <section className="space-y-2 rounded-lg border border-blue-200 bg-white p-3">
       <h5 className="font-bold">Terceira fonte · conferência de links</h5>
       <p>O TSE e o Legislativo são comparados com sites pessoais, páginas selecionadas na ficha e o diretório do NOVO. Todas as páginas adicionais contam juntas como uma fonte.</p>
-      <p>Os diretórios do NOVO, MDB e PDT são consultados quando elegíveis. PT e Republicanos ficam para revisão manual após recusas de acesso. Sugestões do Wikidata e links nas descrições do YouTube são pistas sem efeito na pontuação.</p>
+      <p>Os diretórios do NOVO, MDB, PDT, PSOL e PP são consultados quando elegíveis. PT e Republicanos ficam para revisão manual após recusas de acesso. Sugestões do Wikidata e links nas descrições do YouTube são pistas sem efeito na pontuação.</p>
       <p>{dados.alvos.length} verificações automáticas · {dados.manuais.length} endereços para revisão manual · {sugestoes.length} sugestões do Wikidata</p>
       {dados.manuais.some(r=>r.manual.includes("sem chave"))&&<p className="text-amber-900">YouTube Data API sem chave configurada. Os canais ficam disponíveis para consulta manual.</p>}
       {dados.manuais.length>0&&<details className="rounded border p-3">
@@ -324,7 +324,7 @@ function Cruzamento({dados,ocupado,travar,concluir}:{dados:Dados;ocupado:boolean
       </div>
       <div className="space-y-2 rounded-lg border border-emerald-200 bg-white p-3">
         <h6 className="font-bold">Classificação documental automática · {Object.keys(documentais.rotulos).length} sugestões</h6>
-        <p>Nos diretórios do MDB e PDT, a indicação provisória de perfil pessoal exige ficha individual com nome, cargo e UF, mesmo endereço na fonte federal e no TSE, sem alternativas na rede, divergências, histórico ou escolhas editoriais. Não confirma vínculo nem comprova atividade atual.</p>
+        <p>Nos diretórios do MDB, PDT, PSOL e PP, a indicação provisória de perfil pessoal exige ficha individual com nome, cargo e UF, mesmo endereço na fonte federal e no TSE, sem alternativas na rede, divergências, histórico ou escolhas editoriais. Não confirma vínculo nem comprova atividade atual.</p>
         {Object.keys(documentais.rotulos).length>0&&<details>
           <summary className="cursor-pointer text-blue-800 underline">Ver sugestões e fontes</summary>
           <ul className="max-h-80 overflow-auto">{Object.entries(documentais.fontes).map(([chave,urls])=>{
