@@ -289,7 +289,15 @@ export function identidadeNoConteudo(html:string,r:Referencia){
     return atributo("property").toLowerCase()==="og:site_name"?[atributo("content")]:[];
   });
   const identidadeAlternativa=nomes.some(n=>rotulos.some(s=>texto(s)===n)&&meta.some(s=>texto(s)===n));
-  if(!cabecalho&&!identidadeAlternativa)return false;
+  // Nome, cargo e UF no mesmo cabeçalho, com indicação de mandato próprio.
+  const cabecalhoMandato=rotulos.some(s=>{
+    const t=" "+texto(s)+" ";
+    return t.length<=240&&t.includes(" "+nome+" ")&&
+      new RegExp(" "+funcao+" ").test(t)&&t.includes(" "+uf+" ")&&
+      / (?:SEU MANDATO|MEU MANDATO|NOSSO MANDATO) /.test(t);
+  });
+  if(!cabecalho&&!identidadeAlternativa&&!cabecalhoMandato)return false;
+  if(cabecalhoMandato)return true;
   const civil=r.civil&&palavras(r.civil)!==nome&&topo.includes(" "+palavras(r.civil)+" ");
   return new RegExp(" "+funcao+" ").test(topo)&&!!(civil||new RegExp(" "+funcao+" (?:[A-Z0-9]+ ){0,5}"+uf+" ").test(topo));
 }
