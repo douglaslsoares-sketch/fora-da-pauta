@@ -17,14 +17,30 @@ const iniciativas = [
 
 export function MenuPrincipal() {
   return (
-    <section id="menu" tabIndex={-1} className="flex min-h-screen min-h-[100dvh] flex-col bg-[#0C192B] pb-[calc(120px+env(safe-area-inset-bottom))] text-white" aria-label="Menu do Fora da Pauta">
+    <div className="fdp-entrada" data-fdp-abertura-gate="true" data-menu="false">
+      <style>{`
+        @supports selector(:has(*)) {
+          .fdp-entrada:not(:has(#menu:target)) > #menu { display: none; }
+          .fdp-entrada:has(#menu:target) > .fdp-acolhimento { display: none; }
+        }
+      `}</style>
+      <section aria-label="Acolhimento" className="fdp-acolhimento flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0C192B] px-6 py-12 text-white">
+        <div className="mx-auto w-full max-w-md text-center">
+          <LogoForaDaPauta className="mx-auto block h-auto w-full max-w-[280px]" />
+          <div className="mt-12 sm:mt-16">
+            <SaudacaoVisitante abertura />
+          </div>
+          <a href="#menu" className="mx-auto mt-10 inline-flex min-h-12 w-full max-w-[280px] items-center justify-center rounded-full bg-[#F4C64D] px-8 py-3 text-base font-semibold text-[#0C192B] transition-colors hover:bg-[#FFD878] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
+            Entrar
+          </a>
+        </div>
+      </section>
+      <section id="menu" tabIndex={-1} className="flex min-h-screen min-h-[100dvh] flex-col bg-[#0C192B] pb-[calc(120px+env(safe-area-inset-bottom))] text-white" aria-label="Menu do Fora da Pauta">
       <div className="mx-auto w-full max-w-xl px-5 pt-6 sm:px-8 sm:pt-9">
         <header className="mb-5">
           <h1 className="w-full max-w-[320px]"><LogoForaDaPauta className="block h-auto w-full" /></h1>
           <p className="mt-3 text-[15px] leading-relaxed text-slate-200 sm:text-base">{descricaoInstitucional}</p>
         </header>
-
-        <SaudacaoVisitante />
 
         <nav className="grid gap-2.5" aria-label="Iniciativas">
           {iniciativas.map(({ nome, href, descricao, desenho, destaque }) => (
@@ -49,6 +65,7 @@ export function MenuPrincipal() {
         <Link href="/por-que-estamos-aqui" className="mx-auto mt-2 flex min-h-11 w-fit items-center justify-center text-sm text-slate-300 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Sobre o Fora da Pauta</Link>
       </div>
       <RodapeEcossistema base=""/>
-    </section>
+      </section>
+    </div>
   );
 }
