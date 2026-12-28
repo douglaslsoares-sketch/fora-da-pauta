@@ -8,6 +8,7 @@ import { CandidatePhoto } from "@/components/CandidatePhoto";
 import { candidaturas } from "@/data/eleicoes/candidaturas";
 import { buscarHistoricoPolitico } from "@/data/eleicoes/historico-politico";
 import { buscarAtuacaoPolitica } from "@/data/eleicoes/atuacao-politica";
+import { UNIDADES_FEDERATIVAS } from "@/lib/eleicoes/fontes-estaduais";
 import { consultarCronologiaEditorial } from "@/lib/eleicoes/publicacao-atividade";
 import { buscarDossiePorCandidaturaId } from "@/data/eleicoes/dossies";
 import { dataParaOrdenacao, rotuloData } from "@/lib/eleicoes/data-cronologia";
@@ -54,6 +55,21 @@ export default async function HistoricoDeUmPolitico({
   const historico = buscarHistoricoPolitico(id);
   const atuacao = buscarAtuacaoPolitica(id);
   const fonteOficial = fontesOficiaisVerificadas(politico);
+  const estado = UNIDADES_FEDERATIVAS.find(u => u.uf === politico.uf);
+  // Diretórios institucionais não equivalem a perfil pessoal validado ou posse.
+  const diretorio = politico.cargo === "deputado-federal"
+    ? { titulo: "Pesquisar na Câmara dos Deputados", url: "https://www.camara.leg.br/deputados/quem-sao" }
+    : politico.cargo === "senador"
+      ? { titulo: "Votações nominais — Senado Federal", url: "https://www12.senado.leg.br/dados-abertos/legislativo/plenario/votacoes-nominais" }
+      : (politico.cargo === "deputado-estadual" || politico.cargo === "deputado-distrital") && estado
+        ? { titulo: `Consultar casa legislativa — ${estado.estado}`, url: estado.portal }
+        : politico.cargo === "presidente"
+          ? { titulo: "Consultar atos publicados no Diário Oficial da União", url: "https://www.gov.br/pt-br/servicos/acessar-o-diario-oficial-da-uniao" }
+          : null;
+  const semVoto = atuacao?.votacoes.filter(v => !v.voto?.trim()).length ?? 0;
+  const semEmenta = atuacao?.proposicoes.filter(v => !v.ementa?.trim()).length ?? 0;
+  const datasAtuacao = [...(atuacao?.votacoes ?? []), ...(atuacao?.proposicoes ?? [])].map(r => r.data.slice(0, 10)).sort();
+  const periodoAtuacao = datasAtuacao.length ? `${rotuloData(datasAtuacao[0])} a ${rotuloData(datasAtuacao[datasAtuacao.length - 1])}` : null;
   const dossie = buscarDossiePorCandidaturaId(id) ?? fonteOficial?.dossie;
   const registros: Registro[] = [];
 
@@ -277,6 +293,24 @@ export default async function HistoricoDeUmPolitico({
           <strong className="text-white">{resultados.length} {resultados.length === 1 ? "registro encontrado" : "registros encontrados"}{filtrando ? ` de ${registros.length}` : ""}.</strong>{" "}
           Atividades e conduta pública, dentro e fora dos mandatos. A cobertura ainda é parcial; a ausência de registros não demonstra ausência de atuação. Consulte as fontes de cada registro.
         </p>
+        <aside className="mt-4 rounded-xl border border-[#30455d] bg-[#14253A] p-4 text-sm">
+          <h3 className="font-bold text-white">Cobertura de fiscalização desta ficha</h3>
+          {atuacao && (atuacao.totalVotacoes > 0 || atuacao.totalProposicoes > 0) ? (
+            <>
+              <dl className="mt-3 grid grid-cols-2 gap-3">
+                <div><dt className="text-slate-300">Votações registradas</dt><dd className="text-2xl font-bold text-[#F4C64D]">{atuacao.totalVotacoes.toLocaleString("pt-BR")}</dd></div>
+                <div><dt className="text-slate-300">Proposições registradas</dt><dd className="text-2xl font-bold text-[#F4C64D]">{atuacao.totalProposicoes.toLocaleString("pt-BR")}</dd></div>
+              </dl>
+              {periodoAtuacao && <p className="mt-3 text-slate-300">Período dos registros: {periodoAtuacao}.</p>}
+              <p className="mt-1 text-slate-300">Data mais recente de atualização dos arquivos: {rotuloData(atuacao.atualizadoEm.slice(0,10))}.</p>
+              {(semVoto > 0 || semEmenta > 0) && <p className="mt-2 text-slate-200">{semVoto > 0 ? `${semVoto} registro(s) sem voto individual informado. ` : ""}{semEmenta > 0 ? `${semEmenta} proposição(ões) sem ementa informada. ` : ""}Essas lacunas não são interpretadas como posição política.</p>}
+              <p className="mt-2 text-slate-300">Inclui atuação em mandatos anteriores, quando documentada. Não é uma medida de produtividade, presença ou mandato atual.</p>
+            </>
+          ) : <p className="mt-2 text-slate-300">Ainda não há votos nominais ou proposições importados para esta ficha. Isso não demonstra ausência de atuação. Cargos do Executivo exigem outras evidências, como atos e execução de políticas públicas.</p>}
+          {atuacao?.vinculoSenado && <p className="mt-3 text-slate-300">Recorte de votos nominais públicos do Senado em 2026. Vínculo cadastral conferido em {rotuloData(atuacao.vinculoSenado.verificadoEm)}. <a className="text-[#F4C64D] underline" href={`https://www25.senado.leg.br/web/senadores/senador/-/perfil/${atuacao.vinculoSenado.codigoParlamentar}`} target="_blank" rel="noopener noreferrer">Perfil institucional no Senado (mandato histórico)</a>.</p>}
+          {diretorio && <a href={diretorio.url} target="_blank" rel="noopener noreferrer" className="mt-3 block text-[#F4C64D] underline">{diretorio.titulo} (consulta institucional)</a>}
+          <Link href="/politicos/cobertura" className="mt-3 block text-[#F4C64D] underline">Ver a cobertura geral do projeto</Link>
+        </aside>
         {fonteOficial && <aside className="mt-3 rounded-lg border border-[#30455d] p-3 text-sm"><p className="font-semibold text-white">Fiscalize também na fonte oficial</p><p className="mt-1 text-slate-300">{fonteOficial.descricao} A consulta externa pode conter registros ainda não importados.</p><a href={fonteOficial.perfilUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[#F4C64D] underline">{fonteOficial.perfilTitulo}</a></aside>}
         {registrosEditoriaisIndisponiveis && <p role="status" className="mt-2 text-sm text-slate-300">Alguns registros editoriais estão temporariamente indisponíveis.</p>}
         {filtrando && (
@@ -369,3 +403,4 @@ export default async function HistoricoDeUmPolitico({
     </main>
   );
 }
+

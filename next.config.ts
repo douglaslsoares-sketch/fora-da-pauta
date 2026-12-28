@@ -37,6 +37,7 @@ const nextConfig: NextConfig = {
       "./data/eleicoes/gerado/identidades-politicas.json",
       "./data/eleicoes/gerado/candidaturas-2022-resumo.json",
       "./data/eleicoes/gerado/atuacao-candidatos/**/*.json",
+      "./data/eleicoes/gerado/atuacao-senado-candidatos/**/*.json",
     ],
 
     "/conheca-seu-candidato/*": [
@@ -44,6 +45,7 @@ const nextConfig: NextConfig = {
       "./data/eleicoes/gerado/identidades-politicas.json",
       "./data/eleicoes/gerado/candidaturas-2022-resumo.json",
       "./data/eleicoes/gerado/atuacao-candidatos/**/*.json",
+      "./data/eleicoes/gerado/atuacao-senado-candidatos/**/*.json",
     ],
 
     "/politicos/historico/*": [
@@ -51,12 +53,14 @@ const nextConfig: NextConfig = {
       "./data/eleicoes/gerado/identidades-politicas.json",
       "./data/eleicoes/gerado/candidaturas-2022-resumo.json",
       "./data/eleicoes/gerado/atuacao-candidatos/**/*.json",
+      "./data/eleicoes/gerado/atuacao-senado-candidatos/**/*.json",
       "./data/eleicoes/gerado/atuacao-estadual-candidatos/**/*.json",
     ],
 
     "/conheca-seu-candidato/*/*": [
       "./data/eleicoes/gerado/candidaturas-2026.json",
       "./data/eleicoes/gerado/atuacao-candidatos/**/*.json",
+      "./data/eleicoes/gerado/atuacao-senado-candidatos/**/*.json",
     ],
 
     "/eleicoes-2026": [
@@ -70,3 +74,4 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+

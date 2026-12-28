@@ -1,0 +1,26 @@
+name: Validar piloto do Senado e retrato de fiscalização
+on:
+  push:
+    branches: [politicos-validacao-lancamento-20261228]
+    paths:
+      - data/eleicoes/gerado/atuacao-senado-candidatos/**
+      - data/eleicoes/gerado/resumo-fiscalizacao.json
+      - tests/votos-senado-piloto.test.cjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verificar registros e cobertura contra todos os arquivos
+        env:
+          VALIDAR_BASE_INTEGRAL: '1'
+        run: node --test tests/votos-senado-piloto.test.cjs

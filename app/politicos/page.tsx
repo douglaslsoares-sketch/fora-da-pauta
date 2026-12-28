@@ -19,9 +19,10 @@ export default function Politicos() {
               Fora da Pauta
             </Link>
             <h1 className="mt-5 text-[2.75rem] font-bold leading-none tracking-tight sm:mt-7 sm:text-5xl">Políticos</h1>
-            <p className="mt-2 text-sm font-medium text-slate-300">Seguir <span aria-hidden="true">·</span> Conhecer <span aria-hidden="true">·</span> Cobrar</p>
+            <p className="mt-2 text-sm font-medium text-slate-300">Conheça <span aria-hidden="true">·</span> Fiscalize <span aria-hidden="true">·</span> Cobre</p>
             <p className="mt-4 max-w-md text-base leading-6 text-slate-200">As decisões políticas afetam a vida de todos nós. Conheça a <strong className="font-semibold text-[#F4C64D]">trajetória</strong>, a atuação e a conduta pública dos políticos cadastrados.</p>
             <p className="mt-2 text-sm text-slate-300">Base eleitoral de 2026; o histórico e os canais oficiais estão sendo ampliados. Consulte a cobertura de cada perfil.</p>
+            <Link href="/politicos/cobertura" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">O que já está disponível para fiscalização?</Link>
           </header>
         )}
 
@@ -39,3 +40,4 @@ export default function Politicos() {
     </main>
   );
 }
+
