@@ -52,3 +52,65 @@ export function rotuloResultado2026(pessoa: Candidatura): string {
   if (/2\s*[º°O]?\s*TURNO|SEGUNDO TURNO/.test(texto)) return "Classificação para o segundo turno — desfecho não confirmado na base";
   return "Resultado de 2026 ainda não confirmado";
 }
+
+type Mudanca = { baseVigente: string | number; fonteTse: string | number };
+type Correcao = { id: string; campos: { numero?: Mudanca; nomeCompleto?: Mudanca }; resultadoNaFonte: Resultado; criterio: string };
+export type ReconciliacaoTse = {
+  versao: number;
+  baseGitBlobSha: string;
+  sha256Zip: string;
+  fonteOficial: string;
+  correcoes: Correcao[];
+  novas: Candidatura[];
+};
+
+export function reconciliarCadastro(
+  base: Candidatura[], retrato: RetratoTse, shaBase: string, revisao: ReconciliacaoTse,
+): Candidatura[] {
+  const associados = associarResultadosEleitorais(base, retrato, shaBase);
+  const auditoria = retrato.auditoria as RetratoTse["auditoria"] & { sha256Zip?: string; candidaturasNovasNaFonte?: number };
+  // Uma revisão não é transportada para outro cadastro nem outro ZIP.
+  if (revisao.versao !== 1 || shaBase !== revisao.baseGitBlobSha || shaBase !== retrato.baseGitBlobSha ||
+      !auditoria.sha256Zip || revisao.sha256Zip !== auditoria.sha256Zip ||
+      revisao.fonteOficial !== retrato.fonteOficial) {
+    console.warn("Reconciliação cadastral incompatível com o retrato oficial; revisão não aplicada.");
+    return associados;
+  }
+  const idsBase = new Set(base.map(p => p.id));
+  const pendentes = new Set(retrato.idsEmRevisao);
+  const correcoes = new Map<string, Correcao>();
+  const idsNovos = new Set<string>();
+  for (const c of revisao.correcoes) {
+    const campos = Object.keys(c.campos);
+    if (campos.length !== 1 || !pendentes.has(c.id) || !idsBase.has(c.id) ||
+        correcoes.has(c.id) || !c.criterio || !c.resultadoNaFonte) {
+      throw Error("Correção cadastral inconsistente com a revisão eleitoral");
+    }
+    const campo = campos[0];
+    if (campo !== "numero" && campo !== "nomeCompleto") throw Error("Campo cadastral não autorizado");
+    // Mudanças de nome têm revisão individual. Um número sozinho nunca vincula históricos.
+    if (campo === "nomeCompleto" && c.id !== "80002549451") throw Error("Nome sem revisão individual");
+    const m = c.campos[campo]!;
+    if ((campo === "numero" && (typeof m.fonteTse !== "number" || !Number.isInteger(m.fonteTse))) ||
+        (campo === "nomeCompleto" && (typeof m.fonteTse !== "string" || !m.fonteTse.trim()))) throw Error("Valor cadastral inválido");
+    correcoes.set(c.id,c);
+  }
+  if (revisao.novas.length !== auditoria.candidaturasNovasNaFonte) throw Error("Cobertura das novas fichas divergente");
+  for (const p of revisao.novas) {
+    if (!/^\d{8,20}$/.test(p.id) || idsBase.has(p.id) || idsNovos.has(p.id) ||
+        p.eleicao !== 2026 || !p.nomeCompleto || !p.nomeUrna || !p.resultadoEleitoral ||
+        p.resultadoEleitoralEmRevisao || !p.fonteOficial) throw Error("Nova ficha eleitoral inválida ou duplicada");
+    idsNovos.add(p.id);
+  }
+  return [...associados.map(p => {
+    const c = correcoes.get(p.id);
+    if (!c) return p;
+    if (c.campos.numero) {
+      if (c.campos.numero.baseVigente !== p.numero) throw Error("Número anterior divergente");
+      return {...p, numero: c.campos.numero.fonteTse as number, resultadoEleitoral: c.resultadoNaFonte, resultadoEleitoralEmRevisao: false};
+    }
+    const m = c.campos.nomeCompleto!;
+    if (m.baseVigente !== p.nomeCompleto) throw Error("Nome anterior divergente");
+    return {...p, nomeCompleto: m.fonteTse as string, resultadoEleitoral: c.resultadoNaFonte, resultadoEleitoralEmRevisao: false};
+  }), ...revisao.novas.map(p => p.situacaoTse.startsWith("#") ? {...p, situacao: "nao-informada" as const} : p)];
+}

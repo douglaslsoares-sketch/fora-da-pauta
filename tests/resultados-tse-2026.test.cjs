@@ -37,3 +37,40 @@ test("não confunde suplência ou voto insuficiente com vitória", () => {
   assert.equal(venceuEleicao2026({eleicao:2026,resultadoEleitoral:{codigoTse:"4",situacaoTse:"NÃO ELEITO"}}),false);
   assert.equal(venceuEleicao2026({eleicao:2026,resultadoEleitoral:{codigoTse:"1",situacaoTse:"NÃO ELEITO"}}),false);
 });
+const { reconciliarCadastro } = require("../lib/eleicoes/resultado-tse-2026.ts");
+const revisao = JSON.parse(readFileSync(path.join(__dirname,"../data/eleicoes/gerado/reconciliacao-2026.json"),"utf8"));
+// Conservar os campos anteriores a cada correção. O retrato completo contém
+// todos os IDs associados e em revisão, sem depender de links históricos.
+const baseRecon = [
+  ...dados.grupos.flatMap(g => g.ids.map(id => ({id,eleicao:2026}))),
+  ...dados.idsEmRevisao.map(id => {
+    const c = revisao.correcoes.find(x=>x.id===id);
+    return {id,eleicao:2026,...Object.fromEntries(Object.entries(c?.campos??{}).map(([k,v])=>[k,v.baseVigente]))};
+  }),
+];
+test("reconciliação completa: 412 novas fichas, 76 correções e todos os eleitos", () => {
+  assert.equal(revisao.correcoes.length,76);
+  assert.equal(revisao.novas.length,412);
+  const r = reconciliarCadastro(baseRecon,dados,dados.baseGitBlobSha,revisao);
+  assert.equal(r.length,20065);
+  assert.equal(r.filter(p=>p.resultadoEleitoralEmRevisao).length,93);
+  const vencedores = r.filter(venceuEleicao2026).map(p=>p.id).sort();
+  assert.deepEqual(vencedores,eleitos.map(p=>p.id).sort());
+  for (const c of revisao.correcoes) {
+    const p = r.find(p=>p.id===c.id);
+    for(const [k,v] of Object.entries(c.campos)) assert.equal(p[k],v.fonteTse);
+  }
+  assert.equal(r.find(p=>p.id==="150002553920").situacao,"nao-informada");
+});
+test("ZIP diferente não aplica correções nem insere fichas", () => {
+  const r=reconciliarCadastro(baseRecon,dados,dados.baseGitBlobSha,{...revisao,sha256Zip:"incompativel"});
+  assert.equal(r.length,baseRecon.length);
+  assert.equal(r.filter(p=>p.resultadoEleitoralEmRevisao).length,169);
+});
+test("divergência do valor anterior ou nova ficha duplicada impede associação", () => {
+  const base = baseRecon.map(p=>p.id===revisao.correcoes[0].id ? {...p,numero:-999,nomeCompleto:"DIVERGENTE"} : p);
+  assert.throws(()=>reconciliarCadastro(base,dados,dados.baseGitBlobSha,revisao));
+  const copia=structuredClone(revisao);
+  copia.novas[0].id=baseRecon[0].id;
+  assert.throws(()=>reconciliarCadastro(baseRecon,dados,dados.baseGitBlobSha,copia));
+});
