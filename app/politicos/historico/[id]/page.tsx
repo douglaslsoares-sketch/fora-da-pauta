@@ -10,6 +10,8 @@ import { buscarHistoricoPolitico } from "@/data/eleicoes/historico-politico";
 import { buscarAtuacaoPolitica } from "@/data/eleicoes/atuacao-politica";
 import { consultarCronologiaEditorial } from "@/lib/eleicoes/publicacao-atividade";
 import { buscarDossiePorCandidaturaId } from "@/data/eleicoes/dossies";
+import { dataParaOrdenacao, rotuloData } from "@/lib/eleicoes/data-cronologia";
+import { fontesOficiaisVerificadas } from "@/data/eleicoes/fontes-oficiais-verificadas";
 
 export const metadata: Metadata = {
   title: "Conhecer | Ficha Política e Cronologia",
@@ -29,21 +31,6 @@ type Registro = {
   fontes: { titulo: string; url: string }[];
   detalhes?: { titulo: string; texto: string }[];
 };
-
-function dataParaOrdenacao(texto: string) {
-  const datas = texto.match(/\d{4}(?:-\d{2}(?:-\d{2})?)?/g) ?? [];
-  return datas.map(item => item.padEnd(10, "-00")).sort().at(-1) ?? "0000-00-00";
-}
-
-function dataPortugues(data: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return data;
-  const [ano, mes, dia] = data.split("-");
-  return `${dia}/${mes}/${ano}`;
-}
-
-function rotuloData(data: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(data) ? dataPortugues(data) : data;
-}
 
 export default async function HistoricoDeUmPolitico({
   params,
@@ -65,14 +52,15 @@ export default async function HistoricoDeUmPolitico({
 
   const historico = buscarHistoricoPolitico(id);
   const atuacao = buscarAtuacaoPolitica(id);
-  const dossie = buscarDossiePorCandidaturaId(id);
+  const fonteOficial = fontesOficiaisVerificadas(politico);
+  const dossie = buscarDossiePorCandidaturaId(id) ?? fonteOficial?.dossie;
   const registros: Registro[] = [];
 
   for (const [indice, item] of (historico?.trajetoria ?? []).entries()) {
     registros.push({
       chave: `trajetoria-${indice}`,
       data: dataParaOrdenacao(item.periodo ?? ""),
-      rotulo: item.periodo ?? "Data não informada",
+      rotulo: rotuloData(item.periodo ?? ""),
       categoria: "Trajetória",
       titulo: item.titulo,
       resumo: item.descricao ?? "",
@@ -113,8 +101,8 @@ export default async function HistoricoDeUmPolitico({
     }
     registros.push({
       chave: `evento-${evento.id}`,
-      data: evento.data.inicio,
-      rotulo: evento.data.rotulo || rotuloData(evento.data.inicio),
+      data: dataParaOrdenacao(evento.data.inicio),
+      rotulo: rotuloData(evento.data.rotulo || evento.data.inicio),
       tipo: evento.tipoManifestacao
         ? ({
             plenario: "Manifestação em plenário",
@@ -127,7 +115,7 @@ export default async function HistoricoDeUmPolitico({
             "rede-social": "Manifestação em rede social",
             outro: "Outra manifestação pública",
           } as const)[evento.tipoManifestacao]
-        : evento.tema === "Eleições" || evento.tema === "Projeto de lei"
+        : evento.tema === "Eleições" || evento.tema === "Projeto de lei" || evento.tema === "Trajetória" || evento.tema === "Atuação institucional"
           ? evento.tema
           : "Outros registros públicos",
       categoria: evento.natureza.join(" · ") || "Registro público",
@@ -146,11 +134,11 @@ export default async function HistoricoDeUmPolitico({
   for (const [indice, votacao] of (atuacao?.votacoes ?? []).entries()) {
     registros.push({
       chave: `votacao-${votacao.votacaoId}-${indice}`,
-      data: votacao.data,
+      data: dataParaOrdenacao(votacao.data),
       rotulo: rotuloData(votacao.data),
       categoria: "Votação documentada",
-      titulo: `Voto registrado: ${votacao.voto}`,
-      resumo: votacao.descricao,
+      titulo: votacao.voto?.trim() ? `Voto registrado: ${votacao.voto}` : "Voto individual não informado na fonte",
+      resumo: votacao.descricao?.trim() || "Descrição não informada na fonte.",
       fontes: [votacao.fonte],
     });
   }
@@ -158,18 +146,18 @@ export default async function HistoricoDeUmPolitico({
   for (const [indice, proposicao] of (atuacao?.proposicoes ?? []).entries()) {
     registros.push({
       chave: `proposicao-${proposicao.proposicaoId}-${indice}`,
-      data: proposicao.data,
+      data: dataParaOrdenacao(proposicao.data),
       rotulo: rotuloData(proposicao.data),
       categoria: "Proposição documentada",
       titulo: proposicao.identificacao,
-      resumo: `${proposicao.ementa} · Papel registrado: ${proposicao.papel}.`,
+      resumo: `${proposicao.ementa?.trim() || "Ementa não informada na fonte."} · ${proposicao.papel?.trim() ? `Papel registrado: ${proposicao.papel}.` : "Papel individual não informado na fonte."}`,
       fontes: [proposicao.fonte],
     });
   }
 
   let registrosEditoriaisIndisponiveis=false;
   try {
-    for(const r of await consultarCronologiaEditorial(id)) registros.push({...r,rotulo:rotuloData(r.data)});
+    for(const r of await consultarCronologiaEditorial(id)) registros.push({...r,data:dataParaOrdenacao(r.data),rotulo:rotuloData(r.data)});
   } catch {
     registrosEditoriaisIndisponiveis=true;
     console.warn("Consulta da cronologia editorial indisponível.");
@@ -201,7 +189,7 @@ export default async function HistoricoDeUmPolitico({
     ["Formação", bio?.formacao],
     ["Atuação profissional", bio?.atividadeProfissional],
   ].filter(([, valor]) => valor);
-  const marcos = registros.filter(r => r.tipo === "Eleições" || r.categoria === "Trajetória")
+  const marcos = registros.filter(r => r.tipo === "Eleições" || r.tipo === "Trajetória" || r.categoria === "Trajetória")
     .sort((a, b) => a.data.localeCompare(b.data));
   const filtrando = Boolean(ano || tipo || assunto);
   const comFiltros = consulta.ordem || filtrando;
@@ -250,7 +238,7 @@ export default async function HistoricoDeUmPolitico({
             <h3 className="text-lg font-bold">Trajetória política</h3>
             <ol className="mt-2 divide-y divide-slate-700">
               {marcos.map(m => <li key={m.chave} className="flex flex-wrap gap-x-4 py-2">
-                <span className="font-bold text-[#F4C64D]">{/^\d{4}-\d{2}-\d{2}$/.test(m.data) && m.data !== "0000-00-00" ? dataPortugues(m.data) : m.rotulo}</span>
+                <span className="font-bold text-[#F4C64D]">{m.rotulo}</span>
                 {m.titulo}
               </li>)}
             </ol>
@@ -285,8 +273,9 @@ export default async function HistoricoDeUmPolitico({
         <h2 id="titulo-atividades" className="text-2xl font-extrabold text-white">Cronologia</h2>
         <p className="mt-2 text-sm text-slate-300" aria-live="polite">
           <strong className="text-white">{resultados.length} {resultados.length === 1 ? "registro encontrado" : "registros encontrados"}{filtrando ? ` de ${registros.length}` : ""}.</strong>{" "}
-          Atividades e conduta pública, dentro e fora dos mandatos. A cobertura ainda é parcial. Consulte as fontes de cada registro.
+          Atividades e conduta pública, dentro e fora dos mandatos. A cobertura ainda é parcial; a ausência de registros não demonstra ausência de atuação. Consulte as fontes de cada registro.
         </p>
+        {fonteOficial && <aside className="mt-3 rounded-lg border border-[#30455d] p-3 text-sm"><p className="font-semibold text-white">Fiscalize também na fonte oficial</p><p className="mt-1 text-slate-300">{fonteOficial.descricao} A consulta externa pode conter registros ainda não importados.</p><a href={fonteOficial.perfilUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[#F4C64D] underline">{fonteOficial.perfilTitulo}</a></aside>}
         {registrosEditoriaisIndisponiveis && <p role="status" className="mt-2 text-sm text-slate-300">Alguns registros editoriais estão temporariamente indisponíveis.</p>}
         {filtrando && (
           <p className="mt-2 text-sm">
