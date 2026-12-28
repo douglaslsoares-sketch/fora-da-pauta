@@ -35,7 +35,7 @@ def normalizar(s):
 def timestamp(row):
     return dt.datetime.strptime(row["DT_GERACAO"].strip() + " " + row["HH_GERACAO"].strip(), "%d/%m/%Y %H:%M:%S")
 
-def ler_resultados(texto):
+def ler_resultados(texto, cadastros=None):
     reader = csv.DictReader(texto, delimiter=";")
     if not CAMPOS.issubset(reader.fieldnames or []):
         raise ValueError("Campos obrigatórios ausentes: " + ", ".join(sorted(CAMPOS - set(reader.fieldnames or []))))
@@ -73,6 +73,25 @@ def ler_resultados(texto):
             if chave <= chave_ant:
                 continue
         por_id[id_] = atual
+        if cadastros is not None:
+            # Dados públicos estritamente necessários à ficha eleitoral.
+            situacao_tse = (row.get("DS_DETALHE_SITUACAO_CAND") or row.get("DS_SITUACAO_CANDIDATURA") or "#NÃO INFORMADO").strip()
+            ns = normalizar(situacao_tse)
+            estado = {"DEFERIDO": "deferida", "DEFERIDA": "deferida",
+                       "INDEFERIDO": "indeferida", "INDEFERIDA": "indeferida",
+                       "RENUNCIA": "renuncia", "RENUNCIOU": "renuncia",
+                       "FALECIDO": "falecido", "CANCELADO": "cancelada",
+                       "SUBSTITUIDO": "substituida", "#NAO INFORMADO": "nao-informada"}.get(ns, "outra")
+            cadastro = {**identidade, "situacao": estado, "situacaoTse": situacao_tse,
+                        "fonteOficial": PAGINA, "ultimaVerificacao": data.date().isoformat(),
+                        "resultadoEleitoral": resultado}
+            genero = normalizar(row.get("DS_GENERO") or "")
+            if genero in ("MASCULINO", "FEMININO"):
+                cadastro["genero"] = genero.lower()
+            federacao = (row.get("NM_FEDERACAO") or "").strip()
+            if federacao and not federacao.startswith("#") and federacao not in ("-1", "-3"):
+                cadastro["federacao"] = federacao
+            cadastros[id_] = cadastro
     return por_id
 
 def conferir(por_id, base):
@@ -167,7 +186,8 @@ def main():
                 raise ValueError("CSV nacional ausente, duplicado ou excessivo")
             # O TSE usa codificação Latin-1 nos arquivos CSV de candidaturas.
             with z.open(arquivos[0]) as f, io.TextIOWrapper(f, encoding="latin-1", newline="") as csv_text:
-                por_id = ler_resultados(csv_text)
+                cadastros = {}
+                por_id = ler_resultados(csv_text, cadastros)
         associados, eleitos, auditoria, conflitos = conferir(por_id, base)
         auditoria["sha256Zip"] = sha
         out.mkdir(parents=True, exist_ok=True)
@@ -175,6 +195,30 @@ def main():
         gravar(out/"eleitos-2026.json", eleitos)
         gravar(out/"auditoria-resultados-2026.json", auditoria)
         gravar(out/"identidades-em-revisao-2026.json", conflitos)
+        conhecidos = {str(p["id"]): p for p in base}
+        novas = [cadastros[i] for i in sorted(set(cadastros) - set(conhecidos))]
+        # Número não identifica pessoa entre eleições. Neste recorte, só é
+        # corrigido quando o ID de candidatura, cargo, UF e nome civil já coincidem.
+        correcoes = []
+        for conflito in conflitos:
+            id_ = conflito["id"]
+            if set(conflito["campos"]) == {"numero"}:
+                criterio = "Mesmo SQ_CANDIDATO, nome civil, cargo e UF na fonte oficial."
+            elif id_ == "80002549451" and conflito["campos"] == {"nomeCompleto": {
+                "baseVigente": "RAQUEL FERREIRA MAGESTES LESSA",
+                "fonteTse": "RAQUEL FERREIRA MAGESTE LESSA"
+            }} and normalizar(cadastros[id_]["nomeUrna"]) == "RAQUEL LESSA":
+                criterio = "Mesmo SQ_CANDIDATO, cargo, UF e número; nome civil atualizado pelo TSE. Nome de urna corroborado por https://agenciasertao.com/eleicoes/candidato/ES/raquel-lessa-pp-es--80002549451/."
+            else:
+                continue
+            correcoes.append({**conflito, "criterio": criterio})
+        base_bytes = pathlib.Path(args.base).read_bytes()
+        base_sha = hashlib.sha1(b"blob "+str(len(base_bytes)).encode()+b"\0"+base_bytes).hexdigest()
+        gravar(out/"reconciliacao-2026.json", {
+            "versao": 1, "baseGitBlobSha": base_sha, "sha256Zip": sha,
+            "fonteOficial": FONTE, "correcoes": correcoes, "novas": novas
+        })
+        print("Reconciliação: correções", len(correcoes), "; novas fichas", len(novas))
         print(json.dumps(auditoria, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
