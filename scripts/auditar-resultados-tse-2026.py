@@ -98,12 +98,18 @@ def conferir(por_id, base):
     for id_, (p, resultado, _) in por_id.items():
         atual = conhecidos.get(id_)
         if atual:
-            if any(normalizar(str(p[k])) != normalizar(str(atual.get(k, ""))) for k in ("nomeCompleto", "cargo", "uf", "numero")):
-                conflitos.append(id_)
+            divergencias = {k: {"baseVigente": atual.get(k), "fonteTse": p[k]}
+                            for k in ("nomeCompleto", "cargo", "uf", "numero")
+                            if normalizar(str(p[k])) != normalizar(str(atual.get(k, "")))}
+            if divergencias:
+                # A divergência é auditada, nunca transferida ao perfil anterior.
+                conflitos.append({"id": id_, "campos": divergencias,
+                                   "resultadoNaFonte": resultado})
             else:
                 associados[id_] = resultado
     if conflitos:
-        raise ValueError("Identidade incompatível com a base vigente (IDs): " + ", ".join(conflitos[:20]))
+        print("Identidades em revisão (excluídas da associação):", len(conflitos))
+        print("Campos divergentes:", dict(collections.Counter(k for c in conflitos for k in c["campos"])))
     if len(associados) < len(conhecidos) * 0.85:
         raise ValueError("Cobertura inferior a 85% da base vigente")
     eleitos = []
@@ -116,12 +122,15 @@ def conferir(por_id, base):
         "resultadosAssociados": len(associados), "semCorrespondenciaNaFonte": len(set(conhecidos)-set(por_id)),
         "candidaturasNovasNaFonte": len(set(por_id)-set(conhecidos)), "eleitos": len(eleitos),
         "eleitosSemFicha": sum(p["id"] not in conhecidos for p in eleitos),
+        "identidadesEmRevisao": len(conflitos),
+        "camposDivergentes": dict(collections.Counter(k for c in conflitos for k in c["campos"])),
+        "eleitosComIdentidadeEmRevisao": sum(p["id"] in conhecidos and p["id"] not in associados for p in eleitos),
         "porCargo": dict(cargo_counts), "vagasSegundoTse": VAGAS,
         "diferencaPorCargo": {k: n-cargo_counts[k] for k,n in VAGAS.items()},
         "presidente": {"id": presidente[0]["id"], "nomeUrna": presidente[0]["nomeUrna"], **presidente[1]},
         "situacoes": dict(collections.Counter(item[1]["situacaoTse"] for item in por_id.values())),
     }
-    return associados, sorted(eleitos, key=lambda p:p["id"]), auditoria
+    return associados, sorted(eleitos, key=lambda p:p["id"]), auditoria, conflitos
 
 def gravar(path, objeto):
     path.write_text(json.dumps(objeto, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -159,12 +168,13 @@ def main():
             # O TSE usa codificação Latin-1 nos arquivos CSV de candidaturas.
             with z.open(arquivos[0]) as f, io.TextIOWrapper(f, encoding="latin-1", newline="") as csv_text:
                 por_id = ler_resultados(csv_text)
-        associados, eleitos, auditoria = conferir(por_id, base)
+        associados, eleitos, auditoria, conflitos = conferir(por_id, base)
         auditoria["sha256Zip"] = sha
         out.mkdir(parents=True, exist_ok=True)
         gravar(out/"resultados-2026.json", {"fonteOficial": FONTE, "resultados": associados})
         gravar(out/"eleitos-2026.json", eleitos)
         gravar(out/"auditoria-resultados-2026.json", auditoria)
+        gravar(out/"identidades-em-revisao-2026.json", conflitos)
         print(json.dumps(auditoria, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
