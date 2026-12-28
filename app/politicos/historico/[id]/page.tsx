@@ -12,6 +12,7 @@ import { consultarCronologiaEditorial } from "@/lib/eleicoes/publicacao-atividad
 import { buscarDossiePorCandidaturaId } from "@/data/eleicoes/dossies";
 import { dataParaOrdenacao, rotuloData } from "@/lib/eleicoes/data-cronologia";
 import { fontesOficiaisVerificadas } from "@/data/eleicoes/fontes-oficiais-verificadas";
+import { FONTE_RESULTADO_TSE_2026, rotuloResultado2026 } from "@/lib/eleicoes/resultado-tse-2026";
 
 export const metadata: Metadata = {
   title: "Conhecer | Ficha Política e Cronologia",
@@ -261,8 +262,9 @@ export default async function HistoricoDeUmPolitico({
             <div><dt className="text-slate-300">Cargo disputado</dt><dd>{formatarCargo(politico.cargo)}</dd></div>
             <div><dt className="text-slate-300">Partido na eleição</dt><dd>{politico.partido || politico.siglaPartido || "Não informado"}</dd></div>
             <div><dt className="text-slate-300">Nome na urna</dt><dd>{politico.nomeUrna}</dd></div>
-            {politico.resultadoEleitoral?.situacaoTse && <div><dt className="text-slate-300">Resultado eleitoral</dt><dd>{politico.resultadoEleitoral.situacaoTse}</dd></div>}
+            <div><dt className="text-slate-300">Resultado eleitoral</dt><dd>{rotuloResultado2026(politico)}</dd>{politico.resultadoEleitoral && <dd className="mt-1 text-xs text-slate-300">Turno: {politico.resultadoEleitoral.turno}º · Fonte gerada em {politico.resultadoEleitoral.geradoEmTse}</dd>}</div>
           </dl>
+          <a className="mt-3 block text-sm text-[#F4C64D] underline" href={FONTE_RESULTADO_TSE_2026} target="_blank" rel="noopener noreferrer">Consultar base oficial de resultados do TSE</a>
           {/^https?:\/\//.test(politico.fonteOficial) && (
             <a className="mt-3 inline-block text-sm text-[#F4C64D] underline" href={politico.fonteOficial} target="_blank" rel="noopener noreferrer">Consultar fonte eleitoral</a>
           )}

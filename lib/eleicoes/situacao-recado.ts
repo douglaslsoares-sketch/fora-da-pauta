@@ -46,6 +46,14 @@ export function situacaoRecadoPolitico(pessoa: Candidatura, data = new Date()): 
       contatoIndividualVerificado: false
     };
   }
+  if (situacaoEleitoral2026(pessoa) === "Suplente em 2026") {
+    return {
+      titulo: "Suplente em 2026 — exercício atual não confirmado",
+      detalhe: "A suplência não comprova exercício de mandato. Confira o cadastro atual da instituição antes de utilizar o contato.",
+      fonteUrl: "https://dadosabertos.tse.jus.br/dataset/candidatos-2026",
+      fonteRotulo: "Consultar base eleitoral do TSE", contatoIndividualVerificado: false
+    };
+  }
   if (situacaoEleitoral2026(pessoa) === "Não se elegeu em 2026") {
     return {
       titulo: "Não eleito em 2026",
