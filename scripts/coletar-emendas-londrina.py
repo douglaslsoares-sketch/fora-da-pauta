@@ -50,26 +50,26 @@ convenios=[]
 for r in ler("EmendasParlamentares_Convenios.csv"):
     code=code_of(campo(r,"Código da Emenda"))
     if code not in codigos or not is_local(campo(r,"Localidade do gasto")): continue
-    convenios.append({"codigo":code,"numero":campo(r,"Número Convênio"),"data":campo(r,"Data Publicação Convênio"),"objeto":campo(r,"Objeto Convênio"),"valor":cents(campo(r,"Valor Convênio"))})
+    convenios.append({"codigo":code,"convenente":campo(r,"Convenente"),"numero":campo(r,"Número Convênio"),"data":campo(r,"Data Publicação Convênio"),"objeto":campo(r,"Objeto Convênio"),"valor":cents(campo(r,"Valor Convênio"))})
 parcerias=[]
 for r in ler("EmendasParlamentares_Parcerias.csv"):
     code=code_of(campo(r,"Emenda Parlamentar"))
     if code not in codigos or not is_local(campo(r,"Município")) or not is_pr(campo(r,"UF")): continue
-    parcerias.append({"codigo":code,"numero":campo(r,"Código da Parceria"),"situacao":campo(r,"Situação da Parceria"),"objeto":campo(r,"Objeto"),"inicio":campo(r,"Início Período Execução"),"fim":campo(r,"Fim Período Execução"),"valor":cents(campo(r,"Valor (R$)"))})
+    parcerias.append({"codigo":code,"recebedor":campo(r,"Beneficiário (Ente Recebedor)"),"repassador":campo(r,"Ente Repassador"),"numero":campo(r,"Código da Parceria"),"situacao":campo(r,"Situação da Parceria"),"objeto":campo(r,"Objeto"),"inicio":campo(r,"Início Período Execução"),"fim":campo(r,"Fim Período Execução"),"valor":cents(campo(r,"Valor (R$)"))})
 planos=[]
 for r in ler("EmendasParlamentares_PlanodeTrabalhoTransferenciasEspeciais.csv"):
     code=code_of(campo(r,"Emenda Parlamentar"))
     if code not in codigos or not is_pr(campo(r,"UF do Beneficiário")): continue
     if norm(campo(r,"Beneficiário")) not in {"MUNICIPIO DE LONDRINA","PREFEITURA MUNICIPAL DE LONDRINA","LONDRINA","PREFEITURA DE LONDRINA"}: continue
     planos.append({"codigo":code,"beneficiario":campo(r,"Beneficiário"),"programa":campo(r,"Programa do Plano de Trabalho"),"situacao":campo(r,"Situação do Plano de Trabalho"),"planoAcao":campo(r,"Plano de Ação"),"situacaoAcao":campo(r,"Situação do Plano de Ação"),"objeto":campo(r,"Detalhamento do Objeto"),"valor":cents(campo(r,"Valor"))})
-# Não associar repasses a indivíduos; somente valores de favorecidos institucionais com cidade e UF explícitas.
+# Não associar repasses a indivíduos; somente nomes oficiais de favorecidos institucionais com cidade e UF explícitas, sem números de documentos pessoais.
 recebimentos=[]; tipos={}
 for r in ler("EmendasParlamentares_PorFavorecido.csv"):
     code=code_of(campo(r,"Código da Emenda"))
     if code not in codigos or not is_local(campo(r,"Município Favorecido")) or not is_pr(campo(r,"UF Favorecido")): continue
     tipo=campo(r,"Tipo Favorecido"); tipos[tipo]=tipos.get(tipo,0)+1
     if norm(tipo) not in {"PESSOA JURIDICA","PJ","ORGAO PUBLICO","ENTIDADE PUBLICA"}: continue
-    recebimentos.append({"codigo":code,"competencia":campo(r,"Ano/Mês"),"tipo":tipo,"natureza":campo(r,"Natureza Jurídica"),"valor":cents(campo(r,"Valor Recebido"))})
+    recebimentos.append({"codigo":code,"favorecido":campo(r,"Favorecido"),"competencia":campo(r,"Ano/Mês"),"tipo":tipo,"natureza":campo(r,"Natureza Jurídica"),"valor":cents(campo(r,"Valor Recebido"))})
 # Registros de arquivos distintos permanecem separados; valores não são adicionados aos de execução da emenda.
 def distinct(rows):
     return list({json.dumps(r,ensure_ascii=False,sort_keys=True):r for r in rows}.values())
