@@ -1,0 +1,23 @@
+name: Sondar fontes publicas de dinheiro e fiscalizacao
+on:
+  push:
+    branches: [politicos-validacao-lancamento-20261228]
+    paths:
+      - 'scripts/sondar-rastreamento-fontes.py'
+      - '.github/workflows/sondar-rastreamento-fontes.yml'
+permissions:
+  contents: read
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/sondar-rastreamento-fontes.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sondagem-fontes-publicas
+          path: sondagem-dinheiro/*.json
+          retention-days: 7
