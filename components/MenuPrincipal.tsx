@@ -3,7 +3,7 @@ import { RodapeEcossistema } from "@/components/RodapeEcossistema";
 import { InstalarAplicativo } from "@/components/InstalarAplicativo";
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
 
-export const descricaoInstitucional = "Comunicação independente para ampliar a compreensão da realidade, fortalecer a autonomia de pensamento e contribuir para a transformação positiva da sociedade.";
+export const descricaoInstitucional = "Iniciativa de comunicação que busca contribuir para a construção de uma convivência social mais positiva.";
 
 const iniciativas = [
   { nome: "Políticos", href: "/politicos", descricao: "Trajetória, atuação e conduta pública.", destaque: true,
