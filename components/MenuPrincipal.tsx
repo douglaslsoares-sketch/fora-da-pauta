@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SaudacaoVisitante } from "@/components/SaudacaoVisitante";
 import { RodapeEcossistema } from "@/components/RodapeEcossistema";
 import { InstalarAplicativo } from "@/components/InstalarAplicativo";
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
@@ -22,6 +23,8 @@ export function MenuPrincipal() {
           <h1 className="w-full max-w-[320px]"><LogoForaDaPauta className="block h-auto w-full" /></h1>
           <p className="mt-3 text-[15px] leading-relaxed text-slate-200 sm:text-base">{descricaoInstitucional}</p>
         </header>
+
+        <SaudacaoVisitante />
 
         <nav className="grid gap-2.5" aria-label="Iniciativas">
           {iniciativas.map(({ nome, href, descricao, desenho, destaque }) => (
