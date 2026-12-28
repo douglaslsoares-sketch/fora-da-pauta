@@ -1,0 +1,33 @@
+name: Auditar cobertura de fiscalização parlamentar
+on:
+  push:
+    branches: [politicos-validacao-lancamento-20261228]
+    paths:
+      - scripts/auditar-fiscalizacao.cjs
+      - scripts/sondar-fontes-parlamentares.py
+      - .github/workflows/auditar-fiscalizacao.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/validar-atuacao-candidatos.test.cjs tests/auditar-fiscalizacao.test.cjs
+      - name: Auditar todos os arquivos existentes
+        run: node scripts/auditar-fiscalizacao.cjs /tmp/auditoria-fiscalizacao
+      - name: Consultar catálogos oficiais
+        run: python3 scripts/sondar-fontes-parlamentares.py /tmp/auditoria-fiscalizacao
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-fiscalizacao
+          path: /tmp/auditoria-fiscalizacao/*.json
+          retention-days: 3
+          if-no-files-found: error
