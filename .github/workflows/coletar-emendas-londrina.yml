@@ -1,0 +1,23 @@
+name: Validar recorte de emendas de Londrina
+on:
+  push:
+    branches: [politicos-validacao-lancamento-20261228]
+    paths:
+      - 'scripts/coletar-emendas-londrina.py'
+      - '.github/workflows/coletar-emendas-londrina.yml'
+permissions:
+  contents: read
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/coletar-emendas-londrina.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recorte-emendas-londrina
+          path: piloto-emendas/emendas-londrina.json
+          retention-days: 7
