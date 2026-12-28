@@ -3,17 +3,15 @@ import { RodapeEcossistema } from "@/components/RodapeEcossistema";
 import { InstalarAplicativo } from "@/components/InstalarAplicativo";
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
 
-export const descricaoInstitucional = "Comunicação independente para ampliar a compreensão da realidade, fortalecer a autonomia de pensamento e contribuir para a transformação positiva da sociedade.";
+export const descricaoInstitucional = "Iniciativa de comunicação que busca contribuir para a construção de uma convivência social mais positiva.";
 
 const iniciativas = [
   { nome: "Políticos", href: "/politicos", descricao: "Trajetória, atuação e conduta pública.", destaque: true,
     desenho: <><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v2"/></> },
   { nome: "Editoriais", href: "/editoriais", descricao: "Análises e contexto.", destaque: false,
     desenho: <><path d="m3 3 14 4 4 10-4 4-10-4L3 3Zm0 0 9 9m3 5 5-5"/><circle cx="12" cy="12" r="2"/></> },
-  { nome: "Mentira!", href: "/mentira", descricao: "Alegações e evidências.", destaque: false,
+  { nome: "Mentiras!", href: "/mentira", descricao: "Alegações e evidências.", destaque: false,
     desenho: <><path d="M12 3v12" stroke="#EF4444" strokeWidth="3"/><circle cx="12" cy="20" r="1.6" fill="#EF4444" stroke="none"/></> },
-  { nome: "Espaço de fala", href: "/espaco-de-escuta", descricao: "Diga o que você pensa.", destaque: false,
-    desenho: <><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></> },
 ];
 
 export function MenuPrincipal() {
