@@ -12,8 +12,6 @@ const iniciativas = [
     desenho: <><path d="m3 3 14 4 4 10-4 4-10-4L3 3Zm0 0 9 9m3 5 5-5"/><circle cx="12" cy="12" r="2"/></> },
   { nome: "Mentira!", href: "/mentira", descricao: "Alegações e evidências.", destaque: false,
     desenho: <><path d="M12 3v12" stroke="#EF4444" strokeWidth="3"/><circle cx="12" cy="20" r="1.6" fill="#EF4444" stroke="none"/></> },
-  { nome: "Espaço de fala", href: "/espaco-de-escuta", descricao: "Diga o que você pensa.", destaque: false,
-    desenho: <><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></> },
 ];
 
 export function MenuPrincipal() {
