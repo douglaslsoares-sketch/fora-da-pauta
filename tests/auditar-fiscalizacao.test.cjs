@@ -4,6 +4,7 @@ test("domínio institucional, sem aceitar sufixo enganoso",()=>{
   assert.equal(institucional("https://dadosabertos.camara.leg.br/api/v2/votacoes/123"),true);
   assert.equal(institucional("https://legis.senado.leg.br/dadosabertos/votacao"),true);
   assert.equal(institucional("https://dadosabertos.camara.leg.br.exemplo.net/"),false);
+  assert.equal(institucional("https://ple.cl.df.gov.br/pleservico/api/public/proposicao/123"),true);
   assert.equal(institucional("http://dadosabertos.camara.leg.br/"),false);
 });
 test("conta arquivo vazio como lacuna, distingue voto e proposição e não conta duplicatas",()=>{

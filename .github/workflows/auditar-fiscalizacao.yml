@@ -5,6 +5,7 @@ on:
     paths:
       - scripts/auditar-fiscalizacao.cjs
       - scripts/sondar-fontes-parlamentares.py
+      - scripts/coletar-votos-senado-piloto.py
       - .github/workflows/auditar-fiscalizacao.yml
   workflow_dispatch:
 permissions:
@@ -25,7 +26,10 @@ jobs:
         run: node scripts/auditar-fiscalizacao.cjs /tmp/auditoria-fiscalizacao
       - name: Consultar catálogos oficiais
         run: python3 scripts/sondar-fontes-parlamentares.py /tmp/auditoria-fiscalizacao
+      - name: Obter recorte nominal do Senado em ambiente de revisão
+        run: python3 scripts/coletar-votos-senado-piloto.py /tmp/auditoria-fiscalizacao
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: auditoria-fiscalizacao
           path: /tmp/auditoria-fiscalizacao/*.json

@@ -9,7 +9,7 @@ const tipos=[["votacoes","votacaoId"],["proposicoes","proposicaoId"]];
 function json(p) {return JSON.parse(fs.readFileSync(p,"utf8").replace(/^\uFEFF/,""));}
 function institucional(url) {
   try { const u=new URL(url); return u.protocol==="https:" && !u.username && !u.password && !u.port &&
-    (u.hostname==="leg.br"||u.hostname.endsWith(".leg.br")||["www.assembleia.pr.leg.br","www.alepa.pa.gov.br","alepa.pa.gov.br","www.cl.df.gov.br"].includes(u.hostname)); }
+    (u.hostname==="leg.br"||u.hostname.endsWith(".leg.br")||["www.assembleia.pr.leg.br","www.alepa.pa.gov.br","alepa.pa.gov.br","www.cl.df.gov.br","ple.cl.df.gov.br"].includes(u.hostname)); }
   catch {return false;}
 }
 function auditar(raiz, data) {
