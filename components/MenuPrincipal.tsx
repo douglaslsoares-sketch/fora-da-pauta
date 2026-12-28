@@ -10,7 +10,7 @@ const iniciativas = [
     desenho: <><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v2"/></> },
   { nome: "Editoriais", href: "/editoriais", descricao: "Análises e contexto.", destaque: false,
     desenho: <><path d="m3 3 14 4 4 10-4 4-10-4L3 3Zm0 0 9 9m3 5 5-5"/><circle cx="12" cy="12" r="2"/></> },
-  { nome: "Mentira!", href: "/mentira", descricao: "Alegações e evidências.", destaque: false,
+  { nome: "Mentiras!", href: "/mentira", descricao: "Alegações e evidências.", destaque: false,
     desenho: <><path d="M12 3v12" stroke="#EF4444" strokeWidth="3"/><circle cx="12" cy="20" r="1.6" fill="#EF4444" stroke="none"/></> },
 ];
 
