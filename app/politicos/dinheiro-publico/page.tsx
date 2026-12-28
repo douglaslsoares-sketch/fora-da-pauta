@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ConsultaEmendas } from "./ConsultaEmendas";
+
+export const metadata: Metadata = {
+  title: "Rastreamento do dinheiro público | Políticos",
+  description: "Consulte um recorte de emendas parlamentares federais com localidade identificada e acompanhe as etapas da despesa.",
+};
+
+export default function DinheiroPublico() {
+  return (
+    <main className="min-h-screen bg-[#0C192B] px-5 py-8 text-white sm:px-8">
+      <div className="mx-auto max-w-3xl">
+        <Link href="/politicos" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Voltar para Políticos</Link>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Rastreamento do dinheiro público</h1>
+        <p className="mt-3 text-slate-200">Quem indicou os recursos? Para qual finalidade? Quanto foi empenhado, liquidado e pago? E o que chegou à população?</p>
+        <ConsultaEmendas />
+        <section className="mt-8 border-t border-[#344760] pt-6">
+          <h2 className="text-xl font-bold">Do recurso ao resultado</h2>
+          <ol className="mt-4 space-y-4">
+            {[
+              ["Autorizado", "Valor previsto no orçamento. Esta base não fornece o valor autorizado."],
+              ["Empenhado", "Compromisso orçamentário registrado para a despesa."],
+              ["Liquidado", "Reconhecimento administrativo do direito do credor após verificação da obrigação."],
+              ["Pago", "Pagamento registrado pelo governo federal. Não comprova, sozinho, a entrega final à população."],
+              ["Recebimento e aplicação", "Exigem documentos do recebedor, execução, contratos e prestação de contas; planos de trabalho são previsões, não comprovantes de entrega."],
+              ["Resultado para a população", "Exige evidências da obra concluída, do equipamento entregue ou do serviço efetivamente prestado. Ainda não verificado neste recorte."],
+            ].map(([titulo, descricao]) => <li key={titulo} className="border-l-2 border-[#F4C64D] pl-4"><h3 className="font-semibold">{titulo}</h3><p className="mt-1 text-sm text-slate-300">{descricao}</p></li>)}
+          </ol>
+        </section>
+        <section className="mt-8 border-t border-[#344760] pt-6">
+          <h2 className="text-xl font-bold">Fontes oficiais para continuar a fiscalização</h2>
+          <ul className="mt-3 space-y-4 text-sm">
+            <li><a href="https://portaldatransparencia.gov.br/download-de-dados/emendas-parlamentares" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#F4C64D] underline">CGU — dados abertos de emendas parlamentares</a><p className="mt-1 text-slate-300">Origem das linhas de execução orçamentária e arquivos relacionados.</p></li>
+            <li><a href="https://portaldatransparencia.gov.br/dicionario-de-dados/emendas-parlamentares" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#F4C64D] underline">Dicionário de dados das emendas</a></li>
+            <li><a href="https://api-publica.transferegov.gestao.gov.br/" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#F4C64D] underline">Transferegov — dados abertos e transferências especiais</a><p className="mt-1 text-slate-300">Fonte complementar para pesquisar planos de trabalho e execução. Integração direta ainda não validada.</p></li>
+            <li><a href="https://falabr.cgu.gov.br/" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#F4C64D] underline">Fala.BR — pedir informações ou esclarecimentos a órgãos federais</a></li>
+          </ul>
+        </section>
+        <p className="mt-8 text-sm text-slate-300">Conhecer é importante. Entender é fundamental. Agir é necessário.</p>
+      </div>
+    </main>
+  );
+}

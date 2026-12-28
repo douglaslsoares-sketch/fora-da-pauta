@@ -26,6 +26,13 @@ export default function Politicos() {
           </header>
         )}
 
+        {!perfilAberto && (
+          <Link href="/politicos/dinheiro-publico" className="mb-6 flex min-h-14 items-center justify-between gap-3 rounded-xl border border-[#344760] bg-[#14253A] px-4 py-3 focus-visible:outline-2 focus-visible:outline-[#F4C64D] hover:border-[#F4C64D]">
+            <span><span className="block font-semibold text-[#F4C64D]">Rastreamento do dinheiro público</span><span className="mt-1 block text-sm text-slate-300">Consulte emendas • piloto Londrina (PR)</span></span>
+            <span aria-hidden="true" className="text-xl text-[#F4C64D]">›</span>
+          </Link>
+        )}
+
         {!perfilAberto && <h2 className="mb-2 text-sm font-semibold text-white">Buscar político</h2>}
         <AcompanhamentoSite modo="escolher" voltarPara="/politicos" incorporado onPerfilChange={setPerfilAberto} />
 

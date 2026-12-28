@@ -58,6 +58,11 @@ export default function CoberturaFiscalizacao() {
           </div>
           <p className="mt-5 rounded-lg bg-[#14253A] p-4 text-sm text-slate-200">A fiscalização de presidente e governadores requer documentos próprios do Executivo: atos, despesas, contratos, execução e resultados de políticas públicas. Votos e proposições legislativas não medem essa atuação.</p>
         </section>
+        <section className="mt-8 rounded-xl border border-[#344760] bg-[#14253A] p-4">
+          <h2 className="text-xl font-bold">Fiscalização do dinheiro público</h2>
+          <p className="mt-2 text-sm text-slate-300">Recorte piloto de emendas federais identificadas para Londrina (PR). A execução final dos recursos e a expansão nacional ainda exigem validação.</p>
+          <Link href="/politicos/dinheiro-publico" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Consultar o recorte de emendas</Link>
+        </section>
         <section aria-labelledby="fontes" className="mt-8">
           <h2 id="fontes" className="text-xl font-bold">Consulte também as fontes oficiais</h2>
           <p className="mt-2 text-sm text-slate-300">Esses diretórios institucionais podem conter informações ainda não incorporadas ao Políticos.</p>
