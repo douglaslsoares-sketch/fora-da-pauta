@@ -10,7 +10,7 @@ export const metadata:Metadata={
 export default function EmendasBrasil(){
   return <main className="min-h-screen bg-[#0C192B] px-5 py-8 text-white sm:px-8">
     <div className="mx-auto max-w-3xl">
-      <Link href="/politicos/dinheiro-publico" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Voltar ao rastreamento do dinheiro público</Link>
+      <Link href="/politicos" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Voltar para Políticos</Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Emendas federais por município</h1>
       <p className="mt-3 text-slate-200">Escolha o estado e o município. Consulte quem indicou o recurso, a finalidade, quanto foi pago, o recebedor identificado e o que as bases permitem rastrear até o instrumento financeiro.</p>
       <p className="mt-4 rounded-lg border border-[#344760] p-3 text-sm text-slate-300">O parlamentar que indica o recurso não é necessariamente quem recebe ou executa. O valor federal pago não comprova aplicação na finalidade ou entrega. Para um exemplo de rastreamento financeiro aprofundado, consulte <Link href="/politicos/dinheiro-publico" className="font-semibold text-[#F4C64D] underline">Londrina</Link>.</p>

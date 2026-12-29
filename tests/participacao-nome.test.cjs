@@ -10,7 +10,7 @@ test("convite fica desativado e exige abertura administrativa", () => {
   assert.match(lib, /aberta boolean NOT NULL DEFAULT false/);
   assert.match(lib, /VALUES \(1, false\)/);
   assert.match(pagina, /if \(!\(await participacaoNomeAberta\(\)\)\) notFound\(\)/);
-  assert.match(menu, /sugestoesAbertas && <Link/);
+  assert.doesNotMatch(menu, /\/sugira-um-nome/); // A consulta continua protegida, sem atalho no menu público atual.
 });
 test("abertura é protegida e explícita, sem alterar a marca", () => {
   const api = ler("app/api/admin/participacao-nome/route.ts");
