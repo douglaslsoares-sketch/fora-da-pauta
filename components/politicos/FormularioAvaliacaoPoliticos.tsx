@@ -40,23 +40,23 @@ export function FormularioAvaliacaoPoliticos() {
 
   if (recebido) return (
     <section className="rounded-2xl border border-emerald-500/50 bg-[#153849] p-6 text-center">
-      <div aria-hidden="true" className="text-4xl text-[#ffd333]">✓</div>
+      <div aria-hidden="true" className="text-4xl text-[#F4C64D]">✓</div>
       <h2 className="mt-3 text-2xl font-bold text-white">Feedback recebido!</h2>
       <p className="mt-3 leading-7 text-slate-200">Obrigado! Sua gravação e o percurso autorizado foram recebidos para melhorar o aplicativo.</p>
-      <Link href="/politicos" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#ffd333] px-6 font-bold text-[#071827]">Voltar ao aplicativo</Link>
+      <Link href="/politicos" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#F4C64D] px-6 font-bold text-[#0C192B]">Voltar ao aplicativo</Link>
     </section>
   );
 
   return (
-    <form onSubmit={enviar} className="space-y-5 rounded-2xl border border-[#36516a] bg-[#162d44] p-5 sm:p-7">
-      <h2 className="text-xl font-bold text-white">Conte sua experiência enquanto navega</h2>
+    <form onSubmit={enviar} className="space-y-5 rounded-2xl border border-[#344760] bg-[#14253A] p-5 sm:p-7">
+      <h2 className="text-xl font-bold text-white">Prefere falar em vez de escrever?</h2>
       <p className="text-base leading-7 text-slate-200">
         Escolha como registrar seu feedback. Você pode explorar as páginas e falar sobre as dificuldades encontradas.
       </p>
 
       {voz.estado === "pronto" && <div className="space-y-3">
         <button type="button" onClick={() => void voz.iniciar("percurso")}
-          className="min-h-14 w-full rounded-xl bg-[#ffd333] px-5 py-3 text-base font-bold text-[#071827]">
+          className="min-h-14 w-full rounded-xl bg-[#F4C64D] px-5 py-3 text-base font-bold text-[#0C192B]">
           🎙 Gravar voz e percurso
         </button>
         <p className="text-sm leading-6 text-slate-300">
@@ -64,7 +64,7 @@ export function FormularioAvaliacaoPoliticos() {
           O percurso não é um vídeo nem uma reprodução visual exata da tela.
         </p>
         <button type="button" onClick={() => void voz.iniciar("tela")}
-          className="min-h-12 w-full rounded-xl border border-[#ffd333] px-4 py-3 text-sm font-bold text-[#ffd333]">
+          className="min-h-12 w-full rounded-xl border border-[#F4C64D] px-4 py-3 text-sm font-bold text-[#F4C64D]">
           ◉ Gravar aba e voz (quando disponível)
         </button>
         <p className="text-sm leading-6 text-slate-300">
@@ -75,28 +75,28 @@ export function FormularioAvaliacaoPoliticos() {
 
       {voz.estado === "solicitando" && <p role="status" className="text-slate-200">Aguardando autorização do navegador...</p>}
 
-      {gravando && <div className="space-y-3 rounded-xl border border-[#ffd333]/40 p-4">
-        <p role="status" className="font-bold text-[#ffd333]">
+      {gravando && <div className="space-y-3 rounded-xl border border-[#F4C64D]/40 p-4">
+        <p role="status" className="font-bold text-[#F4C64D]">
           {voz.estado === "gravando" ? "Gravação em andamento" :
             voz.estado === "pausado" ? "Gravação pausada" : "Preparando gravação"}
         </p>
         <p className="text-sm leading-6 text-slate-200">
           O controle de gravação permanece na parte inferior. Continue navegando no Políticos e fale à vontade.
         </p>
-        <Link href="/politicos" className="flex min-h-12 items-center justify-center rounded-xl border border-[#ffd333] px-4 text-center font-bold text-[#ffd333]">
+        <Link href="/politicos" className="flex min-h-12 items-center justify-center rounded-xl border border-[#F4C64D] px-4 text-center font-bold text-[#F4C64D]">
           Navegar pelo aplicativo
         </Link>
       </div>}
 
-      {voz.estado === "finalizado" && voz.audioUrl && <div className="space-y-4 rounded-xl border border-[#ffd333]/40 p-4">
-        <p className="text-lg font-bold text-[#ffd333]">Gravação concluída</p>
+      {voz.estado === "finalizado" && voz.audioUrl && <div className="space-y-4 rounded-xl border border-[#F4C64D]/40 p-4">
+        <p className="text-lg font-bold text-[#F4C64D]">Gravação concluída</p>
         <p className="text-sm leading-6 text-slate-200">Confira o que foi gravado. Envie somente se estiver de acordo.</p>
         {voz.modo === "tela"
           ? <video controls playsInline preload="metadata" src={voz.audioUrl} className="max-h-72 w-full rounded-lg bg-black" aria-label="Prévia da aba e voz gravadas"/>
           : <audio controls preload="metadata" src={voz.audioUrl} className="w-full" aria-label="Ouvir seu feedback"/>}
         <p className="text-sm text-slate-300">{voz.percurso.length} eventos de navegação registrados junto com a voz.</p>
         <button type="submit" disabled={enviando}
-          className="min-h-12 w-full rounded-xl bg-[#ffd333] px-5 py-3 text-base font-bold text-[#071827] disabled:opacity-50">
+          className="min-h-12 w-full rounded-xl bg-[#F4C64D] px-5 py-3 text-base font-bold text-[#0C192B] disabled:opacity-50">
           {enviando ? "Enviando..." : "Enviar feedback"}
         </button>
         <button type="button" disabled={enviando} onClick={voz.descartar}
