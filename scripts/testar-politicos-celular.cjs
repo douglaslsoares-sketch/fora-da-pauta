@@ -104,8 +104,12 @@ const wait=async (l)=>l.waitFor({state:"visible",timeout:45000});
     await navigate("/mandar-recado/politico/160002540833");
     await wait(page.getByRole("heading",{name:"Prepare seu recado"}));
     assert(await page.getByRole("button",{name:"Copiar recado"}).isDisabled());
-    await page.getByLabel("Seu recado").fill("Teste de interface local, sem envio.");
-    await page.waitForFunction(()=>!Array.from(document.querySelectorAll("button")).find(b=>b.textContent?.trim()==="Copiar recado")?.disabled);
+    const texto="Teste de interface local, sem envio.";
+    const campo=page.getByLabel("Seu recado");
+    // fill espera o textarea ser editável, agora apenas após a hidratação.
+    await campo.fill(texto);
+    await wait(page.getByText(texto.length+"/2000",{exact:true}));
+    await page.locator("button:enabled").filter({hasText:"Copiar recado"}).waitFor({state:"visible"});
     assert(await page.getByRole("button",{name:"Copiar recado"}).isEnabled());
     assert.deepEqual(writes,[],"Nenhum pedido de alteração deve ser emitido");
     assert.deepEqual(errors,[],"Erros JavaScript inesperados");
