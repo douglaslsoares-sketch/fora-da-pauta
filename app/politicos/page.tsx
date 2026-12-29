@@ -43,6 +43,14 @@ export default function Politicos() {
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-slate-300"><path d="m9 18 6-6-6-6"/></svg>
           </Link>
         )}
+
+        {!perfilAberto && (
+          <Link href="/politicos/avaliar" className="mt-4 flex min-h-16 w-full items-center gap-3 rounded-xl border border-[#F4C64D]/60 bg-[#14253A] px-4 py-3 transition-colors hover:bg-[#1C3148] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F4C64D" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M7 8h10M7 12h7"/></svg>
+            <span className="min-w-0 flex-1"><span className="block font-semibold text-[#F4C64D]">Dê sua opinião</span><span className="mt-1 block text-sm text-slate-300">Ajude a melhorar o Políticos</span></span>
+            <span aria-hidden="true" className="text-xl text-[#F4C64D]">›</span>
+          </Link>
+        )}
       </div>
     </main>
   );
