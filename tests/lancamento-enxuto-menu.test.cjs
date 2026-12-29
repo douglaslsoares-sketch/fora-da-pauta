@@ -53,3 +53,11 @@ test("QR Code do menu apresenta o endereço inicial sem hash e usa imagem local"
   assert.match(rodape, /QR Code da apresentação/);
   assert.ok(fs.existsSync("public/qr/fora-da-pauta.svg"));
 });
+
+test("link institucional permanece antes da instalação e dos avisos", () => {
+  const link = menu.indexOf('href="/por-que-estamos-aqui"');
+  assert.ok(link > menu.indexOf('aria-label="Conteúdos educativos"'));
+  assert.ok(link < menu.indexOf("<InstalarAplicativo"));
+  assert.ok(link < menu.indexOf("<CanalAvisos"));
+  assert.equal(menu.match(/href="\/por-que-estamos-aqui"/g).length, 1);
+});
