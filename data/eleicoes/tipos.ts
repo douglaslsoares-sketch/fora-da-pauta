@@ -34,6 +34,8 @@ export type Candidatura = {
   situacaoTse: string;
   fonteOficial: string;
   ultimaVerificacao: string;
+  /** A fonte diverge da ficha ou a base auditada foi substituída. Não vincular resultados. */
+  resultadoEleitoralEmRevisao?: boolean;
   resultadoEleitoral?: {
     turno: number;
     codigoTse: string;

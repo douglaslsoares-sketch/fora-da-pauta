@@ -8,8 +8,12 @@ import { CandidatePhoto } from "@/components/CandidatePhoto";
 import { candidaturas } from "@/data/eleicoes/candidaturas";
 import { buscarHistoricoPolitico } from "@/data/eleicoes/historico-politico";
 import { buscarAtuacaoPolitica } from "@/data/eleicoes/atuacao-politica";
+import { UNIDADES_FEDERATIVAS } from "@/lib/eleicoes/fontes-estaduais";
 import { consultarCronologiaEditorial } from "@/lib/eleicoes/publicacao-atividade";
 import { buscarDossiePorCandidaturaId } from "@/data/eleicoes/dossies";
+import { dataParaOrdenacao, rotuloData } from "@/lib/eleicoes/data-cronologia";
+import { fontesOficiaisVerificadas } from "@/data/eleicoes/fontes-oficiais-verificadas";
+import { FONTE_RESULTADO_TSE_2026, rotuloResultado2026 } from "@/lib/eleicoes/resultado-tse-2026";
 
 export const metadata: Metadata = {
   title: "Conhecer | Ficha Política e Cronologia",
@@ -29,21 +33,6 @@ type Registro = {
   fontes: { titulo: string; url: string }[];
   detalhes?: { titulo: string; texto: string }[];
 };
-
-function dataParaOrdenacao(texto: string) {
-  const datas = texto.match(/\d{4}(?:-\d{2}(?:-\d{2})?)?/g) ?? [];
-  return datas.map(item => item.padEnd(10, "-00")).sort().at(-1) ?? "0000-00-00";
-}
-
-function dataPortugues(data: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return data;
-  const [ano, mes, dia] = data.split("-");
-  return `${dia}/${mes}/${ano}`;
-}
-
-function rotuloData(data: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(data) ? dataPortugues(data) : data;
-}
 
 export default async function HistoricoDeUmPolitico({
   params,
@@ -65,14 +54,30 @@ export default async function HistoricoDeUmPolitico({
 
   const historico = buscarHistoricoPolitico(id);
   const atuacao = buscarAtuacaoPolitica(id);
-  const dossie = buscarDossiePorCandidaturaId(id);
+  const fonteOficial = fontesOficiaisVerificadas(politico);
+  const estado = UNIDADES_FEDERATIVAS.find(u => u.uf === politico.uf);
+  // Diretórios institucionais não equivalem a perfil pessoal validado ou posse.
+  const diretorio = politico.cargo === "deputado-federal"
+    ? { titulo: "Pesquisar na Câmara dos Deputados", url: "https://www.camara.leg.br/deputados/quem-sao" }
+    : politico.cargo === "senador"
+      ? { titulo: "Votações nominais — Senado Federal", url: "https://www12.senado.leg.br/dados-abertos/legislativo/plenario/votacoes-nominais" }
+      : (politico.cargo === "deputado-estadual" || politico.cargo === "deputado-distrital") && estado
+        ? { titulo: `Consultar casa legislativa — ${estado.estado}`, url: estado.portal }
+        : politico.cargo === "presidente"
+          ? { titulo: "Consultar atos publicados no Diário Oficial da União", url: "https://www.gov.br/pt-br/servicos/acessar-o-diario-oficial-da-uniao" }
+          : null;
+  const semVoto = atuacao?.votacoes.filter(v => !v.voto?.trim()).length ?? 0;
+  const semEmenta = atuacao?.proposicoes.filter(v => !v.ementa?.trim()).length ?? 0;
+  const datasAtuacao = [...(atuacao?.votacoes ?? []), ...(atuacao?.proposicoes ?? [])].map(r => r.data.slice(0, 10)).sort();
+  const periodoAtuacao = datasAtuacao.length ? `${rotuloData(datasAtuacao[0])} a ${rotuloData(datasAtuacao[datasAtuacao.length - 1])}` : null;
+  const dossie = buscarDossiePorCandidaturaId(id) ?? fonteOficial?.dossie;
   const registros: Registro[] = [];
 
   for (const [indice, item] of (historico?.trajetoria ?? []).entries()) {
     registros.push({
       chave: `trajetoria-${indice}`,
       data: dataParaOrdenacao(item.periodo ?? ""),
-      rotulo: item.periodo ?? "Data não informada",
+      rotulo: rotuloData(item.periodo ?? ""),
       categoria: "Trajetória",
       titulo: item.titulo,
       resumo: item.descricao ?? "",
@@ -113,8 +118,8 @@ export default async function HistoricoDeUmPolitico({
     }
     registros.push({
       chave: `evento-${evento.id}`,
-      data: evento.data.inicio,
-      rotulo: evento.data.rotulo || rotuloData(evento.data.inicio),
+      data: dataParaOrdenacao(evento.data.inicio),
+      rotulo: rotuloData(evento.data.rotulo || evento.data.inicio),
       tipo: evento.tipoManifestacao
         ? ({
             plenario: "Manifestação em plenário",
@@ -127,7 +132,7 @@ export default async function HistoricoDeUmPolitico({
             "rede-social": "Manifestação em rede social",
             outro: "Outra manifestação pública",
           } as const)[evento.tipoManifestacao]
-        : evento.tema === "Eleições" || evento.tema === "Projeto de lei"
+        : evento.tema === "Eleições" || evento.tema === "Projeto de lei" || evento.tema === "Trajetória" || evento.tema === "Atuação institucional"
           ? evento.tema
           : "Outros registros públicos",
       categoria: evento.natureza.join(" · ") || "Registro público",
@@ -146,11 +151,11 @@ export default async function HistoricoDeUmPolitico({
   for (const [indice, votacao] of (atuacao?.votacoes ?? []).entries()) {
     registros.push({
       chave: `votacao-${votacao.votacaoId}-${indice}`,
-      data: votacao.data,
+      data: dataParaOrdenacao(votacao.data),
       rotulo: rotuloData(votacao.data),
       categoria: "Votação documentada",
-      titulo: `Voto registrado: ${votacao.voto}`,
-      resumo: votacao.descricao,
+      titulo: votacao.voto?.trim() ? `Voto registrado: ${votacao.voto}` : "Voto individual não informado na fonte",
+      resumo: votacao.descricao?.trim() || "Descrição não informada na fonte.",
       fontes: [votacao.fonte],
     });
   }
@@ -158,18 +163,18 @@ export default async function HistoricoDeUmPolitico({
   for (const [indice, proposicao] of (atuacao?.proposicoes ?? []).entries()) {
     registros.push({
       chave: `proposicao-${proposicao.proposicaoId}-${indice}`,
-      data: proposicao.data,
+      data: dataParaOrdenacao(proposicao.data),
       rotulo: rotuloData(proposicao.data),
       categoria: "Proposição documentada",
       titulo: proposicao.identificacao,
-      resumo: `${proposicao.ementa} · Papel registrado: ${proposicao.papel}.`,
+      resumo: `${proposicao.ementa?.trim() || "Ementa não informada na fonte."} · ${proposicao.papel?.trim() ? `Papel registrado: ${proposicao.papel}.` : "Papel individual não informado na fonte."}`,
       fontes: [proposicao.fonte],
     });
   }
 
   let registrosEditoriaisIndisponiveis=false;
   try {
-    for(const r of await consultarCronologiaEditorial(id)) registros.push({...r,rotulo:rotuloData(r.data)});
+    for(const r of await consultarCronologiaEditorial(id)) registros.push({...r,data:dataParaOrdenacao(r.data),rotulo:rotuloData(r.data)});
   } catch {
     registrosEditoriaisIndisponiveis=true;
     console.warn("Consulta da cronologia editorial indisponível.");
@@ -201,7 +206,7 @@ export default async function HistoricoDeUmPolitico({
     ["Formação", bio?.formacao],
     ["Atuação profissional", bio?.atividadeProfissional],
   ].filter(([, valor]) => valor);
-  const marcos = registros.filter(r => r.tipo === "Eleições" || r.categoria === "Trajetória")
+  const marcos = registros.filter(r => r.tipo === "Eleições" || r.tipo === "Trajetória" || r.categoria === "Trajetória")
     .sort((a, b) => a.data.localeCompare(b.data));
   const filtrando = Boolean(ano || tipo || assunto);
   const comFiltros = consulta.ordem || filtrando;
@@ -250,7 +255,7 @@ export default async function HistoricoDeUmPolitico({
             <h3 className="text-lg font-bold">Trajetória política</h3>
             <ol className="mt-2 divide-y divide-slate-700">
               {marcos.map(m => <li key={m.chave} className="flex flex-wrap gap-x-4 py-2">
-                <span className="font-bold text-[#F4C64D]">{/^\d{4}-\d{2}-\d{2}$/.test(m.data) && m.data !== "0000-00-00" ? dataPortugues(m.data) : m.rotulo}</span>
+                <span className="font-bold text-[#F4C64D]">{m.rotulo}</span>
                 {m.titulo}
               </li>)}
             </ol>
@@ -273,8 +278,9 @@ export default async function HistoricoDeUmPolitico({
             <div><dt className="text-slate-300">Cargo disputado</dt><dd>{formatarCargo(politico.cargo)}</dd></div>
             <div><dt className="text-slate-300">Partido na eleição</dt><dd>{politico.partido || politico.siglaPartido || "Não informado"}</dd></div>
             <div><dt className="text-slate-300">Nome na urna</dt><dd>{politico.nomeUrna}</dd></div>
-            {politico.resultadoEleitoral?.situacaoTse && <div><dt className="text-slate-300">Resultado eleitoral</dt><dd>{politico.resultadoEleitoral.situacaoTse}</dd></div>}
+            <div><dt className="text-slate-300">Resultado eleitoral</dt><dd>{rotuloResultado2026(politico)}</dd>{politico.resultadoEleitoral && <dd className="mt-1 text-xs text-slate-300">Turno: {politico.resultadoEleitoral.turno}º · Fonte gerada em {politico.resultadoEleitoral.geradoEmTse}</dd>}</div>
           </dl>
+          <a className="mt-3 block text-sm text-[#F4C64D] underline" href={FONTE_RESULTADO_TSE_2026} target="_blank" rel="noopener noreferrer">Consultar base oficial de resultados do TSE</a>
           {/^https?:\/\//.test(politico.fonteOficial) && (
             <a className="mt-3 inline-block text-sm text-[#F4C64D] underline" href={politico.fonteOficial} target="_blank" rel="noopener noreferrer">Consultar fonte eleitoral</a>
           )}
@@ -285,8 +291,27 @@ export default async function HistoricoDeUmPolitico({
         <h2 id="titulo-atividades" className="text-2xl font-extrabold text-white">Cronologia</h2>
         <p className="mt-2 text-sm text-slate-300" aria-live="polite">
           <strong className="text-white">{resultados.length} {resultados.length === 1 ? "registro encontrado" : "registros encontrados"}{filtrando ? ` de ${registros.length}` : ""}.</strong>{" "}
-          Atividades e conduta pública, dentro e fora dos mandatos. A cobertura ainda é parcial. Consulte as fontes de cada registro.
+          Atividades e conduta pública, dentro e fora dos mandatos. A cobertura ainda é parcial; a ausência de registros não demonstra ausência de atuação. Consulte as fontes de cada registro.
         </p>
+        <aside className="mt-4 rounded-xl border border-[#30455d] bg-[#14253A] p-4 text-sm">
+          <h3 className="font-bold text-white">Cobertura de fiscalização desta ficha</h3>
+          {atuacao && (atuacao.totalVotacoes > 0 || atuacao.totalProposicoes > 0) ? (
+            <>
+              <dl className="mt-3 grid grid-cols-2 gap-3">
+                <div><dt className="text-slate-300">Votações registradas</dt><dd className="text-2xl font-bold text-[#F4C64D]">{atuacao.totalVotacoes.toLocaleString("pt-BR")}</dd></div>
+                <div><dt className="text-slate-300">Proposições registradas</dt><dd className="text-2xl font-bold text-[#F4C64D]">{atuacao.totalProposicoes.toLocaleString("pt-BR")}</dd></div>
+              </dl>
+              {periodoAtuacao && <p className="mt-3 text-slate-300">Período dos registros: {periodoAtuacao}.</p>}
+              <p className="mt-1 text-slate-300">Data mais recente de atualização dos arquivos: {rotuloData(atuacao.atualizadoEm.slice(0,10))}.</p>
+              {(semVoto > 0 || semEmenta > 0) && <p className="mt-2 text-slate-200">{semVoto > 0 ? `${semVoto} registro(s) sem voto individual informado. ` : ""}{semEmenta > 0 ? `${semEmenta} proposição(ões) sem ementa informada. ` : ""}Essas lacunas não são interpretadas como posição política.</p>}
+              <p className="mt-2 text-slate-300">Inclui atuação em mandatos anteriores, quando documentada. Não é uma medida de produtividade, presença ou mandato atual.</p>
+            </>
+          ) : <p className="mt-2 text-slate-300">Ainda não há votos nominais ou proposições importados para esta ficha. Isso não demonstra ausência de atuação. Cargos do Executivo exigem outras evidências, como atos e execução de políticas públicas.</p>}
+          {atuacao?.vinculoSenado && <p className="mt-3 text-slate-300">Recorte de votos nominais públicos do Senado em 2026. Vínculo cadastral conferido em {rotuloData(atuacao.vinculoSenado.verificadoEm)}. <a className="text-[#F4C64D] underline" href={`https://www25.senado.leg.br/web/senadores/senador/-/perfil/${atuacao.vinculoSenado.codigoParlamentar}`} target="_blank" rel="noopener noreferrer">Perfil institucional no Senado (mandato histórico)</a>.</p>}
+          {diretorio && <a href={diretorio.url} target="_blank" rel="noopener noreferrer" className="mt-3 block text-[#F4C64D] underline">{diretorio.titulo} (consulta institucional)</a>}
+          <Link href="/politicos/cobertura" className="mt-3 block text-[#F4C64D] underline">Ver a cobertura geral do projeto</Link>
+        </aside>
+        {fonteOficial && <aside className="mt-3 rounded-lg border border-[#30455d] p-3 text-sm"><p className="font-semibold text-white">Fiscalize também na fonte oficial</p><p className="mt-1 text-slate-300">{fonteOficial.descricao} A consulta externa pode conter registros ainda não importados.</p><a href={fonteOficial.perfilUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[#F4C64D] underline">{fonteOficial.perfilTitulo}</a></aside>}
         {registrosEditoriaisIndisponiveis && <p role="status" className="mt-2 text-sm text-slate-300">Alguns registros editoriais estão temporariamente indisponíveis.</p>}
         {filtrando && (
           <p className="mt-2 text-sm">
@@ -378,3 +403,4 @@ export default async function HistoricoDeUmPolitico({
     </main>
   );
 }
+

@@ -1,0 +1,28 @@
+name: Auditoria dos resultados eleitorais de 2026
+on:
+  push:
+    branches: [politicos-validacao-lancamento-20261228]
+    paths:
+      - scripts/auditar-resultados-tse-2026.py
+      - tests/test_resultados_tse_2026.py
+      - .github/workflows/auditar-resultados-tse-2026.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fonte-tse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testar importador sem rede
+        run: python3 -m unittest discover -s tests -p test_resultados_tse_2026.py
+      - name: Consultar dados oficiais e gerar prévia
+        run: python3 scripts/auditar-resultados-tse-2026.py --saida /tmp/auditoria-resultados-tse
+      - name: Guardar evidências para revisão
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-resultados-tse-2026
+          path: /tmp/auditoria-resultados-tse/*.json
+          retention-days: 3
+          if-no-files-found: error

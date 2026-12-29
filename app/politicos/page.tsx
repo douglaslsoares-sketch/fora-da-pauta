@@ -19,9 +19,18 @@ export default function Politicos() {
               Fora da Pauta
             </Link>
             <h1 className="mt-5 text-[2.75rem] font-bold leading-none tracking-tight sm:mt-7 sm:text-5xl">Políticos</h1>
-            <p className="mt-2 text-sm font-medium text-slate-300">Seguir <span aria-hidden="true">·</span> Conhecer <span aria-hidden="true">·</span> Cobrar</p>
-            <p className="mt-4 max-w-md text-base leading-6 text-slate-200">As decisões políticas afetam a vida de todos nós. Conheça a <strong className="font-semibold text-[#F4C64D]">trajetória</strong>, a atuação e a conduta pública de cada político.</p>
+            <p className="mt-2 text-sm font-medium text-slate-300">Conheça <span aria-hidden="true">·</span> Fiscalize <span aria-hidden="true">·</span> Cobre</p>
+            <p className="mt-4 max-w-md text-base leading-6 text-slate-200">As decisões políticas afetam a vida de todos nós. Conheça a <strong className="font-semibold text-[#F4C64D]">trajetória</strong>, a atuação e a conduta pública dos políticos cadastrados.</p>
+            <p className="mt-2 text-sm text-slate-300">Consulta pública em expansão. Base eleitoral de 2026; históricos e canais oficiais têm cobertura parcial. Confira as fontes e o que já foi integrado.</p>
+            <Link href="/politicos/cobertura" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">O que já está disponível para fiscalização?</Link>
           </header>
+        )}
+
+        {!perfilAberto && (
+          <Link href="/politicos/dinheiro-publico/brasil" className="mb-6 flex min-h-14 items-center justify-between gap-3 rounded-xl border border-[#344760] bg-[#14253A] px-4 py-3 focus-visible:outline-2 focus-visible:outline-[#F4C64D] hover:border-[#F4C64D]">
+            <span><span className="block font-semibold text-[#F4C64D]">Rastreamento do dinheiro público</span><span className="mt-1 block text-sm text-slate-300">Consulte emendas federais por estado e município</span></span>
+            <span aria-hidden="true" className="text-xl text-[#F4C64D]">›</span>
+          </Link>
         )}
 
         {!perfilAberto && <h2 className="mb-2 text-sm font-semibold text-white">Buscar político</h2>}
@@ -38,3 +47,4 @@ export default function Politicos() {
     </main>
   );
 }
+

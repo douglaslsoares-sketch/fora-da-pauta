@@ -12,6 +12,7 @@ type Politico = {
   uf: string;
   siglaPartido: string;
   numero: number;
+  situacaoEleitoral?: string;
 };
 
 type RespostaBusca = {
@@ -199,7 +200,7 @@ export function CandidateFollowLiveSearch({
             <div className="space-y-3" aria-label="Resultados da pesquisa">
               {resultados.map(politico => {
                 const selecionado = selectedIds.includes(politico.id);
-                if (onOpen) return <button key={politico.id} type="button" onClick={() => onOpen(politico)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left text-slate-950"><CandidatePhoto id={politico.id} name={politico.nomeUrna}/><span className="min-w-0 flex-1"><strong className="block">{politico.nomeUrna}</strong><span className="text-sm text-slate-600">{politico.cargoLabel} · {politico.siglaPartido} · {politico.uf}</span></span><span aria-hidden="true">›</span></button>;
+                if (onOpen) return <button key={politico.id} type="button" onClick={() => onOpen(politico)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left text-slate-950"><CandidatePhoto id={politico.id} name={politico.nomeUrna}/><span className="min-w-0 flex-1"><strong className="block">{politico.nomeUrna}</strong><span className="text-sm text-slate-600">Candidatura a {politico.cargoLabel} · {politico.siglaPartido} · {politico.uf}</span>{politico.situacaoEleitoral && <span className="mt-1 block text-xs text-slate-600">{politico.situacaoEleitoral}</span>}</span><span aria-hidden="true">›</span></button>;
                 return (
                   <div
                     key={politico.id}
@@ -211,10 +212,11 @@ export function CandidateFollowLiveSearch({
                         {politico.nomeUrna}
                       </p>
                       <p className="mt-2 text-sm leading-5 text-slate-600">
-                        {politico.cargoLabel} · {politico.uf}
+                        Candidatura a {politico.cargoLabel} · {politico.uf}
                         <span className="block">
                           {politico.siglaPartido} · Nº {politico.numero}
                         </span>
+                        {politico.situacaoEleitoral && <span className="block text-xs">{politico.situacaoEleitoral}</span>}
                       </p>
                     </div>
                     {mode === "history" ? (

@@ -2,6 +2,7 @@ import "server-only";
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { candidaturas } from "./candidaturas";
 
 export type VotacaoDocumentada = {
   votacaoId: string;
@@ -28,7 +29,14 @@ export type ProposicaoDocumentada = {
   };
 };
 
+type VinculoSenado = {
+  candidaturaId: string; codigoParlamentar: string; nomeCivilTse: string;
+  nomeCivilSenado: string; uf: string; verificadoEm: string;
+  fonteVinculo: string; fonteRecorte: string; criterio: string;
+};
+const nomeCivil = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ").toUpperCase();
 type ArquivoDeAtuacao = {
+  vinculoSenado?: VinculoSenado;
   candidaturaId: string;
   atualizadoEm: string;
   totalVotacoes: number;
@@ -38,6 +46,7 @@ type ArquivoDeAtuacao = {
 };
 
 export type AtuacaoPoliticaDocumentada = {
+  vinculoSenado?: VinculoSenado;
   atualizadoEm: string;
   totalVotacoes: number;
   totalProposicoes: number;
@@ -81,6 +90,7 @@ export function buscarAtuacaoPolitica(
   for (const pasta of [
     "atuacao-candidatos",
     "atuacao-estadual-candidatos",
+    "atuacao-senado-candidatos",
   ]) {
     const arquivo = join(
       process.cwd(),
@@ -108,6 +118,18 @@ export function buscarAtuacaoPolitica(
       throw new Error(`Arquivo de atuação inválido: ${pasta}/${candidaturaId}`);
     }
 
+    if (pasta === "atuacao-senado-candidatos") {
+      const v = dados.vinculoSenado;
+      const p = candidaturas.find(pessoa => pessoa.id === candidaturaId);
+      if (!v || !p || p.resultadoEleitoralEmRevisao || v.candidaturaId !== candidaturaId ||
+          v.uf !== p.uf || !/^[1-9]\d{0,9}$/.test(v.codigoParlamentar) ||
+          nomeCivil(v.nomeCivilTse) !== nomeCivil(p.nomeCompleto) ||
+          nomeCivil(v.nomeCivilSenado) !== nomeCivil(p.nomeCompleto) ||
+          v.fonteVinculo !== "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json") {
+        console.warn("Vínculo do Senado desatualizado; registros não associados à ficha.");
+        continue;
+      }
+    }
     conjuntos.push(dados);
   }
 
@@ -137,6 +159,7 @@ export function buscarAtuacaoPolitica(
 
   const resultado: AtuacaoPoliticaDocumentada = {
     atualizadoEm,
+    vinculoSenado: conjuntos.find(d => d.vinculoSenado)?.vinculoSenado,
     totalVotacoes: votacoes.length,
     totalProposicoes: proposicoes.length,
     votacoes,

@@ -1,0 +1,30 @@
+name: Validar rastreamento nacional de emendas
+on:
+  push:
+    branches:
+      - politicos-validacao-lancamento-20261228
+    paths:
+      - scripts/coletar-rastreamento-nacional.py
+      - .github/workflows/coletar-rastreamento-nacional.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            data/eleicoes/gerado
+            public/dados/politicos/emendas-territorio
+      - name: Conferir classificação, vínculos e fluxo
+        run: python3 scripts/coletar-rastreamento-nacional.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rastreamento-nacional
+          path: rastreamento-nacional/
+          retention-days: 7
+          if-no-files-found: error

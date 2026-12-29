@@ -1,0 +1,121 @@
+{
+  "versao": 1,
+  "dataAuditoria": "2026-12-28",
+  "sha256Eleitos": "536cfad6225c749e289eec54cc88135edb4422fc90090e946d5c463393487565",
+  "eleitos": 1654,
+  "comAtuacao": 378,
+  "comVotos": 333,
+  "comProposicoes": 358,
+  "comAtividade2026": 378,
+  "comProblemas": 314,
+  "totalVotos": 41841,
+  "totalProposicoes": 44742,
+  "porCargo": {
+    "deputado-federal": {
+      "total": 513,
+      "comArquivo": 297,
+      "comRegistros": 297,
+      "comVotos": 291,
+      "comProposicoes": 294,
+      "comRegistros2026": 297,
+      "comProblemas": 289
+    },
+    "deputado-estadual": {
+      "total": 1035,
+      "comArquivo": 27,
+      "comRegistros": 27,
+      "comVotos": 6,
+      "comProposicoes": 27,
+      "comRegistros2026": 27,
+      "comProblemas": 6
+    },
+    "senador": {
+      "total": 54,
+      "comArquivo": 32,
+      "comRegistros": 32,
+      "comVotos": 31,
+      "comProposicoes": 18,
+      "comRegistros2026": 32,
+      "comProblemas": 17
+    },
+    "governador": {
+      "total": 27,
+      "comArquivo": 5,
+      "comRegistros": 5,
+      "comVotos": 5,
+      "comProposicoes": 2,
+      "comRegistros2026": 5,
+      "comProblemas": 2
+    },
+    "presidente": {
+      "total": 1,
+      "comArquivo": 0,
+      "comRegistros": 0,
+      "comVotos": 0,
+      "comProposicoes": 0,
+      "comRegistros2026": 0,
+      "comProblemas": 0
+    },
+    "deputado-distrital": {
+      "total": 24,
+      "comArquivo": 17,
+      "comRegistros": 17,
+      "comVotos": 0,
+      "comProposicoes": 17,
+      "comRegistros2026": 17,
+      "comProblemas": 0
+    }
+  },
+  "porCasa": {
+    "atuacao-candidatos": {
+      "arquivos": 517,
+      "comRegistros": 517,
+      "votacoes": 64182,
+      "proposicoes": 59106,
+      "primeiraData": "2007-03-13",
+      "ultimaData": "2026-12-14",
+      "atualizacaoMaisAntiga": "2026-11-14",
+      "atualizacaoMaisRecente": "2026-12-15"
+    },
+    "atuacao-estadual-candidatos": {
+      "arquivos": 63,
+      "comRegistros": 63,
+      "votacoes": 0,
+      "proposicoes": 4387,
+      "primeiraData": "2026-01-05",
+      "ultimaData": "2026-10-01",
+      "atualizacaoMaisAntiga": "2026-10-01",
+      "atualizacaoMaisRecente": "2026-10-02"
+    },
+    "atuacao-senado-candidatos": {
+      "arquivos": 18,
+      "comRegistros": 18,
+      "votacoes": 738,
+      "proposicoes": 0,
+      "primeiraData": "2026-02-24",
+      "ultimaData": "2026-12-16",
+      "atualizacaoMaisAntiga": "2026-12-28",
+      "atualizacaoMaisRecente": "2026-12-28"
+    }
+  },
+  "hosts": {
+    "dadosabertos.camara.leg.br": 123288,
+    "www.alepa.pa.gov.br": 1560,
+    "ple.cl.df.gov.br": 2827,
+    "legis.senado.leg.br": 738
+  },
+  "problemas": 17160,
+  "duplicatas": 0,
+  "conflitos": 0,
+  "arquivosOutrosCandidatos": 220,
+  "pilotoSenado": {
+    "fichas": 18,
+    "votosExplicitos": 738,
+    "novasFichasComRegistros": 18,
+    "novasFichasComVotos": 18,
+    "votacoesSecretasExcluidas": 720,
+    "semVotoExplicitoExcluidos": 126,
+    "fonte": "https://legis.senado.leg.br/dadosabertos/votacao",
+    "auditoriaBase": "https://github.com/douglaslsoares-sketch/fora-da-pauta/actions/runs/52276235973"
+  }
+}

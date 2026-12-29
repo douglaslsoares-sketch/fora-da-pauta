@@ -1,0 +1,47 @@
+name: Validar publicação gradual de Políticos
+on:
+  push:
+    branches: [politicos-validacao-lancamento-20261228]
+    paths:
+      - scripts/testar-politicos-celular.cjs
+      - .github/workflows/validar-publicacao-politicos.yml
+      - app/politicos/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Conferir dados e testes de regressão
+        env:
+          VALIDAR_BASE_INTEGRAL: '1'
+        run: |
+          python3 scripts/validar-rastreamento-nacional.py
+          node --test tests/politicos-validacao-lancamento.test.cjs tests/auditar-fiscalizacao.test.cjs tests/emendas-territorio.test.cjs tests/fluxo-financeiro-convenios.test.cjs tests/resultados-convenios-londrina.test.cjs tests/votos-senado-piloto.test.cjs tests/resultados-tse-2026.test.cjs
+      - name: Instalar dependências da aplicação e navegador temporário
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --prefix /tmp/politicos-browser --no-save --package-lock=false --no-audit --no-fund playwright@1.58.2
+          /tmp/politicos-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Navegação real em tela de celular
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NODE_PATH: /tmp/politicos-browser/node_modules
+        run: |
+          set -euo pipefail
+          npm run dev -- --hostname 127.0.0.1 --port 3000 >/tmp/politicos-dev.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; tail -60 /tmp/politicos-dev.log' EXIT
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3000/politicos >/dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/testar-politicos-celular.cjs

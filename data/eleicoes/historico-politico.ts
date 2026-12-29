@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { formatarCargo } from "@/lib/eleicoes/formatar-cargo";
+import { rotuloResultado2026 } from "@/lib/eleicoes/resultado-tse-2026";
 
 import { candidaturas } from "./candidaturas";
 import dadosCamara from "./gerado/historico-politico-camara.json";
@@ -290,7 +291,7 @@ function itemCandidaturaAtual(
       `${formatarSituacaoTse(candidatura.situacaoTse)} ` +
       `Registro ${descreverCircunscricao(
         candidatura.uf,
-      )} nas Eleições de ${candidatura.eleicao}${partido}.`,
+      )} nas Eleições de ${candidatura.eleicao}${partido}. ` + rotuloResultado2026(candidatura) + ".",
 
     fonte: {
       titulo:
