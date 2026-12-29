@@ -19,6 +19,7 @@ test("menu distingue a iniciativa central e os conteúdos de educação cidadã"
   assert.match(iniciativa, /Nossa iniciativa/);
   assert.match(iniciativa, /É na política que são tomadas decisões que afetam a vida de toda a sociedade/);
   assert.match(iniciativa, /href="\/politicos"/);
+  assert.match(iniciativa, /Fiscalize seus representantes e o uso do dinheiro público\./);
   assert.doesNotMatch(iniciativa, /Editoriais|Mentiras!/);
   assert.doesNotMatch(educacao, /Políticos/);
   assert.match(menu, /<h2 id="titulo-educacao"[^>]*>Educação cidadã contínua<\/h2>/);

@@ -56,7 +56,7 @@ export function MenuPrincipal() {
             <svg viewBox="0 0 24 24" className="h-8 w-8 shrink-0 text-[#F4C64D]" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v2"/></svg>
             <span className="min-w-0 flex-1">
               <span className="block text-xl font-bold text-[#F4C64D]">Políticos</span>
-              <span className="mt-1 block text-sm leading-5 text-slate-200">Acompanhe seus representantes e o dinheiro público.</span>
+              <span className="mt-1 block text-sm leading-5 text-slate-200">Fiscalize seus representantes e o uso do dinheiro público.</span>
             </span>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-[#F4C64D]"><path d="m9 18 6-6-6-6"/></svg>
           </Link>
