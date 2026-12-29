@@ -29,7 +29,6 @@ export function MenuPrincipal() {
           <div className="mt-8 space-y-3 sm:mt-10">
             <p className="text-2xl font-bold leading-tight text-balance sm:text-3xl">Se a pauta é vender, estamos fora dela.</p>
             <p className="text-xl font-semibold leading-relaxed">Nosso propósito é educar.</p>
-            <p className="text-lg font-semibold text-[#F4C64D]">Educação cidadã contínua.</p>
           </div>
           <div className="mx-auto mt-8 max-w-xs border-t border-[#F4C64D] pt-5 text-base leading-relaxed sm:mt-10">
             <p>Conhecer é importante.</p>

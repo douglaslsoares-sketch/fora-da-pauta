@@ -61,3 +61,10 @@ test("link institucional permanece antes da instalação e dos avisos", () => {
   assert.ok(link < menu.indexOf("<CanalAvisos"));
   assert.equal(menu.match(/href="\/por-que-estamos-aqui"/g).length, 1);
 });
+
+test("mensagem Educação Cidadã Contínua aparece no menu, não na abertura", () => {
+  const abertura = menu.slice(menu.indexOf('aria-labelledby="titulo-acolhimento"'), menu.indexOf('<section id="menu"'));
+  assert.doesNotMatch(abertura, /Educação cidadã contínua/i);
+  assert.match(abertura, /Nosso propósito é educar/);
+  assert.match(menu, /<header[^>]*>[\s\S]*?Educação Cidadã Contínua<\/p>/);
+});
