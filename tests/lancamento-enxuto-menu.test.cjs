@@ -40,9 +40,9 @@ test("publicações não apresentam botão desabilitado quando estão vazias", (
 });
 test("menu prioriza instalação e o canal próprio de avisos, sem convite ao WhatsApp", () => {
   assert.match(home, /whatsapp\.com\/channel\//);
-  assert.match(menu, /<CanalAvisos/);
+  assert.match(menu, /<CanalAvisos modo="instalacao"/);
   assert.doesNotMatch(fs.readFileSync("components/CanalAvisos.tsx", "utf8"), /whatsapp\.com\/channel\//);
-  assert.match(menu, /<InstalarAplicativo[\s\S]*<CanalAvisos/);
+  assert.match(menu, /<InstalarAplicativo[^>]*comAvisos[\s\S]*<CanalAvisos/);
   assert.match(admin, /AdminLogin/);
 });
 
@@ -67,4 +67,21 @@ test("mensagem Educação Cidadã Contínua aparece no menu, não na abertura", 
   assert.doesNotMatch(abertura, /Educação cidadã contínua/i);
   assert.match(abertura, /Nosso propósito é educar/);
   assert.match(menu, /<header[^>]*>[\s\S]*?Educação Cidadã Contínua<\/p>/);
+});
+
+test("o menu público oferece convite associado à instalação e cancelamento discreto de inscrições ativas", () => {
+  const fonte = fs.readFileSync("components/CanalAvisos.tsx", "utf8");
+  const adminAvisos = fs.readFileSync("app/admin/notificacoes/page.tsx", "utf8");
+  assert.match(fonte, /if\(modo==="instalacao"\)return previa\?null:<>/);
+  assert.match(fonte, /estado==="ativo"&&<div[\s\S]*?alterar\("desativar"\)[\s\S]*?Desativar avisos/);
+  assert.match(fonte, /getRegistration\("\/"\)/);
+  assert.match(fonte, /else void verificarInscricaoExistente\(\)/);
+  assert.match(fonte, /modo==="administracao"\|\|\(instalado\(\)&&!jaDecidiu\(\)\)/);
+  assert.match(fonte, /addEventListener\("appinstalled",aposInstalar\)/);
+  assert.match(fonte, /!jaDecidiu\(\)\)setConvite\(true\)/);
+  assert.match(fonte, /function fecharConvite\(\)\{registrarDecisao\(\)/);
+  assert.match(fonte, /Sim, quero receber/);
+  assert.match(fonte, /Não, obrigado/);
+  assert.doesNotMatch(menu, /Configurar avisos|Preferências de avisos/);
+  assert.match(adminAvisos, /<CanalAvisos modo="administracao"/);
 });

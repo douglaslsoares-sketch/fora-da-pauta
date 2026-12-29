@@ -73,8 +73,8 @@ export function MenuPrincipal() {
         <Link href="/por-que-estamos-aqui" className="mx-auto mt-1 flex min-h-11 w-fit items-center justify-center text-sm text-slate-200 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">O que é o Fora da Pauta?</Link>
 
         <div className="mt-2 space-y-3 border-t border-[#344760] pt-5">
-          <div className="text-center [&>div]:mt-0 [&_button]:!text-[#F4C64D]"><InstalarAplicativo tema="escuro" /></div>
-          <CanalAvisos previa={process.env.VERCEL_ENV === "preview"} />
+          <div className="text-center [&>div]:mt-0 [&_button]:!text-[#F4C64D]"><InstalarAplicativo tema="escuro" comAvisos /></div>
+          <CanalAvisos modo="instalacao" previa={process.env.VERCEL_ENV === "preview"} />
           <Link href="/loja" className="flex min-h-11 items-center justify-center rounded-lg text-sm font-semibold text-[#F4C64D] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Quero apoiar</Link>
         </div>
       </div>

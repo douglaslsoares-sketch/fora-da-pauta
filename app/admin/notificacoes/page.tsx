@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import AdminWhatsappAvisoManual from "@/components/AdminWhatsappAvisoManual";
+import CanalAvisos from "@/components/CanalAvisos";
 import { resumoAvisos } from "@/lib/avisos/publicacoes";
 
 
@@ -27,7 +28,8 @@ export default async function AdminNotificacoesPage() {
         {resumo ? <dl className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[[ "Aparelhos inscritos", resumo.inscritos ], [ "Na fila", resumo.pendentes ], [ "Aceitos pelo serviço", resumo.aceitos ], [ "Falhas", resumo.falhas ]].map(([label, n]) => <div key={label} className="rounded-lg bg-white p-4"><dt className="text-sm text-black/60">{label}</dt><dd className="mt-2 text-2xl font-bold">{n}</dd></div>)}
         </dl> : <p className="my-6 text-sm text-black/60">Resumo do canal indisponível neste momento.</p>}
-        <p className="mb-6 text-sm leading-6 text-black/60">Aceito pelo serviço de notificações não significa que o aparelho exibiu ou que a pessoa leu. Para testar, use “Testar aviso” no menu público do seu aparelho.</p>
+        <p className="mb-6 text-sm leading-6 text-black/60">Aceito pelo serviço de notificações não significa que o aparelho exibiu ou que a pessoa leu. Para testar, utilize o controle individual abaixo.</p>
+        <div className="rounded-xl bg-[#0C192B] p-5 text-white"><CanalAvisos modo="administracao" previa={process.env.VERCEL_ENV !== "production"} /></div>
         <h2 className="mt-8 text-xl font-semibold">WhatsApp — aviso manual</h2>
         <AdminWhatsappAvisoManual />
         <p className="mt-7 text-sm leading-6 text-black/60">O envio pelo WhatsApp continua manual.</p>

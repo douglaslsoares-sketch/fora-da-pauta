@@ -7,7 +7,7 @@ type EventoInstalacao = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-export function InstalarAplicativo({ tema = "escuro", oculto = false, nome = "Fora da Pauta" }: { tema?: "escuro" | "claro"; oculto?: boolean; nome?: string }) {
+export function InstalarAplicativo({ tema = "escuro", oculto = false, nome = "Fora da Pauta", comAvisos = false }: { tema?: "escuro" | "claro"; oculto?: boolean; nome?: string; comAvisos?: boolean }) {
   const [evento, setEvento] = useState<EventoInstalacao | null>(null);
   const [instalado, setInstalado] = useState(false);
   const [instrucoes, setInstrucoes] = useState(false);
@@ -52,6 +52,7 @@ export function InstalarAplicativo({ tema = "escuro", oculto = false, nome = "Fo
           Para colocar o {nome} na tela inicial, abra o menu do navegador e escolha
           “Instalar aplicativo” ou “Adicionar à tela inicial”.
           No iPhone, use Compartilhar e depois “Adicionar à Tela de Início”.
+          {comAvisos?" Ao abrir o aplicativo instalado, escolha se deseja receber nossos avisos.":""}
         </p>
       ) : null}
     </div>
