@@ -60,7 +60,7 @@ export default function CoberturaFiscalizacao() {
         </section>
         <section className="mt-8 rounded-xl border border-[#344760] bg-[#14253A] p-4">
           <h2 className="text-xl font-bold">Fiscalização do dinheiro público</h2>
-          <p className="mt-2 text-sm text-slate-300">Consulta nacional de valores por município e detalhamento orçamentário piloto em cidades de cinco regiões. Londrina tem uma análise adicional de convênios, documentos e medições. A comprovação de entrega tem cobertura parcial.</p>
+          <p className="mt-2 text-sm text-slate-300">Consulta nacional de emendas federais por município, com detalhamento das linhas validadas, vínculos a recebedores, convênios, parcerias e movimentação financeira quando localizada. Londrina tem análise adicional de documentos e medições. Outras transferências federais, orçamentos estaduais e municipais, e a comprovação de entrega precisam ser ampliados.</p>
           <Link href="/politicos/dinheiro-publico" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Consultar aprofundamento de Londrina</Link>
           <Link href="/politicos/dinheiro-publico/brasil" className="block min-h-11 pt-2 text-sm font-semibold text-[#F4C64D] underline">Consultar municípios do Brasil</Link>
         </section>

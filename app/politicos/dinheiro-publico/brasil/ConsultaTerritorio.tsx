@@ -3,11 +3,34 @@
 import {useEffect, useMemo, useState} from "react";
 import Link from "next/link";
 import resumo from "@/data/eleicoes/gerado/resumo-emendas-territorio.json";
+import rastreamento from "@/data/eleicoes/gerado/resumo-rastreamento-nacional.json";
 
 type Valor = number | null;
 type Cidade = [string,string,number,number,number,number|null,number|null,Valor,Valor,Valor,Valor,number];
 type Linha = {codigo:string;ano:number;tipo:string;autor:string;funcao:string;subfuncao:string;acao:string;programa:string;plano:string;apoiamento:string;valores:Valor[]};
-type Detalhe = {ibge:string;municipio:string;uf:string;fonteCGU:string;registros:Linha[]};
+type Vinculo = {codigo:string;numero:string;objeto:string;valor:Valor;conflito?:boolean};
+type Recebimento = {codigo:string;favorecido:string;competencia:string;natureza:string;valor:Valor};
+type Parceria = Vinculo & {recebedor:string;situacao:string};
+type GrupoPagamento = {registros:number;valor:Valor};
+type Instrumento = {situacao:string;fim:string;repasse:Valor;desembolsado:Valor;saldo:Valor;contrapartidaIngressada:Valor;rendimentos:Valor;global:Valor;pagamentos:{registros:number;conflitos:number;semMovimento:number;fiscais:GrupoPagamento;intermediarios:GrupoPagamento;outros:GrupoPagamento}};
+type Detalhe = {registros:Linha[];convenios:Vinculo[];recebimentos:Recebimento[];parcerias:Parceria[]};
+type Pacote = {uf:string;fonteCGU:string;municipios:Record<string,Detalhe>;instrumentos:Record<string,Instrumento>};
+const manifest = rastreamento.arquivos as Record<string,{sha256:string;bytes:number;municipios:number;linhas:number}>;
+async function carregarPacote(uf:string,signal:AbortSignal):Promise<Pacote>{
+  const meta=manifest[uf];
+  if(!meta || !globalThis.DecompressionStream || !globalThis.crypto?.subtle)throw Error("Navegador sem suporte à validação");
+  const resp=await fetch(`/dados/politicos/rastreamento-nacional/${uf}.b64?v=${meta.sha256}`,{signal});
+  if(!resp.ok)throw Error("HTTP");
+  const encoded=(await resp.text()).trim();
+  if(encoded.length!==meta.bytes)throw Error("Arquivo incompleto");
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  const sha=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw))).map(x=>x.toString(16).padStart(2,"0")).join("");
+  if(sha!==meta.sha256)throw Error("Integridade divergente");
+  const pack=JSON.parse(new TextDecoder().decode(raw)) as Pacote;
+  if(pack.uf!==uf || pack.fonteCGU!==resumo.fonteCGU.sha256 || Object.keys(pack.municipios).length!==meta.municipios || Object.values(pack.municipios).reduce((a,x)=>a+x.registros.length,0)!==meta.linhas)throw Error("Versão divergente");
+  return pack;
+}
 const base = "/dados/politicos/emendas-territorio";
 const n = (x:number) => x.toLocaleString("pt-BR");
 const real = (x:Valor) => x===null ? "Não informado" : (x/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -18,20 +41,69 @@ const labels = ["Empenhado","Liquidado","Pago","Restos a pagar pagos"];
 const input = "mt-1 w-full min-h-11 rounded-lg border border-[#4C617C] bg-[#0C192B] px-3 py-2 text-white focus-visible:outline-2 focus-visible:outline-[#F4C64D]";
 const data = (v:string|null) => v && Number.isFinite(Date.parse(v)) ? new Date(v).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"}) : "Não informada";
 
-function DetalhesPiloto({cidade,uf}:{cidade:Cidade;uf:string}) {
-  const [det,setDet]=useState<Detalhe|null>(null);
+function Caminho({codigo,det,instrumentos}:{codigo:string;det:Detalhe;instrumentos:Pacote["instrumentos"]}){
+  const cv=det.convenios.filter(x=>x.codigo===codigo);
+  const rec=det.recebimentos.filter(x=>x.codigo===codigo);
+  const par=det.parcerias.filter(x=>x.codigo===codigo);
+  return <div className="mt-4 border-t border-[#344760] pt-4 space-y-4">
+    <div>
+      <h4 className="font-semibold text-[#F4C64D]">Recebimento registrado</h4>
+      {rec.length===0?<p className="mt-1 text-sm text-slate-300">Nenhum registro de pessoa jurídica vinculou esta emenda e este município no arquivo consultado. Não comprova ausência de transferência.</p>:<>
+        <p className="mt-1 text-sm text-slate-300">{n(rec.length)} linha(s) da CGU, por competência, para favorecidos com localização neste município. Não correspondem necessariamente a pagamentos finais.</p>
+        <details className="mt-2"><summary className="min-h-11 cursor-pointer text-sm font-medium">Ver favorecidos e valores informados</summary>
+          <ul className="space-y-2">{rec.map((r,i)=><li key={i} className="rounded-lg border border-[#344760] p-2 text-sm"><p className="font-medium">{r.favorecido}</p><p className="text-xs text-slate-300">{r.natureza} · {r.competencia}</p><p>{real(r.valor)}</p></li>)}</ul>
+        </details>
+      </>}
+    </div>
+    <div>
+      <h4 className="font-semibold text-[#F4C64D]">Convênios e caminho do recurso</h4>
+      {!cv.length?<p className="mt-1 text-sm text-slate-300">Não encontramos convênio com vínculo exato entre código e localidade nesta base. Outros tipos de transferência podem existir.</p>:cv.map(v=>{
+        const inst=instrumentos[v.numero];
+        return <div key={v.numero} className="mt-3 rounded-lg border border-[#4C617C] p-3">
+          <p className="font-semibold">Convênio {v.numero}</p>
+          <p className="mt-1 text-sm">{v.objeto || "Objeto não validado neste vínculo."}</p>
+          <p className="mt-1 text-xs text-slate-300">{v.conflito?"Classificações divergentes: valor do vínculo não exibido.":"Valor informado no registro CGU: "+real(v.valor)}</p>
+          {!inst?<p className="mt-2 text-sm text-slate-300">Cadastro financeiro não localizado ou não validado no Transferegov.</p>:<>
+            <p className="mt-2 text-sm">Situação informada: <strong>{inst.situacao||"Não informada"}</strong>{inst.fim?" · fim previsto "+inst.fim:""}</p>
+            <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+              {([["Repasse previsto",inst.repasse],["Desembolsado",inst.desembolsado],["Saldo da conta informado",inst.saldo],["Contrapartida ingressada",inst.contrapartidaIngressada],["Rendimentos",inst.rendimentos]] as [string,Valor][]).map(([l,x])=><div className="rounded bg-[#14253A] p-2" key={l}><dt className="text-xs text-slate-300">{l}</dt><dd className="font-semibold tabular-nums">{real(x)}</dd></div>)}
+            </dl>
+            <p className="mt-2 text-xs text-slate-300">Valores do instrumento inteiro, não parcelas atribuíveis exclusivamente à emenda. Saldo da fonte não é extrato bancário em tempo real; saldo positivo não implica atraso ou desvio.</p>
+            <details className="mt-2">
+              <summary className="min-h-11 cursor-pointer text-sm font-semibold text-[#F4C64D]">Movimentos de pagamento publicados ({n(inst.pagamentos.registros)})</summary>
+              <dl className="space-y-2 text-sm">{([["Com documento fiscal",inst.pagamentos.fiscais],["OBTV para convenente (intermediária)",inst.pagamentos.intermediarios],["Outros documentos ou sem classificação",inst.pagamentos.outros]] as [string,GrupoPagamento][]).map(([l,g])=><div key={l}><dt>{l} · {n(g.registros)} registro(s)</dt><dd className="font-semibold">{real(g.valor)}</dd></div>)}</dl>
+              {(inst.pagamentos.conflitos>0||inst.pagamentos.semMovimento>0)&&<p className="mt-2 text-xs text-slate-300">Excluídos {n(inst.pagamentos.conflitos)} identificadores conflitantes e {n(inst.pagamentos.semMovimento)} linhas sem identificador.</p>}
+              <p className="mt-2 text-xs text-slate-300">Não é conciliação bancária. Valores ausentes não são zero; transferências intermediárias não equivalem a despesa final; documentos fiscais não provam entrega.</p>
+            </details>
+          </>}
+          <a className="mt-2 inline-flex min-h-11 items-center text-sm text-[#F4C64D] underline" href="https://portal.transferegov.sistema.gov.br/" target="_blank" rel="noopener noreferrer">Consultar instrumento no Transferegov</a>
+        </div>;
+      })}
+    </div>
+    <div>
+      <h4 className="font-semibold text-[#F4C64D]">Parcerias registradas</h4>
+      {!par.length?<p className="mt-1 text-sm text-slate-300">Nenhum vínculo exato localizado neste recorte.</p>:par.map(v=><div className="mt-2 rounded-lg border border-[#344760] p-3 text-sm" key={v.numero}><p className="font-medium">Parceria {v.numero}</p><p>{v.recebedor || "Recebedor não exibido"}</p><p>{v.objeto||"Objeto não validado"}</p><p className="mt-1 text-slate-300">{v.situacao||"Situação não validada"} · {real(v.valor)}</p></div>)}
+    </div>
+    <p className="rounded-lg bg-[#14253A] p-3 text-sm"><strong>Aplicação na finalidade e entrega:</strong> não verificada automaticamente. Exige contratos, notas, medições, prestação de contas e evidência do benefício ao cidadão.</p>
+  </div>;
+}
+
+function DetalhesNacionais({cidade,uf}:{cidade:Cidade;uf:string}) {
+  const [pack,setPack]=useState<Pacote|null>(null);
   const [erro,setErro]=useState(false);
   const [ano,setAno]=useState("");
   const [busca,setBusca]=useState("");
   const [limite,setLimite]=useState(15);
   useEffect(()=>{
     const abort = new AbortController();
-    fetch(`${base}/detalhes/${cidade[0]}.json?v=${resumo.fonteCGU.sha256}`,{signal:abort.signal}).then(r=>{if(!r.ok)throw Error("HTTP");return r.json();}).then((d:Detalhe)=>{
-      if(d.ibge!==cidade[0] || d.uf!==uf || d.fonteCGU!==resumo.fonteCGU.sha256 || !Array.isArray(d.registros) || d.registros.length!==cidade[3]) throw Error("Versão divergente");
-      if(!abort.signal.aborted)setDet(d);
+    carregarPacote(uf,abort.signal).then(p=>{
+      const d=p.municipios[cidade[0]];
+      if(!d || !Array.isArray(d.registros) || d.registros.length!==cidade[3])throw Error("Cidade divergente");
+      if(!abort.signal.aborted)setPack(p);
     }).catch(()=>{if(!abort.signal.aborted)setErro(true);});
     return ()=>abort.abort();
   },[cidade,uf]);
+  const det=pack?.municipios[cidade[0]]??null;
   const grupos=useMemo(()=>{
     const map = new Map<string,Linha[]>();
     for(const r of det?.registros??[]){
@@ -46,8 +118,8 @@ function DetalhesPiloto({cidade,uf}:{cidade:Cidade;uf:string}) {
   if(!det)return <p role="status" className="mt-4 text-sm text-slate-300">Carregando os registros individuais…</p>;
   const anos=[...new Set(det.registros.map(x=>x.ano))].sort((a,b)=>b-a);
   return <section className="mt-5 border-t border-[#344760] pt-4">
-    <h3 className="text-lg font-bold">Emendas e autoria — recorte piloto</h3>
-    <p className="mt-1 text-sm text-slate-300">Os dados abaixo identificam autor e finalidade orçamentária. O recebimento, contratos e entrega ainda não foram cruzados neste município.</p>
+    <h3 className="text-lg font-bold">Emendas, autoria e caminho do dinheiro</h3>
+    <p className="mt-1 text-sm text-slate-300">Abra uma emenda para acompanhar o orçamento, os recebedores identificados, os instrumentos vinculados e, quando houver dados, o saldo e os movimentos publicados. Não é uma auditoria conclusiva.</p>
     <label className="mt-3 block text-sm">Ano da emenda<select className={input} value={ano} onChange={e=>{setAno(e.target.value);setLimite(15);}}><option value="">Todos os anos</option>{anos.map(y=><option key={y}>{y}</option>)}</select></label>
     <label className="mt-3 block text-sm">Autor, código, finalidade ou tipo<input className={input} placeholder="Ex.: saúde" value={busca} onChange={e=>{setBusca(e.target.value);setLimite(15);}}/></label>
     <p className="mt-3 text-sm text-slate-300" role="status">{n(grupos.length)} códigos de emenda nas linhas selecionadas.</p>
@@ -64,6 +136,7 @@ function DetalhesPiloto({cidade,uf}:{cidade:Cidade;uf:string}) {
           <p className="mt-1 text-slate-300">Apoiamento/solicitante (campo CGU): {r.apoiamento || "Não informado"}</p>
           <p className="mt-1 text-slate-300">Pago: {real(r.valores[2])} · Restos a pagar pagos: {real(r.valores[3])}</p>
         </div>)}
+        {pack&&<Caminho codigo={codigo} det={det} instrumentos={pack.instrumentos}/>}
       </details>;
     })}</div>
     {grupos.length>limite&&<button type="button" onClick={()=>setLimite(v=>v+15)} className="mt-3 min-h-11 w-full rounded-lg border border-[#F4C64D] px-3 font-semibold text-[#F4C64D]">Carregar mais emendas</button>}
@@ -90,7 +163,6 @@ export function ConsultaTerritorio(){
   const filtradas=useMemo(()=>atual.filter(c=>norm(c[1]).includes(norm(busca)) || c[0].includes(busca.trim())).sort((a,b)=>a[1].localeCompare(b[1],"pt-BR")),[atual,busca]);
   const cidade=atual.find(c=>c[0]===selecionada);
   const estado=resumo.estados.find(x=>x.uf===uf);
-  const piloto=cidade&&resumo.pilotos.some(x=>x.ibge===cidade[0]);
   const mudarUF=(v:string)=>{setUf(v);setBusca("");setSelecionada("");setErro("");setCarregado("");};
   return <>
     <section className="mt-5 rounded-xl border border-[#344760] bg-[#14253A] p-4" aria-label="Cobertura nacional">
@@ -100,12 +172,19 @@ export function ConsultaTerritorio(){
         <div><dt className="text-xs text-slate-300">Unidades federativas</dt><dd className="text-xl font-bold tabular-nums">{resumo.estados.length}</dd></div>
         <div><dt className="text-xs text-slate-300">Códigos de emenda distintos no recorte</dt><dd className="text-xl font-bold tabular-nums">{n(resumo.codigosUnicos)}</dd></div>
       </dl>
+      <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#344760] pt-4">
+        <div><dt className="text-xs text-slate-300">Convênios distintos vinculados</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.instrumentos)}</dd></div>
+        <div><dt className="text-xs text-slate-300">Cadastro financeiro localizado</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.cadastros)}</dd></div>
+        <div><dt className="text-xs text-slate-300">Linhas de recebimento PJ</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.recebimentos)}</dd></div>
+        <div><dt className="text-xs text-slate-300">Movimentos de pagamento válidos</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.movimentos)}</dd></div>
+      </dl>
+      <p className="mt-2 text-xs text-slate-300">Cadastro Transferegov: {data(rastreamento.fonteConvenios.lastModified)} · Pagamentos: {data(rastreamento.fontePagamentos.lastModified)}. Vínculos exatos por emenda/localidade e número de instrumento. Não some valores repetidos entre emendas.</p>
       <p className="mt-3 text-xs leading-5 text-slate-300">CGU: arquivo de {data(resumo.fonteCGU.lastModified)}. Consulta em {data(resumo.coletadoEm)}. Identificação por código municipal e UF, conferidos no cadastro IBGE. Excluímos linhas sem município correspondente, sem código válido de emenda e classificações conflitantes. Não é um inventário de todos os recursos federais, estaduais ou municipais.</p>
     </section>
     <section className="mt-5 rounded-xl border border-[#344760] bg-[#14253A] p-4">
       <h2 className="text-lg font-bold">Consultar município</h2>
       <details className="mt-2 rounded-lg border border-[#344760] p-2">
-        <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[#F4C64D]">Cidades com autoria e emendas detalhadas</summary>
+        <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[#F4C64D]">Acesso rápido a municípios</summary>
         <div className="grid grid-cols-2 gap-2">
           {resumo.pilotos.map(p=><button key={p.ibge} type="button" onClick={()=>{if(p.uf!==uf){mudarUF(p.uf);}setBusca("");setSelecionada(p.ibge);}} className="min-h-11 rounded-lg border border-[#4C617C] px-2 py-1 text-sm text-white">{p.nome} ({p.uf})</button>)}
           <Link href="/politicos/dinheiro-publico" className="flex min-h-11 items-center text-sm text-[#F4C64D] underline">Londrina (PR): análise aprofundada</Link>
@@ -128,7 +207,8 @@ export function ConsultaTerritorio(){
         <p className="mt-3 text-xs leading-5 text-slate-300">Somas das linhas válidas de todos os anos da emenda, não dos anos de pagamento. Restos pagos exibidos separadamente. Uma emenda pode aparecer em mais de um município; não some os municípios para estimar o valor total da emenda.</p>
       </>:<p className="mt-3 text-sm">Nenhuma linha com código de emenda válido foi localizada neste município. Isso não comprova ausência de emendas ou repasses.</p>}
       {(cidade[4]>0||cidade[11]>0)&&<p className="mt-2 text-xs text-slate-300">{n(cidade[4])} linhas sem código válido e {n(cidade[11])} chaves conflitantes foram excluídas do recorte municipal.</p>}
-      {cidade[0]==="4113700"?<Link href="/politicos/dinheiro-publico" className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Acessar a fiscalização aprofundada de Londrina</Link> : piloto?<DetalhesPiloto key={cidade[0]} cidade={cidade} uf={uf}/>:<p className="mt-4 text-sm text-slate-300">Cobertura atual: resumo orçamentário municipal. Autores, documentos, recebedores, contratos, medições e entregas ainda não foram detalhados aqui.</p>}
+      {cidade[0]==="4113700"&&<Link href="/politicos/dinheiro-publico" className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Acessar a fiscalização aprofundada de Londrina</Link>}
+      {cidade[3]>0&&<DetalhesNacionais key={cidade[0]} cidade={cidade} uf={uf}/>} 
       <a href="https://portaldatransparencia.gov.br/emendas" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Consultar o Portal da Transparência</a>
     </section>}
     <details className="mt-6 rounded-xl border border-[#344760] p-4">
