@@ -1,0 +1,135 @@
+{
+  "coletadoEm": "2026-12-29T01:30:58.990399+00:00",
+  "fonteCGU": "7361b416f67f37966615b4ff6399ef8c6987b8bce8ee6621dab5e5abe617f91d",
+  "fonteVinculo": {
+    "url": "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/siconv_convenio.zip",
+    "bytes": 18681062,
+    "lastModified": "Mon, 28 Dec 2026 11:12:20 GMT",
+    "sha256": "48d4bb95b727e6f38251212539e1409110ae8ab1af66ba0e0c410029eefdd8a2"
+  },
+  "propostas": {
+    "840892": "1128661",
+    "839253": "1110510",
+    "899405": "1532692",
+    "831880": "1059679",
+    "844192": "1163141",
+    "827909": "1055241",
+    "905446": "1536135",
+    "842597": "1101481",
+    "833651": "1063792",
+    "822767": "1021947",
+    "897589": "1535907",
+    "827360": "1070706",
+    "898283": "1537985",
+    "841094": "1129140"
+  },
+  "fontes": [
+    {
+      "nome": "siconv_resumo_fisico_financeiro",
+      "ok": true,
+      "fonte": {
+        "url": "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/siconv_resumo_fisico_financeiro.zip",
+        "bytes": 448818,
+        "lastModified": "Mon, 28 Dec 2026 11:12:22 GMT",
+        "sha256": "275bc780205736a4c02549abdf427b19e38dcf30466e9d3c6dc5dcdabfbaf806"
+      },
+      "headers": [
+        "ID_PROPOSTA",
+        "VALOR_TOTAL_RESUMO_FISICO_FINANCEIRO",
+        "VALOR_REALIZADO_RESUMO_FISICO_FINANCEIRO",
+        "PERCENTUAL_EXECUCAO_RESUMO_FISICO_FINANCEIRO"
+      ],
+      "total": 34222,
+      "conflitos": 0,
+      "registros": [
+        {
+          "numero": "899405",
+          "join": "ID_PROPOSTA",
+          "campos": {
+            "ID_PROPOSTA": "1532692",
+            "VALOR_TOTAL_RESUMO_FISICO_FINANCEIRO": "2553966,98",
+            "VALOR_REALIZADO_RESUMO_FISICO_FINANCEIRO": "2553966,98",
+            "PERCENTUAL_EXECUCAO_RESUMO_FISICO_FINANCEIRO": "100,00"
+          }
+        }
+      ]
+    },
+    {
+      "nome": "siconv_execucao_fisica_cipi",
+      "ok": true,
+      "fonte": {
+        "url": "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/siconv_execucao_fisica_cipi.zip",
+        "bytes": 444744,
+        "lastModified": "Mon, 28 Dec 2026 11:12:26 GMT",
+        "sha256": "96082809f17cd40d7904c79a84487b5c2057fddf993ab8f2eb59833c69b55025"
+      },
+      "headers": [
+        "cpf_responsavel_operacao",
+        "especificacao_outros",
+        "id_projeto_investimento",
+        "id_situacao",
+        "data_situacao",
+        "percentual_execucao",
+        "id_tipo_indicativo_paralisada",
+        "id_motivo_paralisada",
+        "justificativa"
+      ],
+      "total": 32319,
+      "conflitos": 0,
+      "registros": []
+    },
+    {
+      "nome": "siconv_dados_obrasgov_geral",
+      "ok": true,
+      "fonte": {
+        "url": "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/siconv_dados_obrasgov_geral.zip",
+        "bytes": 799398,
+        "lastModified": "Mon, 28 Dec 2026 11:12:32 GMT",
+        "sha256": "38dcf592818f09154f3de5c07d70c97b5f39462d4cc5e980982a12398f9d8a77"
+      },
+      "headers": [
+        "id_projeto_investimento",
+        "nr_instrumento",
+        "programa_governo",
+        "link_transparencia"
+      ],
+      "total": 48785,
+      "conflitos": 0,
+      "registros": []
+    },
+    {
+      "nome": "siconv_acomp_obras_contratos_medicoes_modulo_empresas",
+      "ok": true,
+      "fonte": {
+        "url": "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/siconv_acomp_obras_contratos_medicoes_modulo_empresas.zip",
+        "bytes": 840828,
+        "lastModified": "Mon, 28 Dec 2026 11:12:18 GMT",
+        "sha256": "50be7a5eaba6b55bce480cfde1d9919e1c9b4c504a89025da285b6d831d48201"
+      },
+      "headers": [
+        "ID_PROPOSTA",
+        "ID_CONTRATO_MEDICAO_ACOMPANHAMENTO_OBRA",
+        "ID_MEDICAO_ACOMPANHAMENTO_OBRA",
+        "DATA_INICIO_OBRA_CONTRATO_ACOMPANHAMENTO_OBRA",
+        "CNPJ_FORNECEDOR_CONTRATO_ACOMPANHAMENTO_OBRA",
+        "NUMERO_MEDICAO_ACOMPANHAMENTO_OBRA",
+        "NR_ULTIMA_MEDICAO_ACOMPANHAMENTO_OBRA",
+        "SITUACAO_MEDICAO_ACOMPANHAMENTO_OBRA",
+        "DATA_INICIO_MEDICAO_OBJETO_ACOMPANHAMENTO_OBRA",
+        "DATA_FIM_MEDICAO_OBJETO_ACOMPANHAMENTO_OBRA",
+        "QTD_DIAS_SEM_MEDICAO_ACOMPANHAMENTO_OBRA"
+      ],
+      "total": 29474,
+      "conflitos": 0,
+      "registros": [
+        {
+          "numero": "899405",
+          "join": "ID_PROPOSTA",
+          "campos": {
+            "ID_PROPOSTA": "1532692"
+          }
+        }
+      ]
+    }
+  ]
+}

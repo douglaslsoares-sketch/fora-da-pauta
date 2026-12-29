@@ -1,0 +1,196 @@
+{
+  "fonteCGU": "7361b416f67f37966615b4ff6399ef8c6987b8bce8ee6621dab5e5abe617f91d",
+  "coletadoEm": "2026-12-29T01:30:58.990399+00:00",
+  "fonteVinculo": {
+    "url": "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/siconv_convenio.zip",
+    "bytes": 18681062,
+    "lastModified": "Mon, 28 Dec 2026 11:12:20 GMT",
+    "sha256": "48d4bb95b727e6f38251212539e1409110ae8ab1af66ba0e0c410029eefdd8a2"
+  },
+  "fontes": [
+    {
+      "nome": "siconv_resumo_fisico_financeiro",
+      "ok": true,
+      "fonte": {
+        "url": "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/siconv_resumo_fisico_financeiro.zip",
+        "bytes": 448818,
+        "lastModified": "Mon, 28 Dec 2026 11:12:22 GMT",
+        "sha256": "275bc780205736a4c02549abdf427b19e38dcf30466e9d3c6dc5dcdabfbaf806"
+      },
+      "linhasVinculadas": 1,
+      "conflitos": 0
+    },
+    {
+      "nome": "siconv_execucao_fisica_cipi",
+      "ok": true,
+      "fonte": {
+        "url": "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/siconv_execucao_fisica_cipi.zip",
+        "bytes": 444744,
+        "lastModified": "Mon, 28 Dec 2026 11:12:26 GMT",
+        "sha256": "96082809f17cd40d7904c79a84487b5c2057fddf993ab8f2eb59833c69b55025"
+      },
+      "linhasVinculadas": 0,
+      "conflitos": 0
+    },
+    {
+      "nome": "siconv_dados_obrasgov_geral",
+      "ok": true,
+      "fonte": {
+        "url": "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/siconv_dados_obrasgov_geral.zip",
+        "bytes": 799398,
+        "lastModified": "Mon, 28 Dec 2026 11:12:32 GMT",
+        "sha256": "38dcf592818f09154f3de5c07d70c97b5f39462d4cc5e980982a12398f9d8a77"
+      },
+      "linhasVinculadas": 0,
+      "conflitos": 0
+    },
+    {
+      "nome": "siconv_acomp_obras_contratos_medicoes_modulo_empresas",
+      "ok": true,
+      "fonte": {
+        "url": "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/siconv_acomp_obras_contratos_medicoes_modulo_empresas.zip",
+        "bytes": 840828,
+        "lastModified": "Mon, 28 Dec 2026 11:12:18 GMT",
+        "sha256": "50be7a5eaba6b55bce480cfde1d9919e1c9b4c504a89025da285b6d831d48201"
+      },
+      "linhasVinculadas": 1,
+      "conflitos": 0
+    }
+  ],
+  "medicoesInconsistentes": [],
+  "instrumentos": [
+    {
+      "numero": "822767",
+      "idProposta": "1021947",
+      "medicao": null,
+      "evidencia": null
+    },
+    {
+      "numero": "827360",
+      "idProposta": "1070706",
+      "medicao": null,
+      "evidencia": {
+        "numero": "827360",
+        "classificacao": "Entrega documentada",
+        "descricao": "O Conselho Municipal de Assistência Social aprovou o cumprimento do convênio e registrou a conclusão e inauguração da sede do CRAS Oeste. A Prefeitura informou a abertura da unidade em janeiro de 2022.",
+        "limite": "Os documentos institucionais registram a entrega; não constituem vistoria independente ou avaliação de qualidade do serviço. A Prefeitura divulgou R$ 731.969,95 de investimento em janeiro de 2022; a resolução de agosto registra R$ 758.824,66 para o convênio. São valores de documentos e datas distintos, não conciliados neste recorte.",
+        "documentos": [
+          {
+            "orgao": "Conselho Municipal de Assistência Social de Londrina",
+            "titulo": "Resolução CMAS 068/2022 · Jornal Oficial 4716, p. 74",
+            "data": "2022-08-29",
+            "url": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-4716-Assinado-pdf.pdf#page=74"
+          },
+          {
+            "orgao": "Prefeitura de Londrina",
+            "titulo": "Notícia oficial sobre a nova sede do CRAS Oeste A",
+            "data": "2022-01-07",
+            "url": "https://blog.londrina.pr.gov.br/?p=117795"
+          }
+        ]
+      }
+    },
+    {
+      "numero": "827909",
+      "idProposta": "1055241",
+      "medicao": null,
+      "evidencia": {
+        "numero": "827909",
+        "classificacao": "Cumprimento aprovado pelo conselho",
+        "descricao": "O Conselho Municipal de Assistência Social aprovou o cumprimento do convênio de estruturação da rede de serviços de proteção social básica, destinado à aquisição de bens, com valor global registrado de R$ 373.877,89.",
+        "limite": "A aprovação é evidência administrativa de cumprimento; a lista de bens entregues, sua utilização e os resultados para os usuários ainda não foram comprovados individualmente neste recorte.",
+        "documentos": [
+          {
+            "orgao": "Conselho Municipal de Assistência Social de Londrina",
+            "titulo": "Resolução CMAS 024/2024 · Jornal Oficial 5164, p. 139",
+            "data": "2024-04-08",
+            "url": "https://repositorio.londrina.pr.gov.br/index.php/menu-assistencia/cmas/resolucoes-2/2024-20/59765-jornal-5164-resolucao-24-25-e-26/file#page=2"
+          }
+        ]
+      }
+    },
+    {
+      "numero": "831880",
+      "idProposta": "1059679",
+      "medicao": null,
+      "evidencia": null
+    },
+    {
+      "numero": "833651",
+      "idProposta": "1063792",
+      "medicao": null,
+      "evidencia": null
+    },
+    {
+      "numero": "839253",
+      "idProposta": "1110510",
+      "medicao": null,
+      "evidencia": {
+        "numero": "839253",
+        "classificacao": "Retomada documentada",
+        "descricao": "O CISMEPAR publicou a Concorrência 1/2026, relativa à retomada e conclusão da construção do Centro Especializado em Reabilitação (CER III), vinculada ao convênio 839253/2016.",
+        "limite": "A licitação comprova a iniciativa de retomada, não a conclusão da obra, a contratação decorrente do certame ou o início dos atendimentos.",
+        "documentos": [
+          {
+            "orgao": "CISMEPAR",
+            "titulo": "Concorrência 1/2026 · retomada e conclusão do CER III",
+            "data": "2026-04-29",
+            "url": "https://www.cismepar.org.br/licitacao/?ano=2026&idModalidade=90"
+          }
+        ]
+      }
+    },
+    {
+      "numero": "840892",
+      "idProposta": "1128661",
+      "medicao": null,
+      "evidencia": null
+    },
+    {
+      "numero": "841094",
+      "idProposta": "1129140",
+      "medicao": null,
+      "evidencia": null
+    },
+    {
+      "numero": "842597",
+      "idProposta": "1101481",
+      "medicao": null,
+      "evidencia": null
+    },
+    {
+      "numero": "844192",
+      "idProposta": "1163141",
+      "medicao": null,
+      "evidencia": null
+    },
+    {
+      "numero": "897589",
+      "idProposta": "1535907",
+      "medicao": null,
+      "evidencia": null
+    },
+    {
+      "numero": "898283",
+      "idProposta": "1537985",
+      "medicao": null,
+      "evidencia": null
+    },
+    {
+      "numero": "899405",
+      "idProposta": "1532692",
+      "medicao": {
+        "total": 255396698,
+        "realizado": 255396698,
+        "percentual": 100.0
+      },
+      "evidencia": null
+    },
+    {
+      "numero": "905446",
+      "idProposta": "1536135",
+      "medicao": null,
+      "evidencia": null
+    }
+  ]
+}

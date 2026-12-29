@@ -1,0 +1,30 @@
+[
+  {
+    "numero": "827360",
+    "classificacao": "Entrega documentada",
+    "descricao": "O Conselho Municipal de Assistência Social aprovou o cumprimento do convênio e registrou a conclusão e inauguração da sede do CRAS Oeste. A Prefeitura informou a abertura da unidade em janeiro de 2022.",
+    "limite": "Os documentos institucionais registram a entrega; não constituem vistoria independente ou avaliação de qualidade do serviço. A Prefeitura divulgou R$ 731.969,95 de investimento em janeiro de 2022; a resolução de agosto registra R$ 758.824,66 para o convênio. São valores de documentos e datas distintos, não conciliados neste recorte.",
+    "documentos": [
+      {"orgao":"Conselho Municipal de Assistência Social de Londrina","titulo":"Resolução CMAS 068/2022 · Jornal Oficial 4716, p. 74","data":"2022-08-29","url":"https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-4716-Assinado-pdf.pdf#page=74"},
+      {"orgao":"Prefeitura de Londrina","titulo":"Notícia oficial sobre a nova sede do CRAS Oeste A","data":"2022-01-07","url":"https://blog.londrina.pr.gov.br/?p=117795"}
+    ]
+  },
+  {
+    "numero": "827909",
+    "classificacao": "Cumprimento aprovado pelo conselho",
+    "descricao": "O Conselho Municipal de Assistência Social aprovou o cumprimento do convênio de estruturação da rede de serviços de proteção social básica, destinado à aquisição de bens, com valor global registrado de R$ 373.877,89.",
+    "limite": "A aprovação é evidência administrativa de cumprimento; a lista de bens entregues, sua utilização e os resultados para os usuários ainda não foram comprovados individualmente neste recorte.",
+    "documentos": [
+      {"orgao":"Conselho Municipal de Assistência Social de Londrina","titulo":"Resolução CMAS 024/2024 · Jornal Oficial 5164, p. 139","data":"2024-04-08","url":"https://repositorio.londrina.pr.gov.br/index.php/menu-assistencia/cmas/resolucoes-2/2024-20/59765-jornal-5164-resolucao-24-25-e-26/file#page=2"}
+    ]
+  },
+  {
+    "numero": "839253",
+    "classificacao": "Retomada documentada",
+    "descricao": "O CISMEPAR publicou a Concorrência 1/2026, relativa à retomada e conclusão da construção do Centro Especializado em Reabilitação (CER III), vinculada ao convênio 839253/2016.",
+    "limite": "A licitação comprova a iniciativa de retomada, não a conclusão da obra, a contratação decorrente do certame ou o início dos atendimentos.",
+    "documentos": [
+      {"orgao":"CISMEPAR","titulo":"Concorrência 1/2026 · retomada e conclusão do CER III","data":"2026-04-29","url":"https://www.cismepar.org.br/licitacao/?ano=2026&idModalidade=90"}
+    ]
+  }
+]

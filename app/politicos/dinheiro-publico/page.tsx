@@ -24,7 +24,7 @@ export default function DinheiroPublico() {
               ["Liquidado", "Reconhecimento administrativo do direito do credor após verificação da obrigação."],
               ["Pago", "Pagamento registrado pelo governo federal. Não comprova, sozinho, a entrega final à população."],
               ["Recebimento e aplicação", "Exigem documentos do recebedor, execução, contratos e prestação de contas; planos de trabalho são previsões, não comprovantes de entrega."],
-              ["Resultado para a população", "Exige evidências da obra concluída, do equipamento entregue ou do serviço efetivamente prestado. Ainda não verificado neste recorte."],
+              ["Resultado para a população", "Exige evidências da obra concluída, do equipamento entregue ou do serviço efetivamente prestado. Há evidências documentais ou medições em parte dos convênios; acompanhe os documentos de cada instrumento. A qualidade e o impacto do serviço não foram avaliados."],
             ].map(([titulo, descricao]) => <li key={titulo} className="border-l-2 border-[#F4C64D] pl-4"><h3 className="font-semibold">{titulo}</h3><p className="mt-1 text-sm text-slate-300">{descricao}</p></li>)}
           </ol>
         </section>

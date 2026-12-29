@@ -1,5 +1,7 @@
 import dadosExecucao from "@/data/eleicoes/gerado/execucao-convenios-londrina.json";
 
+import { ResultadosConvenio } from "./ResultadosConvenio";
+
 type V = number | null;
 type Contrato = {id:string;numero:string;objeto:string;assinatura:string;inicio:string;fim:string;valor:V;fornecedor:string};
 type Licitacao = {id:string;numero:string;processo:string;modalidade:string;situacao:string;homologacao:string;valor:V;contratos:Contrato[]};
@@ -30,6 +32,7 @@ export function ExecucaoConvenio({numero}: {numero:string}) {
       {([["Valor global do convênio",inst.valorGlobal],["Repasse previsto no instrumento",inst.repasse],["Contrapartida",inst.contrapartida],["Desembolsado no convênio",inst.desembolsado]] as const).map(([label,v])=><div key={label}><dt className="text-xs text-slate-300">{label}</dt><dd className="font-semibold">{reais(v)}</dd></div>)}
     </dl>
     <p className="text-xs text-slate-300">Os valores são do instrumento inteiro, que pode ter outras fontes de recursos. Não são atribuídos integralmente a esta emenda.</p>
+    <ResultadosConvenio numero={numero}/>
     <details>
       <summary className="min-h-11 cursor-pointer py-2 font-semibold text-[#F4C64D]">Licitações ({inst.licitacoes.length}) e contratos ({contratos.length})</summary>
       {!inst.licitacoes.length && <p className="text-slate-300">Nenhuma licitação vinculada pelo número do convênio neste recorte.</p>}
@@ -57,7 +60,7 @@ export function ExecucaoConvenio({numero}: {numero:string}) {
       </div>)}
     </details>
     <a href="https://www.gov.br/transferegov/pt-br/sistemas/acesso-livre" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Conferir instrumento no Transferegov</a>
-    <p className="text-xs text-slate-300">Documentos de execução física e entrega efetiva ainda exigem conferência.</p>
+    <p className="text-xs text-slate-300">Confira as evidências e os limites informados acima antes de concluir que houve entrega.</p>
   </div>;
 }
 
