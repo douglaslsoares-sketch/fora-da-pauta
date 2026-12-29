@@ -1,0 +1,29 @@
+name: Validar discriminacao de OBTV do piloto de Londrina
+on:
+  push:
+    branches:
+      - politicos-validacao-lancamento-20261228
+    paths:
+      - scripts/coletar-discriminacao-obtv.py
+      - .github/workflows/coletar-discriminacao-obtv.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            data/eleicoes/gerado
+      - name: Consultar discriminação oficial por ID de movimento
+        run: python3 scripts/coletar-discriminacao-obtv.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: discriminacao-obtv-londrina
+          path: piloto-obtv/obtv-londrina.json
+          retention-days: 7
+          if-no-files-found: error
