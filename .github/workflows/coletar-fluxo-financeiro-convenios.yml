@@ -1,0 +1,29 @@
+name: Validar fluxo financeiro dos convenios de Londrina
+on:
+  push:
+    branches:
+      - politicos-validacao-lancamento-20261228
+    paths:
+      - scripts/coletar-fluxo-financeiro-convenios.py
+      - .github/workflows/coletar-fluxo-financeiro-convenios.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            data/eleicoes/gerado
+      - name: Consultar desembolso, saldo, rendimentos e pagamentos
+        run: python3 scripts/coletar-fluxo-financeiro-convenios.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fluxo-financeiro-londrina
+          path: piloto-fluxo/sondagem-fluxo.json
+          retention-days: 7
+          if-no-files-found: error
