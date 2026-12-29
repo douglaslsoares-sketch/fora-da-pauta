@@ -94,8 +94,13 @@ const wait=async (l)=>l.waitFor({state:"visible",timeout:45000});
     assert.equal(pessoa.length,1);assert.equal(pessoa[0].id,"160002540833");
     console.log("OK: API pública de identificação por ID; acompanhamentos e avisos simulados sem banco");
     await navigate("/politicos/historico/160002540833");
-    await wait(page.getByRole("heading",{name:"Ficha Política",exact:true}));
-    await wait(page.getByText("Cobertura de fiscalização desta ficha",{exact:true}));
+    // As seções do histórico são abertas por âncoras CSS (:target).
+    await page.getByRole("link",{name:/Ficha Política Quem é essa/}).click();
+    await wait(page.locator("#titulo-ficha"));
+    await mobile("ficha política");
+    await page.getByRole("link",{name:/Cronologia O que essa pessoa/}).click();
+    await wait(page.getByRole("heading",{name:"Cobertura de fiscalização desta ficha",exact:true}));
+    await mobile("cronologia");
     await navigate("/mandar-recado/politico/160002540833");
     await wait(page.getByRole("heading",{name:"Prepare seu recado"}));
     assert(await page.getByRole("button",{name:"Copiar recado"}).isDisabled());
@@ -105,5 +110,10 @@ const wait=async (l)=>l.waitFor({state:"visible",timeout:45000});
     assert.deepEqual(writes,[],"Nenhum pedido de alteração deve ser emitido");
     assert.deepEqual(errors,[],"Erros JavaScript inesperados");
     console.log("OK: cobertura, histórico, rascunho local, zero envios e zero erros JavaScript");
+  }catch(e){
+    // Diagnóstico apenas de títulos e visibilidade (sem cookies, credenciais ou dados privados).
+    console.error("Etapa interrompida em",page.url());
+    console.error("Títulos visíveis",await page.locator("h1:visible,h2:visible,h3:visible").allTextContents().catch(()=>[]));
+    throw e;
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
