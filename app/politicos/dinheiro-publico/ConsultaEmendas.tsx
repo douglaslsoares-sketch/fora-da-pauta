@@ -5,6 +5,7 @@ import dados from "@/data/eleicoes/gerado/emendas-londrina.json";
 import { ExecucaoConvenio, FonteExecucao } from "./ExecucaoConvenio";
 
 import { coberturaResultados, temEvidenciaResultado } from "./ResultadosConvenio";
+import { coberturaFluxo, correspondeFluxo, DestaqueFluxo, type FiltroFluxo } from "./FluxoFinanceiro";
 
 type Valor = number | null;
 type Registro = {
@@ -38,7 +39,7 @@ const inputStyle = "mt-1 min-h-11 w-full rounded-lg border border-[#4C617C] bg-[
 function PedidoDeInformacao({ codigo, convenios, parcerias }: { codigo: string; convenios: Convenio[]; parcerias: Parceria[] }) {
   const [aviso,setAviso]=useState("");
   const instrumentos = [...convenios.map(x=>`convênio nº ${x.numero}`), ...parcerias.map(x=>`parceria nº ${x.numero}`)].join("; ");
-  const mensagem = `Solicito informações e documentos públicos referentes à emenda parlamentar federal nº ${codigo}, com localidade de aplicação identificada em Londrina (PR)${instrumentos ? ` (${instrumentos})` : ""}. Favor informar: valor autorizado e valores efetivamente transferidos; órgão ou instituição responsável pelo recebimento e pela execução; números e links dos contratos, licitações e pagamentos relacionados; situação da prestação de contas; e evidências das entregas ou dos serviços realizados para a população. Caso alguma informação não esteja sob responsabilidade deste órgão, solicito a indicação do órgão competente. Obrigado(a).`;
+  const mensagem = `Solicito informações e documentos públicos referentes à emenda parlamentar federal nº ${codigo}, com localidade de aplicação identificada em Londrina (PR)${instrumentos ? ` (${instrumentos})` : ""}. Favor informar: valor autorizado e valores efetivamente transferidos; órgão ou instituição responsável pelo recebimento e pela execução; extratos da conta específica (com ocultação de dados pessoais protegidos), saldo na data da resposta, contrapartidas, rendimentos, devoluções comprovadas e discriminações de transferências OBTV para conta do convenente; conciliação dos pagamentos com os recursos recebidos, números e links de contratos, licitações e notas fiscais; plano de trabalho original, metas e alterações aprovadas; justificativa de saldos e diferenças identificadas; situação da prestação de contas; e evidências das entregas ou dos serviços realizados para a população. Caso alguma informação não esteja sob responsabilidade deste órgão, solicito a indicação do órgão competente. Obrigado(a).`;
   async function copiar() {
     try {
       await navigator.clipboard.writeText(mensagem);
@@ -54,6 +55,7 @@ function PedidoDeInformacao({ codigo, convenios, parcerias }: { codigo: string; 
     <button type="button" onClick={copiar} className="mt-2 min-h-11 w-full rounded-lg border border-[#F4C64D] font-semibold text-[#F4C64D]">Copiar pedido</button>
     <p role="status" className="mt-1 text-xs text-slate-300">{aviso}</p>
     <a href="https://falabr.cgu.gov.br/" target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Acessar Fala.BR (órgãos federais)</a>
+    <a href="https://portal.londrina.pr.gov.br/acesso-a-informacao-fazenda" target="_blank" rel="noopener noreferrer" className="block min-h-11 py-2 font-semibold text-[#F4C64D] underline">Acesso à informação — Prefeitura de Londrina, Fazenda (quando responsável)</a>
   </details>;
 }
 
@@ -64,8 +66,9 @@ export function ConsultaEmendas() {
   const [limite,setLimite]=useState(20);
   const [comRecebimento,setComRecebimento]=useState(false);
   const [comEvidencias,setComEvidencias]=useState(false);
+  const [filtroFluxo,setFiltroFluxo]=useState<FiltroFluxo>("");
   const tipos = useMemo(()=>[...new Set(d.registros.filter(r=>!ano||String(r.ano)===ano).map(r=>r.tipo))].sort((a,b)=>a.localeCompare(b,"pt-BR")),[ano]);
-  const registros=useMemo(()=>d.registros.filter(r=>(!ano||String(r.ano)===ano)&&(!tipo||r.tipo===tipo)&&(!comRecebimento||d.recebimentos.some(x=>x.codigo===r.codigo))&&(!comEvidencias||d.convenios.some(x=>x.codigo===r.codigo&&temEvidenciaResultado(x.numero)))&&normalize([r.autor,r.codigo,r.funcao,r.acao,r.programa,...d.recebimentos.filter(x=>x.codigo===r.codigo).map(x=>x.favorecido),...d.convenios.filter(x=>x.codigo===r.codigo).map(x=>x.convenente),...d.parcerias.filter(x=>x.codigo===r.codigo).map(x=>x.recebedor)].join(" ")).includes(normalize(busca.trim()))).sort((a,b)=>b.ano-a.ano||a.autor.localeCompare(b.autor,"pt-BR")||a.codigo.localeCompare(b.codigo)),[ano,tipo,busca,comRecebimento,comEvidencias]);
+  const registros=useMemo(()=>d.registros.filter(r=>(!ano||String(r.ano)===ano)&&(!tipo||r.tipo===tipo)&&(!comRecebimento||d.recebimentos.some(x=>x.codigo===r.codigo))&&(!comEvidencias||d.convenios.some(x=>x.codigo===r.codigo&&temEvidenciaResultado(x.numero)))&&(!filtroFluxo||d.convenios.some(x=>x.codigo===r.codigo&&correspondeFluxo(x.numero,filtroFluxo)))&&normalize([r.autor,r.codigo,r.funcao,r.acao,r.programa,...d.recebimentos.filter(x=>x.codigo===r.codigo).map(x=>x.favorecido),...d.convenios.filter(x=>x.codigo===r.codigo).map(x=>x.convenente),...d.parcerias.filter(x=>x.codigo===r.codigo).map(x=>x.recebedor)].join(" ")).includes(normalize(busca.trim()))).sort((a,b)=>b.ano-a.ano||a.autor.localeCompare(b.autor,"pt-BR")||a.codigo.localeCompare(b.codigo)),[ano,tipo,busca,comRecebimento,comEvidencias,filtroFluxo]);
   const grupos = useMemo(()=>{
     const map = new Map<string,Registro[]>();
     for (const r of registros) { const prev=map.get(r.codigo) ?? []; prev.push(r); map.set(r.codigo,prev); }
@@ -85,9 +88,14 @@ export function ConsultaEmendas() {
       <div className="mt-4 rounded-lg border border-[#4C617C] p-3 text-sm">
         <p className="font-semibold text-white">Evidências de execução e resultados</p>
         <p className="mt-1 text-slate-300">{coberturaResultados.algumRegistro} de {coberturaResultados.total} convênios com medição ou documento identificado: {coberturaResultados.medicao} com medição, {coberturaResultados.documental} com evidência documental; {coberturaResultados.entrega} com entrega documentada. Não houve vistoria independente.</p>
-        <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 font-medium"><input type="checkbox" checked={comEvidencias} onChange={e=>{setComEvidencias(e.target.checked);if(e.target.checked){setAno("");setTipo("");setBusca("");setComRecebimento(false);}setLimite(20);}} className="h-5 w-5 accent-[#F4C64D]"/>Mostrar emendas com evidências de execução ou resultado (todos os anos)</label>
+        <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 font-medium"><input type="checkbox" checked={comEvidencias} onChange={e=>{setComEvidencias(e.target.checked);if(e.target.checked){setAno("");setTipo("");setBusca("");setComRecebimento(false);setFiltroFluxo("");}setLimite(20);}} className="h-5 w-5 accent-[#F4C64D]"/>Mostrar emendas com evidências de execução ou resultado (todos os anos)</label>
       </div>
-      <button type="button" onClick={()=>{setAno("");setTipo("");setBusca("");setComRecebimento(false);setComEvidencias(false);setLimite(20);}} className="mt-2 min-h-11 text-sm font-semibold text-[#F4C64D] underline">Limpar filtros · consultar todos os anos</button>
+      <div className="mt-4 rounded-lg border border-[#4C617C] p-3 text-sm">
+        <p className="font-semibold text-white">Acompanhar o caminho do dinheiro</p>
+        <p className="mt-1 text-slate-300">{coberturaFluxo.saldoInformado} de {coberturaFluxo.total} convênios com saldo informado; {coberturaFluxo.saldoPositivo} com saldo positivo, {coberturaFluxo.repasseParcial} com repasse parcial{coberturaFluxo.fontePagamentosValidada?`; ${coberturaFluxo.comPagamentos} com movimentações de pagamento identificadas`:"; fonte de pagamentos ainda não validada"}. Há {coberturaFluxo.intermediarias} transferências intermediárias; {coberturaFluxo.discriminadas} com discriminação cuja soma coincide com a transferência. Não são classificações de irregularidade.</p>
+        <label className="mt-2 block font-medium">Filtrar dados a acompanhar<select className={inputStyle} value={filtroFluxo} onChange={e=>{setFiltroFluxo(e.target.value as FiltroFluxo);if(e.target.value){setAno("");setTipo("");setBusca("");setComRecebimento(false);setComEvidencias(false);}setLimite(20);}}><option value="">Todos os dados</option><option value="saldo">Convênio com saldo positivo informado</option><option value="repasse">Convênio com repasse federal parcial</option><option value="intermediarias" disabled={!coberturaFluxo.fontePagamentosValidada}>Transferências intermediárias (OBTV)</option><option value="pagamentos" disabled={!coberturaFluxo.fontePagamentosValidada}>Movimentações de pagamento identificadas</option></select></label>
+      </div>
+      <button type="button" onClick={()=>{setAno("");setTipo("");setBusca("");setComRecebimento(false);setComEvidencias(false);setFiltroFluxo("");setLimite(20);}} className="mt-2 min-h-11 text-sm font-semibold text-[#F4C64D] underline">Limpar filtros · consultar todos os anos</button>
     </section>
     <section aria-live="polite" className="mt-6">
       <h2 className="text-xl font-bold">{grupos.length.toLocaleString("pt-BR")} emendas no recorte</h2>
@@ -106,13 +114,14 @@ export function ConsultaEmendas() {
           const rec=d.recebimentos.filter(x=>x.codigo===codigo);
           return <article key={codigo} className="rounded-xl border border-[#344760] bg-[#14253A] p-4">
             <p className="text-xs font-medium text-slate-300">{r.ano} · {codigo}</p>
-            <h3 className="mt-2 text-lg font-bold">{r.autor || "Autor não informado"}</h3>
+            <p className="mt-2 text-xs font-medium text-slate-300">Autor da emenda — não necessariamente executor</p><h3 className="text-lg font-bold">{r.autor || "Autor não informado"}</h3>
             <p className="mt-1 text-sm text-slate-300">{r.tipo} · {r.localidade}</p>
             <p className="mt-2 font-medium">{[...new Set(rs.map(x=>x.funcao))].join(" · ")}</p>
             <dl className="mt-3 grid grid-cols-1 gap-3 border-y border-[#344760] py-3 sm:grid-cols-2">{fields.map(([k,t])=><div key={k}><dt className="text-xs text-slate-300">{t}</dt><dd className="font-semibold tabular-nums">{reais(sum(rs,k))}</dd></div>)}</dl>
             <p className="mt-3 text-sm text-slate-300">{rec.length ? `${rec.length} registro(s) de recebimento institucional identificado(s)` : "Sem recebimento institucional identificado neste recorte"}</p>
+            {c.map(x=><DestaqueFluxo key={x.numero} numero={x.numero}/>)}
             {c.some(x=>temEvidenciaResultado(x.numero)) && <p className="mt-2 text-sm font-semibold text-[#F4C64D]">Há evidências de execução ou resultado nos documentos abaixo.</p>}
-            <details className="mt-2" open={comEvidencias ? true : undefined}><summary className="min-h-11 cursor-pointer py-2 font-semibold text-[#F4C64D]">Ver destino do dinheiro e documentos</summary>
+            <details className="mt-2" open={comEvidencias || filtroFluxo ? true : undefined}><summary className="min-h-11 cursor-pointer py-2 font-semibold text-[#F4C64D]">Ver destino do dinheiro e documentos</summary>
               <div className="mt-4 space-y-4 text-sm">
                 {rs.map((x,i)=><div key={x.classificacao+"-"+i} className="rounded-lg bg-[#0C192B] p-3"><p className="font-semibold">{x.funcao} · {x.subfuncao}</p><p className="mt-1 text-slate-200">{x.acao}</p><p className="mt-1 text-slate-300">{x.programa}</p><p className="mt-1 text-slate-300">Plano orçamentário: {x.plano || "Não informado"}</p><p className="mt-1 text-slate-300">Apoiador/solicitante (campo CGU): {x.apoiamento || "Não informado"}</p><p className="mt-1 text-slate-300">Empenhado: {reais(x.empenhado)} · Liquidado: {reais(x.liquidado)} · Pago: {reais(x.pago)}</p></div>)}
                 <section><h4 className="font-semibold">Convênios localizados ({c.length})</h4>{c.length ? c.map((x,i)=><div key={i} className="mt-3 text-slate-200"><p>Nº {x.numero} · {x.data} · {reais(x.valor)} (valor do convênio). <strong className="block">Convenente: {x.convenente || "Não informado"}</strong>{x.objeto}</p><ExecucaoConvenio numero={x.numero}/></div>) : <p className="mt-1 text-slate-300">Nenhum vínculo identificado pelo código da emenda e localidade neste arquivo.</p>}</section>

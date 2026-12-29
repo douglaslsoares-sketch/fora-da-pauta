@@ -1,6 +1,7 @@
 import dadosExecucao from "@/data/eleicoes/gerado/execucao-convenios-londrina.json";
 
 import { ResultadosConvenio } from "./ResultadosConvenio";
+import { FluxoFinanceiro } from "./FluxoFinanceiro";
 
 type V = number | null;
 type Contrato = {id:string;numero:string;objeto:string;assinatura:string;inicio:string;fim:string;valor:V;fornecedor:string};
@@ -31,7 +32,8 @@ export function ExecucaoConvenio({numero}: {numero:string}) {
     <dl className="grid gap-2 sm:grid-cols-2">
       {([["Valor global do convênio",inst.valorGlobal],["Repasse previsto no instrumento",inst.repasse],["Contrapartida",inst.contrapartida],["Desembolsado no convênio",inst.desembolsado]] as const).map(([label,v])=><div key={label}><dt className="text-xs text-slate-300">{label}</dt><dd className="font-semibold">{reais(v)}</dd></div>)}
     </dl>
-    <p className="text-xs text-slate-300">Os valores são do instrumento inteiro, que pode ter outras fontes de recursos. Não são atribuídos integralmente a esta emenda.</p>
+    <p className="text-xs text-slate-300">Os valores são do instrumento inteiro, que pode ter outras fontes de recursos. Não são atribuídos integralmente a esta emenda. Cadastro original do recorte: {new Date(dados.coletadoEm).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})}; confira a data do fluxo financeiro abaixo.</p>
+    <FluxoFinanceiro numero={numero}/>
     <ResultadosConvenio numero={numero}/>
     <details>
       <summary className="min-h-11 cursor-pointer py-2 font-semibold text-[#F4C64D]">Licitações ({inst.licitacoes.length}) e contratos ({contratos.length})</summary>

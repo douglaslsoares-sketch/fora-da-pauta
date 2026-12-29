@@ -15,6 +15,7 @@ export default function DinheiroPublico() {
         <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Rastreamento do dinheiro público</h1>
         <p className="mt-3 text-slate-200">Quem indicou os recursos? Para qual finalidade? Quanto foi empenhado, liquidado e pago? E o que chegou à população?</p>
         <Link href="/politicos/dinheiro-publico/brasil" className="mt-5 flex min-h-11 items-center justify-center rounded-xl bg-[#F4C64D] px-4 py-3 text-center font-bold text-[#0C192B]">Consultar emendas por estado e município</Link>
+        <p className="mt-5 rounded-xl border border-[#344760] bg-[#14253A] p-4 text-sm text-slate-200">Fiscalize o fato, não presuma culpa. O autor indica a emenda; o órgão ou entidade recebe e executa o recurso. Saldo, atraso, falta de documentos ou diferença de valores são pontos a esclarecer. A destinação irregular e a responsabilidade individual exigem documentos e apuração.</p>
         <ConsultaEmendas />
         <section className="mt-8 border-t border-[#344760] pt-6">
           <h2 className="text-xl font-bold">Do recurso ao resultado</h2>
@@ -24,7 +25,7 @@ export default function DinheiroPublico() {
               ["Empenhado", "Compromisso orçamentário registrado para a despesa."],
               ["Liquidado", "Reconhecimento administrativo do direito do credor após verificação da obrigação."],
               ["Pago", "Pagamento registrado pelo governo federal. Não comprova, sozinho, a entrega final à população."],
-              ["Recebimento e aplicação", "Exigem documentos do recebedor, execução, contratos e prestação de contas; planos de trabalho são previsões, não comprovantes de entrega."],
+              ["Recebimento e aplicação", "Identifique desembolsos, saldo da conta, pagamentos e devoluções registradas. Concilie esses valores com os contratos, notas fiscais e metas do plano de trabalho; autor da indicação não é necessariamente o responsável pela execução."],
               ["Resultado para a população", "Exige evidências da obra concluída, do equipamento entregue ou do serviço efetivamente prestado. Há evidências documentais ou medições em parte dos convênios; acompanhe os documentos de cada instrumento. A qualidade e o impacto do serviço não foram avaliados."],
             ].map(([titulo, descricao]) => <li key={titulo} className="border-l-2 border-[#F4C64D] pl-4"><h3 className="font-semibold">{titulo}</h3><p className="mt-1 text-sm text-slate-300">{descricao}</p></li>)}
           </ol>
