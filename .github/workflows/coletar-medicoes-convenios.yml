@@ -1,0 +1,23 @@
+name: Validar evidencias de resultados em Londrina
+on:
+  push:
+    branches: [politicos-validacao-lancamento-20261228]
+    paths:
+      - 'scripts/coletar-medicoes-convenios.py'
+      - '.github/workflows/coletar-medicoes-convenios.yml'
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/coletar-medicoes-convenios.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-resultados-londrina
+          path: piloto-resultados/sondagem-resultados.json
+          retention-days: 7
