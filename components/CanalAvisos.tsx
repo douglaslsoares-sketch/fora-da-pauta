@@ -47,7 +47,7 @@ async function prepararWorker() {
   return reg;
 }
 
-export default function CanalAvisos() {
+export default function CanalAvisos({previa=false}:{previa?:boolean}) {
   const [estado,setEstado]=useState<Estado>("carregando");
   const [ocupado,setOcupado]=useState(false);
   const [mensagem,setMensagem]=useState("");
@@ -60,6 +60,7 @@ export default function CanalAvisos() {
   const modal=useRef<HTMLDialogElement>(null);
 
   useEffect(()=>{
+    if(previa)return;
     let vivo=true;
     async function iniciar() {
       if(!suporta()) { if(vivo)setEstado("incompativel");return; }
@@ -81,7 +82,7 @@ export default function CanalAvisos() {
     function aposInstalar(){instaladoAgora.current=true;if(window.location.hash==="#menu"&&!jaDecidiu())setConvite(true);}
     window.addEventListener("appinstalled",aposInstalar);
     return()=>{vivo=false;window.removeEventListener("appinstalled",aposInstalar)};
-  },[]);
+  },[previa]);
 
   useEffect(()=>{
     function oferecer(){
@@ -132,7 +133,7 @@ export default function CanalAvisos() {
 
   return <section aria-label="Canal de avisos" className="space-y-3">
     <p className="text-sm text-slate-200">Receba avisos de novas publicações.</p>
-    {estado==="ativo"?<>
+    {previa?<><button type="button" disabled className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#F4C64D] px-4 py-3 font-bold text-[#0C192B] opacity-70">Ativar avisos</button><p className="text-xs text-slate-300">Na prévia, a ativação está desabilitada. Utilize o site oficial.</p></>:estado==="ativo"?<>
       <p className="rounded-xl border border-[#4a8058] bg-[#142D25] px-4 py-3 text-center font-semibold text-[#C4F0CC]">✓ Avisos ativados neste aparelho</p>
       <div className="flex flex-wrap justify-center gap-x-4">
         <button type="button" disabled={ocupado} onClick={()=>void alterar("teste")} className="min-h-11 font-semibold text-[#F4C64D] underline underline-offset-4">Testar aviso</button>

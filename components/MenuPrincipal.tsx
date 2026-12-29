@@ -6,12 +6,10 @@ import CanalAvisos from "@/components/CanalAvisos";
 
 export const descricaoInstitucional = "Iniciativa de comunicação que busca contribuir para a construção de uma convivência social mais positiva.";
 
-const iniciativas = [
-  { nome: "Políticos", href: "/politicos", descricao: "Trajetória, atuação e conduta pública.", destaque: true,
-    desenho: <><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v2"/></> },
-  { nome: "Editoriais", href: "/editoriais", descricao: "Análises e contexto.", destaque: false,
+const educacao = [
+  { nome: "Editoriais", href: "/editoriais", descricao: "Análise e contexto.",
     desenho: <><path d="m3 3 14 4 4 10-4 4-10-4L3 3Zm0 0 9 9m3 5 5-5"/><circle cx="12" cy="12" r="2"/></> },
-  { nome: "Mentiras!", href: "/mentira", descricao: "Alegações e evidências.", destaque: false,
+  { nome: "Mentiras!", href: "/mentira", descricao: "Fatos e evidências.",
     desenho: <><path d="M12 3v12" stroke="#EF4444" strokeWidth="3"/><circle cx="12" cy="20" r="1.6" fill="#EF4444" stroke="none"/></> },
 ];
 
@@ -51,22 +49,36 @@ export function MenuPrincipal() {
           <p className="mt-3 text-[15px] leading-relaxed text-slate-200 sm:text-base">{descricaoInstitucional}</p>
         </header>
 
-        <nav className="grid gap-2.5" aria-label="Iniciativas">
-          {iniciativas.map(({ nome, href, descricao, desenho, destaque }) => (
-            <Link key={href} href={href} className={`flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors hover:border-[#F4C64D] hover:bg-[#1C3148] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D] ${destaque ? "border-[#75623D] bg-[#14253A]" : "border-[#344760] bg-[#14253A]"}`}>
-              <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-[#F4C64D]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{desenho}</svg>
-              <span className="min-w-0 flex-1">
-                <span className={`block text-base font-semibold ${destaque ? "text-[#F4C64D]" : "text-white"}`}>{nome}</span>
-                {descricao && <span className="mt-0.5 block text-sm leading-5 text-slate-300">{descricao}</span>}
-              </span>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-slate-300"><path d="m9 18 6-6-6-6"/></svg>
-            </Link>
-          ))}
-        </nav>
+        <section aria-labelledby="titulo-iniciativa" className="space-y-3 border-t border-[#344760] pt-5">
+          <h2 id="titulo-iniciativa" className="text-lg font-semibold text-white">Nossa iniciativa</h2>
+          <p className="text-[15px] leading-relaxed text-slate-200">É na política que são tomadas decisões que afetam a vida de toda a sociedade. Por isso criamos o Políticos.</p>
+          <Link href="/politicos" className="flex min-h-20 items-center gap-4 rounded-xl border border-[#F4C64D]/65 bg-[#14253A] px-4 py-4 transition-colors hover:bg-[#1C3148] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
+            <svg viewBox="0 0 24 24" className="h-8 w-8 shrink-0 text-[#F4C64D]" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v2"/></svg>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xl font-bold text-[#F4C64D]">Políticos</span>
+              <span className="mt-1 block text-sm leading-5 text-slate-200">Acompanhe seus representantes e o dinheiro público.</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-[#F4C64D]"><path d="m9 18 6-6-6-6"/></svg>
+          </Link>
+        </section>
 
+        <section aria-labelledby="titulo-educacao" className="mt-6 space-y-3 border-t border-[#344760] pt-5">
+          <h2 id="titulo-educacao" className="text-lg font-semibold text-white">Educação cidadã contínua</h2>
+          <nav aria-label="Conteúdos educativos" className="grid grid-cols-2 gap-2.5">
+            {educacao.map(({ nome, href, descricao, desenho }) => (
+              <Link key={href} href={href} className="min-w-0 rounded-xl border border-[#344760] bg-[#14253A] px-3 py-3 transition-colors hover:border-[#F4C64D] hover:bg-[#1C3148] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
+                <span className="flex items-center gap-2">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#F4C64D]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{desenho}</svg>
+                  <span className="text-base font-semibold text-white">{nome}</span>
+                </span>
+                <span className="mt-1.5 block text-sm leading-5 text-slate-300">{descricao}</span>
+              </Link>
+            ))}
+          </nav>
+        </section>
 
         <div className="mt-6 space-y-3 border-t border-[#344760] pt-5">
-          <CanalAvisos />
+          <CanalAvisos previa={process.env.VERCEL_ENV === "preview"} />
           <Link href="/loja" className="flex min-h-11 items-center justify-center rounded-lg text-sm font-semibold text-[#F4C64D] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Quero apoiar</Link>
         </div>
         <div className="text-center [&_button]:!text-[#F4C64D]"><InstalarAplicativo tema="escuro" /></div>

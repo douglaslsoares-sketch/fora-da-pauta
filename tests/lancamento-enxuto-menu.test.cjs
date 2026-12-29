@@ -12,9 +12,16 @@ test("menu de lançamento não oferece recados ainda em validação", () => {
   assert.doesNotMatch(menu, /\/mandar-recado/);
   assert.doesNotMatch(menu, /\/meus-recados/);
 });
-test("menu apresenta a definição institucional e as três iniciativas", () => {
+test("menu distingue a iniciativa central e os conteúdos de educação cidadã", () => {
   assert.match(menu, /Iniciativa de comunicação que busca contribuir para a construção de uma convivência social mais positiva\./);
-  assert.match(menu, /nome: "Políticos", href: "\/politicos"/);
+  const iniciativa = menu.slice(menu.indexOf('aria-labelledby="titulo-iniciativa"'), menu.indexOf('aria-labelledby="titulo-educacao"'));
+  const educacao = menu.slice(menu.indexOf("const educacao ="), menu.indexOf("export function MenuPrincipal"));
+  assert.match(iniciativa, /Nossa iniciativa/);
+  assert.match(iniciativa, /É na política que são tomadas decisões que afetam a vida de toda a sociedade/);
+  assert.match(iniciativa, /href="\/politicos"/);
+  assert.doesNotMatch(iniciativa, /Editoriais|Mentiras!/);
+  assert.doesNotMatch(educacao, /Políticos/);
+  assert.match(menu, /<h2 id="titulo-educacao"[^>]*>Educação cidadã contínua<\/h2>/);
   assert.match(menu, /nome: "Editoriais", href: "\/editoriais"/);
   assert.match(menu, /nome: "Mentiras!", href: "\/mentira"/);
 });
