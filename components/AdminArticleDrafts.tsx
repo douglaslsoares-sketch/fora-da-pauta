@@ -123,7 +123,7 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
     const confirmation = "PUBLICAR ARTIGO";
     {
       const digitado = window.prompt(
-        'Você está prestes a publicar "' + item.titulo + '" no site público. Após publicar, o conteúdo não poderá ser editado, excluído ou arquivado. Confira a prévia e as fontes. Nenhuma notificação será enviada. Para confirmar, digite PUBLICAR ARTIGO:'
+        'Você está prestes a publicar "' + item.titulo + '" no site público. Após publicar, o conteúdo não poderá ser editado, excluído ou arquivado. Confira a prévia e as fontes. O canal próprio avisará os aparelhos inscritos. O WhatsApp permanece manual. Para confirmar, digite PUBLICAR ARTIGO:'
       );
       if (digitado !== "PUBLICAR ARTIGO") {
         setNotice("Publicação cancelada. O editorial permanece salvo.");
@@ -137,7 +137,7 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
       if (!response.ok || !data.ok) throw new Error(data.erro || "Operação não concluída.");
       if(id===item.id)reset();
       setPublicadoAgora(item);
-      setNotice("Artigo publicado. Nenhuma notificação foi enviada.");
+      setNotice("Artigo publicado. O aviso do canal próprio entrou na fila; o WhatsApp permanece manual.");
       await reload();
     } catch (error) { setNotice(error instanceof Error ? error.message : "Falha na operação."); }finally{setPublicando(false);}
   }

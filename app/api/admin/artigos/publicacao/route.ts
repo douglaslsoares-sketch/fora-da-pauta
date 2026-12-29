@@ -1,10 +1,13 @@
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { prepararAvisos, registrarPublicacao, processarAvisos } from "@/lib/avisos/publicacoes";
+import { avisoPublicacao } from "@/lib/avisos/modelo";
 import { sql } from "@/lib/interesses/db";
 import { ensureArticleAudioTable } from "@/lib/articleAudio";
 import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/questionsAdminAuth";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 export async function POST(request: Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin) return NextResponse.json({ erro: "Origem inválida." }, { status: 403 });
   const store = await cookies();
@@ -27,6 +30,8 @@ export async function POST(request: Request) {
       await sql`ALTER TABLE public.admin_artigos ADD COLUMN IF NOT EXISTS capa_url text NOT NULL DEFAULT ''`;
       await ensureArticleAudioTable();
     }
+    const enviarAvisos=process.env.VERCEL_ENV==="production";
+    if(enviarAvisos)await prepararAvisos();
     const resultado=await sql.begin(async tx=>{
       const [artigo]=await tx<{status:string;slug:string|null;titulo:string;conteudo:string;fontes:string;capa_url:string;updated_at:string;texto_hash:string}[]>`
         SELECT status,slug,titulo,conteudo,fontes,capa_url,updated_at::text,md5(jsonb_build_array(titulo,resumo,conteudo)::text) AS texto_hash
@@ -39,9 +44,11 @@ export async function POST(request: Request) {
       if(!audio.length)return "Gere o áudio correspondente à versão salva do editorial.";
       await tx`UPDATE public.admin_artigos SET status='publicado',updated_at=now() WHERE id=${id}::uuid`;
       await tx`INSERT INTO public.admin_artigos_historico(artigo_id,acao) VALUES(${id}::uuid,'publicado')`;
+      if(enviarAvisos)await registrarPublicacao(tx,avisoPublicacao("editorial",id,artigo.titulo));
       return null;
     });
     if(resultado)return NextResponse.json({erro:resultado},{status:409});
+    if(enviarAvisos)after(async()=>{try{await processarAvisos()}catch{console.error("Fila de avisos aguardando nova tentativa.");}});
     return NextResponse.json({ ok: true, status: "publicado" });
   } catch {
     return NextResponse.json({ erro: "Não foi possível alterar a publicação." }, { status: 503 });

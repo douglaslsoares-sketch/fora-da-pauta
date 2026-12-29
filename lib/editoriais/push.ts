@@ -2,9 +2,12 @@ import {generateKeyPairSync,createPrivateKey,sign} from "node:crypto";
 import {sql} from "@/lib/interesses/db";
 import {prepararComentarios} from "./comentarios";
 
+export async function prepararChavePush(){
+ await sql`CREATE TABLE IF NOT EXISTS public.editoriais_push_chave (id integer PRIMARY KEY CHECK(id=1), publica text NOT NULL, privada text NOT NULL)`;
+}
 export async function prepararPush(){
  await prepararComentarios();
- await sql`CREATE TABLE IF NOT EXISTS public.editoriais_push_chave (id integer PRIMARY KEY CHECK(id=1), publica text NOT NULL, privada text NOT NULL)`;
+ await prepararChavePush();
  await sql`CREATE TABLE IF NOT EXISTS public.editoriais_push_inscricoes (autor_hash text PRIMARY KEY, endpoint text UNIQUE NOT NULL, atualizado_em timestamptz NOT NULL DEFAULT now())`;
 }
 export async function chavePush(){

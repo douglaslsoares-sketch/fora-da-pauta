@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/coleta-politicos",
       "schedule": "15 12 * * *"
+    },
+    {
+      "path": "/api/cron/avisos-publicacoes",
+      "schedule": "30 13 * * *"
     }
   ]
 }

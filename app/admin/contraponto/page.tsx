@@ -1,10 +1,14 @@
 import Link from "next/link";
 import ContrapontoAudio from "@/components/ContrapontoAudio";
 import {redirect} from "next/navigation";
+import {after} from "next/server";
+import {prepararAvisos,registrarPublicacao,processarAvisos} from "@/lib/avisos/publicacoes";
+import {avisoPublicacao} from "@/lib/avisos/modelo";
 import {sql} from "@/lib/interesses/db";
 import {autorizarEditorial,prepararEditorial,campo,uuid,type Contraponto} from "@/lib/adminEditorial";
 import {prepararPublicacaoContraponto} from "@/lib/contrapontoPublicacao";
 export const dynamic="force-dynamic";
+export const maxDuration=60;
 export const metadata={title:"Mentira! | Administração",robots:{index:false,follow:false}};
 const base="/admin/contraponto";
 const estados=["Rascunho","Em pesquisa","Em revisão","Revisado"];
@@ -43,15 +47,18 @@ if(!uuid(id)||campo(f,"confirmacao")!=="PUBLICAR")redirect(base+"?aviso=invalido
 let aviso="publicado";
 try{
 await prepararEditorial();await prepararPublicacaoContraponto();
+const enviarAvisos=process.env.VERCEL_ENV==="production";if(enviarAvisos)await prepararAvisos();
 const ok=await sql.begin(async tx=>{
 const [p]=await tx<{estado:string;versao:string}[]>`SELECT estado,updated_at::text AS versao FROM public.admin_contrapontos WHERE id=${id}::uuid FOR UPDATE`;
 if(!p||p.estado!=="Revisado"||p.versao!==versao)return false;
-const rows=await tx`INSERT INTO public.contrapontos_publicados(id,titulo,principal,declaracao,documento,contraponto,conclusao,fontes,audio) SELECT p.id,p.titulo,p.principal,p.declaracao,p.documento,'','',p.fontes,a.audio FROM public.admin_contrapontos p JOIN public.admin_contraponto_audio a ON a.contraponto_id=p.id WHERE p.id=${id}::uuid AND p.estado='Revisado' AND length(trim(p.principal))>0 AND length(trim(p.declaracao))>0 AND length(trim(p.documento))>0 AND length(trim(p.fontes))>0 AND trim(p.pendencias)='' AND a.texto_hash=md5(jsonb_build_array('mentira-v2',p.titulo,p.principal)::text) AND substring(a.audio from 1 for 4)<>decode('52494646','hex') ON CONFLICT(id) DO NOTHING RETURNING id`;
+const rows=await tx`INSERT INTO public.contrapontos_publicados(id,titulo,principal,declaracao,documento,contraponto,conclusao,fontes,audio) SELECT p.id,p.titulo,p.principal,p.declaracao,p.documento,'','',p.fontes,a.audio FROM public.admin_contrapontos p JOIN public.admin_contraponto_audio a ON a.contraponto_id=p.id WHERE p.id=${id}::uuid AND p.estado='Revisado' AND length(trim(p.principal))>0 AND length(trim(p.declaracao))>0 AND length(trim(p.documento))>0 AND length(trim(p.fontes))>0 AND trim(p.pendencias)='' AND a.texto_hash=md5(jsonb_build_array('mentira-v2',p.titulo,p.principal)::text) AND substring(a.audio from 1 for 4)<>decode('52494646','hex') ON CONFLICT(id) DO NOTHING RETURNING id,titulo`;
 if(!rows.length)return false;
 await tx`UPDATE public.admin_contrapontos SET estado='Publicado',updated_at=now() WHERE id=${id}::uuid`;
+if(enviarAvisos)await registrarPublicacao(tx,avisoPublicacao("mentira",id,String(rows[0].titulo)));
 return true;
 });
 if(!ok)aviso="bloqueado";
+else if(enviarAvisos)after(async()=>{try{await processarAvisos()}catch{console.error("Fila de avisos aguardando nova tentativa.");}});
 }catch{aviso="erro";}
 redirect(base+"?aviso="+aviso);
 }
@@ -75,7 +82,7 @@ return <details open={aberto||undefined} className="rounded-xl border border-bla
 <label className="block text-sm font-semibold">Situação<select name="estado" defaultValue={p.estado} className={input}>{estados.map(e=><option key={e}>{e}</option>)}</select></label>
 <p className="text-xs leading-5 text-black/60">Revisado significa somente revisão interna. Para marcar como revisado, complete o texto e as fontes e resolva as pendências. Pessoas citadas são anotações de trabalho, não registros públicos nem vínculos confirmados.</p>
 <button className={button}>Salvar rascunho</button> <Link href="/admin/pautas" className="ml-2 text-sm underline">Consultar pauta de origem</Link>
-</form>{p.pauta_id==="20261202-0000-4000-8000-000000000007"&&p.estado==="Rascunho"&&<form action={carregarTexto} className="mt-4"><input type="hidden" name="id" value={p.id}/><input type="hidden" name="versao" value={p.versao}/><button className="rounded-lg border px-4 py-3 font-semibold">Carregar texto conferido (substitui o rascunho)</button></form>}{p.pauta_id==="20261202-0000-4000-8000-000000000007"&&p.estado!=="Publicado"&&!p.fontes.includes("plano-setorial-agricultura-pecuaria.pdf#page=122")&&<form action={carregarApurado} className="mt-4 space-y-2 rounded-lg border p-4"><input type="hidden" name="id" value={p.id}/><input type="hidden" name="versao" value={p.versao}/><p className="text-sm">Versão apurada em 08/12: documento definitivo de 2026 e pronunciamento na Câmara. Substitui os campos principais, fontes e pendências deste rascunho, sem publicar ou gerar áudio.</p><button className={button}>Carregar versão apurada de 08/12</button></form>}<ContrapontoAudio id={p.id} versao={p.versao}/>{p.estado==="Revisado"&&<form action={publicar} className="mt-4 space-y-3 rounded-xl border border-black/15 p-4"><h3 className="font-bold">Publicar versão revisada</h3><p className="text-sm">Confira a prévia e o áudio. A publicação ficará disponível ao público. Digite PUBLICAR para confirmar.</p><input type="hidden" name="id" value={p.id}/><input type="hidden" name="versao" value={p.versao}/><label className="block text-sm">Confirmação<input name="confirmacao" required pattern="PUBLICAR" autoComplete="off" className={input}/></label><button className={button}>Publicar</button></form>}</details>;
+</form>{p.pauta_id==="20261202-0000-4000-8000-000000000007"&&p.estado==="Rascunho"&&<form action={carregarTexto} className="mt-4"><input type="hidden" name="id" value={p.id}/><input type="hidden" name="versao" value={p.versao}/><button className="rounded-lg border px-4 py-3 font-semibold">Carregar texto conferido (substitui o rascunho)</button></form>}{p.pauta_id==="20261202-0000-4000-8000-000000000007"&&p.estado!=="Publicado"&&!p.fontes.includes("plano-setorial-agricultura-pecuaria.pdf#page=122")&&<form action={carregarApurado} className="mt-4 space-y-2 rounded-lg border p-4"><input type="hidden" name="id" value={p.id}/><input type="hidden" name="versao" value={p.versao}/><p className="text-sm">Versão apurada em 08/12: documento definitivo de 2026 e pronunciamento na Câmara. Substitui os campos principais, fontes e pendências deste rascunho, sem publicar ou gerar áudio.</p><button className={button}>Carregar versão apurada de 08/12</button></form>}<ContrapontoAudio id={p.id} versao={p.versao}/>{p.estado==="Revisado"&&<form action={publicar} className="mt-4 space-y-3 rounded-xl border border-black/15 p-4"><h3 className="font-bold">Publicar versão revisada</h3><p className="text-sm">Confira a prévia e o áudio. A publicação ficará disponível ao público e será avisada aos inscritos do canal próprio. Digite PUBLICAR para confirmar.</p><input type="hidden" name="id" value={p.id}/><input type="hidden" name="versao" value={p.versao}/><label className="block text-sm">Confirmação<input name="confirmacao" required pattern="PUBLICAR" autoComplete="off" className={input}/></label><button className={button}>Publicar</button></form>}</details>;
 }
 export default async function Page({searchParams}:{searchParams:Promise<{aviso?:string;pauta?:string}>}){
 await autorizarEditorial();const {aviso,pauta}=await searchParams;

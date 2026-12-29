@@ -16,8 +16,26 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
+// Confirma ao aplicativo que o worker atualizado entende os avisos de publicação.
+self.addEventListener("message",event=>{
+ if(event.data==="fdp-versao-avisos"&&event.ports[0])event.ports[0].postMessage("fdp-avisos-v1");
+});
 self.addEventListener("push", event => {
  event.waitUntil((async()=>{
+  if(event.data){
+   let a;
+   try{a=event.data.json()}catch{return;}
+   const idOk=typeof a?.id==="string"&&/^(editorial|mentira)-[0-9a-f-]{36}$/i.test(a.id);
+   const urlOk=typeof a?.url==="string"&&/^\/(editoriais|mentira)\/[0-9a-f-]{36}$/i.test(a.url);
+   const valido=a?.tipo==="publicacao"&&idOk&&urlOk&&typeof a.titulo==="string";
+   const teste=a?.tipo==="teste"&&a.id==="teste"&&a.url==="/#menu";
+   if(!valido&&!teste)return;
+   await self.registration.showNotification("Fora da Pauta",{
+    body:teste?"Os avisos do Fora da Pauta estão funcionando neste aparelho.":String(a.titulo).slice(0,180),
+    icon:"/marca/fp-20261126?size=192",tag:"fdp-"+a.id,data:{url:a.url}
+   });
+   return;
+  }
   let avisos=[];
   try {
    const r=await fetch("/api/editoriais/avisos",{credentials:"same-origin",cache:"no-store"});

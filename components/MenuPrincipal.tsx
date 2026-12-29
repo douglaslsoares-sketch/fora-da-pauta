@@ -2,6 +2,7 @@ import Link from "next/link";
 import { RodapeEcossistema } from "@/components/RodapeEcossistema";
 import { InstalarAplicativo } from "@/components/InstalarAplicativo";
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
+import CanalAvisos from "@/components/CanalAvisos";
 
 export const descricaoInstitucional = "Iniciativa de comunicação que busca contribuir para a construção de uma convivência social mais positiva.";
 
@@ -65,8 +66,7 @@ export function MenuPrincipal() {
 
 
         <div className="mt-6 space-y-3 border-t border-[#344760] pt-5">
-          <p className="text-sm text-slate-200">Receba avisos de novas publicações.</p>
-          <a href="https://whatsapp.com/channel/0029VbDnV1V8aKvH9yaMRY13" target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center rounded-xl bg-[#15803D] px-4 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Receber avisos</a>
+          <CanalAvisos />
           <Link href="/loja" className="flex min-h-11 items-center justify-center rounded-lg text-sm font-semibold text-[#F4C64D] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Quero apoiar</Link>
         </div>
         <div className="text-center [&_button]:!text-[#F4C64D]"><InstalarAplicativo tema="escuro" /></div>

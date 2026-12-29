@@ -32,6 +32,7 @@ test("publicações não apresentam botão desabilitado quando estão vazias", (
 });
 test("lançamento mantém a chamada pública ao canal e o acesso administrativo separado", () => {
   assert.match(home, /whatsapp\.com\/channel\//);
-  assert.match(menu, /whatsapp\.com\/channel\//);
+  assert.match(menu, /<CanalAvisos/);
+  assert.match(fs.readFileSync("components/CanalAvisos.tsx", "utf8"), /whatsapp\.com\/channel\//);
   assert.match(admin, /AdminLogin/);
 });
