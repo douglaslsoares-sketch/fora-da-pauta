@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ArtigoAudioPlayer from "@/components/ArtigoAudioPlayer";
 import { CabecalhoInterno } from "@/components/CabecalhoInterno";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -29,11 +30,8 @@ export default async function PublicArticle({ params }: { params: Promise<{ id: 
         <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-4xl">{artigo.titulo}</h1>
         {artigo.resumo && <p className="mt-5 text-lg leading-8 text-slate-300">{artigo.resumo}</p>}
         {<section className="mt-8 rounded-xl border border-[#3a5272] bg-[#192940] p-5">
-          <h2 className="text-base font-bold text-[#f4c542]">Ouvir este artigo</h2>
-          <p className="mt-1 text-sm text-slate-300">Áudio completo, com controles para pausar e retomar.</p>
-          <audio controls preload="none" src={`/api/artigos/audio/${id}`} className="mt-4 w-full" aria-label="Ouvir o artigo completo">
-            Seu navegador não oferece reprodução de áudio.
-          </audio>
+          <h2 className="text-base font-bold text-[#f4c542]">Áudio do artigo</h2>
+          <ArtigoAudioPlayer key={id} src={`/api/artigos/audio/${id}`} />
         </section>}
         <div className="mt-10 space-y-6 leading-8">{artigo.conteudo.split(/\n\s*\n/).filter(Boolean).map((p,i) => <p key={i} className="whitespace-pre-line">{p}</p>)}</div>
         <section className="mt-12 border-t border-[#3a5272] pt-7">
