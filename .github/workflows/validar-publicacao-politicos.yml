@@ -21,6 +21,8 @@ jobs:
         with:
           node-version: '24'
       - name: Conferir dados e testes de regressão
+        env:
+          VALIDAR_BASE_INTEGRAL: '1'
         run: |
           python3 scripts/validar-rastreamento-nacional.py
           node --test tests/politicos-validacao-lancamento.test.cjs tests/auditar-fiscalizacao.test.cjs tests/emendas-territorio.test.cjs tests/fluxo-financeiro-convenios.test.cjs tests/resultados-convenios-londrina.test.cjs tests/votos-senado-piloto.test.cjs tests/resultados-tse-2026.test.cjs

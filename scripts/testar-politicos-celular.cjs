@@ -20,6 +20,10 @@ const wait=async (l)=>l.waitFor({state:"visible",timeout:45000});
     if(!["GET","HEAD","OPTIONS"].includes(req.method())){
       writes.push(req.method()+" "+u.pathname);return route.abort();
     }
+    // As duas rotas legadas dependem do PostgreSQL e uma delas cria sessão.
+    // Respostas vazias isoladas permitem testar a consulta pública sem tocar no banco.
+    if(u.pathname==="/api/site/acompanhamentos")return route.fulfill({status:200,json:{ids:[]}});
+    if(u.pathname==="/api/editoriais/avisos")return route.fulfill({status:200,json:{avisos:[]}});
     return route.continue();
   });
   const page=await context.newPage();
@@ -84,13 +88,19 @@ const wait=async (l)=>l.waitFor({state:"visible",timeout:45000});
     await navigate("/politicos/cobertura");
     await wait(page.getByRole("heading",{name:"Cobertura de fiscalização",exact:true}));
     await wait(page.getByText(/Outras transferências federais, orçamentos estaduais e municipais/));
+    const api=await context.request.get(base+"/api/site/candidaturas?ids=160002540833");
+    assert(api.ok());
+    const pessoa=(await api.json()).pessoas;
+    assert.equal(pessoa.length,1);assert.equal(pessoa[0].id,"160002540833");
+    console.log("OK: API pública de identificação por ID; acompanhamentos e avisos simulados sem banco");
     await navigate("/politicos/historico/160002540833");
-    await wait(page.getByText("Ficha Política",{exact:true}));
+    await wait(page.getByRole("heading",{name:"Ficha Política",exact:true}));
     await wait(page.getByText("Cobertura de fiscalização desta ficha",{exact:true}));
     await navigate("/mandar-recado/politico/160002540833");
     await wait(page.getByRole("heading",{name:"Prepare seu recado"}));
     assert(await page.getByRole("button",{name:"Copiar recado"}).isDisabled());
     await page.getByLabel("Seu recado").fill("Teste de interface local, sem envio.");
+    await page.waitForFunction(()=>!Array.from(document.querySelectorAll("button")).find(b=>b.textContent?.trim()==="Copiar recado")?.disabled);
     assert(await page.getByRole("button",{name:"Copiar recado"}).isEnabled());
     assert.deepEqual(writes,[],"Nenhum pedido de alteração deve ser emitido");
     assert.deepEqual(errors,[],"Erros JavaScript inesperados");
