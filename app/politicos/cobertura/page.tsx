@@ -60,8 +60,9 @@ export default function CoberturaFiscalizacao() {
         </section>
         <section className="mt-8 rounded-xl border border-[#344760] bg-[#14253A] p-4">
           <h2 className="text-xl font-bold">Fiscalização do dinheiro público</h2>
-          <p className="mt-2 text-sm text-slate-300">Recorte piloto de emendas federais identificadas para Londrina (PR), com documentos e medições em parte dos convênios. A comprovação de entrega e a expansão nacional ainda têm cobertura parcial.</p>
-          <Link href="/politicos/dinheiro-publico" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Consultar o recorte de emendas</Link>
+          <p className="mt-2 text-sm text-slate-300">Consulta nacional de valores por município e detalhamento orçamentário piloto em cidades de cinco regiões. Londrina tem uma análise adicional de convênios, documentos e medições. A comprovação de entrega tem cobertura parcial.</p>
+          <Link href="/politicos/dinheiro-publico" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Consultar aprofundamento de Londrina</Link>
+          <Link href="/politicos/dinheiro-publico/brasil" className="block min-h-11 pt-2 text-sm font-semibold text-[#F4C64D] underline">Consultar municípios do Brasil</Link>
         </section>
         <section aria-labelledby="fontes" className="mt-8">
           <h2 id="fontes" className="text-xl font-bold">Consulte também as fontes oficiais</h2>

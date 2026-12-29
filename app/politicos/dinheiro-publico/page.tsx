@@ -14,6 +14,7 @@ export default function DinheiroPublico() {
         <Link href="/politicos" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Voltar para Políticos</Link>
         <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Rastreamento do dinheiro público</h1>
         <p className="mt-3 text-slate-200">Quem indicou os recursos? Para qual finalidade? Quanto foi empenhado, liquidado e pago? E o que chegou à população?</p>
+        <Link href="/politicos/dinheiro-publico/brasil" className="mt-5 flex min-h-11 items-center justify-center rounded-xl bg-[#F4C64D] px-4 py-3 text-center font-bold text-[#0C192B]">Consultar emendas por estado e município</Link>
         <ConsultaEmendas />
         <section className="mt-8 border-t border-[#344760] pt-6">
           <h2 className="text-xl font-bold">Do recurso ao resultado</h2>
