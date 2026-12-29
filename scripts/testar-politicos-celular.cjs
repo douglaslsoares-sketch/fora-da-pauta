@@ -13,10 +13,16 @@ const wait=async (l)=>l.waitFor({state:"visible",timeout:45000});
 (async()=>{
   const browser=await chromium.launch({headless:true});
   const context=await browser.newContext({...devices["Pixel 7"],locale:"pt-BR"});
-  const errors=[]; const writes=[];
+  const errors=[]; const writes=[]; let telemetryBlocked=0;
   await context.route("**/*",route=>{
     const req=route.request(),u=new URL(req.url());
     if(u.origin!==expected)return route.abort();
+    // Contador de audiência preexistente do site: bloqueado explicitamente no teste.
+    // Não é mensagem, acompanhamento ou alteração do conteúdo político.
+    if(req.method()==="POST" && u.pathname==="/api/audiencia/home-qr"){
+      telemetryBlocked++;
+      return route.fulfill({status:200,json:{ok:true}});
+    }
     if(!["GET","HEAD","OPTIONS"].includes(req.method())){
       writes.push(req.method()+" "+u.pathname);return route.abort();
     }
@@ -113,7 +119,7 @@ const wait=async (l)=>l.waitFor({state:"visible",timeout:45000});
     assert(await page.getByRole("button",{name:"Copiar recado"}).isEnabled());
     assert.deepEqual(writes,[],"Nenhum pedido de alteração deve ser emitido");
     assert.deepEqual(errors,[],"Erros JavaScript inesperados");
-    console.log("OK: cobertura, histórico, rascunho local, zero envios e zero erros JavaScript");
+    console.log("OK: cobertura, histórico, rascunho local, zero envios e zero erros JavaScript; "+telemetryBlocked+" requisições de audiência simuladas sem gravar métricas");
   }catch(e){
     // Diagnóstico apenas de títulos e visibilidade (sem cookies, credenciais ou dados privados).
     console.error("Etapa interrompida em",page.url());
