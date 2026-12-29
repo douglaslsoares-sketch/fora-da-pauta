@@ -36,7 +36,7 @@ export function MenuPrincipal() {
       <div className="mx-auto w-full max-w-xl px-5 pt-6 sm:px-8 sm:pt-9">
         <header className="mb-5">
           <h1 className="w-full max-w-[320px]"><LogoForaDaPauta className="block h-auto w-full" /></h1>
-          <p className="mt-3 max-w-[340px] text-base font-semibold leading-snug text-balance text-slate-200">Enquanto a mídia busca audiência, nós buscamos entender.</p>
+          <p className="mt-3 max-w-[340px] text-base font-semibold leading-snug text-balance text-slate-200">Uns buscam convencer. Nós buscamos esclarecer.</p>
         </header>
 
         <section aria-label="Iniciativa principal">

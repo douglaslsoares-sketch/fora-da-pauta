@@ -13,7 +13,7 @@ test("menu de lançamento não oferece recados ainda em validação", () => {
   assert.doesNotMatch(menu, /\/meus-recados/);
 });
 test("menu distingue a iniciativa central e os conteúdos de educação cidadã", () => {
-  assert.match(menu, /<header[^>]*>[\s\S]*?Enquanto a mídia busca audiência, nós buscamos entender\.<\/p>[\s\S]*?<\/header>/);
+  assert.match(menu, /<header[^>]*>[\s\S]*?Uns buscam convencer\. Nós buscamos esclarecer\.<\/p>[\s\S]*?<\/header>/);
   const iniciativa = menu.slice(menu.indexOf('aria-label="Iniciativa principal"'), menu.indexOf('aria-label="Conteúdos educativos"'));
   const educacao = menu.slice(menu.indexOf("const educacao ="), menu.indexOf("export function MenuPrincipal"));
   assert.doesNotMatch(menu, /Nossa iniciativa|É na política que são tomadas decisões/);
@@ -64,11 +64,11 @@ test("link institucional permanece antes da instalação e dos avisos", () => {
 
 test("mensagem sobre compreender a realidade aparece no menu, não na abertura", () => {
   const abertura = menu.slice(menu.indexOf('aria-labelledby="titulo-acolhimento"'), menu.indexOf('<section id="menu"'));
-  assert.doesNotMatch(abertura, /Educação cidadã contínua|Enquanto a mídia busca audiência/i);
+  assert.doesNotMatch(abertura, /Educação cidadã contínua|Uns buscam convencer/i);
   assert.match(abertura, /Se a pauta é vender, estamos fora dela\./);
   assert.match(abertura, /href="#menu"[^>]*>\s*Entrar\s*<\/a>/);
   assert.doesNotMatch(abertura, /Nosso propósito|Nosso compromisso|Conhecer é importante|Entender é fundamental|Agir é necessário|É necessário agir/);
-  assert.match(menu, /<header[^>]*>[\s\S]*?Enquanto a mídia busca audiência, nós buscamos entender\.<\/p>/);
+  assert.match(menu, /<header[^>]*>[\s\S]*?Uns buscam convencer\. Nós buscamos esclarecer\.<\/p>/);
 });
 
 test("o menu público oferece convite associado à instalação e cancelamento discreto de inscrições ativas", () => {
