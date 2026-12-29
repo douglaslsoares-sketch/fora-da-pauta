@@ -26,19 +26,10 @@ export function MenuPrincipal() {
         <div className="mx-auto w-full max-w-md text-center">
           <p className="text-base text-slate-200">Bem-vindo ao</p>
           <h1 id="titulo-acolhimento" className="mt-2 text-3xl font-extrabold tracking-tight text-[#F4C64D] sm:text-4xl">FORA DA PAUTA</h1>
-          <div className="mt-8 space-y-3 sm:mt-10">
-            <p className="text-2xl font-bold leading-tight text-balance sm:text-3xl">Se a pauta é vender, estamos fora dela.</p>
-            <p className="text-xl font-semibold leading-relaxed">Nosso propósito é educar.</p>
-          </div>
-          <div className="mx-auto mt-8 max-w-xs border-t border-[#F4C64D] pt-5 text-base leading-relaxed sm:mt-10">
-            <p>Conhecer é importante.</p>
-            <p>Entender é fundamental.</p>
-            <p className="font-semibold">Agir é necessário.</p>
-          </div>
+          <p className="mx-auto mt-8 max-w-sm text-2xl font-bold leading-tight text-balance sm:mt-10 sm:text-3xl">Se a pauta é vender, estamos fora dela.</p>
           <a href="#menu" className="mx-auto mt-7 inline-flex min-h-12 w-full max-w-[280px] items-center justify-center rounded-full bg-[#F4C64D] px-8 py-3 text-base font-semibold text-[#0C192B] transition-colors hover:bg-[#FFD878] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
             Entrar
           </a>
-          <p className="mt-4 text-sm text-slate-300">foradapauta.org</p>
         </div>
       </section>
       <section id="menu" tabIndex={-1} className="flex min-h-screen min-h-[100dvh] flex-col bg-[#0C192B] pb-[calc(120px+env(safe-area-inset-bottom))] text-white" aria-label="Menu do Fora da Pauta">
