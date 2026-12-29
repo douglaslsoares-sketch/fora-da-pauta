@@ -13,7 +13,7 @@ test("menu de lançamento não oferece recados ainda em validação", () => {
   assert.doesNotMatch(menu, /\/meus-recados/);
 });
 test("menu distingue a iniciativa central e os conteúdos de educação cidadã", () => {
-  assert.match(menu, /Iniciativa de comunicação que busca contribuir para a construção de uma convivência social mais positiva\./);
+  assert.match(menu, /Comunicação para compreender a realidade e melhorar a vida em sociedade\./);
   const iniciativa = menu.slice(menu.indexOf('aria-labelledby="titulo-iniciativa"'), menu.indexOf('aria-labelledby="titulo-educacao"'));
   const educacao = menu.slice(menu.indexOf("const educacao ="), menu.indexOf("export function MenuPrincipal"));
   assert.match(iniciativa, /Nossa iniciativa/);
@@ -37,9 +37,18 @@ test("publicações não apresentam botão desabilitado quando estão vazias", (
   assert.doesNotMatch(menu, /principalDesabilitado/);
   assert.match(publicacoes, /Novas análises em preparação/);
 });
-test("lançamento mantém a chamada pública ao canal e o acesso administrativo separado", () => {
+test("menu prioriza instalação e o canal próprio de avisos, sem convite ao WhatsApp", () => {
   assert.match(home, /whatsapp\.com\/channel\//);
   assert.match(menu, /<CanalAvisos/);
-  assert.match(fs.readFileSync("components/CanalAvisos.tsx", "utf8"), /whatsapp\.com\/channel\//);
+  assert.doesNotMatch(fs.readFileSync("components/CanalAvisos.tsx", "utf8"), /whatsapp\.com\/channel\//);
+  assert.match(menu, /<InstalarAplicativo[\s\S]*<CanalAvisos/);
   assert.match(admin, /AdminLogin/);
+});
+
+test("QR Code do menu apresenta o endereço inicial sem hash e usa imagem local", () => {
+  assert.match(rodape, /apresentacao=base===""&&path==="\/"/);
+  assert.match(rodape, /apresentacao\?"\/qr\/fora-da-pauta\.svg"/);
+  assert.match(rodape, /apresentacao\?"https:\/\/foradapauta\.org\/":url/);
+  assert.match(rodape, /QR Code da apresentação/);
+  assert.ok(fs.existsSync("public/qr/fora-da-pauta.svg"));
 });

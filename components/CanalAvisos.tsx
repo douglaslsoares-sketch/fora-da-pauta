@@ -132,7 +132,7 @@ export default function CanalAvisos({previa=false}:{previa?:boolean}) {
   }
 
   return <section aria-label="Canal de avisos" className="space-y-3">
-    <p className="text-sm text-slate-200">Receba avisos de novas publicações.</p>
+    <p className="text-sm text-slate-200">Receba nossas novas publicações diretamente no celular.</p>
     {previa?<><button type="button" disabled className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#F4C64D] px-4 py-3 font-bold text-[#0C192B] opacity-70">Ativar avisos</button><p className="text-xs text-slate-300">Na prévia, a ativação está desabilitada. Utilize o site oficial.</p></>:estado==="ativo"?<>
       <p className="rounded-xl border border-[#4a8058] bg-[#142D25] px-4 py-3 text-center font-semibold text-[#C4F0CC]">✓ Avisos ativados neste aparelho</p>
       <div className="flex flex-wrap justify-center gap-x-4">
@@ -145,7 +145,6 @@ export default function CanalAvisos({previa=false}:{previa?:boolean}) {
     :estado==="incompativel"?<p className="text-sm leading-relaxed text-slate-200">Este navegador não oferece avisos diretos. No iPhone, adicione o site à tela inicial e abra o aplicativo por lá.</p>
     :<div><p className="text-sm text-slate-200">Canal de avisos temporariamente indisponível.</p><button className="min-h-11 text-[#F4C64D] underline" onClick={()=>location.reload()}>Tentar novamente</button></div>}
     {mensagem&&<p role="status" className="text-sm leading-relaxed text-slate-200">{mensagem}</p>}
-    <a href="https://whatsapp.com/channel/0029VbDnV1V8aKvH9yaMRY13" target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center rounded-lg border border-[#344760] px-4 py-2 text-sm font-semibold text-white hover:border-[#F4C64D]">Acompanhar pelo WhatsApp</a>
     <dialog ref={modal} onCancel={e=>{e.preventDefault();fecharConvite()}} aria-labelledby="titulo-convite-avisos" className="fixed m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-2xl border border-[#344760] bg-[#14253A] p-6 text-white shadow-2xl backdrop:bg-black/65">
       <h2 id="titulo-convite-avisos" className="text-xl font-bold text-[#F4C64D]">Receba nossas próximas publicações</h2>
       <p className="mt-3 text-base leading-relaxed text-slate-200">Ative nosso canal de avisos para receber conhecimento diretamente no celular, mesmo com o aplicativo fechado.</p>
