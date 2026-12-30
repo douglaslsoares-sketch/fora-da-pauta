@@ -3,6 +3,9 @@
 Produz apenas diagnóstico, sem publicar obras, atribuir pagamentos ou alterar dados.
 """
 import importlib.util
+import base64, gzip, hashlib, math, time
+from datetime import date
+from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 from collections import defaultdict, Counter
@@ -88,22 +91,67 @@ def pages(path,**filters):
             if len(result)!=total:raise ValueError("Total inconsistente")
             return result
     raise ValueError("Mais de 2000 registros; não utilizar amostra parcial como completa")
+def iso(x):
+    if x is None or not isinstance(x,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",x):return None
+    try:return date.fromisoformat(x).isoformat()
+    except ValueError:return None
+def validate_one(pid, refs, eligible, cutoff):
+    try:
+        projs=pages("/projeto-investimento",id_projeto_investimento=pid)
+        if len(projs)!=1 or projs[0].get("id_projeto_investimento")!=pid:return "projeto_nao_confirmado",None
+        p=projs[0]
+        status=p.get("situacao");natureza=p.get("natureza_intervencao")
+        if status not in {"Cadastrada","Cancelada","Concluída","Em execução","Inacabada","Paralisada"}:return "situacao_desconhecida",None
+        if natureza not in {"Obra","Projeto","Estudo","Projeto de Investimento em Infraestrutura","Outros"}:return "natureza_desconhecida",None
+        geoms=pages("/geometria",id_projeto_investimento=pid)
+        if any(g.get("id_projeto_investimento")!=pid for g in geoms):raise ValueError("Geometria divergente")
+        cities={str(g.get("cod_ibge")) for g in geoms if re.fullmatch(r"\d{7}",str(g.get("cod_ibge")))}
+        valid=[]
+        for cv,cid,lid,origin in refs:
+            common=sorted(cities & set(eligible[cv]))
+            if common:valid.append({"convenio":cv,"contrato":cid,"licitacao":lid,"origem":origin,"municipios":common})
+        if not valid:return "sem_geometria_coincidente",None
+        execs=pages("/execucao-fisica",id_projeto_investimento=pid)
+        if any(e.get("id_projeto_investimento")!=pid for e in execs):raise ValueError("Execução divergente")
+        measurement=None
+        if len(execs)==1:
+            e=execs[0];pct=e.get("percentual_execucao_fisica");dt=iso(e.get("dt_atualizacao_execucao"));ident=e.get("id_execucao_fisica")
+            if type(pct) in (float,int) and math.isfinite(pct) and 0<=pct<=100 and dt and dt<=cutoff and type(ident) is int:
+                measurement={"id":ident,"percentual":pct,"atualizacao":dt,"instrumento":e.get("tipo_instrumento")}
+        history=[]
+        if status in {"Paralisada","Cancelada"}:
+            hist=pages("/historico-situacao-cancelada-paralisada",id_projeto_investimento=pid)
+            if any(h.get("id_projeto_investimento")!=pid for h in hist):raise ValueError("Histórico divergente")
+            history=sorted({(d,h.get("descricao_historico_situacao_investimento")) for h in hist if (d:=iso(h.get("data_historico_situacao_investimento"))) and d<=cutoff and h.get("descricao_historico_situacao_investimento") in {"Paralisada","Cancelada"}})
+        previsto=iso(p.get("dt_final_prevista"));efetivo=iso(p.get("dt_final_efetiva"))
+        if efetivo and efetivo>cutoff:efetivo=None
+        prazo=bool(natureza=="Obra" and status in {"Em execução","Paralisada","Inacabada"} and previsto and previsto<cutoff and not efetivo)
+        record={"cipi":pid,"nome":txt(p.get("desc_nome"))[:300],"natureza":natureza,"situacao":status,
+                "fimPrevisto":previsto,"fimEfetivo":efetivo,"prazoPrevistoUltrapassado":prazo,
+                "medicao":measurement,"quantidadeRegistrosExecucao":len(execs),
+                "historico":[{"data":d,"situacao":s} for d,s in history],"vinculos":sorted(valid,key=lambda x:(x["convenio"],x["contrato"],x["licitacao"]))}
+        return "validado",record
+    except Exception as e:
+        return "erro_"+type(e).__name__,None
+
 def main():
     smoke()
+    assert iso("2026-02-31") is None and iso("2024-02-29")=="2024-02-29"
+    sources={}
     cgu,old,eligible=med.read_index(ROOT)
     emit("BASE",{"cgu":cgu,"cadastro":old,"convenios":len(eligible)})
     bridge=defaultdict(list);origins=Counter()
     with med.csv_source("siconv_contrato_cipi") as (meta,rows):
-        emit("PONTE_FONTE",meta)
+        emit("PONTE_FONTE",meta);sources["contratoCipi"]=meta
         assert {"ID_CONTRATO","ID_PROJETO_INVESTIMENTO","SISTEMA_ORIGEM",*FIELDS}<=set(rows.fieldnames)
         for r in rows:
             cid,pid,origin=num(r.get("ID_CONTRATO")),project(r.get("ID_PROJETO_INVESTIMENTO")),txt(r.get("SISTEMA_ORIGEM"))
             origins[origin]+=1
-            if cid and pid:bridge[cid].append((pid,origin,signature(r)))
+            if cid and pid and origin=="PMBDISCRICIONARIAS":bridge[cid].append((pid,origin,signature(r)))
     emit("PONTE_ORIGENS",origins)
     contracts=defaultdict(list)
     with med.csv_source("siconv_contrato") as (meta,rows):
-        emit("CONTRATOS_FONTE",meta)
+        emit("CONTRATOS_FONTE",meta);sources["contratos"]=meta
         assert {"ID_CONTRATO","ID_LICITACAO",*FIELDS}<=set(rows.fieldnames)
         for r in rows:
             cid=num(r.get("ID_CONTRATO"))
@@ -115,7 +163,7 @@ def main():
     lics=defaultdict(list);lids={x[2] for x in matches};prop_to_conv={}
     with med.csv_source("siconv_licitacao") as (meta,rows):
         fields=set(rows.fieldnames or [])
-        emit("LICITACOES_FONTE",meta)
+        emit("LICITACOES_FONTE",meta);sources["licitacoes"]=meta
         emit("LICITACOES_CAMPOS",sorted(fields))
         assert "ID_LICITACAO" in fields and ({"NR_CONVENIO","ID_PROPOSTA"}&fields), "Sem chave oficial para a ligação com convênio"
         for r in rows:
@@ -123,36 +171,44 @@ def main():
             if lid in lids:lics[lid].append((num(r.get("NR_CONVENIO")),num(r.get("ID_PROPOSTA"))))
     if any(p for entries in lics.values() for _,p in entries):
         with med.csv_source("siconv_convenio") as (meta,rows):
-            emit("CONVENIOS_FONTE",meta)
+            emit("CONVENIOS_FONTE",meta);sources["convenios"]=meta
             prop_to_conv=med.match_proposals(rows,set(eligible))
     candidates,bad=link_licitation(matches,lics,prop_to_conv,eligible)
     emit("CANDIDATOS",{"vinculos":len(candidates),"projetos":len({x[0] for x in candidates}),"convenios":len({x[3] for x in candidates}),"origens":Counter(x[4] for x in candidates),"excluidos":bad})
-    # Validação de geometria por IBGE (o estado no código CIPI não prova município).
+    # Validação nacional por município, com demanda limitada à API oficial.
     pids=defaultdict(set)
-    for pid,_,_,cv,origin in candidates:pids[pid].add((cv,origin))
-    ordered=sorted(pids,key=lambda p:(not any(city.startswith("41") for cv,_ in pids[p] for city in eligible[cv]),p))
+    for pid,cid,lid,cv,origin in candidates:pids[pid].add((cv,cid,lid,origin))
     before=get("/data-atualizacao")
+    cutoff=iso(txt(before.get("data_ultima_atualizacao"))[:10])
+    if not cutoff:raise ValueError("Data de atualização inválida")
     emit("ATUALIZACAO_OBRASGOV",before)
-    count=Counter()
-    for pid in ordered[:12]:
-        try:
-            projs=pages("/projeto-investimento",id_projeto_investimento=pid)
-            if len(projs)!=1 or projs[0].get("id_projeto_investimento")!=pid:
-                count["projeto_nao_confirmado"]+=1;continue
-            p=projs[0]
-            geoms=pages("/geometria",id_projeto_investimento=pid)
-            if any(g.get("id_projeto_investimento")!=pid for g in geoms):raise ValueError("Geometria de outro projeto")
-            cities={str(g.get("cod_ibge")) for g in geoms if re.fullmatch(r"\d{7}",str(g.get("cod_ibge")))}
-            valid=sorted((cv,origin,sorted(cities & set(eligible[cv]))) for cv,origin in pids[pid] if cities&set(eligible[cv]))
-            if not valid:
-                count["sem_geometria_coincidente"]+=1;continue
-            count["projeto_com_geometria_coincidente"]+=1
-            emit("AMOSTRA_CORROBORADA",{"cipi":pid,"natureza":p.get("natureza_intervencao"),"situacao":p.get("situacao"),"fim_previsto":p.get("dt_final_prevista"),"fim_efetivo":p.get("dt_final_efetiva"),"vinculos":valid})
-        except Exception as e:
-            count["erro_consulta"]+=1
-            emit("ERRO_PILOTO",{"cipi":pid,"tipo":type(e).__name__,"status":getattr(e,"code",None)})
+    count=Counter();records=[]
+    ordered=sorted(pids)
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        for i,(result,record) in enumerate(executor.map(lambda pid:validate_one(pid,pids[pid],eligible,cutoff),ordered),1):
+            count[result]+=1
+            if record:records.append(record)
+            if i%50==0:emit("PROGRESSO",{"consultados":i,"total":len(pids),"resultados":count})
     assert before==get("/data-atualizacao"),"Instantâneo Obrasgov mudou"
-    emit("PILOTO",count)
-    emit("FIM",{"publicacao":False,"candidatos_nao_publicados":len(candidates)})
+    stats={"candidatos":len(pids),"validados":len(records),"resultados":count,
+           "situacoesObras":Counter(r["situacao"] for r in records if r["natureza"]=="Obra"),
+           "outrasNaturezas":Counter(r["natureza"] for r in records if r["natureza"]!="Obra"),
+           "convenios":len({v["convenio"] for r in records for v in r["vinculos"]}),
+           "municipios":len({m for r in records for v in r["vinculos"] for m in v["municipios"]}),
+           "prazoPrevistoUltrapassado":sum(r["prazoPrevistoUltrapassado"] for r in records),
+           "medicaoUnicaValida":sum(r["medicao"] is not None for r in records)}
+    assert sum(count.values())==len(pids) and len(records)==count["validado"]
+    assert len({r["cipi"] for r in records})==len(records)
+    assert all(v["convenio"] in eligible and set(v["municipios"])<=set(eligible[v["convenio"]]) and v["origem"]=="PMBDISCRICIONARIAS" for r in records for v in r["vinculos"])
+    emit("NACIONAL",stats)
+    result={"schema":1,"fonteCGU":cgu,"cadastroBase":old,"fontesTransferegov":sources,
+            "fonteObrasgov":{"api":BASE,"atualizacao":before["data_ultima_atualizacao"],"licenca":"ODbL"},
+            "estatisticas":stats,"projetos":records}
+    raw=json.dumps(result,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
+    encoded=base64.b64encode(gzip.compress(raw,mtime=0)).decode()
+    print("CANDIDATO_SHA256="+hashlib.sha256(raw).hexdigest())
+    for i in range(0,len(encoded),1000):print("CANDIDATO_B64="+encoded[i:i+1000])
+    print("CANDIDATO_FIM="+str(len(encoded)))
+    emit("FIM",{"publicacao":False})
 
 if __name__=="__main__":main()
