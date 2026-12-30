@@ -19,6 +19,9 @@ jobs:
       - run: python3 tests/test-medicoes-nacionais.py
       - name: Atualizar recortes oficiais em cópia isolada
         run: |
+          mkdir -p snapshot-anterior
+          cp public/dados/politicos/rastreamento-nacional/??.b64 snapshot-anterior/
+          cp data/eleicoes/gerado/resumo-rastreamento-nacional.json snapshot-anterior/resumo.json
           python3 scripts/coletar-emendas-territorio.py candidato-territorio
           cp candidato-territorio/resumo.json data/eleicoes/gerado/resumo-emendas-territorio.json
           for uf in candidato-territorio/??.json; do cp "$uf" public/dados/politicos/emendas-territorio/; done
@@ -42,4 +45,37 @@ jobs:
           for i in range(0, len(encoded), 1000):
               print('CANDIDATO_B64=' + encoded[i:i+1000])
           print('CANDIDATO_FIM=' + str(len(encoded)))
+          PY
+      - name: Registrar somente diferenças verificáveis dos cadastros e pagamentos
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, hashlib, json
+          from pathlib import Path
+          old = Path('snapshot-anterior')
+          new = Path('rastreamento-nacional')
+          previous = json.loads((old/'resumo.json').read_text())
+          summary = json.loads((new/'resumo.json').read_text())
+          assert previous['fonteCGU']['sha256'] == summary['fonteCGU']['sha256'], 'CGU mudou: requer nova revisão integral de vínculos'
+          delta = {}
+          for uf, info in summary['arquivos'].items():
+              a = gzip.decompress(base64.b64decode((old/(uf+'.b64')).read_bytes(), validate=True))
+              b = gzip.decompress(base64.b64decode((new/(uf+'.b64')).read_bytes(), validate=True))
+              assert hashlib.sha256(a).hexdigest() == previous['arquivos'][uf]['sha256']
+              assert hashlib.sha256(b).hexdigest() == info['sha256']
+              if a == b: continue
+              x, y = json.loads(a), json.loads(b)
+              assert {k:v for k,v in x.items() if k!='instrumentos'} == {k:v for k,v in y.items() if k!='instrumentos'}, uf
+              up = {k:v for k,v in y['instrumentos'].items() if x['instrumentos'].get(k)!=v}
+              gone = sorted(set(x['instrumentos'])-set(y['instrumentos']))
+              x['instrumentos'].update(up)
+              for k in gone: del x['instrumentos'][k]
+              x['instrumentos'] = dict(sorted(x['instrumentos'].items()))
+              assert json.dumps(x, ensure_ascii=False, separators=(',', ':')).encode() == b, uf
+              delta[uf] = {'alterados':up, 'removidos':gone}
+          payload = {'baseCGU':previous['fonteCGU']['sha256'], 'baseConvenios':previous['fonteConvenios']['sha256'], 'basePagamentos':previous['fontePagamentos']['sha256'], 'resumo':summary, 'alteracoes':delta}
+          raw = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode()
+          encoded = base64.b64encode(gzip.compress(raw, mtime=0)).decode()
+          print('DELTA_SHA256=' + hashlib.sha256(raw).hexdigest())
+          for i in range(0, len(encoded), 1000): print('DELTA_B64=' + encoded[i:i+1000])
+          print('DELTA_FIM=' + str(len(encoded)))
           PY
