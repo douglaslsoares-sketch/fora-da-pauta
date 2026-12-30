@@ -1,3 +1,4 @@
+import { PublicacaoAudioButton } from "@/components/PublicacaoAudio";
 import Link from "next/link";
 import { FecharFichaLink } from "@/components/FecharFichaLink";
 import { CandidateDossier } from "@/components/CandidateDossier";
@@ -228,7 +229,7 @@ const trajetoriaOrdenada =
     );
 
   return (
-    <main className="min-h-screen bg-white text-[#111111]">
+    <main id="texto-ficha-candidato" data-publicacao-texto className="min-h-screen bg-white text-[#111111]">
       <div id="quem-e" className="scroll-mt-8">
         <CabecalhoFichaPublica
           candidato={candidate}
@@ -241,6 +242,7 @@ const trajetoriaOrdenada =
       <div className="px-5 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto w-full max-w-[760px]">
 
+          <div className="mb-4"><PublicacaoAudioButton rootId="texto-ficha-candidato" titulo={`Ficha política — ${candidate.nomeUrna}`} rotulo="Ouvir ficha política" expandir="todos"/></div>
           <ApresentacaoPublica
             candidato={candidate}
             dossie={dossiePublico}
@@ -272,12 +274,12 @@ const trajetoriaOrdenada =
               </p>
             </div>
           </section>
-          <CandidateFollowCard
+          <div data-editorial-ignore><CandidateFollowCard
             candidaturaId={candidate.id}
           />
           {process.env.FDP_INTERACOES_HABILITADAS === "1" ? (
             <InteracaoPessoaPublica candidaturaId={candidate.id} />
-          ) : null}
+          ) : null}</div>
 
           <CandidateDossier
             candidaturaId={candidate.id}

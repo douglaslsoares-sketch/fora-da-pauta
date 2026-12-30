@@ -278,3 +278,10 @@ e não um recurso acrescentado posteriormente página por página.
 > **Quem prefere ler, lê. Quem prefere ouvir, ouve. Quem deseja acompanhar
 > os dois, pode fazê-los simultaneamente.**
 
+
+## Integração de novas publicações
+
+- Publicações textuais sem gravação aprovada utilizam `PublicacaoAudioButton` (components/PublicacaoAudio.tsx), associado ao identificador do conteúdo público e a `data-publicacao-texto`. O leitor central mantém voz, controles e destaque sincronizado.
+- As gravações aprovadas continuam disponíveis; quando indisponíveis, oferece-se a leitura do texto atual. Não iniciar reprodução nem geração neural automaticamente nas novas publicações: a leitura é feita sob demanda. Não usar `data-editorial-root` nessas páginas (o leitor legado pré-carrega conteúdo marcado dessa forma).
+- Explicações recolhidas que pertençam ao texto recebem `data-leitura-expandir`; menus, filtros, formulários e informações pessoais de sessão ficam fora do escopo ou recebem `data-editorial-ignore`.
+- Toda nova ficha de investigação usa o mesmo template e herda a leitura sem nova edição de código. Ao criar um novo template editorial, acrescente-o às verificações de tests/publicacoes-audio.test.cjs e teste o fluxo de escuta antes da publicação.

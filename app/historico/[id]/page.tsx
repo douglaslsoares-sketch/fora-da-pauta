@@ -1,3 +1,4 @@
+import { PublicacaoAudioButton } from "@/components/PublicacaoAudio";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { candidaturas } from "@/data/eleicoes/candidaturas";
@@ -32,10 +33,11 @@ export default async function Historico({ params }: { params: Promise<{ id: stri
     })),
   ].sort((a,b) => b.ordem.localeCompare(a.ordem));
   return <main className="min-h-screen bg-white px-5 py-8 text-black">
-    <section className="mx-auto max-w-[760px]">
+    <section id="historico-publico" data-publicacao-texto className="mx-auto max-w-[760px]">
       <div className="flex justify-end"><FecharPaginaLink /></div>
       <h1 className="mt-5 text-3xl font-bold">Histórico de atuação</h1>
       <h2 className="mt-4 text-xl font-semibold">{pessoa.nomeUrna}</h2>
+      <div className="mt-3"><PublicacaoAudioButton rootId="historico-publico" titulo={`Histórico de atuação — ${pessoa.nomeUrna}`} rotulo="Ouvir histórico"/></div>
       <p className="mt-2 text-sm text-black/65">{formatarCargo(pessoa.cargo, pessoa.genero)} · {pessoa.uf} · {pessoa.siglaPartido}</p>
       <p className="mt-5 leading-7 text-black/75">Votações e proposições documentadas, da mais recente para a mais antiga. Nem todas as atividades podem estar nesta base.</p>
       {dados ? <p className="mt-4 rounded-xl bg-black/5 p-4 text-sm">

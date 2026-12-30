@@ -21,9 +21,11 @@ function limparTexto(texto: string) {
 }
 
 function obterBlocos(root: Element) {
+  const publicacao = root.hasAttribute("data-publicacao-texto");
+  const selector = publicacao ? SELECTOR_DE_LEITURA + ",summary,time" : SELECTOR_DE_LEITURA;
   return Array.from(
     root.querySelectorAll<HTMLElement>(
-      SELECTOR_DE_LEITURA,
+      selector,
     ),
   ).filter((elemento) => {
     if (
@@ -42,6 +44,13 @@ function obterBlocos(root: Element) {
       )
     ) {
       return false;
+    }
+
+    // Uma lista ou citação que contém parágrafos já será lida integralmente.
+    // Evita repetir títulos, qualificações e valores dentro do mesmo item.
+    if (publicacao) {
+      const pai = elemento.parentElement?.closest("li,blockquote,summary");
+      if (pai && root.contains(pai)) return false;
     }
 
     const texto = limparTexto(
@@ -1663,7 +1672,7 @@ export function EditorialAudioSystem() {
   async function salvarAudioPersistido(chave: string, blob: Blob) {
     try {
       if (!("caches" in window)) return;
-      const cache = await caches.open("fdp-audio-v3");
+      const cache = await caches.open("fdp-audio-v4");
       await cache.put(
         await enderecoCacheAudio(chave),
         new Response(blob, {

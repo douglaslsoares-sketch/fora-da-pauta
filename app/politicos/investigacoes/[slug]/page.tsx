@@ -1,5 +1,6 @@
 import type {Metadata} from "next";
 import Link from "next/link";
+import { PublicacaoAudioButton } from "@/components/PublicacaoAudio";
 import {notFound} from "next/navigation";
 import {baseInvestigacoes,casos,formatarData,formatarValor,type Caso,type Evidencia} from "@/lib/politicos/investigacoes-especiais";
 
@@ -27,11 +28,12 @@ export default async function Investigacao({params}:Props){
   const {slug}=await params;const caso=casos.find(c=>c.slug===slug);
   if(!caso)notFound();
   return <main className="bg-[#0C192B] px-5 pb-8 pt-4 text-white sm:px-8 sm:pt-7">
-    <article className="mx-auto max-w-2xl">
+    <article id="texto-investigacao" data-publicacao-texto className="mx-auto max-w-2xl">
       <Link href={baseInvestigacoes} className="inline-flex min-h-11 items-center text-sm text-[#F4C64D] underline underline-offset-4">Voltar para Investigações especiais</Link>
       <p className="mt-3 text-sm font-semibold text-[#F4C64D]">{caso.local} · {caso.nivel}</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{caso.titulo}</h1>
       <p className="mt-2 text-lg text-slate-200">{caso.operacao}</p>
+      <div className="mt-4"><PublicacaoAudioButton rootId="texto-investigacao" titulo={caso.titulo}/></div>
       <p className="mt-3 text-sm text-slate-300">{caso.estado} em {formatarData(caso.dataOperacao)}. Ficha revisada em {formatarData(caso.revisao)}.</p>
       <p className="mt-4 leading-relaxed text-slate-100">{caso.resumo}</p>
       <p className="mt-3 text-sm leading-relaxed text-slate-300">{caso.impacto}</p>
@@ -59,7 +61,7 @@ export default async function Investigacao({params}:Props){
         <Evidencias caso={caso} itens={caso.suspeitas}/>
         <p className="mt-3 text-sm text-slate-300">Suspeitas, medidas cautelares e registros de auditoria não equivalem à condenação. Esta ficha não atribui culpa individual.</p>
       </section>
-      {caso.trilha.length>0&&<details className="mt-6 rounded-xl border border-[#344760] p-4">
+      {caso.trilha.length>0&&<details data-leitura-expandir className="mt-6 rounded-xl border border-[#344760] p-4">
         <summary className="cursor-pointer font-semibold text-[#F4C64D]">Outros repasses à entidade — trilha independente</summary>
         <Evidencias caso={caso} itens={caso.trilha}/>
       </details>}

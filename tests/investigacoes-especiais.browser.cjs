@@ -3,10 +3,21 @@ const assert=require('node:assert/strict');
 const {casos}=require('../data/politicos/investigacoes-especiais.json');
 const base='http://localhost:3100';
 const route='/politicos/investigacoes';
+function wavSilencioso(){
+ const n=16000*12*2, b=Buffer.alloc(44+n);
+ b.write('RIFF',0);b.writeUInt32LE(36+n,4);b.write('WAVE',8);b.write('fmt ',12);b.writeUInt32LE(16,16);
+ b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(16000,24);b.writeUInt32LE(32000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n,40);
+ return b;
+}
 (async()=>{
   const browser=await chromium.launch({headless:true});
   try{
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:1,hasTouch:true});
+    const pedidos=[];
+    await page.route('**/api/audio/ler',async r=>{
+      pedidos.push(r.request().postDataJSON());
+      await r.fulfill({status:200,contentType:'audio/wav',body:wavSilencioso()});
+    });
     const go=async path=>{const r=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.equal(r.status(),200,path);};
     const visible=async locator=>{await locator.waitFor({state:'visible'});};
     const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'excesso de largura');
@@ -49,12 +60,44 @@ const route='/politicos/investigacoes';
       await go(route+'/'+c.slug);
       await visible(page.getByRole('heading',{name:c.titulo,exact:true}));
       await visible(page.getByRole('heading',{name:'O que as autoridades apuram'}));
+      await visible(page.getByRole('button',{name:'Ouvir publicação',exact:true}));
       await noOverflow();
       for(const f of c.fontes){
         const href=await page.locator('#fonte-'+f.id+' a').getAttribute('href');
         assert.equal(href,f.url);
       }
     }
+    await go(route+'/santa-casa-londrina');
+    await page.waitForLoadState('networkidle');
+    assert.equal(pedidos.length,0,'não gerar narração ao abrir publicação');
+    const ouvir=page.getByRole('button',{name:'Ouvir publicação',exact:true});
+    await ouvir.click();
+    await visible(page.getByRole('button',{name:'Pausar leitura'}));
+    await page.waitForFunction(()=>document.querySelectorAll('.fdp-audio-active').length>0);
+    // Aguarda criação do HTMLAudioElement e início da reprodução simulada.
+    await page.waitForFunction(()=>!document.getElementById('fdp-audio-preparando'));
+    assert.ok(pedidos.length>0);
+    assert.ok(pedidos.some(p=>p.texto.includes('Santa Casa de Londrina')));
+    assert.ok(pedidos.every(p=>!p.texto.includes('Compartilhar')&&!p.texto.includes('Ouvir publicação')));
+    assert.ok(await page.locator('details[data-leitura-expandir]').first().evaluate(e=>e.open));
+    // Clicar em pausa depois de o áudio ter sido decodificado, e confirmar controles.
+    await page.waitForTimeout(700);
+    await page.getByRole('button',{name:'Pausar leitura'}).click();
+    await visible(page.getByRole('button',{name:'Continuar leitura'}));
+    await page.getByRole('button',{name:'Continuar leitura'}).click();
+    await visible(page.getByRole('button',{name:'Pausar leitura'}));
+    await page.getByRole('button',{name:'Alterar velocidade da leitura'}).click();
+    await visible(page.getByRole('button',{name:'Alterar velocidade da leitura'}));
+    await page.getByRole('button',{name:'Próximo trecho'}).click();
+    await page.getByRole('button',{name:'Encerrar leitura'}).click();
+    await page.getByRole('button',{name:'Encerrar leitura'}).waitFor({state:'hidden'});
+    assert.equal(await page.locator('.fdp-audio-active').count(),0);
+    await go('/politicos/historico/160002536522');
+    await visible(page.getByRole('button',{name:'Ouvir ficha política'}));
+    await visible(page.getByRole('button',{name:'Ouvir cronologia'}));
+    await go('/politicos/sobre');
+    await visible(page.getByRole('button',{name:'Ouvir texto',exact:true}));
+    console.log('Leitura sob demanda, destaque e controles de áudio verificados com áudio simulado, sem chamar serviço externo.');
     assert.equal((await page.goto(base+route+'/caso-inexistente')).status(),404);
     await go('/politicos/dinheiro-publico/brasil');
     await visible(page.getByRole('link',{name:'Investigações especiais',exact:true}).first());

@@ -1,3 +1,4 @@
+import { PublicacaoAudioButton } from "@/components/PublicacaoAudio";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { FecharPaginaLink } from "@/components/FecharPaginaLink";
@@ -9,9 +10,10 @@ export const metadata: Metadata = {
 
 export default function DiaDoPresidente() {
   return <main className="min-h-screen bg-white px-5 py-10 text-black sm:px-8">
-    <section className="mx-auto max-w-3xl">
+    <section id="texto-dia-presidente" data-publicacao-texto className="mx-auto max-w-3xl">
       <div className="flex justify-end"><FecharPaginaLink /></div>
       <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">O dia do presidente</h1>
+      <div className="mt-3"><PublicacaoAudioButton rootId="texto-dia-presidente" titulo="O dia do presidente" rotulo="Ouvir texto"/></div>
       <p className="mt-4 text-lg leading-7 text-black/80">O que o presidente fez, falou e participou em cada dia.</p>
       <p className="mt-4 leading-7 text-black/70">
         Aqui reuniremos compromissos públicos, eventos, discursos, publicações e outras atividades verificáveis,

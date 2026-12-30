@@ -1,3 +1,4 @@
+import { PublicacaoAudioButton } from "@/components/PublicacaoAudio";
 import Link from "next/link";
 import {audioInstitucionalDisponivel,audioProvisorioInstitucional,audioApresentacaoCompleta,paragrafosInstitucionais,paragrafosInstitucionaisCompletos,tituloInstitucional,textoInstitucional} from "@/lib/audioInstitucional";
 import type {Metadata} from "next";
@@ -10,8 +11,9 @@ export default async function Page(){
  <h1 className="border-b border-white/20 pb-4 text-center text-3xl font-bold">{tituloInstitucional}</h1>
  {temAudio?<div className="space-y-2"><p className="text-sm font-semibold">Ouça a apresentação resumida</p><audio controls preload="none" aria-label="Ouvir O que é o Fora da Pauta?" src="/api/institucional/audio" className="w-full"/></div>:<LeituraVoz texto={textoInstitucional}/> }
  {paragrafosInstitucionais.map((texto,i)=><p key={i}>{texto}</p>)}
- <section aria-labelledby="educacao-cidada" className="space-y-4 border-t border-white/20 pt-5">
+ <section id="texto-educacao-cidada" data-publicacao-texto aria-labelledby="educacao-cidada" className="space-y-4 border-t border-white/20 pt-5">
  <h2 id="educacao-cidada" className="text-2xl font-bold text-[#F4C64D]">Por que Fora da Pauta?</h2>
+ <PublicacaoAudioButton rootId="texto-educacao-cidada" titulo="Por que Fora da Pauta?" rotulo="Ouvir esta seção"/>
  <p className="text-lg font-bold">Se a pauta é vender, estamos fora dela. Nosso propósito é educar.</p>
  <p>Não estamos fora da pauta porque ignoramos o noticiário. Estamos fora da lógica que transforma a informação em mercadoria e a atenção das pessoas em finalidade comercial. A audiência é um meio para levar conhecimento à população, não nosso objetivo.</p>
  <h3 className="pt-2 text-xl font-bold text-[#F4C64D]">Educação cidadã contínua</h3>

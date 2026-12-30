@@ -25,13 +25,13 @@ export default async function PublicArticle({ params }: { params: Promise<{ id: 
   const fontes = artigo.fontes.split("\\n").map(s => s.trim()).filter(Boolean);
   return (
     <main className="min-h-screen bg-[#141c2b] px-5 py-8 text-white sm:py-14">
-      <article className="mx-auto max-w-3xl rounded-xl border border-[#344760] bg-[#24334b] px-5 py-8 sm:px-10 sm:py-12">
+      <article id="texto-artigo-publicado" data-publicacao-texto className="mx-auto max-w-3xl rounded-xl border border-[#344760] bg-[#24334b] px-5 py-8 sm:px-10 sm:py-12">
         <CabecalhoInterno titulo="Publicações" />
         <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-4xl">{artigo.titulo}</h1>
         {artigo.resumo && <p className="mt-5 text-lg leading-8 text-slate-300">{artigo.resumo}</p>}
-        {<section className="mt-8 rounded-xl border border-[#3a5272] bg-[#192940] p-5">
+        {<section data-editorial-ignore className="mt-8 rounded-xl border border-[#3a5272] bg-[#192940] p-5">
           <h2 className="text-base font-bold text-[#f4c542]">Áudio do artigo</h2>
-          <ArtigoAudioPlayer key={id} src={`/api/artigos/audio/${id}`} />
+          <ArtigoAudioPlayer key={id} src={`/api/artigos/audio/${id}`} leitura={{rootId:"texto-artigo-publicado",titulo:artigo.titulo}} />
         </section>}
         <div className="mt-10 space-y-6 leading-8">{artigo.conteudo.split(/\n\s*\n/).filter(Boolean).map((p,i) => <p key={i} className="whitespace-pre-line">{p}</p>)}</div>
         <section className="mt-12 border-t border-[#3a5272] pt-7">

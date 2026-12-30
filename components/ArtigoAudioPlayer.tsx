@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { PublicacaoAudioButton } from "@/components/PublicacaoAudio";
 
-export default function ArtigoAudioPlayer({ src }: { src: string }) {
+export default function ArtigoAudioPlayer({ src, leitura }: { src: string; leitura?: {rootId:string; titulo:string} }) {
   const player = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
@@ -51,7 +52,7 @@ export default function ArtigoAudioPlayer({ src }: { src: string }) {
       >
         Seu navegador não oferece reprodução de áudio.
       </audio>
-      {error && <p className="text-sm text-slate-200" role="status">{error}</p>}
+      {error && <><p className="text-sm text-slate-200" role="status">{error}</p>{leitura&&<PublicacaoAudioButton {...leitura} rotulo="Ouvir texto atualizado"/>}</>}
     </div>
   );
 }

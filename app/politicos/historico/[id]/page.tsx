@@ -1,3 +1,4 @@
+import { PublicacaoAudioButton } from "@/components/PublicacaoAudio";
 import { formatarCargo } from "@/lib/eleicoes/formatar-cargo";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -241,8 +242,9 @@ export default async function HistoricoDeUmPolitico({
         </a>
       </nav>
 
-      <section id="ficha-politica" tabIndex={-1} aria-labelledby="titulo-ficha" className={`${styles.painel} ${styles.ficha} mt-6 space-y-4 break-words`}>
+      <section id="ficha-politica" data-publicacao-texto tabIndex={-1} aria-labelledby="titulo-ficha" className={`${styles.painel} ${styles.ficha} mt-6 space-y-4 break-words`}>
         <h2 id="titulo-ficha" className="text-2xl font-extrabold">Ficha Política</h2>
+        <PublicacaoAudioButton rootId="ficha-politica" titulo={`Ficha política — ${politico.nomeUrna}`} rotulo="Ouvir ficha política"/>
         <p className="font-semibold">{politico.nomeCompleto || politico.nomeUrna}</p>
         {perfil.length > 0 ? (
           <dl className="space-y-3 leading-6">
@@ -266,7 +268,7 @@ export default async function HistoricoDeUmPolitico({
           </div>
         )}
         {dossie?.biografia?.paragrafos?.length ? (
-          <details className="space-y-3 leading-6 text-slate-200">
+          <details data-leitura-expandir className="space-y-3 leading-6 text-slate-200">
             <summary className="cursor-pointer font-bold text-[#F4C64D]">Biografia e fontes</summary>
             {dossie.biografia.paragrafos.map((texto, i) => <p key={i}>{texto}</p>)}
             {dossie.biografia.fontes.filter(f => /^https?:\/\//.test(f.url)).map((f, i) => (
@@ -291,8 +293,9 @@ export default async function HistoricoDeUmPolitico({
         </div>
       </section>
 
-      <section id="cronologia-titulo" tabIndex={-1} aria-labelledby="titulo-atividades" className={`${styles.painel} ${styles.cronologia} ${comFiltros ? styles.padrao : ""} mt-6 break-words`}>
+      <section id="cronologia-titulo" data-publicacao-texto tabIndex={-1} aria-labelledby="titulo-atividades" className={`${styles.painel} ${styles.cronologia} ${comFiltros ? styles.padrao : ""} mt-6 break-words`}>
         <h2 id="titulo-atividades" className="text-2xl font-extrabold text-white">Cronologia</h2>
+        <div className="mt-3"><PublicacaoAudioButton rootId="cronologia-titulo" titulo={`Cronologia — ${politico.nomeUrna}`} rotulo="Ouvir cronologia"/></div>
         <p className="mt-2 text-sm text-slate-300" aria-live="polite">
           <strong className="text-white">{resultados.length} {resultados.length === 1 ? "registro encontrado" : "registros encontrados"}{filtrando ? ` de ${registros.length}` : ""}.</strong>{" "}
           Atividades e conduta pública, dentro e fora dos mandatos. A cobertura ainda é parcial; a ausência de registros não demonstra ausência de atuação. Consulte as fontes de cada registro.
@@ -323,7 +326,7 @@ export default async function HistoricoDeUmPolitico({
             <Link className="ml-2 text-[#F4C64D] underline" href={`?origem=${origemLista}&ordem=${ordem}#cronologia-titulo`}>Limpar filtros</Link>
           </p>
         )}
-        <details className="mt-3" key={contextoOrigem}>
+        <details data-editorial-ignore className="mt-3" key={contextoOrigem}>
           <summary className="w-fit cursor-pointer py-3 text-sm font-bold text-[#F4C64D]">Filtrar registros</summary>
         <form action={`/politicos/historico/${id}#cronologia-titulo`} method="get" className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-[#152d45] p-4 text-sm">
           <input type="hidden" name="origem" value={origemLista} />
@@ -380,7 +383,7 @@ export default async function HistoricoDeUmPolitico({
                 {registro.resumo && <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-200">{registro.resumo}</p>}
                 {registro.votacaoCamara && <ContextoVotacaoCamara id={registro.votacaoCamara.id} fonte={registro.votacaoCamara.fonte} />}
                 {(registro.detalhes?.length ?? 0) > 0 && (
-                  <details className="mt-4 rounded-lg border border-[#354d62] px-3 py-2">
+                  <details data-leitura-expandir className="mt-4 rounded-lg border border-[#354d62] px-3 py-2">
                     <summary className="cursor-pointer text-sm font-semibold text-[#ffd333]">Ver contexto, respostas e desdobramentos</summary>
                     <div className="mt-3 space-y-3">
                       {registro.detalhes?.map((item, indice) => (

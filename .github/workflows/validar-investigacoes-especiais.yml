@@ -3,11 +3,15 @@ on:
   push:
     branches:
       - melhoria/investigacoes-especiais-20261230
+      - melhoria/audio-publicacoes-20261230
     paths:
       - 'app/politicos/**'
       - 'data/politicos/investigacoes-especiais.json'
       - 'lib/politicos/investigacoes-especiais.ts'
       - 'tests/investigacoes-especiais.*'
+      - 'tests/publicacoes-audio.test.cjs'
+      - 'components/PublicacaoAudio.tsx'
+      - 'components/EditorialAudioSystem.tsx'
       - '.github/workflows/validar-investigacoes-especiais.yml'
   workflow_dispatch:
 jobs:
@@ -23,7 +27,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: node --test tests/investigacoes-especiais.test.cjs
+      - run: node --test tests/investigacoes-especiais.test.cjs tests/publicacoes-audio.test.cjs tests/edicoes-audio.test.cjs
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm run build

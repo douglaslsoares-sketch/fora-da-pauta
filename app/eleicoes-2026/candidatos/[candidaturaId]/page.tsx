@@ -1,3 +1,4 @@
+import { PublicacaoAudioButton } from "@/components/PublicacaoAudio";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -154,7 +155,7 @@ export default async function FichaDoCandidatoPage({
       : null;
 
   return (
-    <main className="min-h-screen bg-[#eeeee9] text-[#151515]">
+    <main id="texto-candidatura" data-publicacao-texto className="min-h-screen bg-[#eeeee9] text-[#151515]">
       <div className="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
         <Link
           href="/eleicoes-2026"
@@ -206,6 +207,7 @@ export default async function FichaDoCandidatoPage({
               <h1 className="text-[2.4rem] font-semibold leading-[0.95] tracking-[-0.05em] sm:text-6xl">
                 {candidatura.nomeUrna}
               </h1>
+          <div className="mt-3"><PublicacaoAudioButton rootId="texto-candidatura" titulo="Ficha da candidatura" rotulo="Ouvir texto" expandir="todos"/></div>
 
               <p className="mt-4 text-base leading-7 text-black/60 sm:text-lg">
                 {candidatura.siglaPartido}

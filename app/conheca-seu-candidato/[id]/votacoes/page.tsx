@@ -1,3 +1,4 @@
+import { PublicacaoAudioButton } from "@/components/PublicacaoAudio";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -49,7 +50,7 @@ export default async function VotacoesDoCandidatoPage({
   }
 
   return (
-    <main className="min-h-screen bg-[#eeeee9] text-[#151515]">
+    <main id="texto-votacoes" data-publicacao-texto className="min-h-screen bg-[#eeeee9] text-[#151515]">
       <header className="bg-black text-white">
         <div className="mx-auto w-full max-w-4xl px-5 pb-8 pt-6 sm:px-8 sm:pb-12 sm:pt-8">
           <Link
@@ -66,6 +67,7 @@ export default async function VotacoesDoCandidatoPage({
           <h1 className="mt-3 text-4xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-5xl">
             Votações nominais
           </h1>
+          <div className="mt-3"><PublicacaoAudioButton rootId="texto-votacoes" titulo="Votações registradas" rotulo="Ouvir texto" expandir="todos"/></div>
 
           <p className="mt-4 text-lg text-white/65">
             {candidato.nomeUrna}
