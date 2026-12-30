@@ -7,6 +7,8 @@ import rastreamento from "@/data/eleicoes/gerado/resumo-rastreamento-nacional.js
 import { MedicaoConvenioNacional, medicaoNacional, coberturaMedicoes } from "../MedicaoConvenioNacional";
 import { dataReferenciaCadastro, pontoAtencaoConvenio } from "@/lib/eleicoes/pontos-atencao-convenios";
 import { AplicacaoConvenioLondrina, aplicacaoPilotoValida, evidenciaAplicacaoPiloto } from "../AplicacaoConvenioLondrina";
+import {carregarObrasgov,ObrasVinculadas,MetodologiaObrasgov} from "../ObrasVinculadasNacionais";
+import {obrasDoVinculo,correspondeFiltro,type IndiceObras,type RegistroObra,type FiltroObras} from "@/lib/eleicoes/obrasgov-vinculos";
 
 type Valor = number | null;
 type Cidade = [string,string,number,number,number,number|null,number|null,Valor,Valor,Valor,Valor,number];
@@ -49,7 +51,7 @@ function contextoAplicacao(ibge:string, fonteCGU:string, v:Vinculo, uf:string) {
   return {ibge, codigo:v.codigo, numero:v.numero, fonteCGU, fonteConvenios:rastreamento.fonteConvenios.sha256, shaPacote:manifest[uf]?.sha256, conflito:v.conflito};
 }
 
-function Caminho({codigo,det,instrumentos,ibge,fonteCGU,uf}:{codigo:string;det:Detalhe;instrumentos:Pacote["instrumentos"];ibge:string;fonteCGU:string;uf:string}){
+function Caminho({codigo,det,instrumentos,ibge,fonteCGU,uf,obras,atualizacaoObras}:{codigo:string;det:Detalhe;instrumentos:Pacote["instrumentos"];ibge:string;fonteCGU:string;uf:string;obras:RegistroObra[];atualizacaoObras:string}){
   const cv=det.convenios.filter(x=>x.codigo===codigo);
   const pontos=cv.flatMap(v=>{const p=pontoAtencaoConvenio(v,instrumentos[v.numero],referenciaAtencao);return p?[{v,p}]:[];});
   const rec=det.recebimentos.filter(x=>x.codigo===codigo);
@@ -58,6 +60,7 @@ function Caminho({codigo,det,instrumentos,ibge,fonteCGU,uf}:{codigo:string;det:D
   const comEvidencia=aplicacao.filter(c=>evidenciaAplicacaoPiloto(c)||!!medicaoNacional(c,uf)).length;
   return <div className="mt-4 border-t border-[#344760] pt-4 space-y-2">
     <h4 className="font-semibold text-[#F4C64D]">Caminho do recurso</h4>
+    {obras.length>0&&atualizacaoObras&&<ObrasVinculadas registros={obras} atualizacao={atualizacaoObras}/>}
     {pontos.length>0&&<details className="border-b border-[#344760] pb-2">
       <summary className="min-h-11 cursor-pointer py-2 font-medium text-[#F4C64D]">Pontos para esclarecer · {n(pontos.length)}</summary>
       <p className="mt-1 text-xs text-slate-300">Cadastro Transferegov de {data(rastreamento.fonteConvenios.lastModified)}. Estes registros não comprovam irregularidade, atraso ou paralisação de obra.</p>
@@ -128,6 +131,15 @@ function DetalhesNacionais({cidade,uf}:{cidade:Cidade;uf:string}) {
   const [limite,setLimite]=useState(15);
   const [somenteEvidencias,setSomenteEvidencias]=useState(false);
   const [somenteAtencao,setSomenteAtencao]=useState(false);
+  const [indiceObras,setIndiceObras]=useState<IndiceObras|null>(null);
+  const [erroObras,setErroObras]=useState(false);
+  const [somenteObras,setSomenteObras]=useState(false);
+  const [filtroObras,setFiltroObras]=useState<FiltroObras>("todas");
+  useEffect(()=>{
+    let ativo=true;
+    carregarObrasgov().then(i=>{if(ativo)setIndiceObras(i);}).catch(()=>{if(ativo)setErroObras(true);});
+    return ()=>{ativo=false;};
+  },[]);
   useEffect(()=>{
     const abort = new AbortController();
     carregarPacote(uf,abort.signal).then(p=>{
@@ -141,17 +153,31 @@ function DetalhesNacionais({cidade,uf}:{cidade:Cidade;uf:string}) {
   const fontePack=pack?.fonteCGU??"";
   const codigosComEvidencia=useMemo(()=>new Set((det?.convenios??[]).filter(v=>{const c=contextoAplicacao(cidade[0],fontePack,v,uf);return evidenciaAplicacaoPiloto(c)||!!medicaoNacional(c,uf);}).map(v=>v.codigo)),[det,cidade,fontePack,uf]);
   const codigosComAtencao=useMemo(()=>new Set((det?.convenios??[]).filter(v=>pontoAtencaoConvenio(v,pack?.instrumentos[v.numero],referenciaAtencao)).map(v=>v.codigo)),[det,pack]);
+  const obrasPorCodigo=useMemo(()=>{
+    const mapa=new Map<string,RegistroObra[]>();
+    for(const v of det?.convenios??[]){
+      if(!pack?.instrumentos[v.numero])continue;
+      const obras=obrasDoVinculo(indiceObras,contextoAplicacao(cidade[0],fontePack,v,uf),uf);
+      if(obras.length)mapa.set(v.codigo,[...(mapa.get(v.codigo)??[]),...obras]);
+    }
+    return mapa;
+  },[det,pack,indiceObras,cidade,fontePack,uf]);
+  const opcoesObras=useMemo(()=>{
+    const opcoes:{valor:FiltroObras;label:string}[]=[{valor:"todas",label:"Todos os projetos e obras"},{valor:"Concluída",label:"Obras concluídas"},{valor:"Em execução",label:"Obras em execução"},{valor:"Paralisada",label:"Obras paralisadas"},{valor:"Inacabada",label:"Obras inacabadas"},{valor:"Cadastrada",label:"Obras cadastradas"},{valor:"Cancelada",label:"Obras canceladas"},{valor:"prazo",label:"Prazo previsto ultrapassado"},{valor:"dados",label:"Situação e medição a esclarecer"}];
+    return opcoes.map(o=>({...o,quantidade:[...obrasPorCodigo.values()].filter(rows=>rows.some(r=>correspondeFiltro(r.projeto,o.valor))).length})).filter(o=>o.valor==="todas"||o.quantidade>0);
+  },[obrasPorCodigo]);
   const grupos=useMemo(()=>{
     const map = new Map<string,Linha[]>();
     for(const r of det?.registros??[]){
       if(ano && String(r.ano)!==ano)continue;
       if(somenteEvidencias && !codigosComEvidencia.has(r.codigo))continue;
       if(somenteAtencao && !codigosComAtencao.has(r.codigo))continue;
+      if(somenteObras && !obrasPorCodigo.get(r.codigo)?.some(x=>correspondeFiltro(x.projeto,filtroObras)))continue;
       if(!norm([r.codigo,r.autor,r.tipo,r.funcao,r.subfuncao,r.acao,r.programa,r.plano].join(" ")).includes(norm(busca)))continue;
       const ant=map.get(r.codigo)??[];ant.push(r);map.set(r.codigo,ant);
     }
     return [...map.entries()];
-  },[det,ano,busca,somenteEvidencias,codigosComEvidencia,somenteAtencao,codigosComAtencao]);
+  },[det,ano,busca,somenteEvidencias,codigosComEvidencia,somenteAtencao,codigosComAtencao,somenteObras,obrasPorCodigo,filtroObras]);
   const somar=(rs:Linha[],i:number):Valor=>rs.some(r=>r.valores[i]===null)?null:rs.reduce((s,r)=>s+(r.valores[i]??0),0);
   if(erro)return <p role="alert" className="mt-4 text-sm text-slate-200">Não foi possível validar os detalhes deste município nesta versão. Os totais do índice continuam disponíveis.</p>;
   if(!det)return <p role="status" className="mt-4 text-sm text-slate-300">Carregando os registros individuais…</p>;
@@ -167,6 +193,9 @@ function DetalhesNacionais({cidade,uf}:{cidade:Cidade;uf:string}) {
     {codigosComEvidencia.size>0&&<label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium"><input type="checkbox" checked={somenteEvidencias} onChange={e=>{setSomenteEvidencias(e.target.checked);if(e.target.checked){setAno("");setBusca("");}setLimite(15);}} className="h-5 w-5 shrink-0 accent-[#F4C64D]"/>Emendas com medição ou documento de resultado ({n(codigosComEvidencia.size)})</label>}
     {codigosComAtencao.size>0&&<label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium"><input type="checkbox" checked={somenteAtencao} onChange={e=>{setSomenteAtencao(e.target.checked);if(e.target.checked){setAno("");setBusca("");}setLimite(15);}} className="h-5 w-5 shrink-0 accent-[#F4C64D]"/>Emendas com pontos para esclarecer ({n(codigosComAtencao.size)})</label>}
     {somenteAtencao&&<p className="mt-1 text-xs text-slate-300">Situações administrativas do cadastro, não irregularidades comprovadas.</p>}
+    {obrasPorCodigo.size>0&&<label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium"><input type="checkbox" checked={somenteObras} onChange={e=>{setSomenteObras(e.target.checked);setFiltroObras("todas");if(e.target.checked){setAno("");setBusca("");}setLimite(15);}} className="h-5 w-5 shrink-0 accent-[#F4C64D]"/>Emendas com projetos ou obras vinculados ({n(obrasPorCodigo.size)})</label>}
+    {somenteObras&&<label className="mb-2 block text-sm">Situação da obra<select className={input} value={filtroObras} onChange={e=>{setFiltroObras(e.target.value as FiltroObras);setLimite(15);}}>{opcoesObras.map(o=><option key={o.valor} value={o.valor}>{o.label} ({n(o.quantidade)})</option>)}</select></label>}
+    {erroObras&&<p role="status" className="mt-1 text-xs text-slate-300">Não foi possível validar a base de obras nesta consulta. Os demais dados continuam disponíveis.</p>}
     <p className="mt-2 text-sm text-slate-300" role="status">{n(grupos.length)} códigos de emenda no recorte selecionado.</p>
     {(ano || busca.trim())&&<p className="mt-1 text-xs text-slate-300">Valores por emenda correspondem apenas às linhas filtradas. Vínculos financeiros podem abranger a emenda ou o instrumento inteiro.</p>}
     {grupos.length===0 && <p className="mt-2 text-sm">Nenhuma linha corresponde ao filtro.</p>}
@@ -194,7 +223,7 @@ function DetalhesNacionais({cidade,uf}:{cidade:Cidade;uf:string}) {
           <p className="mt-1 text-slate-300">Apoiamento/solicitante (campo CGU): {r.apoiamento || "Não informado"}</p>
           <p className="mt-1 text-slate-300">Pago: {real(r.valores[2])} · Restos a pagar pagos: {real(r.valores[3])}</p>
         </div>)}
-        {pack&&<Caminho codigo={codigo} det={det} instrumentos={pack.instrumentos} ibge={cidade[0]} fonteCGU={pack.fonteCGU} uf={pack.uf}/>}
+        {pack&&<Caminho codigo={codigo} det={det} instrumentos={pack.instrumentos} ibge={cidade[0]} fonteCGU={pack.fonteCGU} uf={pack.uf} obras={obrasPorCodigo.get(codigo)??[]} atualizacaoObras={indiceObras?.atualizacao??""}/>}
       </details>;
     })}</div>
     {grupos.length>limite&&<button type="button" onClick={()=>setLimite(v=>v+15)} className="mt-3 min-h-11 w-full rounded-lg border border-[#F4C64D] px-3 font-semibold text-[#F4C64D]">Carregar mais emendas</button>}
@@ -287,10 +316,11 @@ export function ConsultaTerritorio(){
         <div><dt className="text-xs text-slate-300">Movimentos de pagamento válidos</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.movimentos)}</dd></div>
       </dl>
       <p className="mt-2 text-xs text-slate-300">Cadastro Transferegov: {data(rastreamento.fonteConvenios.lastModified)} · Pagamentos: {data(rastreamento.fontePagamentos.lastModified)}. Vínculos exatos por emenda/localidade e número de instrumento. Não some valores repetidos entre emendas.</p>
-      <p className="mt-2 text-xs text-slate-300">Pontos para esclarecer: rejeição, aprovação com ressalvas ou complementação da prestação de contas; rescisão ou anulação do convênio; situação em execução com fim de vigência anterior à data do arquivo. Não avaliamos atrasos de obras, nem inferimos irregularidades por saldo positivo, medição de 0% ou ausência de documentos. A ausência de pontos não é certificação de regularidade.</p>
+      <p className="mt-2 text-xs text-slate-300">Pontos para esclarecer: rejeição, aprovação com ressalvas ou complementação da prestação de contas; rescisão ou anulação do convênio; situação em execução com fim de vigência anterior à data do arquivo. Esses pontos administrativos não avaliam a situação de obras; consulte separadamente os dados do Obrasgov. Não inferimos irregularidades por saldo positivo, medição de 0% ou ausência de documentos. A ausência de pontos não é certificação de regularidade.</p>
       <p className="mt-3 text-xs leading-5 text-slate-300">CGU: arquivo de {data(resumo.fonteCGU.lastModified)}. Consulta em {data(resumo.coletadoEm)}. Identificação por código municipal e UF, conferidos no cadastro IBGE. Excluímos linhas sem município correspondente, sem código válido de emenda e classificações conflitantes. Não é um inventário de todos os recursos federais, estaduais ou municipais.</p>
       </section>
       {estado&&<p className="mt-2 text-sm text-slate-300">{n(estado.comRegistros)} de {n(estado.municipios)} territórios com linhas validadas nesta UF.</p>}
+      <MetodologiaObrasgov/>
       <h3 className="mt-4 font-semibold">Como os registros foram identificados</h3>
       <p className="mt-2 text-sm text-slate-300">O parlamentar que indica o recurso não é necessariamente quem recebe ou executa. O valor federal pago não comprova aplicação na finalidade ou entrega.</p>
       <ul className="mt-2 space-y-2 text-sm text-slate-300">
