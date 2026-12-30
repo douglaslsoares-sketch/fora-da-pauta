@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 
 import styles from "./conhecer.module.css";
 import { CandidatePhoto } from "@/components/CandidatePhoto";
+import { ContextoVotacaoCamara } from "@/components/ContextoVotacaoCamara";
+import { pertenceACamara } from "@/lib/eleicoes/contexto-votacao-camara";
 import { candidaturas } from "@/data/eleicoes/candidaturas";
 import { buscarHistoricoPolitico } from "@/data/eleicoes/historico-politico";
 import { buscarAtuacaoPolitica } from "@/data/eleicoes/atuacao-politica";
@@ -32,6 +34,7 @@ type Registro = {
   resumo: string;
   fontes: { titulo: string; url: string }[];
   detalhes?: { titulo: string; texto: string }[];
+  votacaoCamara?: { id: string; fonte: string };
 };
 
 export default async function HistoricoDeUmPolitico({
@@ -157,6 +160,7 @@ export default async function HistoricoDeUmPolitico({
       titulo: votacao.voto?.trim() ? `Voto registrado: ${votacao.voto}` : "Voto individual não informado na fonte",
       resumo: votacao.descricao?.trim() || "Descrição não informada na fonte.",
       fontes: [votacao.fonte],
+      votacaoCamara: pertenceACamara(votacao.votacaoId, votacao.fonte.url) ? { id: votacao.votacaoId, fonte: votacao.fonte.url } : undefined,
     });
   }
 
@@ -374,6 +378,7 @@ export default async function HistoricoDeUmPolitico({
                 </div>
                 <h3 className="mt-3 text-lg font-bold leading-6 text-white">{registro.titulo}</h3>
                 {registro.resumo && <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-200">{registro.resumo}</p>}
+                {registro.votacaoCamara && <ContextoVotacaoCamara id={registro.votacaoCamara.id} fonte={registro.votacaoCamara.fonte} />}
                 {(registro.detalhes?.length ?? 0) > 0 && (
                   <details className="mt-4 rounded-lg border border-[#354d62] px-3 py-2">
                     <summary className="cursor-pointer text-sm font-semibold text-[#ffd333]">Ver contexto, respostas e desdobramentos</summary>
