@@ -17,11 +17,11 @@ export const coberturaResultados = {
   algumRegistro: dados.instrumentos.filter(x=>x.medicao||x.evidencia).length,
 };
 
-export function ResultadosConvenio({numero}:{numero:string}) {
+export function ResultadosConvenio({numero,ocultarMedicao=false}:{numero:string;ocultarMedicao?:boolean}) {
   const r=dados.instrumentos.find(x=>x.numero===numero);
   return <section className="space-y-3 rounded-lg border border-[#4C617C] p-3">
     <h6 className="font-semibold text-[#F4C64D]">O que foi entregue à população?</h6>
-    {r?.medicao && <div className="rounded-lg bg-[#14253A] p-3">
+    {!ocultarMedicao && r?.medicao && <div className="rounded-lg bg-[#14253A] p-3">
       <p className="font-semibold">Medição físico-financeira registrada: {r.medicao.percentual.toLocaleString("pt-BR",{maximumFractionDigits:2})}%</p>
       <p className="mt-1 text-sm">Realizado no resumo: {reais(r.medicao.realizado)} de {reais(r.medicao.total)}.</p>
       <p className="mt-2 text-xs text-slate-300">Percentual de execução medido sobre o valor do resumo físico-financeiro, não sobre o valor global do convênio. Não comprova, sozinho, entrega efetiva ou funcionamento do serviço. Fonte consultada em {new Date(dados.coletadoEm).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})} (horário de Brasília).</p>
@@ -36,6 +36,6 @@ export function ResultadosConvenio({numero}:{numero:string}) {
         <p className="text-xs text-slate-300">{d.orgao} · {data(d.data)}</p>
       </li>)}</ul>
     </div> : <p className="text-sm text-slate-300">Entrega não comprovada documentalmente neste recorte. Isso não significa que não houve entrega.</p>}
-    {!r?.medicao && <p className="text-xs text-slate-300">Nenhum resumo físico-financeiro validado por ID exato neste recorte; não implica execução de 0%.</p>}
+    {!ocultarMedicao && !r?.medicao && <p className="text-xs text-slate-300">Nenhum resumo físico-financeiro validado por ID exato neste recorte; não implica execução de 0%.</p>}
   </section>;
 }

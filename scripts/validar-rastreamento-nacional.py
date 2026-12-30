@@ -50,8 +50,12 @@ assert sum(v["pagamentos"]["registros"] for v in seen.values())==r["movimentos"]
 assert sum((v["saldo"] or 0)>0 for v in seen.values())==r["saldosPositivos"]
 assert sum(v["pagamentos"]["registros"]>0 for v in seen.values())==r["instrumentosComPagamentos"]
 old=json.loads((data/"fluxo-financeiro-convenios-londrina.json").read_text())
-assert old["fonteConvenios"]["sha256"]==r["fonteConvenios"]["sha256"]
-assert old["fontePagamentos"]["fonte"]["sha256"]==r["fontePagamentos"]["sha256"]
+if old["fonteConvenios"]["sha256"]!=r["fonteConvenios"]["sha256"] or old["fontePagamentos"]["fonte"]["sha256"]!=r["fontePagamentos"]["sha256"]:
+    ponte=json.loads((data/"ponte-aplicacao-londrina.json").read_text())
+    assert ponte["ibge"]=="4113700" and ponte["fonteCGU"]==r["fonteCGU"]["sha256"]
+    assert ponte["conveniosArquivados"]==old["fonteConvenios"]["sha256"] and ponte["conveniosAtuais"]==r["fonteConvenios"]["sha256"]
+    assert ponte["pagamentosArquivados"]==old["fontePagamentos"]["fonte"]["sha256"] and ponte["pagamentosAtuais"]==r["fontePagamentos"]["sha256"]
+    assert ponte["pacoteArquivado"]==ponte["pacoteAtual"]==r["arquivos"]["PR"]["sha256"]
 assert set(x["numero"] for x in lond["convenios"])==set(x["numero"] for x in old["instrumentos"])
 for v in old["instrumentos"]:
     n=v["numero"];x=seen[n]

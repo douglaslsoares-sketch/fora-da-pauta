@@ -4,6 +4,7 @@ import {useEffect, useMemo, useState} from "react";
 import Link from "next/link";
 import resumo from "@/data/eleicoes/gerado/resumo-emendas-territorio.json";
 import rastreamento from "@/data/eleicoes/gerado/resumo-rastreamento-nacional.json";
+import { MedicaoConvenioNacional, medicaoNacional, coberturaMedicoes } from "../MedicaoConvenioNacional";
 import { AplicacaoConvenioLondrina, aplicacaoPilotoValida, evidenciaAplicacaoPiloto } from "../AplicacaoConvenioLondrina";
 
 type Valor = number | null;
@@ -42,16 +43,16 @@ const labels = ["Empenhado","Liquidado","Pago","Restos a pagar pagos"];
 const input = "mt-1 w-full min-h-11 rounded-lg border border-[#4C617C] bg-[#0C192B] px-3 py-2 text-white focus-visible:outline-2 focus-visible:outline-[#F4C64D]";
 const data = (v:string|null) => v && Number.isFinite(Date.parse(v)) ? new Date(v).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"}) : "Não informada";
 
-function contextoAplicacao(ibge:string, fonteCGU:string, v:Vinculo) {
-  return {ibge, codigo:v.codigo, numero:v.numero, fonteCGU, fonteConvenios:rastreamento.fonteConvenios.sha256, conflito:v.conflito};
+function contextoAplicacao(ibge:string, fonteCGU:string, v:Vinculo, uf:string) {
+  return {ibge, codigo:v.codigo, numero:v.numero, fonteCGU, fonteConvenios:rastreamento.fonteConvenios.sha256, shaPacote:manifest[uf]?.sha256, conflito:v.conflito};
 }
 
-function Caminho({codigo,det,instrumentos,ibge,fonteCGU}:{codigo:string;det:Detalhe;instrumentos:Pacote["instrumentos"];ibge:string;fonteCGU:string}){
+function Caminho({codigo,det,instrumentos,ibge,fonteCGU,uf}:{codigo:string;det:Detalhe;instrumentos:Pacote["instrumentos"];ibge:string;fonteCGU:string;uf:string}){
   const cv=det.convenios.filter(x=>x.codigo===codigo);
   const rec=det.recebimentos.filter(x=>x.codigo===codigo);
   const par=det.parcerias.filter(x=>x.codigo===codigo);
-  const aplicacao=cv.map(v=>contextoAplicacao(ibge,fonteCGU,v)).filter(aplicacaoPilotoValida);
-  const comEvidencia=aplicacao.filter(evidenciaAplicacaoPiloto).length;
+  const aplicacao=cv.map(v=>contextoAplicacao(ibge,fonteCGU,v,uf)).filter(c=>aplicacaoPilotoValida(c)||!!medicaoNacional(c,uf));
+  const comEvidencia=aplicacao.filter(c=>evidenciaAplicacaoPiloto(c)||!!medicaoNacional(c,uf)).length;
   return <div className="mt-4 border-t border-[#344760] pt-4 space-y-2">
     <h4 className="font-semibold text-[#F4C64D]">Caminho do recurso</h4>
     <details className="border-b border-[#344760] pb-2">
@@ -92,10 +93,13 @@ function Caminho({codigo,det,instrumentos,ibge,fonteCGU}:{codigo:string;det:Deta
     </details>
     <details className="border-b border-[#344760] pb-2">
       <summary className="min-h-11 cursor-pointer py-2 font-medium">Aplicação e entrega{comEvidencia>0? ` · ${n(comEvidencia)} instrumento(s) com evidência` : ""}</summary>
-      {aplicacao.map(c=><AplicacaoConvenioLondrina key={c.numero} contexto={c}/>)}
+      {aplicacao.map(c=>{
+        const medicao=medicaoNacional(c,uf)?<MedicaoConvenioNacional contexto={c} uf={uf}/>:undefined;
+        return aplicacaoPilotoValida(c)?<AplicacaoConvenioLondrina key={c.numero} contexto={c} medicaoAtual={medicao}/>:<div key={c.numero} className="mt-3 space-y-2 rounded-lg border border-[#4C617C] p-3"><p className="font-semibold">Convênio {c.numero}</p>{medicao}<p className="text-xs text-slate-300">Entrega e funcionamento do serviço ainda não verificados documentalmente neste recorte.</p></div>;
+      })}
       {!cv.length&&<p className="mt-1 text-sm text-slate-300">Não há convênio vinculado por código e localidade neste recorte. Outros instrumentos ou transferências podem existir.</p>}
-      {aplicacao.length<cv.length&&<p className="mt-2 text-sm text-slate-300">O detalhamento de metas, contratos, medições e documentos de entrega ainda não foi integrado para {aplicacao.length? "todos os convênios vinculados" : "estes convênios"}. Consulte o instrumento na fonte oficial.</p>}
-      {!aplicacao.length&&<a href="https://www.gov.br/transferegov/pt-br/sistemas/acesso-livre" target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center text-sm text-[#F4C64D] underline">Consultar instrumentos e documentos no Transferegov</a>}
+      {aplicacao.length<cv.length&&<p className="mt-2 text-sm text-slate-300">Há convênios neste recorte sem medição ou documento integrado. Isso não indica execução de 0%. Consulte o instrumento na fonte oficial.</p>}
+      {cv.length>0&&<a href="https://www.gov.br/transferegov/pt-br/sistemas/acesso-livre" target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center text-sm text-[#F4C64D] underline">Consultar instrumentos e documentos no Transferegov</a>}
       <p className="mt-2 text-xs text-slate-300">A falta de documento integrado não significa ausência de entrega. Registros administrativos e medições não substituem uma avaliação independente.</p>
     </details>
     <p className="pt-2 text-sm text-slate-300"><strong className="text-white">Aplicação e entrega:</strong> não verificadas automaticamente. Exigem contratos, notas, medições, prestação de contas e evidência do benefício ao cidadão.</p>
@@ -120,7 +124,7 @@ function DetalhesNacionais({cidade,uf}:{cidade:Cidade;uf:string}) {
   },[cidade,uf]);
   const det=pack?.municipios[cidade[0]]??null;
   const fontePack=pack?.fonteCGU??"";
-  const codigosComEvidencia=useMemo(()=>new Set((det?.convenios??[]).filter(v=>evidenciaAplicacaoPiloto(contextoAplicacao(cidade[0],fontePack,v))).map(v=>v.codigo)),[det,cidade,fontePack]);
+  const codigosComEvidencia=useMemo(()=>new Set((det?.convenios??[]).filter(v=>{const c=contextoAplicacao(cidade[0],fontePack,v,uf);return evidenciaAplicacaoPiloto(c)||!!medicaoNacional(c,uf);}).map(v=>v.codigo)),[det,cidade,fontePack,uf]);
   const grupos=useMemo(()=>{
     const map = new Map<string,Linha[]>();
     for(const r of det?.registros??[]){
@@ -171,7 +175,7 @@ function DetalhesNacionais({cidade,uf}:{cidade:Cidade;uf:string}) {
           <p className="mt-1 text-slate-300">Apoiamento/solicitante (campo CGU): {r.apoiamento || "Não informado"}</p>
           <p className="mt-1 text-slate-300">Pago: {real(r.valores[2])} · Restos a pagar pagos: {real(r.valores[3])}</p>
         </div>)}
-        {pack&&<Caminho codigo={codigo} det={det} instrumentos={pack.instrumentos} ibge={cidade[0]} fonteCGU={pack.fonteCGU}/>}
+        {pack&&<Caminho codigo={codigo} det={det} instrumentos={pack.instrumentos} ibge={cidade[0]} fonteCGU={pack.fonteCGU} uf={pack.uf}/>}
       </details>;
     })}</div>
     {grupos.length>limite&&<button type="button" onClick={()=>setLimite(v=>v+15)} className="mt-3 min-h-11 w-full rounded-lg border border-[#F4C64D] px-3 font-semibold text-[#F4C64D]">Carregar mais emendas</button>}
@@ -257,6 +261,8 @@ export function ConsultaTerritorio(){
       </dl>
       <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#344760] pt-4">
         <div><dt className="text-xs text-slate-300">Convênios distintos vinculados</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.instrumentos)}</dd></div>
+        <div><dt className="text-xs text-slate-300">Instrumentos com medição registrada</dt><dd className="text-xl font-bold tabular-nums">{n(coberturaMedicoes.instrumentosComMedicao)}</dd></div>
+        <div><dt className="text-xs text-slate-300">Municípios com medição vinculada</dt><dd className="text-xl font-bold tabular-nums">{n(coberturaMedicoes.municipiosComMedicao)}</dd></div>
         <div><dt className="text-xs text-slate-300">Cadastro financeiro localizado</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.cadastros)}</dd></div>
         <div><dt className="text-xs text-slate-300">Linhas de recebimento PJ</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.recebimentos)}</dd></div>
         <div><dt className="text-xs text-slate-300">Movimentos de pagamento válidos</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.movimentos)}</dd></div>

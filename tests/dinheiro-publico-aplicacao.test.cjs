@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { vinculoAplicacaoValido } = require("../lib/eleicoes/vinculo-evidencia-aplicacao.ts");
+const { vinculoAplicacaoValido, contextoAplicacaoArquivado } = require("../lib/eleicoes/vinculo-evidencia-aplicacao.ts");
 const data = name => JSON.parse(readFileSync(join(__dirname,"../data/eleicoes/gerado",name),"utf8"));
 const piloto = data("emendas-londrina.json");
 const resultados = data("resultados-convenios-londrina.json");
@@ -10,7 +10,9 @@ const execucao = data("execucao-convenios-londrina.json");
 const nacional = data("resumo-rastreamento-nacional.json");
 const fonteConv = execucao.fontes.find(f=>f.nome==="convenios" && f.ok)?.fonte?.sha256;
 const base = {ibge:piloto.ibge,fontesCGU:[piloto.fonte.sha256,resultados.fonteCGU,execucao.fonteCGU],fontesConvenios:[resultados.fonteVinculo.sha256,fonteConv],vinculos:piloto.convenios};
-const contexto = v => ({ibge:piloto.ibge,codigo:v.codigo,numero:v.numero,fonteCGU:nacional.fonteCGU.sha256,fonteConvenios:nacional.fonteConvenios.sha256});
+const ponte=data("ponte-aplicacao-londrina.json");
+const atual = v => ({ibge:piloto.ibge,codigo:v.codigo,numero:v.numero,fonteCGU:nacional.fonteCGU.sha256,fonteConvenios:nacional.fonteConvenios.sha256,shaPacote:nacional.arquivos.PR.sha256});
+const contexto=v=>contextoAplicacaoArquivado(atual(v),ponte);
 
 test("mede cobertura do piloto sem duplicar códigos de emenda", () => {
   const links=piloto.convenios.filter(v=>vinculoAplicacaoValido(contexto(v),base));
@@ -38,13 +40,20 @@ test("integra apenas evidências validadas e preserva limites documentais", () =
   const consulta=readFileSync(join(__dirname,"../app/politicos/dinheiro-publico/brasil/ConsultaTerritorio.tsx"),"utf8");
   const componente=readFileSync(join(__dirname,"../app/politicos/dinheiro-publico/AplicacaoConvenioLondrina.tsx"),"utf8");
   const exec=readFileSync(join(__dirname,"../app/politicos/dinheiro-publico/ExecucaoConvenio.tsx"),"utf8");
-  assert.ok(consulta.includes(".filter(aplicacaoPilotoValida)"));
+  assert.ok(consulta.includes("aplicacaoPilotoValida(c)||!!medicaoNacional(c,uf)"));
   assert.ok(consulta.includes("Emendas com medição ou documento de resultado"));
   assert.ok(consulta.includes("A falta de documento integrado não significa ausência de entrega"));
   assert.ok(consulta.includes("não verificadas automaticamente"));
   assert.ok(componente.includes("if(!aplicacaoPilotoValida(contexto)) return null"));
-  assert.ok(componente.includes("<ResultadosConvenio numero={contexto.numero}/>"));
+  assert.ok(componente.includes("<ResultadosConvenio numero={contexto.numero} ocultarMedicao={!!medicaoAtual}/>"));
   assert.ok(componente.includes("<DocumentosExecucaoConvenio numero={contexto.numero}/>"));
   assert.ok(exec.includes("<DocumentosExecucaoConvenio numero={numero}/>"));
   assert.ok(exec.includes("Metas planejadas. Não comprovam realização ou conclusão."));
+});
+
+test("versão nova só herda documentos de Londrina com o pacote integral idêntico",()=>{
+  const c=atual(piloto.convenios.find(v=>v.numero==="827360"));
+  assert.ok(vinculoAplicacaoValido(contextoAplicacaoArquivado(c,ponte),base));
+  for(const changed of [{shaPacote:"a".repeat(64)},{fonteConvenios:"b".repeat(64)},{fonteCGU:"c".repeat(64)},{ibge:"4106902"},{conflito:true}])assert.equal(vinculoAplicacaoValido(contextoAplicacaoArquivado({...c,...changed},ponte),base),false);
+  assert.equal(vinculoAplicacaoValido(contextoAplicacaoArquivado(c,{...ponte,pacoteArquivado:"d".repeat(64)}),base),false);
 });
