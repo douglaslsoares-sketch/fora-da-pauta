@@ -27,10 +27,10 @@ export function RadarFiscalizacao({radar,consultar}:{radar:Radar;consultar:(item
     </div>
     <div className="mt-3"><PublicacaoAudioButton rootId="texto-radar-fiscalizacao" titulo="Radar de fiscalização — critérios" rotulo="Ouvir critérios do radar"/></div>
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
-      <label className="text-sm">Estado no radar<select className={input} value={uf} onChange={e=>{setUf(e.target.value);setLimite(12);}}><option value="">Todos os estados e DF</option>{radar.ufsVerificadas.map(s=><option key={s}>{s}</option>)}</select></label>
-      <label className="text-sm">Motivo para esclarecer<select className={input} value={motivo} onChange={e=>{setMotivo(e.target.value);setLimite(12);}}><option value="">Todos os motivos</option>{opcoes.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+      <label className="text-sm">Estado no radar<select aria-label="Estado no radar" className={input} value={uf} onChange={e=>{setUf(e.target.value);setLimite(12);}}><option value="">Todos os estados e DF</option>{radar.ufsVerificadas.map(s=><option key={s}>{s}</option>)}</select></label>
+      <label className="text-sm">Motivo para esclarecer<select aria-label="Motivo para esclarecer" className={input} value={motivo} onChange={e=>{setMotivo(e.target.value);setLimite(12);}}><option value="">Todos os motivos</option>{opcoes.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
     </div>
-    <label className="mt-3 block text-sm">Buscar no radar<input className={input} placeholder="Município, obra, convênio ou emenda" value={busca} onChange={e=>{setBusca(e.target.value);setLimite(12);}}/></label>
+    <label className="mt-3 block text-sm">Buscar no radar<input aria-label="Buscar no radar" className={input} placeholder="Município, obra, convênio ou emenda" value={busca} onChange={e=>{setBusca(e.target.value);setLimite(12);}}/></label>
     <p role="status" className="mt-3 text-sm text-slate-300">{num(filtrados.length)} registros no filtro.</p>
     {!filtrados.length&&<p className="mt-2 text-sm">Nenhum registro neste filtro da base validada.</p>}
     <ol className="mt-3 space-y-2">
