@@ -29,8 +29,8 @@ export function ContextoVotacaoCamara({ id, fonte }: { id: string; fonte: string
   const [erro, setErro] = useState(false);
 
   async function consultar() {
-    if (carregando) return;
     setAberto(true);
+    if (carregando) return;
     setCarregando(true);
     setErro(false);
     try {
@@ -64,10 +64,18 @@ export function ContextoVotacaoCamara({ id, fonte }: { id: string; fonte: string
         {contexto && (
           <>
             {contexto.abertura && <div><p className="font-semibold text-white">Registro de abertura da votação</p><p>{contexto.abertura}</p></div>}
-            <Materias titulo="Possíveis objetos da votação" materias={contexto.possiveisObjetos} total={contexto.totalPossiveis} />
-            <Materias titulo="Matérias afetadas pela votação" materias={contexto.materiasAfetadas} total={contexto.totalAfetadas} />
+            <Materias titulo="Matérias relacionadas (afetadas pela votação)" materias={contexto.materiasAfetadas.slice(0, 2)} total={Math.min(contexto.totalAfetadas, 2)} />
             {!temContexto && <p>A fonte não permite identificar com segurança a matéria efetivamente votada.</p>}
-            <p className="text-xs leading-5 text-slate-300">Uma matéria relacionada não comprova, por si só, o objeto exato da votação. O voto individual também não demonstra apoio ou oposição ao projeto inteiro.</p>
+            <p className="text-xs leading-5 text-slate-300">A matéria relacionada não indica, por si só, o que foi votado. O voto individual pode se referir a uma parte do projeto ou a um procedimento.</p>
+            {(contexto.totalPossiveis > 0 || contexto.totalAfetadas > 2) && (
+              <details className="border-t border-[#344760] pt-2">
+                <summary className="min-h-11 cursor-pointer py-2 font-medium text-[#F4C64D]">Ver documentos relacionados</summary>
+                <div className="space-y-4 pb-2">
+                  {contexto.totalAfetadas > 2 && <Materias titulo="Todas as matérias afetadas" materias={contexto.materiasAfetadas} total={contexto.totalAfetadas} />}
+                  <Materias titulo="Possíveis objetos da votação (não necessariamente votados)" materias={contexto.possiveisObjetos} total={contexto.totalPossiveis} />
+                </div>
+              </details>
+            )}
           </>
         )}
         <a href={fonte} target="_blank" rel="noopener noreferrer" className="inline-block font-medium text-[#F4C64D] underline">Conferir dados oficiais da Câmara</a>
