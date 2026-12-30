@@ -65,7 +65,7 @@ test("link institucional permanece antes da instalação e dos avisos", () => {
 test("mensagem sobre compreender a realidade aparece no menu, não na abertura", () => {
   const abertura = menu.slice(menu.indexOf('aria-labelledby="titulo-acolhimento"'), menu.indexOf('<section id="menu"'));
   assert.doesNotMatch(abertura, /Educação cidadã contínua|Uns buscam convencer/i);
-  assert.match(abertura, /Se a pauta é vender, estamos fora dela\./);
+  assert.match(abertura, /Se a pauta é convencer, estamos fora dela\./);
   assert.match(abertura, /href="#menu"[^>]*>\s*Entrar\s*<\/a>/);
   assert.doesNotMatch(abertura, /Nosso propósito|Nosso compromisso|Conhecer é importante|Entender é fundamental|Agir é necessário|É necessário agir/);
   assert.match(menu, /<header[^>]*>[\s\S]*?Uns buscam convencer\. Nós buscamos esclarecer\.<\/p>/);

@@ -17,7 +17,7 @@ export function MenuPrincipal() {
         <div className="mx-auto w-full max-w-md text-center">
           <p className="text-base text-slate-200">Bem-vindo ao</p>
           <h1 id="titulo-acolhimento" className="mt-2 text-3xl font-extrabold tracking-tight text-[#F4C64D] sm:text-4xl">FORA DA PAUTA</h1>
-          <p className="mx-auto mt-8 max-w-sm text-2xl font-bold leading-tight text-balance sm:mt-10 sm:text-3xl">Se a pauta é vender, estamos fora dela.</p>
+          <p className="mx-auto mt-8 max-w-sm text-2xl font-bold leading-tight text-balance sm:mt-10 sm:text-3xl">Se a pauta é convencer, estamos fora dela.</p>
           <a href="#menu" className="mx-auto mt-7 inline-flex min-h-12 w-full max-w-[280px] items-center justify-center rounded-full bg-[#F4C64D] px-8 py-3 text-base font-semibold text-[#0C192B] transition-colors hover:bg-[#FFD878] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
             Entrar
           </a>
