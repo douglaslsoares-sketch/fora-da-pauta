@@ -15,6 +15,11 @@ jobs:
   validar:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    env:
+      # URL local deliberadamente inválida: apenas construção do cliente estático;
+      # nenhum teste depende de consultas ao banco ou de segredos de produção.
+      DATABASE_URL: postgresql://isolado:isolado@127.0.0.1:1/isolado
+      NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v4
         with:
