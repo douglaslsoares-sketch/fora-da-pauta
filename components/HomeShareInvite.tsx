@@ -1,5 +1,7 @@
 "use client";
 
+import { BotaoCompartilharWhatsApp } from "@/components/BotaoCompartilharWhatsApp";
+
 const HOME_PUBLICA = "https://www.foradapauta.org/";
 const TEXTO = [
   "Conheça o Fora da Pauta.",
@@ -9,10 +11,8 @@ const TEXTO = [
   "Acesse: " + HOME_PUBLICA,
 ].join("\n");
 
-const LINK_WHATSAPP = `https://wa.me/?text=${encodeURIComponent(TEXTO)}`;
-
 /**
- * O WhatsApp recebe texto + link pelo wa.me. A miniatura acima da mensagem,
+ * O WhatsApp recebe texto + link pelo botão de compartilhamento. A miniatura acima da mensagem,
  * quando exibida no aplicativo, vem das metatags Open Graph da página inicial.
  */
 export function HomeShareInvite() {
@@ -43,14 +43,12 @@ export function HomeShareInvite() {
           </p>
         </div>
       </div>
-      <a
-        href={LINK_WHATSAPP}
-        target="_blank"
-        rel="noopener noreferrer"
+      <BotaoCompartilharWhatsApp
+        mensagem={TEXTO}
         className="mt-4 flex min-h-14 w-full items-center justify-center rounded-2xl bg-[#FFD700] px-5 py-3 text-center font-bold text-black hover:bg-[#ebc700]"
       >
         Enviar pelo WhatsApp
-      </a>
+      </BotaoCompartilharWhatsApp>
     </section>
   );
 }

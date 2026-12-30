@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PaginaPoliticos } from "@/components/PaginaPoliticos";
+import { BotaoCompartilharWhatsApp } from "@/components/BotaoCompartilharWhatsApp";
 export const metadata: Metadata = { title: "Compartilhar | Políticos" };
 const endereco = "https://foradapauta.org/politicos";
 const mensagem = "Conheça o aplicativo Políticos. Acompanhe quem nos representa. " + endereco;
@@ -10,6 +11,6 @@ export default function Compartilhar() {
       <p className="text-sm font-semibold text-[#ffd432]">Endereço do aplicativo</p>
       <p className="mt-2 break-all text-lg font-semibold">{endereco}</p>
     </div>
-    <a href={"https://wa.me/?text=" + encodeURIComponent(mensagem)} target="_blank" rel="noopener noreferrer" className="mt-5 block rounded-xl bg-[#25d366] px-5 py-4 text-center font-bold text-[#092235]">Compartilhar pelo WhatsApp</a>
+    <BotaoCompartilharWhatsApp mensagem={mensagem} className="mt-5 block rounded-xl bg-[#25d366] px-5 py-4 text-center font-bold text-[#092235]">Compartilhar pelo WhatsApp</BotaoCompartilharWhatsApp>
   </PaginaPoliticos>;
 }
