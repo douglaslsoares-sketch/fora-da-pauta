@@ -93,7 +93,9 @@ function wavSilencioso(){
     await page.getByRole('button',{name:'Encerrar leitura'}).waitFor({state:'hidden'});
     assert.equal(await page.locator('.fdp-audio-active').count(),0);
     await go('/politicos/historico/160002536522');
+    await page.locator('a[href="#ficha-politica"]').click();
     await visible(page.getByRole('button',{name:'Ouvir ficha política'}));
+    await page.locator('a[href="#cronologia-titulo"]').click();
     await visible(page.getByRole('button',{name:'Ouvir cronologia'}));
     await go('/politicos/sobre');
     await visible(page.getByRole('button',{name:'Ouvir texto',exact:true}));
