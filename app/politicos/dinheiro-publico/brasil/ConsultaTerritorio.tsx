@@ -45,18 +45,17 @@ function Caminho({codigo,det,instrumentos}:{codigo:string;det:Detalhe;instrument
   const cv=det.convenios.filter(x=>x.codigo===codigo);
   const rec=det.recebimentos.filter(x=>x.codigo===codigo);
   const par=det.parcerias.filter(x=>x.codigo===codigo);
-  return <div className="mt-4 border-t border-[#344760] pt-4 space-y-4">
-    <div>
-      <h4 className="font-semibold text-[#F4C64D]">Recebimento registrado</h4>
+  return <div className="mt-4 border-t border-[#344760] pt-4 space-y-2">
+    <h4 className="font-semibold text-[#F4C64D]">Caminho do recurso</h4>
+    <details className="border-b border-[#344760] pb-2">
+      <summary className="min-h-11 cursor-pointer py-2 font-medium">Recebedores identificados · {n(rec.length)} linha(s)</summary>
       {rec.length===0?<p className="mt-1 text-sm text-slate-300">Nenhum registro de pessoa jurídica vinculou esta emenda e este município no arquivo consultado. Não comprova ausência de transferência.</p>:<>
         <p className="mt-1 text-sm text-slate-300">{n(rec.length)} linha(s) da CGU, por competência, para favorecidos com localização neste município. Não correspondem necessariamente a pagamentos finais.</p>
-        <details className="mt-2"><summary className="min-h-11 cursor-pointer text-sm font-medium">Ver favorecidos e valores informados</summary>
-          <ul className="space-y-2">{rec.map((r,i)=><li key={i} className="rounded-lg border border-[#344760] p-2 text-sm"><p className="font-medium">{r.favorecido}</p><p className="text-xs text-slate-300">{r.natureza} · {r.competencia}</p><p>{real(r.valor)}</p></li>)}</ul>
-        </details>
+        <ul className="mt-2 space-y-2">{rec.map((r,i)=><li key={i} className="rounded-lg border border-[#344760] p-2 text-sm"><p className="font-medium">{r.favorecido}</p><p className="text-xs text-slate-300">{r.natureza} · {r.competencia}</p><p>{real(r.valor)}</p></li>)}</ul>
       </>}
-    </div>
-    <div>
-      <h4 className="font-semibold text-[#F4C64D]">Convênios e caminho do recurso</h4>
+    </details>
+    <details className="border-b border-[#344760] pb-2">
+      <summary className="min-h-11 cursor-pointer py-2 font-medium">Convênios e pagamentos · {n(cv.length)} vínculo(s)</summary>
       {!cv.length?<p className="mt-1 text-sm text-slate-300">Não encontramos convênio com vínculo exato entre código e localidade nesta base. Outros tipos de transferência podem existir.</p>:cv.map(v=>{
         const inst=instrumentos[v.numero];
         return <div key={v.numero} className="mt-3 rounded-lg border border-[#4C617C] p-3">
@@ -79,12 +78,12 @@ function Caminho({codigo,det,instrumentos}:{codigo:string;det:Detalhe;instrument
           <a className="mt-2 inline-flex min-h-11 items-center text-sm text-[#F4C64D] underline" href="https://portal.transferegov.sistema.gov.br/" target="_blank" rel="noopener noreferrer">Consultar instrumento no Transferegov</a>
         </div>;
       })}
-    </div>
-    <div>
-      <h4 className="font-semibold text-[#F4C64D]">Parcerias registradas</h4>
+    </details>
+    <details className="border-b border-[#344760] pb-2">
+      <summary className="min-h-11 cursor-pointer py-2 font-medium">Parcerias registradas · {n(par.length)} vínculo(s)</summary>
       {!par.length?<p className="mt-1 text-sm text-slate-300">Nenhum vínculo exato localizado neste recorte.</p>:par.map(v=><div className="mt-2 rounded-lg border border-[#344760] p-3 text-sm" key={v.numero}><p className="font-medium">Parceria {v.numero}</p><p>{v.recebedor || "Recebedor não exibido"}</p><p>{v.objeto||"Objeto não validado"}</p><p className="mt-1 text-slate-300">{v.situacao||"Situação não validada"} · {real(v.valor)}</p></div>)}
-    </div>
-    <p className="rounded-lg bg-[#14253A] p-3 text-sm"><strong>Aplicação na finalidade e entrega:</strong> não verificada automaticamente. Exige contratos, notas, medições, prestação de contas e evidência do benefício ao cidadão.</p>
+    </details>
+    <p className="pt-2 text-sm text-slate-300"><strong className="text-white">Aplicação e entrega:</strong> não verificadas automaticamente. Exigem contratos, notas, medições, prestação de contas e evidência do benefício ao cidadão.</p>
   </div>;
 }
 
@@ -118,18 +117,34 @@ function DetalhesNacionais({cidade,uf}:{cidade:Cidade;uf:string}) {
   if(!det)return <p role="status" className="mt-4 text-sm text-slate-300">Carregando os registros individuais…</p>;
   const anos=[...new Set(det.registros.map(x=>x.ano))].sort((a,b)=>b-a);
   return <section className="mt-5 border-t border-[#344760] pt-4">
-    <h3 className="text-lg font-bold">Emendas, autoria e caminho do dinheiro</h3>
-    <p className="mt-1 text-sm text-slate-300">Abra uma emenda para acompanhar o orçamento, os recebedores identificados, os instrumentos vinculados e, quando houver dados, o saldo e os movimentos publicados. Não é uma auditoria conclusiva.</p>
-    <label className="mt-3 block text-sm">Ano da emenda<select className={input} value={ano} onChange={e=>{setAno(e.target.value);setLimite(15);}}><option value="">Todos os anos</option>{anos.map(y=><option key={y}>{y}</option>)}</select></label>
-    <label className="mt-3 block text-sm">Autor, código, finalidade ou tipo<input className={input} placeholder="Ex.: saúde" value={busca} onChange={e=>{setBusca(e.target.value);setLimite(15);}}/></label>
-    <p className="mt-3 text-sm text-slate-300" role="status">{n(grupos.length)} códigos de emenda nas linhas selecionadas.</p>
+    <h3 className="text-xl font-semibold text-[#F4C64D]">Emendas e caminho do dinheiro</h3>
+    <p className="mt-1 text-sm text-slate-300">Abra uma emenda para acompanhar o recurso. Não é uma auditoria conclusiva.</p>
+    <label className="mt-3 block text-sm">Buscar emenda<input className={input} placeholder="Autor, código, finalidade ou tipo" value={busca} onChange={e=>{setBusca(e.target.value);setLimite(15);}}/></label>
+    <details className="mt-2">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm text-[#F4C64D]">Ano da emenda: {ano || "Todos"}</summary>
+      <label className="block text-sm">Filtrar por ano<select className={input} value={ano} onChange={e=>{setAno(e.target.value);setLimite(15);}}><option value="">Todos os anos</option>{anos.map(y=><option key={y}>{y}</option>)}</select></label>
+    </details>
+    <p className="mt-2 text-sm text-slate-300" role="status">{n(grupos.length)} códigos de emenda no recorte selecionado.</p>
+    {(ano || busca.trim())&&<p className="mt-1 text-xs text-slate-300">Valores por emenda correspondem apenas às linhas filtradas. Vínculos financeiros podem abranger a emenda ou o instrumento inteiro.</p>}
     {grupos.length===0 && <p className="mt-2 text-sm">Nenhuma linha corresponde ao filtro.</p>}
     <div className="mt-3 space-y-2">{grupos.slice(0,limite).map(([codigo,rs])=>{
       const autores=[...new Set(rs.map(r=>r.autor))].join(" · ");
       return <details key={codigo} className="rounded-lg border border-[#344760] bg-[#0C192B] p-3">
-        <summary className="min-h-11 cursor-pointer py-1"><span className="text-xs text-slate-300">{rs[0].ano} · {codigo}</span><span className="block font-semibold text-[#F4C64D]">{autores || "Autor não informado"}</span><span className="block text-sm">{[...new Set(rs.map(r=>r.funcao))].join(" · ")}</span></summary>
-        <p className="mt-2 text-sm">{[...new Set(rs.map(r=>r.tipo))].join(" · ")}</p>
-        <dl className="mt-3 grid gap-2 sm:grid-cols-2">{labels.map((l,i)=><div key={l}><dt className="text-xs text-slate-300">{l}</dt><dd className="font-semibold tabular-nums">{real(somar(rs,i))}</dd></div>)}</dl>
+        <summary className="min-h-11 cursor-pointer py-1">
+          <span className="text-xs text-slate-300">{rs[0].ano} · {codigo}</span>
+          <span className="mt-1 block font-semibold text-[#F4C64D]">{autores || "Autor não informado"}</span>
+          <span className="block text-sm">{[...new Set(rs.map(r=>r.funcao))].join(" · ") || "Área não informada"}</span>
+          <span className="mt-2 grid gap-1 sm:grid-cols-2">
+            <span className="block text-sm"><span className="text-slate-300">Pago: </span><strong className="tabular-nums">{real(somar(rs,2))}</strong></span>
+            <span className="block text-sm"><span className="text-slate-300">Restos a pagar pagos: </span><strong className="tabular-nums">{real(somar(rs,3))}</strong></span>
+          </span>
+        </summary>
+        <p className="mt-3 text-sm">{[...new Set(rs.map(r=>r.tipo))].join(" · ")}</p>
+        <details className="mt-2 border-b border-[#344760] pb-2">
+          <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">Ver empenhado e liquidado</summary>
+          <dl className="grid gap-2 sm:grid-cols-2">{labels.slice(0,2).map((l,i)=><div key={l}><dt className="text-xs text-slate-300">{l}</dt><dd className="font-semibold tabular-nums">{real(somar(rs,i))}</dd></div>)}</dl>
+        </details>
+        <h4 className="mt-3 font-semibold text-[#F4C64D]">Finalidade informada</h4>
         {rs.map((r,i)=><div key={i} className="mt-3 border-t border-[#344760] pt-3 text-sm">
           <p className="font-medium">{r.funcao} · {r.subfuncao}</p>
           <p className="mt-1">{r.acao}</p><p className="mt-1 text-slate-300">{r.programa} · {r.plano || "Plano não informado"}</p>
@@ -184,13 +199,29 @@ export function ConsultaTerritorio(){
     </section>
     {cidade&&<section aria-live="polite" className="mt-5 rounded-xl border border-[#344760] bg-[#14253A] p-4">
       <h2 className="text-xl font-bold">{cidade[1]} ({uf})</h2>
-      <p className="mt-1 text-xs text-slate-300">Código IBGE {cidade[0]}</p>
       {cidade[3]>0?<>
-        <p className="mt-3 font-medium">{n(cidade[2])} códigos de emenda · {n(cidade[3])} linhas de classificação · anos {cidade[5]}–{cidade[6]}</p>
-        <dl className="mt-4 grid gap-3 sm:grid-cols-2">{labels.map((l,i)=><div key={l} className="rounded-lg bg-[#0C192B] p-3"><dt className="text-sm text-slate-300">{l}</dt><dd className="mt-1 font-bold text-[#F4C64D] tabular-nums">{real(cidade[7+i] as Valor)}</dd></div>)}</dl>
-        <p className="mt-3 text-xs leading-5 text-slate-300">Somas das linhas válidas de todos os anos da emenda, não dos anos de pagamento. Restos pagos exibidos separadamente. Uma emenda pode aparecer em mais de um município; não some os municípios para estimar o valor total da emenda.</p>
+        <p className="mt-1 text-sm text-slate-300">{n(cidade[2])} códigos de emenda · anos {cidade[5]}–{cidade[6]}</p>
+        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-lg bg-[#0C192B] p-3">
+            <dt className="text-sm text-slate-300">Pago pela União (sem restos a pagar)</dt>
+            <dd className="mt-1 text-2xl font-bold text-[#F4C64D] tabular-nums break-words">{real(cidade[9])}</dd>
+          </div>
+          <div className="rounded-lg bg-[#0C192B] p-3">
+            <dt className="text-sm text-slate-300">Restos a pagar pagos</dt>
+            <dd className="mt-1 text-xl font-bold tabular-nums break-words">{real(cidade[10])}<span className="mt-1 block text-xs font-normal text-slate-300">Despesas empenhadas em exercícios anteriores e pagas depois.</span></dd>
+          </div>
+        </dl>
+        <p className="mt-2 text-sm text-slate-300">Totais dos anos das emendas, não dos anos de pagamento. Aplicação e entrega não verificadas automaticamente.</p>
       </>:<p className="mt-3 text-sm">Nenhuma linha com código de emenda válido foi localizada neste município. Isso não comprova ausência de emendas ou repasses.</p>}
-      {(cidade[4]>0||cidade[11]>0)&&<p className="mt-2 text-xs text-slate-300">{n(cidade[4])} linhas sem código válido e {n(cidade[11])} chaves conflitantes foram excluídas do recorte municipal.</p>}
+      <details className="mt-3 border-t border-[#344760] pt-1">
+        <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-[#F4C64D]">Ver orçamento e critérios deste município</summary>
+        <p className="text-xs text-slate-300">Código IBGE {cidade[0]} · {n(cidade[3])} linhas de classificação.</p>
+        {cidade[3]>0&&<>
+          <dl className="mt-3 grid gap-3 sm:grid-cols-2">{labels.slice(0,2).map((l,i)=><div key={l}><dt className="text-sm text-slate-300">{l}</dt><dd className="mt-1 font-bold tabular-nums">{real(cidade[7+i] as Valor)}</dd></div>)}</dl>
+          <p className="mt-3 text-xs leading-5 text-slate-300">Somas das linhas válidas de todos os anos da emenda, não dos anos de pagamento. Restos pagos exibidos separadamente. Uma emenda pode aparecer em mais de um município; não some os municípios para estimar o valor total da emenda. <a href="https://www.tesourotransparente.gov.br/temas/execucao-orcamentaria-e-financeira/restos-a-pagar" target="_blank" rel="noopener noreferrer" className="text-[#F4C64D] underline">Entenda os restos a pagar (Tesouro)</a>.</p>
+        </>}
+        {(cidade[4]>0||cidade[11]>0)&&<p className="mt-2 text-xs text-slate-300">{n(cidade[4])} linhas sem código válido e {n(cidade[11])} chaves conflitantes foram excluídas do recorte municipal.</p>}
+      </details>
       {cidade[0]==="4113700"&&<Link href="/politicos/dinheiro-publico" className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Acessar a fiscalização aprofundada de Londrina</Link>}
       {cidade[3]>0&&<DetalhesNacionais key={cidade[0]} cidade={cidade} uf={uf}/>} 
       <a href="https://portaldatransparencia.gov.br/emendas" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Consultar o Portal da Transparência</a>
