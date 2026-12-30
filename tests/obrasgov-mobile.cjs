@@ -17,7 +17,9 @@ async function run(){
   try{
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
-    await page.goto("http://127.0.0.1:3100/politicos/dinheiro-publico/brasil",{waitUntil:"networkidle"});
+    const response=await page.goto("http://127.0.0.1:3100/politicos/dinheiro-publico/brasil",{waitUntil:"networkidle"});
+    console.log("PAGINA_TESTE="+JSON.stringify({url:page.url(),status:response?.status(),title:await page.title(),texto:(await page.locator("body").innerText()).slice(0,350),controles:await page.locator("select").count()}));
+    assert.equal(response?.status(),200);
     for(const f of [fixture("4113700","PR"),fixture("1100205","RO","Paralisada")]){
       await page.getByLabel("Estado ou DF",{exact:true}).selectOption(f.uf);
       await page.getByLabel("Buscar município",{exact:true}).fill(f.ibge);
