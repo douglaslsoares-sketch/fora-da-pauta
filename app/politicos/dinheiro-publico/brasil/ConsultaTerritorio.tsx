@@ -250,7 +250,7 @@ export function ConsultaTerritorio(){
   const filtradas=useMemo(()=>atual.filter(c=>norm(c[1]).includes(norm(busca)) || c[0].includes(busca.trim())).sort((a,b)=>a[1].localeCompare(b[1],"pt-BR")),[atual,busca]);
   const cidade=atual.find(c=>c[0]===selecionada);
   const estado=resumo.estados.find(x=>x.uf===uf);
-  const mudarUF=(v:string)=>{setUf(v);setBusca("");setSelecionada("");setErro("");setCarregado("");};
+  const mudarUF=(v:string)=>{if(v===uf)return;setUf(v);setBusca("");setSelecionada("");setErro("");setCarregado("");};
   return <>
     <section className="mt-6" aria-labelledby="consulta-territorio">
       <h2 id="consulta-territorio" className="text-xl font-semibold text-[#F4C64D]">Consultar município</h2>
