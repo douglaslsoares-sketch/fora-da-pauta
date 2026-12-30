@@ -509,6 +509,482 @@
           "tipo": "oficial"
         }
       ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-30",
+      "trilha": [],
+      "slug": "oclusao-atendimento-deficiencia",
+      "titulo": "Atendimento a pessoas com deficiência",
+      "operacao": "Operação Oclusão",
+      "ufs": [
+        "RS",
+        "SC",
+        "PE"
+      ],
+      "localidades": [],
+      "local": "Rio Grande do Sul, Santa Catarina e Pernambuco",
+      "temas": [
+        "Saúde",
+        "Educação",
+        "Assistência social",
+        "Contratos"
+      ],
+      "dataOperacao": "2026-12-15",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "A PF e a CGU investigam contratações destinadas ao acolhimento e atendimento de pessoas com deficiência.",
+      "impacto": "A qualidade do acolhimento, do cuidado e dos serviços especializados precisa corresponder ao que foi contratado e pago.",
+      "origem": {
+        "texto": "Contratação de fundação estadual no Rio Grande do Sul; a apuração inclui contratos em Santa Catarina e Pernambuco financiados por recursos federais de saúde e educação, conforme a CGU.",
+        "fontes": [
+          "cgu",
+          "pf"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Limite do bloqueio e sequestro de bens",
+          "valor": 39000000,
+          "qualificacao": "Valor aproximado da medida cautelar judicial divulgada pelas autoridades; não representa ressarcimento nem prejuízo definitivo.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 15/12/2026, foi anunciada a operação conjunta. A investigação iniciada em 2025 examina uma licitação estadual para acolher 186 pessoas; as autoridades estenderam a análise a contratos em outros dois estados.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        },
+        {
+          "texto": "A Justiça determinou medidas patrimoniais e a designação de interventores pelos órgãos contratantes para acompanhar a gestão das contratações examinadas, segundo a PF.",
+          "fontes": [
+            "pf"
+          ]
+        },
+        {
+          "texto": "Em nota divulgada pela imprensa em 15/12, a fundação estadual afirmou que não havia recebido notificação até então, sustentou a regularidade do procedimento licitatório e se colocou à disposição das autoridades.",
+          "fontes": [
+            "manifestacao"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "As autoridades apontam indícios de combinação de propostas, direcionamento, sobrepreço e desvio de benefícios assistenciais; a PF relata suspeitas sobre a prestação dos serviços. São hipóteses investigadas, não conclusões judiciais.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar contratos, planos de atendimento e pagamentos, discriminados por ente contratante.",
+        "Conferir a execução dos serviços por dados agregados, sem expor usuários ou pacientes.",
+        "Verificar manifestações, decisões posteriores e eventual ressarcimento, se comprovado."
+      ],
+      "fontes": [
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-12-15",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/12/cgu-e-pf-apuram-suspeitas-de-fraudes-em-contratos-para-atendimento-a-pessoas-com-deficiencia",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-12-15",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-e-cgu-combatem-fraudes-em-contratos-de-atendimento-a-pessoas-com-deficiencia/",
+          "tipo": "oficial"
+        },
+        {
+          "id": "manifestacao",
+          "orgao": "GZH — manifestação da fundação estadual",
+          "data": "2026-12-15",
+          "url": "https://gauchazh.clicrbs.com.br/geral/noticia/2026/12/operacao-da-pf-mira-esquema-de-fraude-em-contratos-de-atendimento-a-pessoas-com-deficiencia-cmxokyutk00fu017f70dau9ik.html",
+          "tipo": "manifestação reproduzida"
+        }
+      ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-30",
+      "trilha": [],
+      "slug": "conectados-oeiras",
+      "titulo": "Aquisição de equipamentos de informática",
+      "operacao": "Operação Conectados — denúncia",
+      "ufs": [
+        "PI"
+      ],
+      "localidades": [
+        "Oeiras",
+        "Demerval Lobão",
+        "Altos",
+        "Barreiras do Piauí",
+        "Gilbués",
+        "São Francisco do Piauí"
+      ],
+      "local": "Oeiras e outros municípios, PI",
+      "temas": [
+        "Saúde",
+        "Educação",
+        "Fundeb",
+        "Licitações",
+        "Informática"
+      ],
+      "dataOperacao": "2026-12-04",
+      "estado": "Denúncia do MPF comunicada",
+      "resumo": "O MPF anunciou denúncia relativa a contratações de equipamentos e suprimentos de informática em municípios do Piauí.",
+      "impacto": "O preço e a entrega de equipamentos comprados com recursos da saúde e da educação afetam a capacidade de atendimento e de ensino.",
+      "origem": {
+        "texto": "Recursos federais do Fundo de Manutenção e Desenvolvimento da Educação Básica (Fundeb) e do SUS, segundo a denúncia divulgada pelo MPF.",
+        "fontes": [
+          "mpf"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Prejuízo direto apontado na denúncia",
+          "valor": 2150000,
+          "qualificacao": "Montante informado pelo Ministério Público Federal em sua acusação; não representa condenação definitiva.",
+          "fontes": [
+            "mpf"
+          ]
+        },
+        {
+          "tipo": "Limite do bloqueio de bens solicitado",
+          "valor": 3320000,
+          "qualificacao": "Pedido do MPF para reparação e ressarcimento, não confirmação de ordem concedida nem de valor recuperado.",
+          "fontes": [
+            "mpf"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 02/06/2026, a CGU informou a segunda etapa da operação, que aprofundou as apurações sobre fornecimento de materiais de informática.",
+          "fontes": [
+            "cgu"
+          ]
+        },
+        {
+          "texto": "Em 04/12/2026, o MPF comunicou o oferecimento de denúncia à Justiça Federal contra quatro pessoas. O órgão descreveu pregões de Oeiras realizados de 2020 a 2022, adesões a atas e contratações em outros municípios.",
+          "fontes": [
+            "mpf"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A denúncia sustenta que houve direcionamento de licitações, preços superiores aos de mercado e irregularidades na competição. A responsabilidade e os valores alegados deverão ser apreciados no processo judicial.",
+          "fontes": [
+            "mpf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Localizar os pregões e as atas mencionados, contratos por adesão, pagamentos e comprovação de entrega.",
+        "Acompanhar tramitação da denúncia, manifestações das defesas, decisão sobre pedidos cautelares e eventual ressarcimento."
+      ],
+      "fontes": [
+        {
+          "id": "mpf",
+          "orgao": "Ministério Público Federal",
+          "data": "2026-12-04",
+          "url": "https://www.mpf.mp.br/o-mpf/unidades/pr-pi/noticias/mpf-denuncia-quatro-pessoas-por-esquema-de-fraudes-em-licitacoes-e-desvio-de-verbas-federais-no-piaui",
+          "tipo": "oficial"
+        },
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União — segunda fase",
+          "data": "2026-06-02",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/06/cgu-mpf-e-pf-investigam-atuacao-de-grupo-suspeito-de-fraudes-a-licitacoes-no-piaui",
+          "tipo": "oficial"
+        }
+      ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-30",
+      "trilha": [],
+      "slug": "fiducia-sao-fidelis",
+      "titulo": "Reforma de unidade hospitalar",
+      "operacao": "Operação Fidúcia",
+      "ufs": [
+        "RJ"
+      ],
+      "localidades": [
+        "São Fidélis"
+      ],
+      "local": "São Fidélis, RJ",
+      "temas": [
+        "Saúde",
+        "Obras",
+        "Licitações"
+      ],
+      "dataOperacao": "2026-10-14",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "A PF e a CGU investigam o processo de contratação de obras em uma instituição hospitalar de São Fidélis.",
+      "impacto": "A reforma financiada com dinheiro público deve resultar em instalações adequadas e atendimento de saúde efetivo.",
+      "origem": {
+        "texto": "Recursos federais usados em contratação conduzida por organização da sociedade civil para reforma da unidade hospitalar, conforme a CGU.",
+        "fontes": [
+          "cgu"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Referência do valor da contratação",
+          "valor": 9000000,
+          "qualificacao": "A CGU informou cerca de R$ 9 milhões; a PF indicou valor superior a R$ 9 milhões. Não equivale ao valor de eventual desvio.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 14/10/2026, PF e CGU anunciaram a Operação Fidúcia e diligências autorizadas pela Justiça relativas ao procedimento de reforma.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        },
+        {
+          "texto": "Em manifestações reproduzidas por O Dia em 14/10, a Prefeitura e o hospital afirmaram que os fatos se referiam a gestão anterior e a contrato de 2022. O hospital informou colaboração com as autoridades. Trata-se da posição comunicada pelas instituições.",
+          "fontes": [
+            "manifestacao"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "Os órgãos federais relataram indícios de inconsistências na sequência de elaboração de projeto e contratação, concorrência simulada e vínculos entre empresas proponentes. A eventual responsabilidade depende da apuração.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar o instrumento de repasse, contrato, medições, pagamentos e documentos da reforma.",
+        "Verificar a integralidade das manifestações, as decisões posteriores e eventual prejuízo quantificado."
+      ],
+      "fontes": [
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-10-14",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/defeso-eleitoral/cgu-e-pf-apuram-suspeita-de-fraude-em-hospital-do-rj/",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-10-14",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/10/pf-deflagra-operacao-contra-desvios-de-recursos-da-saude-publica",
+          "tipo": "oficial"
+        },
+        {
+          "id": "manifestacao",
+          "orgao": "O Dia — manifestações da Prefeitura e do hospital",
+          "data": "2026-10-14",
+          "url": "https://odia.ig.com.br/sao-fidelis/2026/10/7312225-pf-e-cgu-trabalham-no-desdobramento-da-operacao-fiducia-em-sao-fidelis.html",
+          "tipo": "manifestação reproduzida"
+        }
+      ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-30",
+      "trilha": [],
+      "slug": "compliance-82-maceio",
+      "titulo": "Aplicações do fundo municipal de previdência",
+      "operacao": "Operação Compliance 82",
+      "ufs": [
+        "AL"
+      ],
+      "localidades": [
+        "Maceió"
+      ],
+      "local": "Maceió, AL",
+      "temas": [
+        "Previdência",
+        "Investimentos",
+        "Governança"
+      ],
+      "dataOperacao": "2026-08-10",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "A PF e a CGU apuram decisões relativas a duas aplicações financeiras do regime de previdência dos servidores de Maceió.",
+      "impacto": "A governança dos investimentos de um regime previdenciário protege os recursos destinados a aposentadorias e pensões.",
+      "origem": {
+        "texto": "Recursos do Regime Próprio de Previdência Social do Município de Maceió, investidos em letras financeiras de instituição privada nos anos de 2023 e 2024.",
+        "fontes": [
+          "cgu",
+          "pf"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Total das duas aplicações examinadas",
+          "valor": 97000000,
+          "qualificacao": "Valor das aplicações sob análise, não comprovação de perda, dano ou desvio.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 10/08/2026, PF e CGU comunicaram que foram executadas ordens de busca e apreensão expedidas pelo Supremo Tribunal Federal.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        },
+        {
+          "texto": "Em nota reproduzida pelo UOL em 10/08, o instituto afirmou colaborar com a investigação e sustentou que seguiu os procedimentos legais e administrativos aplicáveis aos investimentos.",
+          "fontes": [
+            "manifestacao"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A investigação examina a governança da decisão, credenciamento, cotações e avaliação de riscos. A PF informou que apura possível gestão fraudulenta; não há conclusão de responsabilidade nas fontes primárias examinadas.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Verificar atas, política de investimentos, pareceres técnicos e documentos de aquisição das aplicações.",
+        "Acompanhar decisões posteriores, posição oficial da instituição e eventual perda ou recuperação comprovada."
+      ],
+      "fontes": [
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-08-10",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/defeso-eleitoral/cgu-e-pf-investigam-aplicacao-indevida-de-recursos-previdenciarios-em-alagoas/",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-08-10",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/08/pf-investiga-aplicacao-de-recursos-previdenciarios-em-maceio-al",
+          "tipo": "oficial"
+        },
+        {
+          "id": "manifestacao",
+          "orgao": "UOL — manifestação do instituto de previdência",
+          "data": "2026-08-10",
+          "url": "https://noticias.uol.com.br/colunas/fabio-serapiao/2026/08/10/pf-investiga-previdencia-de-maceio-em-fundos-do-master.htm/",
+          "tipo": "manifestação reproduzida"
+        }
+      ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-30",
+      "trilha": [],
+      "slug": "ludus-itagimirim",
+      "titulo": "Reforma e ampliação de escolas municipais",
+      "operacao": "Operação Ludus",
+      "ufs": [
+        "BA"
+      ],
+      "localidades": [
+        "Itagimirim"
+      ],
+      "local": "Itagimirim, BA",
+      "temas": [
+        "Educação",
+        "Fundeb",
+        "Obras",
+        "Licitações"
+      ],
+      "dataOperacao": "2026-12-17",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "A PF anunciou investigação sobre contratação de obras em quatro escolas municipais de Itagimirim.",
+      "impacto": "Os investimentos na infraestrutura escolar precisam resultar em espaços adequados aos estudantes e aos profissionais.",
+      "origem": {
+        "texto": "Segundo a PF, parte das obras foi financiada pela complementação federal ao Fundeb.",
+        "fontes": [
+          "pf"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Montante em espécie apreendido na diligência",
+          "valor": 30000,
+          "qualificacao": "Aproximado, comunicado pela PF. A defesa contestou relação dos valores com verbas públicas. A apreensão não comprova origem ilícita, dano ou recuperação.",
+          "fontes": [
+            "pf",
+            "defesa"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 17/12/2026, a PF informou que a Operação Ludus partiu de elementos reunidos pelo MPF e examina uma licitação realizada em 2021 para obras em quatro unidades de ensino.",
+          "fontes": [
+            "pf"
+          ]
+        },
+        {
+          "texto": "Em nota reproduzida por veículos locais, a defesa do chefe do Executivo municipal contestou irregularidades, afirmou que as obras foram entregues e citou decisão do TCM-BA sobre a contratação. Sustentou também origem privada do dinheiro apreendido. A decisão citada ainda precisa ser consultada diretamente nesta apuração.",
+          "fontes": [
+            "defesa",
+            "defesa2"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A PF apura indícios de possível direcionamento da contratação e desvio de recursos federais, cuja ocorrência e responsabilidades dependem da investigação e das decisões competentes.",
+          "fontes": [
+            "pf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Consultar diretamente o procedimento do TCM-BA citado pela defesa e os documentos da licitação.",
+        "Conferir repasses do Fundeb, medições, conclusão e condições das escolas.",
+        "Identificar o valor do contrato, eventual prejuízo quantificado e desdobramentos oficiais."
+      ],
+      "fontes": [
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-12-17",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-deflagra-operacao-contra-fraude-em-obras-de-escolas-municipais-em-itagimirim-ba/",
+          "tipo": "oficial"
+        },
+        {
+          "id": "defesa",
+          "orgao": "CDN 24 Horas — posição da assessoria jurídica",
+          "data": "2026-12-17",
+          "url": "https://www.cdn24horas.com/post/itagimirim-defesa-do-prefeito-se-manifesta-ap%C3%B3s-opera%C3%A7%C3%A3o-da-pol%C3%ADcia-federal-e-cita-decis%C3%A3o-do-tcm-b",
+          "tipo": "manifestação reproduzida"
+        },
+        {
+          "id": "defesa2",
+          "orgao": "Nordeste Dia a Dia — posição da defesa",
+          "data": "2026-12-17",
+          "url": "https://nordestediaadia.com/operacao-da-pf-em-itagimirim-apreende-30-mil/",
+          "tipo": "manifestação reproduzida"
+        }
+      ]
     }
   ]
 }
