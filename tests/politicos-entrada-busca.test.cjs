@@ -10,8 +10,8 @@ test("a entrada prioriza a busca por nome e preserva cobertura e serviços", () 
   const filtros = fonte.indexOf('href="/politicos/pesquisar"');
   const cobertura = fonte.indexOf('href="/politicos/cobertura"');
   const dinheiro = fonte.indexOf('href="/politicos/dinheiro-publico/brasil"');
-  assert.ok(busca >= 0 && busca < filtros && filtros < cobertura && cobertura < dinheiro);
-  assert.match(fonte, /cobertura parcial de históricos e canais oficiais/);
+  assert.ok(busca >= 0 && busca < filtros && filtros < dinheiro && dinheiro < cobertura);
+  assert.match(fonte, /Base 2026 · cobertura parcial/);
   assert.match(fonte, /href="\/politicos\/acompanhados"/);
   assert.match(fonte, /href="\/politicos\/avaliar"/);
 });
