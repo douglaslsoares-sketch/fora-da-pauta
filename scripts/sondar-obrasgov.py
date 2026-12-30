@@ -2,6 +2,7 @@
 """Auditoria de vínculos exatos CIPI -> contrato -> licitação -> convênio.
 Produz apenas diagnóstico, sem publicar obras, atribuir pagamentos ou alterar dados.
 """
+import argparse
 import importlib.util
 import base64, gzip, hashlib, math, time
 from datetime import date
@@ -135,6 +136,10 @@ def validate_one(pid, refs, eligible, cutoff):
         return "erro_"+type(e).__name__,None
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--saida',type=Path,help='Salvar candidato fora da pasta pública, em vez de imprimir a base no log')
+    args=parser.parse_args()
+    if args.saida and args.saida.resolve().is_relative_to((ROOT/'public').resolve()):raise ValueError('Saída deve estar fora da pasta pública')
     smoke()
     assert iso("2026-02-31") is None and iso("2024-02-29")=="2024-02-29"
     sources={}
@@ -172,6 +177,7 @@ def main():
     if any(p for entries in lics.values() for _,p in entries):
         with med.csv_source("siconv_convenio") as (meta,rows):
             emit("CONVENIOS_FONTE",meta);sources["convenios"]=meta
+            assert meta["sha256"]==old,"Cadastro mudou entre coleta do rastreamento e vínculos de obras"
             prop_to_conv=med.match_proposals(rows,set(eligible))
     candidates,bad=link_licitation(matches,lics,prop_to_conv,eligible)
     emit("CANDIDATOS",{"vinculos":len(candidates),"projetos":len({x[0] for x in candidates}),"convenios":len({x[3] for x in candidates}),"origens":Counter(x[4] for x in candidates),"excluidos":bad})
@@ -205,10 +211,16 @@ def main():
             "fonteObrasgov":{"api":BASE,"atualizacao":before["data_ultima_atualizacao"],"licenca":"ODbL"},
             "estatisticas":stats,"projetos":records}
     raw=json.dumps(result,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
-    encoded=base64.b64encode(gzip.compress(raw,mtime=0)).decode()
-    print("CANDIDATO_SHA256="+hashlib.sha256(raw).hexdigest())
-    for i in range(0,len(encoded),1000):print("CANDIDATO_B64="+encoded[i:i+1000])
-    print("CANDIDATO_FIM="+str(len(encoded)))
+    if args.saida:
+        assert records and set(count)<= {"validado","sem_geometria_coincidente"},"Consultas de obras não concluídas: candidato bloqueado"
+        args.saida.parent.mkdir(parents=True,exist_ok=True)
+        args.saida.write_bytes(raw)
+        print("CANDIDATO_SHA256="+hashlib.sha256(raw).hexdigest())
+    else:
+        encoded=base64.b64encode(gzip.compress(raw,mtime=0)).decode()
+        print("CANDIDATO_SHA256="+hashlib.sha256(raw).hexdigest())
+        for i in range(0,len(encoded),1000):print("CANDIDATO_B64="+encoded[i:i+1000])
+        print("CANDIDATO_FIM="+str(len(encoded)))
     emit("FIM",{"publicacao":False})
 
 if __name__=="__main__":main()

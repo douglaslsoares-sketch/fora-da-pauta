@@ -1,0 +1,92 @@
+name: Monitorar e preparar atualização do radar
+on:
+  schedule:
+    - cron: '15 9 * * *'
+    - cron: '35 9 * * 1'
+  workflow_dispatch:
+    inputs:
+      coletar:
+        description: 'Preparar candidato completo mesmo sem indicação de mudança'
+        type: boolean
+        default: false
+  push:
+    branches: [melhoria/monitor-fontes-radar-20261230]
+    paths:
+      - '.github/workflows/monitorar-atualizacao-radar.yml'
+      - 'scripts/monitorar-fontes-radar.py'
+      - 'scripts/preparar-candidato-radar.py'
+      - 'scripts/validar-candidato-radar.cjs'
+      - 'scripts/validar-rastreamento-nacional.py'
+      - 'scripts/sondar-obrasgov.py'
+      - 'tests/test-monitor-fontes-radar.py'
+permissions:
+  contents: read
+concurrency:
+  group: radar-coleta-publica
+  cancel-in-progress: false
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validar regras e base já publicada
+        run: |
+          python3 -m py_compile scripts/monitorar-fontes-radar.py scripts/preparar-candidato-radar.py scripts/validar-rastreamento-nacional.py scripts/sondar-obrasgov.py
+          python3 tests/test-monitor-fontes-radar.py
+          python3 scripts/validar-rastreamento-nacional.py
+          python3 tests/test-medicoes-nacionais.py
+          node --test tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs
+      - name: Verificar metadados das nove fontes
+        id: fontes
+        run: |
+          python3 scripts/monitorar-fontes-radar.py --saida "$RUNNER_TEMP/radar-fontes.json" --summary "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          r = json.loads((Path(os.environ['RUNNER_TEMP'])/'radar-fontes.json').read_text())
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('necessita_coleta='+str(r['necessitaColeta']).lower()+'\n')
+          PY
+      - name: Coletar versão candidata isolada
+        id: candidato
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.coletar) || ((github.event_name == 'push' || github.event.schedule == '35 9 * * 1') && steps.fontes.outputs.necessita_coleta == 'true') }}
+        run: |
+          python3 scripts/preparar-candidato-radar.py --candidato "$RUNNER_TEMP/radar-candidato" --relatorio "$RUNNER_TEMP/radar-relatorio.json"
+          node scripts/validar-candidato-radar.cjs "$RUNNER_TEMP/radar-candidato" "$RUNNER_TEMP/radar-relatorio.json"
+          echo '## Candidato integral validado para revisão' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Nenhuma alteração em produção. Consulte o manifesto e as diferenças abaixo.' >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['RUNNER_TEMP'])/'radar-relatorio.json').read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n```json\n'+json.dumps({k:r[k] for k in ('cobertura','comparativo','radar','pendenciasPublicacao')},ensure_ascii=False,indent=2)+'\n```\n')
+          PY
+      - name: Registrar eventual bloqueio
+        if: ${{ failure() && steps.candidato.outcome == 'failure' }}
+        run: |
+          echo '## Candidato bloqueado — versão pública preservada' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$RUNNER_TEMP/radar-relatorio.json" ]; then
+            python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['RUNNER_TEMP'])/'radar-relatorio.json').read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\nEtapas: '+json.dumps(r['etapas'],ensure_ascii=False)+'\n\nBloqueio: '+r.get('bloqueio','validação do radar incompleta')+'\n')
+          PY
+          fi
+      - name: Guardar somente candidato validado para revisão
+        if: ${{ steps.candidato.outcome == 'success' && steps.candidato.conclusion == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-candidato-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/radar-candidato/data/eleicoes/gerado/
+            ${{ runner.temp }}/radar-candidato/public/dados/politicos/
+            ${{ runner.temp }}/radar-relatorio.json
+            ${{ runner.temp }}/radar-fontes.json
+          retention-days: 3
+          if-no-files-found: error
