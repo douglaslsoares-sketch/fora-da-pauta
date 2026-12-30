@@ -1,0 +1,20 @@
+name: Sondar vínculos oficiais do Obrasgov
+on:
+  workflow_dispatch:
+  push:
+    branches: [melhoria/obrasgov-validacao-20261230]
+    paths:
+      - '.github/workflows/sondar-obrasgov.yml'
+      - 'scripts/sondar-obrasgov.py'
+permissions:
+  contents: read
+jobs:
+  sondagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m py_compile scripts/sondar-obrasgov.py
+      - run: python3 -u scripts/sondar-obrasgov.py
