@@ -24,7 +24,6 @@ const data = (v: string) => {
 export function ExecucaoConvenio({numero}: {numero:string}) {
   const inst=dados.instrumentos.find(x=>x.numero===numero);
   if (!inst) return <p className="mt-2 text-sm text-slate-300">Detalhamento do instrumento não localizado no recorte do Transferegov.</p>;
-  const contratos = inst.licitacoes.flatMap(x=>x.contratos);
   return <div className="mt-3 space-y-3 rounded-xl border border-[#344760] bg-[#0C192B] p-3">
     <h5 className="font-semibold text-[#F4C64D]">Acompanhamento do convênio no Transferegov</h5>
     <p className="text-sm">Situação oficial: <strong>{inst.situacao || "Não informada"}</strong>{inst.subsituacao ? ` · ${inst.subsituacao}` : ""}</p>
@@ -35,6 +34,17 @@ export function ExecucaoConvenio({numero}: {numero:string}) {
     <p className="text-xs text-slate-300">Os valores são do instrumento inteiro, que pode ter outras fontes de recursos. Não são atribuídos integralmente a esta emenda. Cadastro original do recorte: {new Date(dados.coletadoEm).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})}; confira a data do fluxo financeiro abaixo.</p>
     <FluxoFinanceiro numero={numero}/>
     <ResultadosConvenio numero={numero}/>
+    <DocumentosExecucaoConvenio numero={numero}/>
+    <a href="https://www.gov.br/transferegov/pt-br/sistemas/acesso-livre" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Conferir instrumento no Transferegov</a>
+    <p className="text-xs text-slate-300">Confira as evidências e os limites informados acima antes de concluir que houve entrega.</p>
+  </div>;
+}
+
+export function DocumentosExecucaoConvenio({numero}: {numero:string}) {
+  const inst=dados.instrumentos.find(x=>x.numero===numero);
+  if (!inst) return null;
+  const contratos=inst.licitacoes.flatMap(x=>x.contratos);
+  return <>
     <details>
       <summary className="min-h-11 cursor-pointer py-2 font-semibold text-[#F4C64D]">Licitações ({inst.licitacoes.length}) e contratos ({contratos.length})</summary>
       {!inst.licitacoes.length && <p className="text-slate-300">Nenhuma licitação vinculada pelo número do convênio neste recorte.</p>}
@@ -61,9 +71,7 @@ export function ExecucaoConvenio({numero}: {numero:string}) {
         <p className="mt-1 text-xs text-slate-300">Período planejado: {data(m.inicio)} a {data(m.fim)}.</p>
       </div>)}
     </details>
-    <a href="https://www.gov.br/transferegov/pt-br/sistemas/acesso-livre" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Conferir instrumento no Transferegov</a>
-    <p className="text-xs text-slate-300">Confira as evidências e os limites informados acima antes de concluir que houve entrega.</p>
-  </div>;
+  </>;
 }
 
 export function FonteExecucao() {
