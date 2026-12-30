@@ -13,6 +13,7 @@ export default function EmendasBrasil(){
       <Link href="/politicos" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Voltar para Políticos</Link>
       <h1 className="mt-5 max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">Para onde está indo o nosso dinheiro?</h1>
       <p className="mt-2 text-slate-300">Emendas federais · cobertura parcial.</p>
+      <Link href="/politicos/investigacoes" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-[#F4C64D] underline underline-offset-4">Investigações especiais</Link>
       <ConsultaTerritorio/>
       <details className="mt-4 border-t border-[#344760] pt-2">
         <summary className="min-h-11 cursor-pointer py-3 font-medium text-[#F4C64D]">Outros recursos públicos</summary>

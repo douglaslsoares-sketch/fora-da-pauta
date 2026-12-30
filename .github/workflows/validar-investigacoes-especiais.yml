@@ -1,0 +1,39 @@
+name: Validar investigações especiais
+on:
+  push:
+    branches:
+      - melhoria/investigacoes-especiais-20261230
+    paths:
+      - 'app/politicos/**'
+      - 'data/politicos/investigacoes-especiais.json'
+      - 'lib/politicos/investigacoes-especiais.ts'
+      - 'tests/investigacoes-especiais.*'
+      - '.github/workflows/validar-investigacoes-especiais.yml'
+  workflow_dispatch:
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      DATABASE_URL: postgresql://isolado:isolado@127.0.0.1:1/isolado
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: node --test tests/investigacoes-especiais.test.cjs
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright
+      - run: npx playwright install chromium
+      - run: |
+          npm run start -- --port 3100 > /tmp/investigacoes-next.log 2>&1 &
+          for i in $(seq 1 50); do
+            if curl -fsS http://localhost:3100/politicos/investigacoes >/dev/null; then break; fi
+            sleep 1
+          done
+          cat /tmp/investigacoes-next.log
+          node tests/investigacoes-especiais.browser.cjs

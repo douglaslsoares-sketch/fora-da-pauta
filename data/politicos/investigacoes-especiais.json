@@ -1,0 +1,479 @@
+{
+  "versao": 1,
+  "revisadoEm": "2026-12-30",
+  "casos": [
+    {
+      "slug": "santa-casa-londrina",
+      "titulo": "Santa Casa de Londrina",
+      "operacao": "Operação Hemostasia",
+      "ufs": [
+        "PR"
+      ],
+      "localidades": [
+        "Londrina"
+      ],
+      "local": "Londrina, PR",
+      "temas": [
+        "Saúde"
+      ],
+      "nivel": "Dossiê especial",
+      "dataOperacao": "2026-12-09",
+      "revisao": "2026-12-30",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "Autoridades federais apuram a destinação de recursos da saúde repassados à Irmandade da Santa Casa de Londrina (ISCAL).",
+      "impacto": "O recurso público deve se refletir no atendimento à população. Como foi aplicado e quais serviços foram efetivamente financiados?",
+      "origem": {
+        "texto": "Ministério da Saúde, por meio do Fundo Nacional de Saúde (FNS). Segundo a CGU, o repasse ocorreu em 2025, em processo de equiparação da tabela de pagamentos do SUS à TUNEP. Não foi divulgado como emenda parlamentar.",
+        "fontes": [
+          "cgu",
+          "mpf"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Valor sob investigação (mais de)",
+          "valor": 16800000,
+          "qualificacao": "Patamar divulgado pelo MPF: superior a esse valor; não é condenação nem prejuízo definitivo.",
+          "fontes": [
+            "mpf"
+          ]
+        },
+        {
+          "tipo": "Limite do bloqueio judicial",
+          "valor": 16800000,
+          "qualificacao": "Medida cautelar determinada; não significa recuperação nem dinheiro já bloqueado nesse montante.",
+          "fontes": [
+            "mpf"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 09/12/2026, PF, CGU e MPF deflagraram a operação; foram determinadas medidas patrimoniais e o afastamento cautelar de três dirigentes. A Justiça resguardou a continuidade do atendimento pelo SUS.",
+          "fontes": [
+            "mpf",
+            "pf"
+          ]
+        },
+        {
+          "texto": "Em 10/12/2026, a ISCAL comunicou a substituição provisória na provedoria e declarou que manteria a assistência aos pacientes.",
+          "fontes": [
+            "nota"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "As autoridades investigam possível desvio de verbas da saúde, uso de documentação irregular e lavagem de recursos. As responsabilidades individuais dependem da apuração.",
+          "fontes": [
+            "mpf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar o processo de equiparação, os valores efetivamente creditados, as ordens bancárias específicas e a classificação da despesa.",
+        "Conferir os registros contábeis e as evidências de aplicação, os beneficiários finais e o valor efetivamente recuperado.",
+        "Acompanhar a apuração pública e as respostas da instituição. Não há documentação examinada que estabeleça participação de parlamentar ou vínculo familiar de parlamentar com o desvio."
+      ],
+      "trilha": [
+        {
+          "texto": "O Relatório Anual de Gestão da Saúde de Londrina de 2025 (p. 194–195 impressas) registra R$ 5.900.013,00 em um quadro próprio: R$ 4.400.013,00 classificados como emendas e R$ 1.500.000,00 de programa federal. São valores do quadro, não prova de aplicação final. A data de um depósito consta como 16/09/2026 e requer conferência. Não há vínculo documentado com os recursos da Hemostasia.",
+          "fontes": [
+            "rag"
+          ]
+        },
+        {
+          "texto": "A ordem bancária 2025OB009997, de 02/04/2025, registra R$ 5.568.159,15 no documento e R$ 1.012.937,48 para a ISCAL na lista de beneficiários finais. A descrição aponta pagamento de empréstimos de prestadores SUS. É outra trilha, sem associação comprovada à Hemostasia. Não somar essas cifras.",
+          "fontes": [
+            "ob"
+          ]
+        }
+      ],
+      "fontes": [
+        {
+          "id": "mpf",
+          "orgao": "Ministério Público Federal",
+          "data": "2026-12-09",
+          "url": "https://www.mpf.mp.br/o-mpf/unidades/pr-pr/noticias/operacao-hemostasia-apura-desvio-de-mais-de-r-16-8-milhoes-em-recursos-da-saude-em-londrina-pr",
+          "tipo": "oficial"
+        },
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-12-09",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/12/cgu-pf-e-mpf-apuram-possivel-desvio-de-r-16-8-milhoes-em-recursos-da-saude",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-12-09",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-mpf-e-cgu-apuram-o-desvio-de-mais-de-r-16-8-milhoes-em-recursos-da-saude-no-parana/",
+          "tipo": "oficial"
+        },
+        {
+          "id": "nota",
+          "orgao": "CBN Londrina — manifestação da ISCAL",
+          "data": "2026-12-10",
+          "url": "https://www.cbnlondrina.com.br/materias/santa-casa-de-londrina-anuncia-nova-provedora-apos-operacao-da-policia-federal",
+          "tipo": "manifestação reproduzida"
+        },
+        {
+          "id": "rag",
+          "orgao": "Prefeitura de Londrina — RAG Saúde 2025",
+          "data": "2026-12-30",
+          "url": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_documento_final.pdf#page=195",
+          "tipo": "documento consultado"
+        },
+        {
+          "id": "ob",
+          "orgao": "Portal da Transparência — ordem bancária",
+          "data": "2026-12-30",
+          "url": "https://portaldatransparencia.gov.br/despesas/pagamento/257001000012025OB009997",
+          "tipo": "documento consultado"
+        }
+      ]
+    },
+    {
+      "slug": "alicerce-aquidaba",
+      "titulo": "Contratações de saúde e educação",
+      "operacao": "Operação Alicerce",
+      "ufs": [
+        "SE"
+      ],
+      "localidades": [
+        "Aquidabã"
+      ],
+      "local": "Aquidabã, SE",
+      "temas": [
+        "Saúde",
+        "Educação"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-12-29",
+      "revisao": "2026-12-30",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "PF e CGU investigam contratações municipais suspeitas de simular serviços.",
+      "impacto": "Os recursos se destinam à saúde e à educação. Quais serviços foram realmente prestados à população?",
+      "origem": {
+        "texto": "Fundeb e repasses federais ao Fundo Municipal de Saúde, conforme a CGU.",
+        "fontes": [
+          "cgu"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Valor das contratações analisadas",
+          "valor": 4800000,
+          "qualificacao": "Aproximado. Não equivale ao valor de um eventual desvio.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "PF e CGU divulgaram a operação em 29/12/2026 para apurar as contratações realizadas pelo município.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A apuração investiga a possível simulação de serviços e documentos fiscais por meio de empresa sem atividade efetiva.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar os contratos, processos de contratação e pagamentos por fonte de recurso.",
+        "Verificar a comprovação dos serviços e eventuais prejuízos ou valores recuperados.",
+        "Acompanhar manifestações dos envolvidos e desdobramentos oficiais."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-12-29",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/12/cgu-e-pf-apuram-suspeitas-de-irregularidades-em-licitacao-de-municipio-sergipano-1",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-12-29",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-e-cgu-atuam-contra-fraudes-em-licitacoes-e-possivel-desvio-de-recursos-publicos-em-aquidaba-se",
+          "tipo": "oficial"
+        }
+      ]
+    },
+    {
+      "slug": "hamelin-boa-vista",
+      "titulo": "Cirurgias infantis no SUS",
+      "operacao": "Operação Hamelin",
+      "ufs": [
+        "RR"
+      ],
+      "localidades": [
+        "Boa Vista"
+      ],
+      "local": "Boa Vista, RR",
+      "temas": [
+        "Saúde"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-12-21",
+      "revisao": "2026-12-30",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "PF e CGU apuram a execução de duas parcerias destinadas a procedimentos cirúrgicos em crianças.",
+      "impacto": "As crianças dependem do atendimento. É preciso verificar quais procedimentos foram pagos e efetivamente realizados, preservando os dados dos pacientes.",
+      "origem": {
+        "texto": "Recursos federais do SUS utilizados em instrumentos celebrados pela administração municipal com organização da sociedade civil.",
+        "fontes": [
+          "cgu",
+          "pf"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Valor dos instrumentos analisados",
+          "valor": 20000000,
+          "qualificacao": "Ordem de grandeza noticiada: R$ 20 milhões pela PF e superior a R$ 20 milhões pela CGU. Não é prejuízo apurado.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        },
+        {
+          "tipo": "Limite do bloqueio e sequestro de bens",
+          "valor": 4464468.17,
+          "qualificacao": "Autorização judicial, não recuperação confirmada.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "A operação foi divulgada em 21/12/2026 com medidas cautelares e autorização judicial para bloqueio e sequestro patrimonial.",
+          "fontes": [
+            "pf"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A CGU relatou indícios de seleção direcionada, pagamentos duplicados ou por serviços não realizados e inconsistências nos comprovantes.",
+          "fontes": [
+            "cgu"
+          ]
+        }
+      ],
+      "apurar": [
+        "Localizar as duas parcerias, os planos de trabalho e pagamentos.",
+        "Conciliar as prestações de contas com dados agregados de cirurgias, sem identificar pacientes.",
+        "Acompanhar valor definitivo de eventual prejuízo, recuperação e manifestações públicas."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-12-21",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/12/cgu-e-pf-apuram-possiveis-irregularidades-na-aplicacao-de-recursos-federais-da-saude-infantil-em-boa-vista-rr/",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-12-21",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-e-cgu-apuram-irregularidades-em-contratos-de-r-20-milhoes-na-saude-infantil-em-roraima/",
+          "tipo": "oficial"
+        }
+      ]
+    },
+    {
+      "slug": "lago-turvo-rodovias",
+      "titulo": "Manutenção de rodovias federais",
+      "operacao": "Operação Lago Turvo",
+      "ufs": [
+        "MG",
+        "PA"
+      ],
+      "localidades": [],
+      "local": "Minas Gerais e Pará",
+      "temas": [
+        "Infraestrutura"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-12-10",
+      "revisao": "2026-12-30",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "PF, CGU e MPF apuram possíveis irregularidades em contratos de conservação rodoviária do DNIT.",
+      "impacto": "A qualidade das estradas afeta deslocamentos e segurança. Como conferir os serviços contratados, medidos e entregues?",
+      "origem": {
+        "texto": "Contratos de manutenção de rodovias federais do DNIT, no âmbito do Plano Anual de Trabalho e Orçamento (PATO), nos estados de Minas Gerais e Pará.",
+        "fontes": [
+          "cgu",
+          "mpf"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Estimativa de prejuízo divulgada",
+          "valor": 29700000,
+          "qualificacao": "MPF informou cerca de R$ 29,7 milhões; PF arredondou a cerca de R$ 30 milhões e CGU publicou estimativa superior a R$ 30 milhões para oito contratos. Os recortes e arredondamentos devem ser conciliados. Não é prejuízo definitivo.",
+          "fontes": [
+            "mpf",
+            "pf",
+            "cgu"
+          ]
+        },
+        {
+          "tipo": "Limite de sequestro e bloqueio de bens",
+          "valor": 8600000,
+          "qualificacao": "Decisão cautelar divulgada pelo MPF, não ressarcimento efetivo.",
+          "fontes": [
+            "mpf"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "A operação foi deflagrada em 10/12/2026 após auditorias sobre contratos rodoviários. A Justiça decretou medidas cautelares, entre elas o afastamento provisório de servidores.",
+          "fontes": [
+            "mpf",
+            "pf"
+          ]
+        },
+        {
+          "texto": "Em nota, o DNIT declarou colaboração com a apuração e cumprimento da ordem de afastamento cautelar.",
+          "fontes": [
+            "nota"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A investigação apura indícios de sobrepreço, medições incompatíveis com a execução e falhas de qualidade, além de possível restrição à concorrência.",
+          "fontes": [
+            "cgu",
+            "mpf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar os contratos auditados e as respectivas rodovias, lotes e períodos.",
+        "Cruzar medições, pagamentos e laudos técnicos, conciliando os recortes de valores divulgados.",
+        "Acompanhar os resultados da apuração e medidas de recuperação."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "mpf",
+          "orgao": "Ministério Público Federal",
+          "data": "2026-12-10",
+          "url": "https://www.mpf.mp.br/o-mpf/unidades/pr-mg/noticias/operacao-lago-turvo-apura-fraudes-em-contratos-de-manutencao-de-rodovias-federais-em-minas-gerais-e-no-para",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-12-10",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-mpf-e-cgu-desarticulam-fraudes-em-contratos-de-manutencao-de-rodovias-federais-em-dois-estados",
+          "tipo": "oficial"
+        },
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-12-10",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/12/cgu-pf-e-mpf-apuram-irregularidades-em-acoes-de-manutencao-rodoviaria-em-mg-e-pa/",
+          "tipo": "oficial"
+        },
+        {
+          "id": "nota",
+          "orgao": "DNIT — manifestação institucional",
+          "data": "2026-12-10",
+          "url": "https://www.gov.br/dnit/pt-br/assuntos/noticias/comunicado-1/",
+          "tipo": "manifestação oficial"
+        }
+      ]
+    },
+    {
+      "slug": "corrente-reversa-aragarcas",
+      "titulo": "Obras e serviços de engenharia",
+      "operacao": "Operação Corrente Reversa",
+      "ufs": [
+        "GO"
+      ],
+      "localidades": [
+        "Aragarças"
+      ],
+      "local": "Aragarças, GO",
+      "temas": [
+        "Infraestrutura"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-11-03",
+      "revisao": "2026-12-30",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "PF e CGU apuram licitações e contratos municipais, especialmente de obras e serviços de engenharia.",
+      "impacto": "Obras públicas só produzem benefício quando executadas com qualidade. Quais contratações e entregas precisam ser verificadas?",
+      "origem": {
+        "texto": "Parte dos contratos sob apuração foi financiada por recursos federais repassados ao município, segundo a PF.",
+        "fontes": [
+          "pf",
+          "cgu"
+        ]
+      },
+      "valores": [],
+      "fatos": [
+        {
+          "texto": "A operação foi divulgada em 03/11/2026 pela PF e CGU, com medidas judiciais para obter elementos de prova.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A apuração aponta indícios de concorrência simulada, preços acima do devido e uso de empresa sem capacidade operacional efetiva.",
+          "fontes": [
+            "cgu",
+            "pf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar os contratos, fontes de recursos e licitações examinados.",
+        "Conciliar desembolsos com medições e entregas físicas.",
+        "Verificar eventual prejuízo quantificado e acompanhar os desdobramentos oficiais e manifestações dos envolvidos."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-11-03",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/10/cgu-e-pf-combatem-esquema-de-fraudes-em-licitacoes-em-goias",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-11-03",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/11/pf-combate-fraudes-em-licitacoes-em-aragarcas-go/",
+          "tipo": "oficial"
+        }
+      ]
+    }
+  ]
+}

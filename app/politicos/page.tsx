@@ -38,6 +38,10 @@ export default function Politicos() {
                 <span>Rastreamento do dinheiro público</span>
                 <span aria-hidden="true" className="text-lg text-slate-400">›</span>
               </Link>
+              <Link href="/politicos/investigacoes" className="flex min-h-14 items-center justify-between gap-3 py-3 text-base font-medium text-white transition-colors hover:text-[#F4C64D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4C64D]">
+                <span>Investigações especiais</span>
+                <span aria-hidden="true" className="text-lg text-slate-400">›</span>
+              </Link>
               <Link href="/politicos/acompanhados" className="flex min-h-14 items-center justify-between gap-3 py-3 text-base font-medium text-white transition-colors hover:text-[#F4C64D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4C64D]">
                 <span>Políticos que sigo</span>
                 <span aria-hidden="true" className="text-lg text-slate-400">›</span>
