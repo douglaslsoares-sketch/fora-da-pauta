@@ -1,0 +1,46 @@
+name: Validar radar de fiscalização
+on:
+  workflow_dispatch:
+  push:
+    branches: [melhoria/radar-fiscalizacao-20261230]
+    paths:
+      - '.github/workflows/validar-radar-fiscalizacao.yml'
+      - 'lib/eleicoes/radar-fiscalizacao.ts'
+      - 'app/politicos/dinheiro-publico/**'
+      - 'public/dados/politicos/obrasgov-nacional.json'
+      - 'tests/radar-fiscalizacao-*'
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      # URL local deliberadamente inválida: apenas construção do cliente estático;
+      # nenhum teste depende de consultas ao banco ou de segredos de produção.
+      DATABASE_URL: postgresql://isolado:isolado@127.0.0.1:1/isolado
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs tests/dinheiro-publico-pontos-atencao.test.cjs
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright
+      - run: npx playwright install chromium
+      - name: Testar consulta em tela móvel sem publicar
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/obrasgov-next.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3100/politicos/dinheiro-publico/brasil > /dev/null; then break; fi
+            sleep 2
+          done
+          node tests/radar-fiscalizacao-mobile.cjs
+          node tests/obrasgov-mobile.cjs

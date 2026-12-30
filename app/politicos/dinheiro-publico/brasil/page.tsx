@@ -1,6 +1,7 @@
 import type {Metadata} from "next";
 import Link from "next/link";
 import {ConsultaTerritorio} from "./ConsultaTerritorio";
+import {montarRadar} from "@/lib/eleicoes/radar-fiscalizacao";
 
 export const metadata:Metadata={
   title:"Emendas por município | Políticos",
@@ -14,7 +15,7 @@ export default function EmendasBrasil(){
       <h1 className="mt-5 max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">Para onde está indo o nosso dinheiro?</h1>
       <p className="mt-2 text-slate-300">Emendas federais · cobertura parcial.</p>
       <Link href="/politicos/investigacoes" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-[#F4C64D] underline underline-offset-4">Investigações especiais</Link>
-      <ConsultaTerritorio/>
+      <ConsultaTerritorio radar={montarRadar()}/>
       <details className="mt-4 border-t border-[#344760] pt-2">
         <summary className="min-h-11 cursor-pointer py-3 font-medium text-[#F4C64D]">Outros recursos públicos</summary>
         <p className="mt-2 text-sm text-slate-200">O objetivo do Políticos é acompanhar os recursos da União, dos estados, do DF e dos municípios, da origem à entrega ao cidadão. A consulta acima cobre um recorte das emendas federais, não todo o orçamento público.</p>

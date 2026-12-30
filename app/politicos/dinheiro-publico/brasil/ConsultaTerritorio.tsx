@@ -1,6 +1,8 @@
 "use client";
 
 import {useEffect, useMemo, useState} from "react";
+import {RadarFiscalizacao} from "./RadarFiscalizacao";
+import type {Radar,ItemRadar} from "@/lib/eleicoes/radar-fiscalizacao";
 import Link from "next/link";
 import resumo from "@/data/eleicoes/gerado/resumo-emendas-territorio.json";
 import rastreamento from "@/data/eleicoes/gerado/resumo-rastreamento-nacional.json";
@@ -123,11 +125,11 @@ function Caminho({codigo,det,instrumentos,ibge,fonteCGU,uf,obras,atualizacaoObra
   </div>;
 }
 
-function DetalhesNacionais({cidade,uf}:{cidade:Cidade;uf:string}) {
+function DetalhesNacionais({cidade,uf,emendaInicial=""}:{cidade:Cidade;uf:string;emendaInicial?:string}) {
   const [pack,setPack]=useState<Pacote|null>(null);
   const [erro,setErro]=useState(false);
   const [ano,setAno]=useState("");
-  const [busca,setBusca]=useState("");
+  const [busca,setBusca]=useState(emendaInicial);
   const [limite,setLimite]=useState(15);
   const [somenteEvidencias,setSomenteEvidencias]=useState(false);
   const [somenteAtencao,setSomenteAtencao]=useState(false);
@@ -230,13 +232,15 @@ function DetalhesNacionais({cidade,uf}:{cidade:Cidade;uf:string}) {
   </section>;
 }
 
-export function ConsultaTerritorio(){
+export function ConsultaTerritorio({radar}:{radar:Radar}){
   const [uf,setUf]=useState("PR");
   const [cidades,setCidades]=useState<Cidade[]>([]);
   const [carregado,setCarregado]=useState("");
   const [erro,setErro]=useState("");
   const [busca,setBusca]=useState("");
   const [selecionada,setSelecionada]=useState("");
+  const [emendaRadar,setEmendaRadar]=useState("");
+  const [selecaoRadar,setSelecaoRadar]=useState(0);
   const [tentativa,setTentativa]=useState(0);
   useEffect(()=>{
     const abort=new AbortController();
@@ -250,20 +254,26 @@ export function ConsultaTerritorio(){
   const filtradas=useMemo(()=>atual.filter(c=>norm(c[1]).includes(norm(busca)) || c[0].includes(busca.trim())).sort((a,b)=>a[1].localeCompare(b[1],"pt-BR")),[atual,busca]);
   const cidade=atual.find(c=>c[0]===selecionada);
   const estado=resumo.estados.find(x=>x.uf===uf);
-  const mudarUF=(v:string)=>{if(v===uf)return;setUf(v);setBusca("");setSelecionada("");setErro("");setCarregado("");};
+  const mudarUF=(v:string)=>{if(v===uf)return;setUf(v);setBusca("");setSelecionada("");setEmendaRadar("");setErro("");setCarregado("");};
+  const consultarRadar=(item:ItemRadar,codigo:string)=>{
+    mudarUF(item.uf);setBusca("");setSelecionada(item.ibge);setEmendaRadar(codigo);setSelecaoRadar(x=>x+1);
+    document.getElementById("radar-fiscalizacao")?.removeAttribute("open");
+    document.getElementById("consulta-territorio")?.focus();
+  };
   return <>
+    <RadarFiscalizacao radar={radar} consultar={consultarRadar}/>
     <section className="mt-6" aria-labelledby="consulta-territorio">
-      <h2 id="consulta-territorio" className="text-xl font-semibold text-[#F4C64D]">Consultar município</h2>
+      <h2 id="consulta-territorio" tabIndex={-1} className="text-xl font-semibold text-[#F4C64D]">Consultar município</h2>
       <label className="mt-3 block text-sm font-medium">Estado ou DF<select aria-label="Estado ou DF" value={uf} onChange={e=>mudarUF(e.target.value)} className={input}>{resumo.estados.slice().sort((a,b)=>nomes[a.uf].localeCompare(nomes[b.uf],"pt-BR")).map(x=><option key={x.uf} value={x.uf}>{nomes[x.uf]} ({x.uf})</option>)}</select></label>
-      <label className="mt-3 block text-sm font-medium">Buscar município<input aria-label="Buscar município" value={busca} onChange={e=>{setBusca(e.target.value);setSelecionada("");}} className="mt-1 w-full min-h-12 rounded-lg border border-[#D8E0EA] bg-white px-3 py-2 text-[#0C192B] placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-[#F4C64D]" placeholder="Nome ou código IBGE"/></label>
+      <label className="mt-3 block text-sm font-medium">Buscar município<input aria-label="Buscar município" value={busca} onChange={e=>{setBusca(e.target.value);setSelecionada("");setEmendaRadar("");}} className="mt-1 w-full min-h-12 rounded-lg border border-[#D8E0EA] bg-white px-3 py-2 text-[#0C192B] placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-[#F4C64D]" placeholder="Nome ou código IBGE"/></label>
       {erro===uf ? <div className="mt-3"><p role="alert" className="text-sm">Não foi possível carregar ou validar os dados desta UF.</p><button type="button" onClick={()=>{setErro("");setTentativa(v=>v+1);}} className="min-h-11 text-[#F4C64D] underline">Tentar novamente</button></div> : carregado!==uf ? <p role="status" className="mt-3 text-sm text-slate-300">Carregando municípios…</p> : <>
-        <label className="mt-3 block text-sm font-medium">Município<select aria-label="Município" value={selecionada} onChange={e=>setSelecionada(e.target.value)} className={input}><option value="">Escolher ({n(filtradas.length)} encontrados)</option>{filtradas.map(c=><option value={c[0]} key={c[0]}>{c[1]}{c[3]===0?" — sem linhas validadas":""}</option>)}</select></label>
+        <label className="mt-3 block text-sm font-medium">Município<select aria-label="Município" value={selecionada} onChange={e=>{setSelecionada(e.target.value);setEmendaRadar("");}} className={input}><option value="">Escolher ({n(filtradas.length)} encontrados)</option>{filtradas.map(c=><option value={c[0]} key={c[0]}>{c[1]}{c[3]===0?" — sem linhas validadas":""}</option>)}</select></label>
         {!filtradas.length&&<p role="status" className="mt-2 text-sm text-slate-300">Nenhum município corresponde à busca.</p>}
       </>}
       <details className="mt-3 border-t border-[#344760] pt-1">
         <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[#F4C64D]">Acesso rápido a municípios</summary>
         <div className="grid grid-cols-2 gap-2">
-          {resumo.pilotos.map(p=><button key={p.ibge} type="button" onClick={()=>{if(p.uf!==uf){mudarUF(p.uf);}setBusca("");setSelecionada(p.ibge);}} className="min-h-11 rounded-lg border border-[#4C617C] px-2 py-1 text-sm text-white">{p.nome} ({p.uf})</button>)}
+          {resumo.pilotos.map(p=><button key={p.ibge} type="button" onClick={()=>{if(p.uf!==uf){mudarUF(p.uf);}setBusca("");setSelecionada(p.ibge);setEmendaRadar("");}} className="min-h-11 rounded-lg border border-[#4C617C] px-2 py-1 text-sm text-white">{p.nome} ({p.uf})</button>)}
           <Link href="/politicos/dinheiro-publico" className="flex min-h-11 items-center text-sm text-[#F4C64D] underline">Londrina (PR): análise aprofundada</Link>
         </div>
       </details>
@@ -295,7 +305,7 @@ export function ConsultaTerritorio(){
         {(cidade[4]>0||cidade[11]>0)&&<p className="mt-2 text-xs text-slate-300">{n(cidade[4])} linhas sem código válido e {n(cidade[11])} chaves conflitantes foram excluídas do recorte municipal.</p>}
       </details>
       {cidade[0]==="4113700"&&<Link href="/politicos/dinheiro-publico" className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Acessar a fiscalização aprofundada de Londrina</Link>}
-      {cidade[3]>0&&<DetalhesNacionais key={cidade[0]} cidade={cidade} uf={uf}/>} 
+      {cidade[3]>0&&<DetalhesNacionais key={cidade[0]+":"+selecaoRadar} cidade={cidade} uf={uf} emendaInicial={emendaRadar}/>} 
       <a href="https://portaldatransparencia.gov.br/emendas" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Consultar o Portal da Transparência</a>
     </section>}
     <details className="mt-6 border-t border-[#344760] pt-2">
