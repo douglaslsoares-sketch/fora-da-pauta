@@ -1,0 +1,16 @@
+{
+  "origem": "GitHub Actions: 52737272555, job 163221406477",
+  "status": "validado para integração, não publicado no site",
+  "formato": "base64(gzip(JSON UTF-8)); sha256 do JSON bruto",
+  "candidato": {
+    "sha256": "a1d51712aad033207b0ae943ec2ffdd7824e264941bfabef710f5b6055e19ef7",
+    "bytesBase64": 23004,
+    "instrumentos": 1149,
+    "municipios": 699
+  },
+  "delta": {
+    "sha256": "4dc5dda87ce86a18acad15acc4f14313f7a325c191ee1be78d827f3813548f90",
+    "bytesBase64": 4876
+  },
+  "observacao": "Medição físico-financeira declarada não prova entrega. PR preservado byte a byte; não mudar versões do piloto documental sem validar a ponte."
+}
