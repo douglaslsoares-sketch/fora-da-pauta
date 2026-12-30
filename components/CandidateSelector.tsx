@@ -514,7 +514,7 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
                       key={
                         candidate.id
                       }
-                      href={`${resultBasePath}/${candidate.id}`}
+                      href={resultBasePath === "/politicos" ? `/politicos?perfil=${encodeURIComponent(candidate.id)}` : `${resultBasePath}/${candidate.id}`}
                       className="
                         group
                         block
@@ -547,6 +547,7 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
                           )}
 
                           <p className="mt-3 text-sm leading-6 text-black/60">
+                            {resultBasePath === "/politicos" ? "Candidatura a " : ""}
                             {
                               candidate.cargoLabel
                             }
@@ -564,6 +565,9 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
                               candidate.numero
                             }
                           </p>
+                          {resultBasePath === "/politicos" && candidate.situacaoEleitoral && (
+                            <p className="mt-1 text-sm font-medium text-slate-700">{candidate.situacaoEleitoral}</p>
+                          )}
                         </div>
 
                         <span
