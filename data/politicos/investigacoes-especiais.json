@@ -60,6 +60,13 @@
           "fontes": [
             "nota"
           ]
+        },
+        {
+          "texto": "Em coletiva de 29/12/2026, a nova gestão apresentou estimativas mensais de receitas de cerca de R$ 12 milhões e despesas de R$ 17 milhões (diferença estimada de R$ 5 milhões), relatou dificuldades de caixa e informou que estava levantando despesas e dívidas. A direção declarou que trabalhava para manter o atendimento. São informações prestadas pela instituição à imprensa, não demonstrações contábeis auditadas nem valores do suposto desvio.",
+          "fontes": [
+            "cbn-coletiva",
+            "folha-coletiva"
+          ]
         }
       ],
       "suspeitas": [
@@ -73,7 +80,8 @@
       "apurar": [
         "Identificar o processo de equiparação, os valores efetivamente creditados, as ordens bancárias específicas e a classificação da despesa.",
         "Conferir os registros contábeis e as evidências de aplicação, os beneficiários finais e o valor efetivamente recuperado.",
-        "Acompanhar a apuração pública e as respostas da instituição. Não há documentação examinada que estabeleça participação de parlamentar ou vínculo familiar de parlamentar com o desvio."
+        "Acompanhar a apuração pública e as respostas da instituição. Não há documentação examinada que estabeleça participação de parlamentar ou vínculo familiar de parlamentar com o desvio.",
+        "Acompanhar a auditoria anunciada pela nova administração, obter demonstrações contábeis e confirmar a execução da antecipação municipal de dezembro, sem presumir vínculo com o valor investigado."
       ],
       "trilha": [
         {
@@ -86,6 +94,12 @@
           "texto": "A ordem bancária 2025OB009997, de 02/04/2025, registra R$ 5.568.159,15 no documento e R$ 1.012.937,48 para a ISCAL na lista de beneficiários finais. A descrição aponta pagamento de empréstimos de prestadores SUS. É outra trilha, sem associação comprovada à Hemostasia. Não somar essas cifras.",
           "fontes": [
             "ob"
+          ]
+        },
+        {
+          "texto": "Em 21/12/2026, a Secretaria Municipal de Saúde anunciou a antecipação de R$ 1,5 milhão referente a serviços hospitalares já prestados, para contribuir com a continuidade da assistência. A Prefeitura esclareceu que não era recurso adicional. O comunicado não é comprovante de liquidação, transferência bancária ou destino final; deve ser conferido independentemente da Operação Hemostasia e do quadro do RAG.",
+          "fontes": [
+            "pml-antecipacao"
           ]
         }
       ],
@@ -131,6 +145,27 @@
           "data": "2026-12-30",
           "url": "https://portaldatransparencia.gov.br/despesas/pagamento/257001000012025OB009997",
           "tipo": "documento consultado"
+        },
+        {
+          "id": "pml-antecipacao",
+          "orgao": "Prefeitura de Londrina — Secretaria Municipal de Saúde",
+          "data": "2026-12-21",
+          "url": "https://blog.londrina.pr.gov.br/?p=250234",
+          "tipo": "oficial"
+        },
+        {
+          "id": "cbn-coletiva",
+          "orgao": "CBN Londrina — manifestação da nova gestão",
+          "data": "2026-12-29",
+          "url": "https://cbnlondrina.com.br/materias/santa-casa-de-londrina-precisa-reduzir-gastos-para-equilibrar-as-contas",
+          "tipo": "manifestação reproduzida"
+        },
+        {
+          "id": "folha-coletiva",
+          "orgao": "Folha de Londrina — entrevista coletiva da nova gestão",
+          "data": "2026-12-29",
+          "url": "https://www.folhadelondrina.com.br/cidades/santa-casa-tenta-reorganizar-gestao-com-deficit-de-r-5-mi-por-mes-3330786e.html",
+          "tipo": "manifestação reproduzida"
         }
       ]
     },
