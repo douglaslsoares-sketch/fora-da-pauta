@@ -1,0 +1,20 @@
+name: Validar medições nacionais de convênios
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tests/test-medicoes-nacionais.py
+      - run: python3 scripts/coletar-medicoes-nacionais.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidato-medicoes-nacionais
+          path: medicoes-nacionais/candidato.json
+          retention-days: 3
