@@ -11,13 +11,13 @@ export function ConsultaInvestigacoes(){
   return <section className="mt-5" aria-label="Consultar investigações">
     <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
       <label className="block text-sm font-semibold">Estado ou DF
-        <select value={uf} onChange={e=>setUf(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#526781] bg-[#14253A] px-3 py-2 font-normal text-white focus-visible:outline-2 focus-visible:outline-[#F4C64D]">
+        <select aria-label="Estado ou DF" value={uf} onChange={e=>setUf(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#526781] bg-[#14253A] px-3 py-2 font-normal text-white focus-visible:outline-2 focus-visible:outline-[#F4C64D]">
           <option value="">Todo o Brasil</option>
           {ufs.map(([sigla,nome])=><option key={sigla} value={sigla}>{nome} ({sigla})</option>)}
         </select>
       </label>
       <label className="block text-sm font-semibold">Buscar caso
-        <input type="search" value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Município, operação ou tema" className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-[#526781] bg-[#14253A] px-3 py-2 font-normal text-white placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-[#F4C64D]"/>
+        <input aria-label="Buscar caso" type="search" value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Município, operação ou tema" className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-[#526781] bg-[#14253A] px-3 py-2 font-normal text-white placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-[#F4C64D]"/>
       </label>
     </div>
     <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3">
