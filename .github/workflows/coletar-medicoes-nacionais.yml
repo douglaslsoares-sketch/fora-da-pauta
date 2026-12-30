@@ -11,12 +11,24 @@ permissions:
 jobs:
   validar:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: python3 tests/test-medicoes-nacionais.py
+      - name: Atualizar recortes oficiais em cópia isolada
+        run: |
+          python3 scripts/coletar-emendas-territorio.py candidato-territorio
+          cp candidato-territorio/resumo.json data/eleicoes/gerado/resumo-emendas-territorio.json
+          for uf in candidato-territorio/??.json; do cp "$uf" public/dados/politicos/emendas-territorio/; done
+          python3 scripts/coletar-emendas-londrina.py
+          cp piloto-emendas/emendas-londrina.json data/eleicoes/gerado/emendas-londrina.json
+      - name: Reconciliar o novo instantâneo nacional
+        run: |
+          python3 scripts/coletar-rastreamento-nacional.py
+          cp rastreamento-nacional/resumo.json data/eleicoes/gerado/resumo-rastreamento-nacional.json
+          cp rastreamento-nacional/??.b64 public/dados/politicos/rastreamento-nacional/
       - run: python3 scripts/coletar-medicoes-nacionais.py
       - name: Registrar candidato público verificável sem armazenamento de artefato
         run: |
