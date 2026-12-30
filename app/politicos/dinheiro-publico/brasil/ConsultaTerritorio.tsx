@@ -165,38 +165,22 @@ export function ConsultaTerritorio(){
   const estado=resumo.estados.find(x=>x.uf===uf);
   const mudarUF=(v:string)=>{setUf(v);setBusca("");setSelecionada("");setErro("");setCarregado("");};
   return <>
-    <section className="mt-5 rounded-xl border border-[#344760] bg-[#14253A] p-4" aria-label="Cobertura nacional">
-      <dl className="grid grid-cols-2 gap-3">
-        <div><dt className="text-xs text-slate-300">Territórios municipais no cadastro IBGE</dt><dd className="text-2xl font-bold text-[#F4C64D] tabular-nums">{n(resumo.municipios)}</dd></div>
-        <div><dt className="text-xs text-slate-300">Com linhas de emendas validadas</dt><dd className="text-2xl font-bold text-[#F4C64D] tabular-nums">{n(resumo.municipiosComRegistros)}</dd></div>
-        <div><dt className="text-xs text-slate-300">Unidades federativas</dt><dd className="text-xl font-bold tabular-nums">{resumo.estados.length}</dd></div>
-        <div><dt className="text-xs text-slate-300">Códigos de emenda distintos no recorte</dt><dd className="text-xl font-bold tabular-nums">{n(resumo.codigosUnicos)}</dd></div>
-      </dl>
-      <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#344760] pt-4">
-        <div><dt className="text-xs text-slate-300">Convênios distintos vinculados</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.instrumentos)}</dd></div>
-        <div><dt className="text-xs text-slate-300">Cadastro financeiro localizado</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.cadastros)}</dd></div>
-        <div><dt className="text-xs text-slate-300">Linhas de recebimento PJ</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.recebimentos)}</dd></div>
-        <div><dt className="text-xs text-slate-300">Movimentos de pagamento válidos</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.movimentos)}</dd></div>
-      </dl>
-      <p className="mt-2 text-xs text-slate-300">Cadastro Transferegov: {data(rastreamento.fonteConvenios.lastModified)} · Pagamentos: {data(rastreamento.fontePagamentos.lastModified)}. Vínculos exatos por emenda/localidade e número de instrumento. Não some valores repetidos entre emendas.</p>
-      <p className="mt-3 text-xs leading-5 text-slate-300">CGU: arquivo de {data(resumo.fonteCGU.lastModified)}. Consulta em {data(resumo.coletadoEm)}. Identificação por código municipal e UF, conferidos no cadastro IBGE. Excluímos linhas sem município correspondente, sem código válido de emenda e classificações conflitantes. Não é um inventário de todos os recursos federais, estaduais ou municipais.</p>
-    </section>
-    <section className="mt-5 rounded-xl border border-[#344760] bg-[#14253A] p-4">
-      <h2 className="text-lg font-bold">Consultar município</h2>
-      <details className="mt-2 rounded-lg border border-[#344760] p-2">
+    <section className="mt-6" aria-labelledby="consulta-territorio">
+      <h2 id="consulta-territorio" className="text-xl font-semibold text-[#F4C64D]">Consultar município</h2>
+      <label className="mt-3 block text-sm font-medium">Estado ou DF<select value={uf} onChange={e=>mudarUF(e.target.value)} className={input}>{resumo.estados.slice().sort((a,b)=>nomes[a.uf].localeCompare(nomes[b.uf],"pt-BR")).map(x=><option key={x.uf} value={x.uf}>{nomes[x.uf]} ({x.uf})</option>)}</select></label>
+      <label className="mt-3 block text-sm font-medium">Buscar município<input value={busca} onChange={e=>{setBusca(e.target.value);setSelecionada("");}} className="mt-1 w-full min-h-12 rounded-lg border border-[#D8E0EA] bg-white px-3 py-2 text-[#0C192B] placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-[#F4C64D]" placeholder="Nome ou código IBGE"/></label>
+      {erro===uf ? <div className="mt-3"><p role="alert" className="text-sm">Não foi possível carregar ou validar os dados desta UF.</p><button type="button" onClick={()=>{setErro("");setTentativa(v=>v+1);}} className="min-h-11 text-[#F4C64D] underline">Tentar novamente</button></div> : carregado!==uf ? <p role="status" className="mt-3 text-sm text-slate-300">Carregando municípios…</p> : <>
+        <label className="mt-3 block text-sm font-medium">Município<select value={selecionada} onChange={e=>setSelecionada(e.target.value)} className={input}><option value="">Escolher ({n(filtradas.length)} encontrados)</option>{filtradas.map(c=><option value={c[0]} key={c[0]}>{c[1]}{c[3]===0?" — sem linhas validadas":""}</option>)}</select></label>
+        {!filtradas.length&&<p role="status" className="mt-2 text-sm text-slate-300">Nenhum município corresponde à busca.</p>}
+      </>}
+      <details className="mt-3 border-t border-[#344760] pt-1">
         <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[#F4C64D]">Acesso rápido a municípios</summary>
         <div className="grid grid-cols-2 gap-2">
           {resumo.pilotos.map(p=><button key={p.ibge} type="button" onClick={()=>{if(p.uf!==uf){mudarUF(p.uf);}setBusca("");setSelecionada(p.ibge);}} className="min-h-11 rounded-lg border border-[#4C617C] px-2 py-1 text-sm text-white">{p.nome} ({p.uf})</button>)}
           <Link href="/politicos/dinheiro-publico" className="flex min-h-11 items-center text-sm text-[#F4C64D] underline">Londrina (PR): análise aprofundada</Link>
         </div>
       </details>
-      <label className="mt-3 block text-sm font-medium">Estado ou DF<select value={uf} onChange={e=>mudarUF(e.target.value)} className={input}>{resumo.estados.slice().sort((a,b)=>nomes[a.uf].localeCompare(nomes[b.uf],"pt-BR")).map(x=><option key={x.uf} value={x.uf}>{nomes[x.uf]} ({x.uf})</option>)}</select></label>
-      {estado&&<p className="mt-2 text-sm text-slate-300">{n(estado.comRegistros)} de {n(estado.municipios)} territórios com linhas validadas nesta UF.</p>}
-      <label className="mt-3 block text-sm font-medium">Buscar município pelo nome ou código IBGE<input value={busca} onChange={e=>{setBusca(e.target.value);setSelecionada("");}} className={input} placeholder="Ex.: Londrina"/></label>
-      {erro===uf ? <div className="mt-3"><p role="alert" className="text-sm">Não foi possível carregar ou validar os dados desta UF.</p><button type="button" onClick={()=>{setErro("");setTentativa(v=>v+1);}} className="min-h-11 text-[#F4C64D] underline">Tentar novamente</button></div> : carregado!==uf ? <p role="status" className="mt-3 text-sm text-slate-300">Carregando municípios…</p> : <>
-        <label className="mt-3 block text-sm font-medium">Selecione o município<select value={selecionada} onChange={e=>setSelecionada(e.target.value)} className={input}><option value="">Escolher ({n(filtradas.length)} encontrados)</option>{filtradas.map(c=><option value={c[0]} key={c[0]}>{c[1]}{c[3]===0?" — sem linhas validadas":""}</option>)}</select></label>
-        {!filtradas.length&&<p role="status" className="mt-2 text-sm text-slate-300">Nenhum município corresponde à busca.</p>}
-      </>}
+      <p className="mt-3 text-sm text-slate-300">Pagamento federal não comprova aplicação ou entrega.</p>
     </section>
     {cidade&&<section aria-live="polite" className="mt-5 rounded-xl border border-[#344760] bg-[#14253A] p-4">
       <h2 className="text-xl font-bold">{cidade[1]} ({uf})</h2>
@@ -211,8 +195,27 @@ export function ConsultaTerritorio(){
       {cidade[3]>0&&<DetalhesNacionais key={cidade[0]} cidade={cidade} uf={uf}/>} 
       <a href="https://portaldatransparencia.gov.br/emendas" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Consultar o Portal da Transparência</a>
     </section>}
-    <details className="mt-6 rounded-xl border border-[#344760] p-4">
-      <summary className="min-h-11 cursor-pointer font-semibold text-[#F4C64D]">Como os registros foram identificados</summary>
+    <details className="mt-6 border-t border-[#344760] pt-2">
+      <summary className="min-h-11 cursor-pointer py-3 font-medium text-[#F4C64D]">Cobertura, metodologia e fontes</summary>
+      <section className="mt-3 space-y-2" aria-label="Cobertura nacional">
+      <dl className="grid grid-cols-2 gap-3">
+        <div><dt className="text-xs text-slate-300">Territórios municipais no cadastro IBGE</dt><dd className="text-2xl font-bold text-[#F4C64D] tabular-nums">{n(resumo.municipios)}</dd></div>
+        <div><dt className="text-xs text-slate-300">Com linhas de emendas validadas</dt><dd className="text-2xl font-bold text-[#F4C64D] tabular-nums">{n(resumo.municipiosComRegistros)}</dd></div>
+        <div><dt className="text-xs text-slate-300">Unidades federativas</dt><dd className="text-xl font-bold tabular-nums">{resumo.estados.length}</dd></div>
+        <div><dt className="text-xs text-slate-300">Códigos de emenda distintos no recorte</dt><dd className="text-xl font-bold tabular-nums">{n(resumo.codigosUnicos)}</dd></div>
+      </dl>
+      <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#344760] pt-4">
+        <div><dt className="text-xs text-slate-300">Convênios distintos vinculados</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.instrumentos)}</dd></div>
+        <div><dt className="text-xs text-slate-300">Cadastro financeiro localizado</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.cadastros)}</dd></div>
+        <div><dt className="text-xs text-slate-300">Linhas de recebimento PJ</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.recebimentos)}</dd></div>
+        <div><dt className="text-xs text-slate-300">Movimentos de pagamento válidos</dt><dd className="text-xl font-bold tabular-nums">{n(rastreamento.movimentos)}</dd></div>
+      </dl>
+      <p className="mt-2 text-xs text-slate-300">Cadastro Transferegov: {data(rastreamento.fonteConvenios.lastModified)} · Pagamentos: {data(rastreamento.fontePagamentos.lastModified)}. Vínculos exatos por emenda/localidade e número de instrumento. Não some valores repetidos entre emendas.</p>
+      <p className="mt-3 text-xs leading-5 text-slate-300">CGU: arquivo de {data(resumo.fonteCGU.lastModified)}. Consulta em {data(resumo.coletadoEm)}. Identificação por código municipal e UF, conferidos no cadastro IBGE. Excluímos linhas sem município correspondente, sem código válido de emenda e classificações conflitantes. Não é um inventário de todos os recursos federais, estaduais ou municipais.</p>
+      </section>
+      {estado&&<p className="mt-2 text-sm text-slate-300">{n(estado.comRegistros)} de {n(estado.municipios)} territórios com linhas validadas nesta UF.</p>}
+      <h3 className="mt-4 font-semibold">Como os registros foram identificados</h3>
+      <p className="mt-2 text-sm text-slate-300">O parlamentar que indica o recurso não é necessariamente quem recebe ou executa. O valor federal pago não comprova aplicação na finalidade ou entrega.</p>
       <ul className="mt-2 space-y-2 text-sm text-slate-300">
         <li>{n(resumo.linhasValidas)} linhas de classificação validadas por código de município e UF.</li>
         <li>{n(exclusoes.semMunicipioIBGECorrespondente??0)} linhas sem município correspondente no cadastro (inclui localidade estadual, nacional ou não informada).</li>
