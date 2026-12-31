@@ -5,7 +5,8 @@ import resultado from "@/data/politicos/resultados-assistenciais-londrina.json";
 const moeda=(v:number)=>(v/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const dia=(s:string)=>s.split("-").reverse().join("/");
 const link="inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline underline-offset-4";
-type Bloco=(typeof extrato.grupos.litotripsia)[number];
+type Movimento={numero:string;data:string;centavos:number};
+type Bloco={empenho:string;competencia:string|null;centavosEmpenhados:number;classificacao:string;pagamentos:Movimento[];estornos:Movimento[]};
 const pagos=(bs:Bloco[])=>bs.reduce((n,b)=>n+b.pagamentos.reduce((s,p)=>s+p.centavos,0),0);
 const g=extrato.grupos;
 const rag=resultado.ragLitotripsia;
@@ -57,7 +58,7 @@ export function EvidenciasAssistenciais(){
     <div className="flex flex-wrap justify-between gap-1"><dt>Soma das 12 linhas</dt><dd className="font-semibold">{moeda(totalRag)}</dd></div>
     <div className="flex flex-wrap justify-between gap-1 border-t border-[#344760] pt-2"><dt>Diferença a esclarecer</dt><dd className="font-bold text-[#F4C64D]">{moeda(totalRag-rag.totalPublicado)}</dd></div>
    </dl>
-   <p className="text-sm text-slate-300">A divergência aritmética está na tabela publicada, não demonstra que o valor foi pago a mais, perdido ou desviado. Solicitaremos a memória de cálculo e o total correto.</p>
+   <p className="text-sm text-slate-300">A divergência aritmética está na tabela publicada, não demonstra que o valor foi pago a mais, perdido ou desviado. A minuta de pedido abaixo solicita a memória de cálculo e o total correto.</p>
    <details data-leitura-expandir><summary className="cursor-pointer min-h-11 py-2 text-sm text-[#F4C64D]">Conferir as 12 linhas do relatório</summary><ul className="space-y-1 text-sm">{rag.meses.map(m=><li key={m.mes} className="flex flex-wrap justify-between gap-2"><span>{meses[m.mes-1]} · {m.pacientes} pacientes</span><span>{moeda(m.centavos)}</span></li>)}</ul></details>
    <a href={rag.fonte} target="_blank" rel="noopener noreferrer" className={link}>RAG 2025, p. 139</a><a href={rag.segundaPagina} target="_blank" rel="noopener noreferrer" className={"ml-3 "+link}>p. 255</a><a href={rag.outraVersao} target="_blank" rel="noopener noreferrer" className={link}>Outra versão publicada, p. 139</a>
   </article>
