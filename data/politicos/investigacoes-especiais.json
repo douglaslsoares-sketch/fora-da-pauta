@@ -1108,6 +1108,174 @@
           "tipo": "manifestação reproduzida"
         }
       ]
+    },
+    {
+      "slug": "contrapiso-obras-ceara",
+      "titulo": "Contratações de obras públicas no Ceará",
+      "operacao": "Operação Contrapiso",
+      "ufs": [
+        "CE"
+      ],
+      "localidades": [
+        "Carnaubal",
+        "Madalena",
+        "Guaraciaba do Norte"
+      ],
+      "local": "Carnaubal, Madalena e Guaraciaba do Norte, CE",
+      "temas": [
+        "Infraestrutura",
+        "Obras",
+        "Licitações"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-09-09",
+      "revisao": "2026-12-31",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "PF, CGU e MPF anunciaram apuração sobre licitações e contratos de obras e serviços de engenharia em três municípios cearenses.",
+      "impacto": "Quem mora nos municípios precisa poder conferir quais obras foram contratadas, quanto foi pago e se as entregas correspondem ao que foi contratado.",
+      "origem": {
+        "texto": "A CGU informou que parte dos recursos recebidos pela empresa investigada de 2019 a 2025 veio de repasses federais aos municípios. Os instrumentos específicos ainda precisam ser identificados; não há confirmação de emendas parlamentares nesses comunicados.",
+        "fontes": [
+          "cgu",
+          "pf"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Recursos públicos recebidos pela empresa (mais de)",
+          "valor": 20000000,
+          "qualificacao": "Limite inferior divulgado pela CGU para 2019–2025, referente aos recebimentos públicos da empresa. Não equivale ao montante suspeito ou desviado.",
+          "fontes": [
+            "cgu"
+          ]
+        },
+        {
+          "tipo": "Parcela repassada pela União aos municípios",
+          "valor": 5000000,
+          "qualificacao": "Aproximação divulgada pela CGU, incluída no montante anterior; não somar. Não equivale ao prejuízo apurado.",
+          "fontes": [
+            "cgu"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 09/09/2026, PF e CGU divulgaram a operação, realizada com participação do MPF. A Justiça Federal expediu sete mandados de busca e apreensão para a obtenção de elementos de prova.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        },
+        {
+          "texto": "Segundo a CGU, a investigação teve início por solicitação do MPF e examina obras e serviços contratados pelos três municípios.",
+          "fontes": [
+            "cgu"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "As autoridades apuram possível fraude nas licitações, corrupção e destinação irregular de recursos federais, além de eventual lavagem de dinheiro. A existência de dano e responsabilidades individuais ainda dependem de comprovação.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar os convênios e outros instrumentos de repasse, os contratos, empenhos e pagamentos por município; separar a proveniência federal de outras fontes.",
+        "Conferir licitações, medições, execução física, prestação de contas e eventual prejuízo quantificado; valores recebidos não comprovam dano.",
+        "Na consulta editorial de 31/12/2026, não localizamos manifestação institucional nem decisão pública posterior sobre esta operação nas fontes consultadas. Obter essas informações e acompanhar o estado processual; a última notícia oficial localizada é de 09/09/2026."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-09-09",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/defeso-eleitoral/cgu-pf-e-mpf-apuram-suspeitas-de-desvios-de-recursos-publicos-federais-em-municipios-cearenses",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-09-09",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/09/pf-cgu-e-mpf-apuram-indicios-de-fraudes-em-licitacoes-e-desvio-de-verba-publica-no-ceara",
+          "tipo": "oficial"
+        }
+      ]
+    },
+    {
+      "slug": "monte-sinai-emendas-maranhao",
+      "titulo": "Emendas parlamentares e recursos da educação no Maranhão",
+      "operacao": "Operação Monte Sinai",
+      "ufs": [
+        "MA"
+      ],
+      "localidades": [],
+      "local": "Maranhão — municípios beneficiários a identificar",
+      "temas": [
+        "Emendas parlamentares",
+        "Educação",
+        "Fundeb",
+        "Infraestrutura",
+        "Licitações"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-08-13",
+      "revisao": "2026-12-31",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "PF e CGU anunciaram investigação sobre aplicação de emendas federais em obras de infraestrutura e possível uso irregular de recursos de precatórios da educação.",
+      "impacto": "A população precisa saber para quais finalidades o dinheiro foi destinado e verificar se as obras e os investimentos em educação correspondem aos registros oficiais.",
+      "origem": {
+        "texto": "As autoridades apontam duas origens distintas de recursos sob exame: emendas parlamentares federais transferidas por convênios para infraestrutura e valores de precatórios vinculados ao Fundef/Fundeb. Os instrumentos, beneficiários municipais e montantes específicos precisam ser identificados.",
+        "fontes": [
+          "pf",
+          "cgu"
+        ]
+      },
+      "valores": [],
+      "fatos": [
+        {
+          "texto": "Em 13/08/2026, PF e CGU divulgaram a Operação Monte Sinai, com apoio da Receita Federal. A ação cumpria nove ordens de busca do STF; também foram autorizadas medidas patrimoniais e restrições a contratações de empresas investigadas.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A PF e a CGU investigam possíveis desvios e irregularidades contratuais relacionados a convênios para obras de infraestrutura, bem como possível aplicação de precatórios da educação em pavimentação e outras obras em desacordo com sua destinação. Não se presume ocorrência de dano ou responsabilidade individual.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        }
+      ],
+      "apurar": [
+        "Individualizar os convênios, emendas, municípios beneficiários, objeto, autorias documentadas, valores autorizados, empenhados e pagos e execução das obras. Não confundir local de diligência com município beneficiário.",
+        "Rastrear separadamente os precatórios Fundef/Fundeb, sua finalidade legal, as contas e as despesas; conferir documentos oficiais da execução.",
+        "Identificar eventual prejuízo quantificado, o alcance das medidas patrimoniais e decisões posteriores. Os comunicados não informam montante; bloqueio ou sequestro não equivale a recurso devolvido.",
+        "Na consulta editorial de 31/12/2026, não localizamos manifestação institucional nem decisão pública posterior sobre esta operação nas fontes consultadas. A última comunicação oficial localizada é de 13/08/2026; acompanhar posição dos envolvidos e situação processual."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-08-13",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/08/pf-investiga-fraudes-em-licitacoes-e-desvio-de-recursos-publicos-no-maranhao",
+          "tipo": "oficial"
+        },
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-08-13",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/defeso-eleitoral/cgu-e-pf-investigam-fraudes-em-licitacoes-e-desvio-de-recursos-publicos-no-maranhao/",
+          "tipo": "oficial"
+        }
+      ]
     }
   ]
 }
