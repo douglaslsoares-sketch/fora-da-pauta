@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {useState} from "react";
+import {ImagemTemaInvestigacao} from "./RecursosVisuaisInvestigacao";
 import {baseInvestigacoes,filtrarCasos,ufs,formatarData} from "@/lib/politicos/investigacoes-especiais";
 
 export function ConsultaInvestigacoes(){
@@ -28,9 +29,14 @@ export function ConsultaInvestigacoes(){
       <ul className="mt-2 divide-y divide-[#344760] border-y border-[#344760]">
         {resultados.map(c=><li key={c.slug}>
           <Link href={baseInvestigacoes+"/"+c.slug} className="group block rounded-md py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4C64D]">
-            <p className="text-xs font-semibold text-[#F4C64D]">{c.local} · {c.nivel}</p>
-            <h2 className="mt-1 text-xl font-bold leading-snug group-hover:text-[#F4C64D]">{c.titulo}</h2>
-            <p className="mt-1 text-sm text-slate-200">{c.operacao} · {formatarData(c.dataOperacao)}</p>
+            <div className="flex items-start gap-3">
+              <ImagemTemaInvestigacao slug={c.slug} miniatura/>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-[#F4C64D]">{c.local} · {c.nivel}</p>
+                <h2 className="mt-1 break-words text-lg font-bold leading-snug group-hover:text-[#F4C64D] sm:text-xl">{c.titulo}</h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-200 sm:text-sm">{c.operacao} · {formatarData(c.dataOperacao)}</p>
+              </div>
+            </div>
             <p className="mt-2 text-sm text-slate-300">{c.resumo}</p>
             <span className="mt-3 inline-block text-sm font-medium text-[#F4C64D] underline underline-offset-4">Acompanhar caso <span aria-hidden="true">›</span></span>
           </Link>

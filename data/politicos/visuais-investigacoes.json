@@ -1,0 +1,234 @@
+{
+  "santa-casa-londrina": {
+    "tema": "saude",
+    "origem": "Fundo Nacional de Saúde • crédito SUS/TUNEP informado em 2025",
+    "conferir": "Processo originário, empenho e ordem bancária",
+    "resultado": "Destinação do crédito e serviços comprovados",
+    "fontes": [
+      "cgu",
+      "mpf"
+    ]
+  },
+  "alicerce-aquidaba": {
+    "tema": "saude",
+    "origem": "Fundeb e Fundo Municipal de Saúde",
+    "conferir": "Contratos e pagamentos por fonte",
+    "resultado": "Serviços de saúde e educação entregues",
+    "fontes": [
+      "cgu"
+    ]
+  },
+  "hamelin-boa-vista": {
+    "tema": "saude",
+    "origem": "Recursos federais do SUS",
+    "conferir": "Parcerias, planos de trabalho e pagamentos",
+    "resultado": "Procedimentos infantis efetivamente realizados",
+    "fontes": [
+      "cgu",
+      "pf"
+    ]
+  },
+  "lago-turvo-rodovias": {
+    "tema": "obras",
+    "origem": "Contratos de manutenção do DNIT (PATO)",
+    "conferir": "Contratos, rodovias, lotes e medições",
+    "resultado": "Manutenção executada nas estradas",
+    "fontes": [
+      "cgu",
+      "mpf"
+    ]
+  },
+  "corrente-reversa-aragarcas": {
+    "tema": "obras",
+    "origem": "Parte dos contratos com repasses federais",
+    "conferir": "Licitações, contratos e fonte de cada pagamento",
+    "resultado": "Obras e serviços de engenharia entregues",
+    "fontes": [
+      "pf",
+      "cgu"
+    ]
+  },
+  "oclusao-atendimento-deficiencia": {
+    "tema": "social",
+    "origem": "Contratos estaduais; recursos federais em SC e PE",
+    "conferir": "Contratos e planos de atendimento por ente",
+    "resultado": "Serviços especializados efetivamente prestados",
+    "fontes": [
+      "cgu",
+      "pf"
+    ]
+  },
+  "conectados-oeiras": {
+    "tema": "educacao",
+    "origem": "Fundeb e recursos do SUS",
+    "conferir": "Pregões, atas, adesões e pagamentos",
+    "resultado": "Equipamentos entregues e utilizados",
+    "fontes": [
+      "mpf"
+    ]
+  },
+  "fiducia-sao-fidelis": {
+    "tema": "saude",
+    "origem": "Recursos federais para reforma hospitalar",
+    "conferir": "Instrumento de repasse, contrato e medições",
+    "resultado": "Instalações reformadas e atendimento",
+    "fontes": [
+      "cgu"
+    ]
+  },
+  "compliance-82-maceio": {
+    "tema": "gestao",
+    "origem": "Regime Próprio de Previdência municipal",
+    "conferir": "Atas, pareceres e documentos de aquisição",
+    "resultado": "Aplicações, liquidez e proteção das aposentadorias",
+    "fontes": [
+      "cgu",
+      "pf"
+    ]
+  },
+  "ludus-itagimirim": {
+    "tema": "educacao",
+    "origem": "Parte das obras: complementação federal ao Fundeb",
+    "conferir": "Licitação de 2021, procedimento do TCM e medições",
+    "resultado": "Reforma e ampliação de quatro escolas",
+    "fontes": [
+      "pf"
+    ]
+  },
+  "contrapiso-obras-ceara": {
+    "tema": "obras",
+    "origem": "Parte dos recursos recebidos: transferências federais",
+    "conferir": "Convênios, contratos e pagamentos por município",
+    "resultado": "Obras contratadas e executadas",
+    "fontes": [
+      "cgu",
+      "pf"
+    ]
+  },
+  "monte-sinai-emendas-maranhao": {
+    "tema": "educacao",
+    "origem": "Emendas federais de infraestrutura e precatórios da educação",
+    "conferir": "Individualizar convênios, precatórios e beneficiários",
+    "resultado": "Obras e investimentos educacionais correspondentes",
+    "fontes": [
+      "pf",
+      "cgu"
+    ]
+  },
+  "flyer-drop-julio-mesquita": {
+    "tema": "educacao",
+    "origem": "Parte das contratações: SUS e FNDE",
+    "conferir": "Processos de compra, preços e pagamentos",
+    "resultado": "Materiais gráficos efetivamente distribuídos",
+    "fontes": [
+      "pf"
+    ]
+  },
+  "reduto-ariquemes-rondonia": {
+    "tema": "obras",
+    "origem": "Contratos municipais e recursos do Legislativo estadual (trilhas distintas)",
+    "conferir": "Contratos de locação e registros públicos pertinentes à folha",
+    "resultado": "Horas-máquina e serviços; apuração separada do Legislativo",
+    "fontes": [
+      "pf",
+      "cgu"
+    ]
+  },
+  "death-note-acre": {
+    "tema": "educacao",
+    "origem": "Recursos federais do FNDE",
+    "conferir": "Programas, instrumentos e destinatários",
+    "resultado": "Bens e serviços destinados à educação",
+    "fontes": [
+      "pf",
+      "cgu"
+    ]
+  },
+  "codex-paraiba": {
+    "tema": "educacao",
+    "origem": "Fundeb e FNDE",
+    "conferir": "Contratos e fontes por município",
+    "resultado": "Materiais e assessoria efetivamente entregues às escolas",
+    "fontes": [
+      "pf",
+      "cgu"
+    ]
+  },
+  "prescricao-espuria-cariacica": {
+    "tema": "farmacia",
+    "origem": "Reembolsos do Programa Farmácia Popular",
+    "conferir": "Autorizações e pagamentos agregados, sem dados dos pacientes",
+    "resultado": "Dispensações efetivas e acesso regular a medicamentos",
+    "fontes": [
+      "pf"
+    ]
+  },
+  "obras-publicas-amapa": {
+    "tema": "obras",
+    "origem": "Contratos municipais; fonte específica não individualizada",
+    "conferir": "Identificação das obras e licitações",
+    "resultado": "Entregas realizadas para a população",
+    "fontes": [
+      "pf"
+    ]
+  },
+  "agua-mineral-manacapuru": {
+    "tema": "agua",
+    "origem": "Fontes previstas no contrato, incluindo 706 (emendas)",
+    "conferir": "Contrato 009/2026, empenhos e distrato",
+    "resultado": "Água efetivamente fornecida e dinheiro pago",
+    "fontes": [
+      "mpam",
+      "diario-contrato"
+    ]
+  },
+  "dysnomia-projetos-sociais-df": {
+    "tema": "social",
+    "origem": "Emendas parlamentares para projetos sociais",
+    "conferir": "Emendas, parcerias, pagamentos e prestação de contas",
+    "resultado": "Atividades efetivamente realizadas para os beneficiários",
+    "fontes": [
+      "mpdft"
+    ]
+  },
+  "civitas-direpta-rondolandia": {
+    "tema": "gestao",
+    "origem": "Recursos da Prefeitura de Rondolândia",
+    "conferir": "Contratos, despesas e fontes identificadas",
+    "resultado": "Serviços e obras entregues",
+    "fontes": [
+      "mpam"
+    ]
+  },
+  "fachada-digital-caarapo": {
+    "tema": "iluminacao",
+    "origem": "Recursos municipais",
+    "conferir": "Contratos de sistema, serviços técnicos e pagamentos",
+    "resultado": "Sistema disponível e serviços contratados executados",
+    "fontes": [
+      "mpms"
+    ]
+  },
+  "parceria-saude-sao-jose-do-campestre": {
+    "tema": "saude",
+    "origem": "Parceria pelo Fundo Municipal de Saúde; fonte de cada repasse a confirmar",
+    "conferir": "Termo 001/2022, aditivos e planos de trabalho",
+    "resultado": "Metas e serviços assistenciais realizados",
+    "fontes": [
+      "mprn",
+      "diario-credenciamento",
+      "diario-aditivo-1",
+      "diario-aditivo-2"
+    ]
+  },
+  "pavimentacao-praia-norte": {
+    "tema": "obras",
+    "origem": "Convênio da área de desenvolvimento urbano; referência 050334/2021",
+    "conferir": "Contrato 53/2022, convênio original e comprovantes de desembolso",
+    "resultado": "Pavimentação medida e entregue",
+    "fontes": [
+      "mpf",
+      "dou-53"
+    ]
+  }
+}

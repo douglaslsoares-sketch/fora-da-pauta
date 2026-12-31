@@ -1,6 +1,7 @@
 import type {Metadata} from "next";
 import Link from "next/link";
 import { PublicacaoAudioButton } from "@/components/PublicacaoAudio";
+import { ImagemTemaInvestigacao, RoteiroVisualInvestigacao, InfograficoDocumental } from "../RecursosVisuaisInvestigacao";
 import {notFound} from "next/navigation";
 import {baseInvestigacoes,casos,formatarData,formatarValor,type Caso,type Evidencia} from "@/lib/politicos/investigacoes-especiais";
 
@@ -36,6 +37,7 @@ export default async function Investigacao({params}:Props){
       <div className="mt-4"><PublicacaoAudioButton rootId="texto-investigacao" titulo={caso.titulo}/></div>
       <p className="mt-3 text-sm text-slate-300">{caso.estado} em {formatarData(caso.dataOperacao)}. Ficha revisada em {formatarData(caso.revisao)}.</p>
       <p className="mt-4 leading-relaxed text-slate-100">{caso.resumo}</p>
+      <ImagemTemaInvestigacao slug={caso.slug}/>
       <p className="mt-3 text-sm leading-relaxed text-slate-300">{caso.impacto}</p>
       <section className="mt-6 rounded-xl border border-[#344760] bg-[#14253A] p-4" aria-labelledby="valores">
         <h2 id="valores" className="text-lg font-bold">Valores divulgados</h2>
@@ -48,9 +50,11 @@ export default async function Investigacao({params}:Props){
         </dl>:<p className="mt-2 text-sm text-slate-300">Montante não identificado nas fontes consultadas.</p>}
         <p className="mt-4 border-t border-[#344760] pt-3 text-sm font-medium text-slate-200">Valor efetivamente recuperado: não confirmado nas fontes examinadas.</p>
       </section>
+      <InfograficoDocumental caso={caso}/>
       <section className="mt-6">
         <h2 className="text-xl font-bold">De onde veio o dinheiro?</h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-200">{caso.origem.texto}<Referencias caso={caso} ids={caso.origem.fontes}/></p>
+        <RoteiroVisualInvestigacao caso={caso}/>
       </section>
       <section className="mt-6 border-t border-[#344760] pt-5">
         <h2 className="text-xl font-bold">O que está documentado</h2>
@@ -62,7 +66,7 @@ export default async function Investigacao({params}:Props){
         <p className="mt-3 text-sm text-slate-300">Suspeitas, medidas cautelares e registros de auditoria não equivalem à condenação. Esta ficha não atribui culpa individual.</p>
       </section>
       {caso.trilha.length>0&&<details data-leitura-expandir className="mt-6 rounded-xl border border-[#344760] p-4">
-        <summary className="cursor-pointer font-semibold text-[#F4C64D]">Outros repasses à entidade — trilha independente</summary>
+        <summary className="cursor-pointer font-semibold text-[#F4C64D]">{caso.slug==="santa-casa-londrina"?"Outros repasses à entidade — trilha independente":"Documentos complementares e rastreamento"}</summary>
         <Evidencias caso={caso} itens={caso.trilha}/>
       </details>}
       {caso.slug==="santa-casa-londrina"&&<Link href="/politicos/dinheiro-publico/saude/prestadores" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Consultar repasses aos prestadores de Londrina (trilha independente)</Link>}
