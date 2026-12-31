@@ -4,7 +4,7 @@ on:
   schedule:
     # 06:27 UTC = 03:27 no horario de Brasilia (UTC-3).
     - cron: '27 6 * * *'
-    workflow_dispatch:
+  workflow_dispatch:
 
 permissions:
   contents: read
