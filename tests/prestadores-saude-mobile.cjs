@@ -20,8 +20,12 @@ async function main(){
   await page.evaluate(()=>{window.addEventListener("fdp:audio-start",e=>{window.__prestadorAudio=e.detail.rootSelector;},true)});
   await page.getByRole("button",{name:"Ouvir consulta de prestadores"}).click();
   assert.equal(await page.evaluate(()=>window.__prestadorAudio),"#texto-prestadores-saude");
-  for(let i=0;i<30&&audio===0;i++)await new Promise(r=>setTimeout(r,100));
-  assert.equal(audio,1);
+  // O leitor prepara também o trecho seguinte quando há mais de um.
+  await page.getByText("Narração simulada no teste",{exact:true}).waitFor({timeout:10000});
+  await page.waitForLoadState("networkidle");
+  assert.ok(audio>=1&&audio<=2,"Solicitação sob demanda e pré-carga de no máximo um trecho");
+  const chamadasAposClique=audio;
+  await page.getByRole("button",{name:"Fechar",exact:true}).click();
   await page.getByLabel("Buscar prestador",{exact:true}).fill("evangelico");
   await page.getByLabel("Prestador",{exact:true}).selectOption("2550792");
   await page.getByLabel("Ano do documento / recorte",{exact:true}).selectOption("2025");
@@ -32,7 +36,7 @@ async function main(){
   await page.getByLabel("Buscar prestador",{exact:true}).fill("2580055");
   await page.getByLabel("Etapa documentada",{exact:true}).selectOption("anunciado");
   assert.ok((await texto()).includes("1.500.000,00"));assert.ok((await texto()).includes("Repasse anunciado"));
-  assert.equal(audio,1);assert.deepEqual(errors,[]);
+  assert.equal(audio,chamadasAposClique,"Filtros não iniciam nova narração");assert.deepEqual(errors,[]);
   const l=page.getByRole("link",{name:/Investigação especial: Santa Casa de Londrina/});await l.click();
   await page.getByRole("heading",{name:"Santa Casa de Londrina",exact:true}).waitFor();
   await page.getByRole("link",{name:/Consultar repasses aos prestadores de Londrina/}).waitFor();
