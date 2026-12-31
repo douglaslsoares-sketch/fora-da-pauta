@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ConsultaEmendas } from "./ConsultaEmendas";
 
 export const metadata: Metadata = {
@@ -15,6 +16,19 @@ export default function DinheiroPublico() {
         <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Rastreamento do dinheiro público</h1>
         <p className="mt-3 text-slate-200">Quem indicou os recursos? Para qual finalidade? Quanto foi empenhado, liquidado e pago? E o que chegou à população?</p>
         <Link href="/politicos/dinheiro-publico/brasil" className="mt-5 flex min-h-11 items-center justify-center rounded-xl bg-[#F4C64D] px-4 py-3 text-center font-bold text-[#0C192B]">Consultar emendas por estado e município</Link>
+        <figure className="mt-5 overflow-hidden rounded-xl border border-[#344760] bg-[#14253A]">
+          <Image
+            src="/politicos/ilustracoes/rastreamento-dinheiro-publico.webp"
+            alt="Ilustração de documentos orçamentários e uma lupa ligados a uma escola, um posto de saúde e uma ponte, representando a fiscalização do dinheiro público."
+            width={1200}
+            height={675}
+            unoptimized
+            className="h-auto w-full"
+          />
+          <figcaption className="px-3 py-2 text-xs leading-relaxed text-slate-300">
+            Dos registros do orçamento aos serviços e obras que chegam à população. Ilustração conceitual do Fora da Pauta, gerada por IA; não representa locais reais.
+          </figcaption>
+        </figure>
         <p className="mt-5 rounded-xl border border-[#344760] bg-[#14253A] p-4 text-sm text-slate-200">Fiscalize o fato, não presuma culpa. O autor indica a emenda; o órgão ou entidade recebe e executa o recurso. Saldo, atraso, falta de documentos ou diferença de valores são pontos a esclarecer. A destinação irregular e a responsabilidade individual exigem documentos e apuração.</p>
         <ConsultaEmendas />
         <section className="mt-8 border-t border-[#344760] pt-6">
