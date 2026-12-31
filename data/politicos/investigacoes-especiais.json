@@ -1729,6 +1729,541 @@
           "tipo": "oficial"
         }
       ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-31",
+      "trilha": [],
+      "slug": "obras-publicas-amapa",
+      "titulo": "Licitações de obras públicas municipais no Amapá",
+      "operacao": "Apuração de licitações — Polícia Federal",
+      "ufs": [
+        "AP"
+      ],
+      "localidades": [],
+      "local": "Amapá — municípios contratantes a individualizar",
+      "temas": [
+        "Infraestrutura",
+        "Licitações",
+        "Contratos"
+      ],
+      "dataOperacao": "2026-02-03",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "A Polícia Federal comunicou uma investigação sobre possíveis irregularidades em licitações de obras públicas municipais no Amapá, envolvendo contratos superiores a R$ 7 milhões.",
+      "impacto": "Verificar a que obras se destinavam os contratos e se a população recebeu as entregas previstas, sem atribuir responsabilidade apenas pelo local das diligências.",
+      "origem": {
+        "texto": "O comunicado descreve contratações municipais de obras. Não individualiza a ação orçamentária, as fontes dos recursos, os contratos ou eventual emenda parlamentar.",
+        "fontes": [
+          "pf"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Contratos de obras mencionados (mais de)",
+          "valor": 7000000,
+          "qualificacao": "Limite inferior do montante de obras mencionado pela PF; não representa prejuízo estimado nem dinheiro desviado ou devolvido.",
+          "fontes": [
+            "pf"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 03/02/2026, a PF anunciou apuração e medidas de busca em Macapá e Mazagão. A notícia consta como atualizada em 26/10/2026, sem indicar no texto nova fase da operação.",
+          "fontes": [
+            "pf"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A hipótese apurada pela PF envolve pagamentos indevidos a agentes públicos para favorecer empreiteiros em licitações. Não há conclusão de culpa no comunicado.",
+          "fontes": [
+            "pf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar as obras, os municípios contratantes, os processos licitatórios e as fontes orçamentárias. Local de busca não demonstra que a respectiva prefeitura contratou a obra.",
+        "Comparar preços, contratos, aditivos, medições e entregas com os pagamentos. Apurar eventual dano quantificado e valores devolvidos.",
+        "Acompanhar manifestações e decisões. Na consulta de 31/12/2026, não localizamos manifestação institucional nem decisão conclusiva nas fontes examinadas."
+      ],
+      "fontes": [
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-02-03",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/02/pf-investiga-esquema-de-licitacoes-fraudulentas-em-municipios-do-estado-do-amapa",
+          "tipo": "oficial"
+        }
+      ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-31",
+      "trilha": [],
+      "slug": "agua-mineral-manacapuru",
+      "titulo": "Compra de água mineral em Manacapuru",
+      "operacao": "Inquérito civil e recomendação do MPAM",
+      "ufs": [
+        "AM"
+      ],
+      "localidades": [
+        "Manacapuru"
+      ],
+      "local": "Manacapuru, AM",
+      "temas": [
+        "Compras públicas",
+        "Contratos",
+        "Orçamento municipal"
+      ],
+      "dataOperacao": "2026-11-10",
+      "estado": "Recomendação de suspensão e anulação comunicada",
+      "resumo": "O Ministério Público do Amazonas anunciou recomendação para suspender e anular a adesão a uma ata de preços destinada à compra de água mineral. A análise técnica estimou dano de R$ 158.702,20.",
+      "impacto": "Mesmo compras de uso cotidiano precisam ser planejadas, ter preços comparáveis e entregas comprovadas para preservar recursos que poderiam financiar serviços à população.",
+      "origem": {
+        "texto": "A compra destinava-se à Secretaria Municipal de Governo de Manacapuru, por adesão à ata de registro de preços nº 009/2025, do pregão presencial nº 010/2025 de Maraã. O comunicado não identifica fonte orçamentária específica nem vínculo com emenda.",
+        "fontes": [
+          "mpam"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Dano estimado na análise técnica",
+          "valor": 158702.2,
+          "qualificacao": "Cifra informada pelo MPAM com base no parecer técnico; não equivale a condenação definitiva nem ressarcimento realizado.",
+          "fontes": [
+            "mpam"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "O MPAM informou em 11/11/2026 que, no inquérito civil nº 259.2026.00003, examinou a adesão à ata e publicou recomendação no diário eletrônico em 10/11/2026.",
+          "fontes": [
+            "mpam"
+          ]
+        },
+        {
+          "texto": "A recomendação pede suspensão e anulação do procedimento e dos contratos decorrentes, além de resposta documentada do município em dez dias. Não é, por si mesma, decisão judicial de anulação.",
+          "fontes": [
+            "mpam"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "Segundo o MPAM, o parecer técnico nº 0013/2026 apontou deficiências na pesquisa de preços e no planejamento, possível falta de vantagem econômica na adesão e sobrepreço de até 250%.",
+          "fontes": [
+            "mpam"
+          ]
+        }
+      ],
+      "apurar": [
+        "Obter o parecer técnico, a ata, o pregão, a justificativa de adesão, notas fiscais e comprovantes de fornecimento; comparar preços e quantidades nas mesmas condições.",
+        "Verificar a resposta municipal e se houve suspensão, anulação, devolução de recursos ou outros atos. Na revisão de 31/12/2026, não localizamos resposta oficial nem decisão conclusiva nas fontes examinadas."
+      ],
+      "fontes": [
+        {
+          "id": "mpam",
+          "orgao": "Ministério Público do Amazonas",
+          "data": "2026-11-11",
+          "url": "https://mpam.mp.br/comunicacao/noticias/em-manacapuru-mp-recomenda-anulacao-de-contratacao-de-agua-mineral-apos-identificar-prejuizo-de-r-158-mil",
+          "tipo": "oficial"
+        }
+      ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-31",
+      "trilha": [],
+      "slug": "dysnomia-projetos-sociais-df",
+      "titulo": "Emendas parlamentares para projetos sociais no DF",
+      "operacao": "Operação Dysnomia",
+      "ufs": [
+        "DF"
+      ],
+      "localidades": [],
+      "local": "Distrito Federal",
+      "temas": [
+        "Emendas parlamentares",
+        "Projetos sociais",
+        "Parcerias",
+        "Contratos"
+      ],
+      "dataOperacao": "2026-12-11",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "O Ministério Público do Distrito Federal e Territórios e a Polícia Civil anunciaram apuração sobre possíveis irregularidades na execução de projetos sociais financiados principalmente por emendas parlamentares.",
+      "impacto": "É necessário acompanhar quem recebeu os recursos, quais projetos foram pactuados, as atividades de interesse social efetivamente realizadas e os resultados para os beneficiários.",
+      "origem": {
+        "texto": "O MPDFT informa que os projetos são financiados sobretudo por emendas parlamentares no Distrito Federal. Autores, números das emendas, unidades orçamentárias, instrumentos de parceria, entidades e pagamentos ainda precisam ser identificados documentalmente.",
+        "fontes": [
+          "mpdft"
+        ]
+      },
+      "valores": [],
+      "fatos": [
+        {
+          "texto": "Em 11/12/2026, MPDFT e Polícia Civil anunciaram a operação sob supervisão do Conselho Especial do TJDFT. Foram divulgadas medidas judiciais de busca para coleta e preservação de provas.",
+          "fontes": [
+            "mpdft"
+          ]
+        },
+        {
+          "texto": "Em reportagem de 11/12/2026, Estadão Conteúdo reproduziu manifestações de três gabinetes: dois parlamentares disseram desconhecer os fatos investigados e um gabinete informou ter determinado levantamento dos recursos destinados às organizações mencionadas. Um deles declarou estar à disposição das autoridades. São posições dos envolvidos, não conclusões da apuração.",
+          "fontes": [
+            "defesas"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "O MPDFT investiga possível direcionamento de contratações de entidades da sociedade civil, concorrência simulada, superfaturamento e eventual pagamento de vantagens indevidas. As alegações continuam sujeitas à apuração e ao contraditório.",
+          "fontes": [
+            "mpdft"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar as emendas e suas autorias em registros orçamentários, os termos de fomento ou colaboração, as organizações destinatárias, cada pagamento e a correspondente prestação de contas.",
+        "Conferir as metas, despesas, público atendido e entregas dos projetos, preservando dados pessoais dos beneficiários. O comunicado oficial não quantifica dano ou ressarcimento.",
+        "Acompanhar as decisões judiciais e os posicionamentos de todos os envolvidos. Na revisão de 31/12/2026 não localizamos decisão conclusiva nas fontes examinadas."
+      ],
+      "fontes": [
+        {
+          "id": "mpdft",
+          "orgao": "Ministério Público do Distrito Federal e Territórios",
+          "data": "2026-12-11",
+          "url": "https://www.mpdft.mp.br/portal/comunicacao-menu/sala-de-imprensa/noticias/noticias-2026/18421-operacao-dysnomia-mpdft-investiga-desvio-de-recursos-publicos-destinados-a-projetos-sociais",
+          "tipo": "oficial"
+        },
+        {
+          "id": "defesas",
+          "orgao": "Estadão Conteúdo / UOL — manifestações de gabinetes reproduzidas",
+          "data": "2026-12-11",
+          "url": "https://noticias.uol.com.br/ultimas-noticias/agencia-estado/2026/12/11/operacao-investiga-deputados-secretario-e-ex-secretario-por-desvio-em-projetos-sociais-no-df.htm",
+          "tipo": "imprensa — manifestações atribuídas"
+        }
+      ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-31",
+      "trilha": [],
+      "slug": "civitas-direpta-rondolandia",
+      "titulo": "Contratos e recursos municipais de Rondolândia",
+      "operacao": "Operação Civitas Direpta",
+      "ufs": [
+        "MT"
+      ],
+      "localidades": [
+        "Rondolândia"
+      ],
+      "local": "Rondolândia, MT",
+      "temas": [
+        "Contratos",
+        "Infraestrutura",
+        "Gestão pública"
+      ],
+      "dataOperacao": "2026-11-11",
+      "estado": "Investigação oficial comunicada; retorno de gestor noticiado",
+      "resumo": "O Ministério Público de Mato Grosso deflagrou apuração sobre possíveis fraudes em contratações e desvio de recursos públicos de Rondolândia. O Ministério Público do Amazonas, que prestou apoio, divulgou estimativa de dano de R$ 9 milhões.",
+      "impacto": "Conferir a destinação de verbas municipais, os serviços e obras realmente executados, a regularidade da fiscalização e o efetivo resultado para os moradores.",
+      "origem": {
+        "texto": "A fonte oficial examinada identifica os recursos da Prefeitura de Rondolândia. A fonte orçamentária, a natureza de cada transferência e eventual participação de recursos federais ou emendas ainda precisam ser comprovadas.",
+        "fontes": [
+          "mpam"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Prejuízo estimado",
+          "valor": 9000000,
+          "qualificacao": "Estimativa divulgada pelo MPAM no comunicado de apoio à operação do MPMT; não representa perda definitivamente reconhecida nem restituição.",
+          "fontes": [
+            "mpam"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 11/11/2026, o MPAM anunciou apoio à operação do MPMT. As diligências ocorreram em cinco estados, mas o objeto informado é a aplicação de recursos da Prefeitura de Rondolândia, em Mato Grosso.",
+          "fontes": [
+            "mpam"
+          ]
+        },
+        {
+          "texto": "Em 12/12/2026 e 13/12/2026, dois veículos de imprensa noticiaram decisão que permitiu o retorno do prefeito ao cargo depois de afastamento cautelar. O primeiro informou confirmação pelo próprio prefeito; o segundo atribuiu a decisão ao dia 11/12 e relatou sigilo processual. Não tivemos acesso ao inteiro teor dessa decisão. Retorno ao cargo não equivale a julgamento de mérito.",
+          "fontes": [
+            "retorno1",
+            "retorno2"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "O comunicado oficial registra investigação de possíveis fraudes em licitações, contratos públicos e desvio de recursos municipais. A estimativa de dano permanece sujeita ao contraditório e à apuração.",
+          "fontes": [
+            "mpam"
+          ]
+        }
+      ],
+      "apurar": [
+        "Obter as peças públicas da investigação, os contratos e comprovantes de execução; identificar as fontes de recursos, valores autorizados, pagos e comprovadamente executados.",
+        "Verificar decisões posteriores, a posição dos envolvidos e a metodologia do dano estimado. O inteiro teor da decisão noticiada ainda não está documentado nesta ficha; na consulta de 31/12/2026, não localizamos decisão conclusiva nas fontes examinadas."
+      ],
+      "fontes": [
+        {
+          "id": "mpam",
+          "orgao": "Ministério Público do Amazonas — comunicado de apoio ao MPMT",
+          "data": "2026-11-11",
+          "url": "https://mpam.mp.br/comunicacao/noticias/em-apoio-ao-mpmt-mp-do-amazonas-cumpre-decisoes-de-busca-e-apreensao-em-manaus",
+          "tipo": "oficial"
+        },
+        {
+          "id": "retorno1",
+          "orgao": "HiperNotícias — retorno ao cargo noticiado",
+          "data": "2026-12-12",
+          "url": "https://www.hnt.com.br/justica/justica-acolhe-recurso-e-devolve-cargo-a-prefeito-investigado-por-suposto-desvio-de-r-9-mi/591815",
+          "tipo": "imprensa — confirmação atribuída ao prefeito"
+        },
+        {
+          "id": "retorno2",
+          "orgao": "Fatos de Mato Grosso — retorno ao cargo noticiado",
+          "data": "2026-12-13",
+          "url": "https://www.fatosdematogrosso.com.br/juridico/tjmt-devolve-cargo-a-prefeito-de-rondolandia-investigado-por-desvio-de-r-9-milhoes/20224",
+          "tipo": "imprensa — decisão noticiada"
+        }
+      ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-31",
+      "trilha": [],
+      "slug": "fachada-digital-caarapo",
+      "titulo": "Sistema de gestão da iluminação pública em Caarapó",
+      "operacao": "Operação Fachada Digital",
+      "ufs": [
+        "MS"
+      ],
+      "localidades": [
+        "Caarapó"
+      ],
+      "local": "Caarapó, MS",
+      "temas": [
+        "Iluminação pública",
+        "Contratos",
+        "Tecnologia",
+        "Infraestrutura"
+      ],
+      "dataOperacao": "2026-12-10",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "O Ministério Público de Mato Grosso do Sul apura se contratações de tecnologia e serviços técnicos de iluminação pública de Caarapó, vigentes de 2020 a 2024, foram executadas conforme previsto.",
+      "impacto": "Contratos de gestão da iluminação precisam produzir serviços mensuráveis, inclusive atendimento a solicitações de manutenção, sem confundir a gestão tecnológica com a execução de reparos físicos.",
+      "origem": {
+        "texto": "O MPMS identifica contratos custeados pelos cofres municipais para gestão informatizada e serviços associados à iluminação pública. O comunicado não individualiza fonte orçamentária específica nem atribui origem em emenda parlamentar.",
+        "fontes": [
+          "mpms"
+        ]
+      },
+      "valores": [],
+      "fatos": [
+        {
+          "texto": "Em 10/12/2026, o MPMS divulgou a Operação Fachada Digital, incluindo medidas judiciais de busca e afastamento, sobre contratos vigentes entre 2020 e 2024.",
+          "fontes": [
+            "mpms"
+          ]
+        },
+        {
+          "texto": "Nota do ex-prefeito, reproduzida pelo Campo Grande News no mesmo dia, defendeu a regularidade das licitações, afirmou não ter recebido alertas de irregularidade durante a gestão, levantou hipótese de motivação política e disse que colaboraria com a apuração. Trata-se de sua manifestação, não comprovação da regularidade ou de motivação política.",
+          "fontes": [
+            "nota"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "O MPMS aponta indícios de favorecimento em licitações, pagamentos sem execução dos serviços contratados e insuficiência da capacidade operacional da empresa. Essas alegações dependem da investigação e não constituem condenação.",
+          "fontes": [
+            "mpms"
+          ]
+        }
+      ],
+      "apurar": [
+        "Conferir contratos, aditivos, empenhos, pagamentos, funcionalidades contratadas, evidências da disponibilização do sistema e dos serviços técnicos efetivamente prestados.",
+        "Obter e examinar documentos administrativos originais e eventual quantificação oficial do dano; o comunicado do MPMS não divulga montante específico.",
+        "Acompanhar decisões, recursos e demais manifestações. Na consulta de 31/12/2026, não localizamos decisão conclusiva nas fontes examinadas."
+      ],
+      "fontes": [
+        {
+          "id": "mpms",
+          "orgao": "Ministério Público de Mato Grosso do Sul",
+          "data": "2026-12-10",
+          "url": "https://www.mpms.mp.br/noticias/2026/12/mpms-deflagra-operacao-fachada-digital-contra-fraude-a-licitacao-em-caarapo",
+          "tipo": "oficial"
+        },
+        {
+          "id": "nota",
+          "orgao": "Campo Grande News — nota do ex-prefeito reproduzida",
+          "data": "2026-12-10",
+          "url": "https://www.campograndenews.com.br/cidades/interior/em-nota-ex-prefeito-levanta-suspeita-de-motivacao-politica-em-investigacao",
+          "tipo": "imprensa — manifestação atribuída"
+        }
+      ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-31",
+      "trilha": [],
+      "slug": "parceria-saude-sao-jose-do-campestre",
+      "titulo": "Parceria para atendimento municipal de saúde",
+      "operacao": "Ação civil pública do MPRN",
+      "ufs": [
+        "RN"
+      ],
+      "localidades": [
+        "São José do Campestre"
+      ],
+      "local": "São José do Campestre, RN",
+      "temas": [
+        "Saúde",
+        "Parcerias",
+        "Contratos",
+        "Gestão pública"
+      ],
+      "dataOperacao": "2026-03-23",
+      "estado": "Ação civil pública ajuizada, segundo comunicado",
+      "resumo": "O Ministério Público do Rio Grande do Norte anunciou ação civil pública para rescindir uma parceria municipal destinada à atenção básica e especializada em saúde, alegando desvirtuamento de seu objeto.",
+      "impacto": "A fiscalização deve distinguir a qualidade e a continuidade do atendimento de saúde, a aplicação dos recursos conforme o objeto da parceria e as obrigações com os trabalhadores.",
+      "origem": {
+        "texto": "A contratação decorre do Chamamento Público nº 001/2022, para fortalecer atividades municipais de saúde. O comunicado não individualiza a fonte orçamentária, eventual transferência federal ou emenda parlamentar.",
+        "fontes": [
+          "mprn"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Repasses informados em 2022",
+          "valor": 584124.49,
+          "qualificacao": "Montante transferido segundo o MPRN, não prejuízo comprovado.",
+          "fontes": [
+            "mprn"
+          ]
+        },
+        {
+          "tipo": "Repasses informados em 2025 (também valor da causa)",
+          "valor": 5355118.32,
+          "qualificacao": "O MPRN informa que o total de 2025 também corresponde ao valor da causa. Não contar duas vezes nem interpretar todo o montante como desvio.",
+          "fontes": [
+            "mprn"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 23/03/2026, o MPRN informou o ajuizamento de ação contra o município e a organização social responsável pela parceria, com pedido urgente de suspensão dos repasses e reassunção do atendimento pelo município para evitar descontinuidade.",
+          "fontes": [
+            "mprn"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "Segundo o MPRN, a parceria teria sido utilizada para alocar pessoal em atividades alheias à saúde, com aumento injustificado dos repasses, possíveis indicações políticas e ausência de garantias trabalhistas. São as alegações da ação civil, sujeitas a contraditório.",
+          "fontes": [
+            "mprn"
+          ]
+        }
+      ],
+      "apurar": [
+        "Obter o termo de colaboração e aditivos, a origem de cada repasse, os planos de trabalho, as metas assistenciais e a execução financeira; verificar as escalas e atividades de forma agregada, sem expor pacientes ou trabalhadores.",
+        "Conferir decisões relativas aos pedidos, eventual mudança na prestação do serviço e manifestação da prefeitura e da organização. Na revisão de 31/12/2026, não localizamos decisão conclusiva ou manifestação institucional nas fontes examinadas."
+      ],
+      "fontes": [
+        {
+          "id": "mprn",
+          "orgao": "Ministério Público do Rio Grande do Norte",
+          "data": "2026-03-23",
+          "url": "https://www.mprn.mp.br/noticias/sao-jose-do-campestre-mprn-ajuiza-acao-para-rescisao-de-contrato-entre-prefeitura-e-a-os-instituto-reviver-brasil/",
+          "tipo": "oficial"
+        }
+      ]
+    },
+    {
+      "nivel": "Ficha inicial",
+      "revisao": "2026-12-31",
+      "trilha": [],
+      "slug": "pavimentacao-praia-norte",
+      "titulo": "Recursos federais de pavimentação em Praia Norte",
+      "operacao": "Ação de improbidade administrativa e auditoria do TCE/TO",
+      "ufs": [
+        "TO"
+      ],
+      "localidades": [
+        "Praia Norte"
+      ],
+      "local": "Praia Norte, TO",
+      "temas": [
+        "Infraestrutura",
+        "Convênios",
+        "Obras públicas",
+        "Controle externo"
+      ],
+      "dataOperacao": "2026-02-05",
+      "estado": "Ação de improbidade ajuizada, segundo comunicado",
+      "resumo": "O Ministério Público Federal anunciou ação de improbidade sobre cerca de R$ 2,3 milhões repassados para pavimentação e recuperação de vias. A ação se fundamenta, entre outros elementos, em auditoria do Tribunal de Contas do Tocantins.",
+      "impacto": "O dinheiro de pavimentação deve resultar em obras verificáveis no local, com medições, notas fiscais e pagamentos correspondentes às entregas.",
+      "origem": {
+        "texto": "O MPF identificou repasse ao município por convênio com o então Ministério das Cidades. O número do convênio e seus registros de desembolso ainda precisam ser recuperados; o comunicado não qualifica a transferência como emenda parlamentar.",
+        "fontes": [
+          "mpf"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Valor aproximado sob apuração na ação",
+          "valor": 2300000,
+          "qualificacao": "Cifra de alegado desvio atribuída pelo MPF à ação de improbidade; não representa condenação judicial definitiva ou valor já devolvido.",
+          "fontes": [
+            "mpf"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 05/02/2026, o MPF noticiou ação de improbidade administrativa nº 1000995-18.2026.4.01.4301. A auditoria citada examinou pagamentos efetuados em 2023 relativos a obras de pavimentação e recuperação de vias, incluindo o Contrato 53/2022.",
+          "fontes": [
+            "mpf"
+          ]
+        },
+        {
+          "texto": "Segundo o relato do MPF, o Tribunal de Contas julgou irregulares contas no processo de tomada de contas especial 12727/2023. O MPF também relata que gestores puderam se contrapor à auditoria, tendo um deles apresentado documentação de outro contrato, avaliada como insuficiente. O inteiro teor da decisão do TCE não foi examinado nesta ficha.",
+          "fontes": [
+            "mpf"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "O MPF sustenta que foram feitos pagamentos por obras não executadas, com divergências documentais e insuficiência de comprovação das entregas apontadas pelo TCE. A ação ainda é alegação judicial, não condenação definitiva.",
+          "fontes": [
+            "mpf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Localizar o convênio federal e sua prestação de contas, obter o processo de tomada de contas especial e as peças públicas da ação de improbidade; recuperar as medições e os comprovantes referentes ao Contrato 53/2022.",
+        "Comparar a execução física das vias com os pagamentos do convênio. Acompanhar as manifestações dos réus e eventual decisão ou efetivo ressarcimento. Na consulta de 31/12/2026, não localizamos decisão judicial conclusiva nas fontes examinadas."
+      ],
+      "fontes": [
+        {
+          "id": "mpf",
+          "orgao": "Ministério Público Federal — Procuradoria da República no Tocantins",
+          "data": "2026-02-05",
+          "url": "https://www.mpf.mp.br/o-mpf/unidades/pr-to/noticias/mpf-aciona-ex-prefeito-de-praia-norte-to-e-mais-cinco-por-desvio-de-r-2-3-milhoes-em-obras-de-pavimentacao",
+          "tipo": "oficial"
+        }
+      ]
     }
   ]
 }
