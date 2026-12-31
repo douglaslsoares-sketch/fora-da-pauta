@@ -7,7 +7,7 @@ type EventoInstalacao = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-export function InstalarAplicativo({ tema = "escuro", oculto = false, nome = "Fora da Pauta", comAvisos = false }: { tema?: "escuro" | "claro"; oculto?: boolean; nome?: string; comAvisos?: boolean }) {
+export function InstalarAplicativo({ tema = "escuro", oculto = false, nome = "Fora da Pauta", comAvisos = false, compacto = false }: { tema?: "escuro" | "claro"; oculto?: boolean; nome?: string; comAvisos?: boolean; compacto?: boolean }) {
   const [evento, setEvento] = useState<EventoInstalacao | null>(null);
   const [instalado, setInstalado] = useState(false);
   const [instrucoes, setInstrucoes] = useState(false);
@@ -42,9 +42,10 @@ export function InstalarAplicativo({ tema = "escuro", oculto = false, nome = "Fo
 
   if (instalado || oculto) return null;
   return (
-    <div className="mt-7 w-full">
+    <div className={compacto ? "w-full" : "mt-7 w-full"}>
       <button type="button" onClick={() => void instalar()}
-        className={`mx-auto flex min-h-12 items-center justify-center px-3 py-2 text-center font-semibold underline underline-offset-4 ${tema === "claro" ? "text-black" : "text-white"}`}>
+        className={compacto ? "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-base font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4C64D]" : `mx-auto flex min-h-12 items-center justify-center px-3 py-2 text-center font-semibold underline underline-offset-4 ${tema === "claro" ? "text-black" : "text-white"}`}>
+        {compacto && <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F4C64D" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>}
         Instalar o {nome}
       </button>
       {instrucoes ? (
