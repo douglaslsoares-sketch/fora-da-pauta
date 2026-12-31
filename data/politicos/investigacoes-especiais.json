@@ -1864,7 +1864,21 @@
     {
       "nivel": "Ficha inicial",
       "revisao": "2026-12-31",
-      "trilha": [],
+      "trilha": [
+        {
+          "texto": "O extrato de adesão publicado em 15/04/2026 (código B1004BC) lista 26.700 unidades de copo de 200 ml a R$ 1,70, 26.700 garrafas de 350 ml a R$ 3,00, 26.700 garrafas de 500 ml a R$ 4,00 e 28.923 garrafões retornáveis de 20 litros a R$ 15,00. Esses quatro valores multiplicados pelas quantidades previstas totalizam R$ 666.135,00; não são entregas comprovadas. O extrato prevê individualização das dotações nos instrumentos emitidos pelas secretarias solicitantes.",
+          "fontes": [
+            "diario-adesao"
+          ]
+        },
+        {
+          "texto": "O extrato publicado em 10/06/2026 identifica o contrato 009/2026/PMM/SEGOV, processo administrativo 10955/2026, fornecedor identificado pelo CNPJ 43.627.752/0001-90, assinatura em 10/04/2026 e vigência inicialmente prevista até 10/04/2027. A publicação do distrato em setembro é um marco posterior; o saldo executado e os valores efetivamente pagos não foram individualizados nas fontes examinadas.",
+          "fontes": [
+            "diario-contrato",
+            "diario-distrato"
+          ]
+        }
+      ],
       "slug": "agua-mineral-manacapuru",
       "titulo": "Compra de água mineral em Manacapuru",
       "operacao": "Inquérito civil e recomendação do MPAM",
@@ -1881,13 +1895,14 @@
         "Orçamento municipal"
       ],
       "dataOperacao": "2026-11-10",
-      "estado": "Recomendação de suspensão e anulação comunicada",
-      "resumo": "O Ministério Público do Amazonas anunciou recomendação para suspender e anular a adesão a uma ata de preços destinada à compra de água mineral. A análise técnica estimou dano de R$ 158.702,20.",
+      "estado": "Distrato publicado; recomendação de anulação posterior comunicada",
+      "resumo": "O município publicou em 30/09/2026 o distrato do contrato de água mineral firmado por adesão a uma ata de preços. Posteriormente, o MPAM recomendou suspender e anular o procedimento e os contratos subjacentes, após análise técnica que estimou dano de R$ 158.702,20. O distrato não comprova anulação integral nem restituição.",
       "impacto": "Mesmo compras de uso cotidiano precisam ser planejadas, ter preços comparáveis e entregas comprovadas para preservar recursos que poderiam financiar serviços à população.",
       "origem": {
-        "texto": "A compra destinava-se à Secretaria Municipal de Governo de Manacapuru, por adesão à ata de registro de preços nº 009/2025, do pregão presencial nº 010/2025 de Maraã. O comunicado não identifica fonte orçamentária específica nem vínculo com emenda.",
+        "texto": "A compra destinava-se à Secretaria Municipal de Governo de Manacapuru, por adesão à ata nº 009/2025 do pregão presencial nº 010/2025 de Maraã. O extrato do contrato 009/2026/PMM/SEGOV enumera dotações de governo, assistência social, saúde e transporte e fontes 500 (recursos ordinários), 706 (transferências especiais da União — emendas), 661 (FEAS), 660 (FNAS) e 600 (FMS/SUS). A previsão de fonte 706 não comprova que emendas financiaram compras ou pagamentos desse contrato, nem identifica parlamentar, emenda ou montante individualizado.",
         "fontes": [
-          "mpam"
+          "mpam",
+          "diario-contrato"
         ]
       },
       "valores": [
@@ -1898,19 +1913,38 @@
           "fontes": [
             "mpam"
           ]
+        },
+        {
+          "tipo": "Valor global originalmente contratado",
+          "valor": 666135,
+          "qualificacao": "Valor do contrato 009/2026 publicado pelo município; não corresponde a montante desembolsado ou dano apurado. Não somar ao dano estimado. Há extrato posterior de distrato.",
+          "fontes": [
+            "diario-contrato",
+            "diario-distrato"
+          ]
         }
       ],
       "fatos": [
         {
+          "texto": "Em 30/09/2026, o Diário Oficial dos Municípios publicou extrato do distrato do contrato 009/2026/PMM/SEGOV, assinado em 28/09/2026, processo administrativo interno 14823/2026. O número, objeto e fornecedor coincidem com o contrato publicado em junho. Isso antecede a recomendação do MPAM de novembro; a razão e os efeitos financeiros do distrato e eventual anulação da adesão ainda precisam ser esclarecidos.",
+          "fontes": [
+            "diario-contrato",
+            "diario-distrato",
+            "mpam-recomendacao"
+          ]
+        },
+        {
           "texto": "O MPAM informou em 11/11/2026 que, no inquérito civil nº 259.2026.00003, examinou a adesão à ata e publicou recomendação no diário eletrônico em 10/11/2026.",
           "fontes": [
-            "mpam"
+            "mpam",
+            "mpam-recomendacao"
           ]
         },
         {
           "texto": "A recomendação pede suspensão e anulação do procedimento e dos contratos decorrentes, além de resposta documentada do município em dez dias. Não é, por si mesma, decisão judicial de anulação.",
           "fontes": [
-            "mpam"
+            "mpam",
+            "mpam-recomendacao"
           ]
         }
       ],
@@ -1918,13 +1952,16 @@
         {
           "texto": "Segundo o MPAM, o parecer técnico nº 0013/2026 apontou deficiências na pesquisa de preços e no planejamento, possível falta de vantagem econômica na adesão e sobrepreço de até 250%.",
           "fontes": [
-            "mpam"
+            "mpam",
+            "mpam-recomendacao"
           ]
         }
       ],
       "apurar": [
-        "Obter o parecer técnico, a ata, o pregão, a justificativa de adesão, notas fiscais e comprovantes de fornecimento; comparar preços e quantidades nas mesmas condições.",
-        "Verificar a resposta municipal e se houve suspensão, anulação, devolução de recursos ou outros atos. Na revisão de 31/12/2026, não localizamos resposta oficial nem decisão conclusiva nas fontes examinadas."
+        "Obter o processo 10955/2026, a ata 009/2025, o pregão 010/2025, a justificativa de adesão, o estudo técnico, o parecer 0013/2026/NAT-CONT e as notas fiscais, ordens de fornecimento e comprovantes de entrega; comparar preços, unidades, quantidades e condições equivalentes.",
+        "Rastrear empenhos, liquidações, pagamentos, cancelamentos e estornos do contrato 009/2026 por fonte e unidade gestora. Em particular, verificar se houve execução na fonte 706 e, somente se confirmada, individualizar emenda, autor, transferência e valor correspondente.",
+        "Obter o processo interno 14823/2026 e o termo integral de distrato, verificando motivação, data de eficácia, saldos, pagamentos pendentes e eventual restituição; distinguir distrato do contrato de anulação da adesão e de ressarcimento.",
+        "Conferir a resposta escrita solicitada pelo MPAM em novembro, eventual anulação, outras medidas e decisão conclusiva. Na revisão de 31/12/2026, localizamos o distrato de setembro, mas não a resposta à recomendação nem comprovante de ressarcimento."
       ],
       "fontes": [
         {
@@ -1933,6 +1970,34 @@
           "data": "2026-11-11",
           "url": "https://mpam.mp.br/comunicacao/noticias/em-manacapuru-mp-recomenda-anulacao-de-contratacao-de-agua-mineral-apos-identificar-prejuizo-de-r-158-mil",
           "tipo": "oficial"
+        },
+        {
+          "id": "diario-adesao",
+          "orgao": "Diário Oficial dos Municípios do Amazonas nº 4086 — extrato de adesão, p. 106",
+          "data": "2026-04-15",
+          "url": "https://www.diariomunicipal.com.br/aam/download/edicao/015DE72B#page=106",
+          "tipo": "documento oficial"
+        },
+        {
+          "id": "diario-contrato",
+          "orgao": "Diário Oficial dos Municípios do Amazonas nº 4124 — contrato 009/2026, p. 95",
+          "data": "2026-06-10",
+          "url": "https://www.diariomunicipal.com.br/aam/download/edicao/9A77AD2C#page=95",
+          "tipo": "documento oficial"
+        },
+        {
+          "id": "diario-distrato",
+          "orgao": "Diário Oficial dos Municípios do Amazonas nº 4203 — distrato, p. 67",
+          "data": "2026-09-30",
+          "url": "https://www.diariomunicipal.com.br/aam/download/edicao/C697AB68#page=67",
+          "tipo": "documento oficial"
+        },
+        {
+          "id": "mpam-recomendacao",
+          "orgao": "Diário Oficial Eletrônico do MPAM nº 3434 — recomendação, p. 31–32",
+          "data": "2026-11-10",
+          "url": "https://www.mpam.mp.br/index.php?data=2026-11-10&format=raw&option=com_ajax&plugin=diariopdf#page=32",
+          "tipo": "documento oficial"
         }
       ]
     },
@@ -2177,7 +2242,18 @@
     {
       "nivel": "Ficha inicial",
       "revisao": "2026-12-31",
-      "trilha": [],
+      "trilha": [
+        {
+          "texto": "Os atos públicos localizados permitem relacionar o credenciamento de 2022, os ajustes de 2023 e 2024 e a prorrogação de 2025, pelo número do termo e pelos CNPJs institucionais. O aumento de R$ 35 mil previsto no segundo aditivo não deve ser somado aos totais anuais divulgados pelo MPRN; é necessário conferir o plano financeiro integral, outros aditivos e cada prestação de contas.",
+          "fontes": [
+            "diario-credenciamento",
+            "diario-aditivo-1",
+            "diario-aditivo-2",
+            "diario-aditivo-5",
+            "mprn"
+          ]
+        }
+      ],
       "slug": "parceria-saude-sao-jose-do-campestre",
       "titulo": "Parceria para atendimento municipal de saúde",
       "operacao": "Ação civil pública do MPRN",
@@ -2199,9 +2275,12 @@
       "resumo": "O Ministério Público do Rio Grande do Norte anunciou ação civil pública para rescindir uma parceria municipal destinada à atenção básica e especializada em saúde, alegando desvirtuamento de seu objeto.",
       "impacto": "A fiscalização deve distinguir a qualidade e a continuidade do atendimento de saúde, a aplicação dos recursos conforme o objeto da parceria e as obrigações com os trabalhadores.",
       "origem": {
-        "texto": "A contratação decorre do Chamamento Público nº 001/2022, para fortalecer atividades municipais de saúde. O comunicado não individualiza a fonte orçamentária, eventual transferência federal ou emenda parlamentar.",
+        "texto": "A parceria decorre do Chamamento Público nº 001/2022 e do Termo de Colaboração nº 001/2022, celebrado entre o município, por meio do Fundo Municipal de Saúde (CNPJ 11.904.347/0001-85), e o Instituto Reviver Brasil (CNPJ 08.720.669/0001-60), conforme documentos municipais. A fonte orçamentária de cada pagamento, eventual transferência federal e eventual emenda parlamentar ainda não foram demonstradas.",
         "fontes": [
-          "mprn"
+          "mprn",
+          "diario-credenciamento",
+          "diario-aditivo-1",
+          "diario-aditivo-2"
         ]
       },
       "valores": [
@@ -2224,6 +2303,30 @@
       ],
       "fatos": [
         {
+          "texto": "O extrato municipal de credenciamento declara habilitado o Instituto Reviver Brasil e assinado o Termo de Colaboração nº 001/2022 em 15/08/2022, após chamamento público para atuação na atenção básica e especializada.",
+          "fontes": [
+            "diario-credenciamento"
+          ]
+        },
+        {
+          "texto": "O Diário Oficial de 16/08/2023 registra o primeiro aditivo de prazo e o segundo apostilamento do plano de trabalho, com prorrogação de 12 meses e revisão de metas, procedimentos e quantitativos mínimos. O documento registra a solicitação de prorrogação pela entidade por meio do Ofício 21/2023; o plano revisado integral ainda não foi examinado.",
+          "fontes": [
+            "diario-aditivo-1"
+          ]
+        },
+        {
+          "texto": "O segundo aditivo, assinado em 26/01/2024 e publicado em 31/01/2024, prevê aumento de R$ 35.000,00 no termo, com revisão do plano de trabalho. O documento não individualiza a periodicidade do acréscimo nem comprova transferência ou execução.",
+          "fontes": [
+            "diario-aditivo-2"
+          ]
+        },
+        {
+          "texto": "O quinto aditivo, publicado em 20/08/2025, confirma a prorrogação prevista de 14/08/2025 a 14/08/2026. O extrato identifica o mesmo chamamento, número do instrumento e entidade; não comprova que a vigência prosseguiu até o fim sem alteração judicial ou administrativa.",
+          "fontes": [
+            "diario-aditivo-5"
+          ]
+        },
+        {
           "texto": "Em 23/03/2026, o MPRN informou o ajuizamento de ação contra o município e a organização social responsável pela parceria, com pedido urgente de suspensão dos repasses e reassunção do atendimento pelo município para evitar descontinuidade.",
           "fontes": [
             "mprn"
@@ -2239,8 +2342,9 @@
         }
       ],
       "apurar": [
-        "Obter o termo de colaboração e aditivos, a origem de cada repasse, os planos de trabalho, as metas assistenciais e a execução financeira; verificar as escalas e atividades de forma agregada, sem expor pacientes ou trabalhadores.",
-        "Conferir decisões relativas aos pedidos, eventual mudança na prestação do serviço e manifestação da prefeitura e da organização. Na revisão de 31/12/2026, não localizamos decisão conclusiva ou manifestação institucional nas fontes examinadas."
+        "Obter o termo de colaboração 001/2022 na íntegra, todos os aditivos e apostilamentos, o Ofício 21/2023, os planos de trabalho originais e revisados, pareceres da comissão de monitoramento, metas e prestações de contas. Verificar a periodicidade e a justificativa do acréscimo previsto em janeiro/2024.",
+        "Conferir decisões relativas aos pedidos, eventual mudança na prestação do serviço e manifestação da prefeitura e da organização. Na revisão de 31/12/2026, não localizamos decisão conclusiva ou manifestação institucional nas fontes examinadas.",
+        "Pesquisar empenhos, liquidações e pagamentos associados ao CNPJ 08.720.669/0001-60 pelo Fundo Municipal de Saúde de São José do Campestre, distinguir fonte municipal e transferências vinculadas, e reconciliar com os montantes anuais informados pelo MPRN. Acompanhar atos de vigência, suspensão ou encerramento após março/2026, sem presumir execução até agosto."
       ],
       "fontes": [
         {
@@ -2249,6 +2353,34 @@
           "data": "2026-03-23",
           "url": "https://www.mprn.mp.br/noticias/sao-jose-do-campestre-mprn-ajuiza-acao-para-rescisao-de-contrato-entre-prefeitura-e-a-os-instituto-reviver-brasil/",
           "tipo": "oficial"
+        },
+        {
+          "id": "diario-credenciamento",
+          "orgao": "Diário Oficial dos Municípios do RN — credenciamento, p. 140–141 (assinatura de 15/08/2022)",
+          "data": "2022-08-15",
+          "url": "https://www.diariomunicipal.com.br/femurn/download/edicao/CCEFF6B5#page=141",
+          "tipo": "documento oficial"
+        },
+        {
+          "id": "diario-aditivo-1",
+          "orgao": "Diário Oficial dos Municípios do RN nº 3098 — prorrogação e apostilamento",
+          "data": "2023-08-16",
+          "url": "https://www.diariomunicipal.com.br/femurn/materia/60DAD514",
+          "tipo": "documento oficial"
+        },
+        {
+          "id": "diario-aditivo-2",
+          "orgao": "Diário Oficial dos Municípios do RN nº 3212 — segundo aditivo, p. 120",
+          "data": "2024-01-31",
+          "url": "https://www.diariomunicipal.com.br/femurn/download/edicao/A5C55250#page=120",
+          "tipo": "documento oficial"
+        },
+        {
+          "id": "diario-aditivo-5",
+          "orgao": "Diário Oficial dos Municípios do RN nº 3606 — quinto aditivo, p. 165",
+          "data": "2025-08-20",
+          "url": "https://www.diariomunicipal.com.br/femurn/download/edicao/D3D3219E#page=165",
+          "tipo": "documento oficial"
         }
       ]
     },
