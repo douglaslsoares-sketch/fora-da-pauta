@@ -1,0 +1,47 @@
+{
+  "atualizacoes": [
+    {
+      "coleta": "2026-12-30T23:57:35.976698+00:00",
+      "baseGit": "e115520b6589e4eb2076ee674593f39397282d2f",
+      "fontes": {
+        "convenios": "30ff55db3ccdd51793a235b7595e6abed0bead843878226e3fdb82854433e35a",
+        "pagamentos": "bc84c09bef5598662524fcc442ae62b8a7ba689d582e731047ded670437bfe61",
+        "medicoes": "f5bc54b4aa1bf2f9ace3bce729b008d94e01199ed05ae100ccc07c89b1ae42ed",
+        "obras": "2026-12-30T00:00:00"
+      },
+      "radar": {
+        "publicados": 287,
+        "candidato": 290,
+        "novos": 5,
+        "ausentes": 2,
+        "alterados": 0,
+        "municipios": 194,
+        "referenciaConvenios": "2026-12-30",
+        "referenciaObras": "2026-12-30"
+      },
+      "saidas": [
+        {
+          "uf": "MA",
+          "ibge": "2104800",
+          "convenio": "904386",
+          "motivosAnteriores": [
+            "vigencia"
+          ],
+          "situacaoAnterior": "Em execução",
+          "situacaoAtual": "Aguardando Prestação de Contas"
+        },
+        {
+          "uf": "SP",
+          "ibge": "3518800",
+          "convenio": "928461",
+          "motivosAnteriores": [
+            "complementacao"
+          ],
+          "situacaoAnterior": "Prestação de Contas em Complementação",
+          "situacaoAtual": "Prestação de Contas em Análise"
+        }
+      ],
+      "nota": "Saída do recorte por mudança de situação cadastral não comprova solução, regularidade nem entrega."
+    }
+  ]
+}

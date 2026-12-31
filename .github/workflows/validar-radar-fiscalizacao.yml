@@ -2,13 +2,16 @@ name: Validar radar de fiscalização
 on:
   workflow_dispatch:
   push:
-    branches: [melhoria/radar-fiscalizacao-20261230]
+    branches: [melhoria/radar-fiscalizacao-20261230, melhoria/promocao-radar-20261230]
     paths:
       - '.github/workflows/validar-radar-fiscalizacao.yml'
       - 'lib/eleicoes/radar-fiscalizacao.ts'
       - 'app/politicos/dinheiro-publico/**'
       - 'public/dados/politicos/obrasgov-nacional.json'
       - 'tests/radar-fiscalizacao-*'
+      - 'scripts/promover-candidato-radar.py'
+      - 'scripts/verificar-delta-publicacao-radar.cjs'
+      - 'data/eleicoes/gerado/**'
 permissions:
   contents: read
 jobs:
@@ -27,7 +30,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs tests/dinheiro-publico-pontos-atencao.test.cjs
+      - run: python3 scripts/validar-rastreamento-nacional.py
+      - run: python3 tests/test-promocao-radar.py
+      - run: node --test tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs tests/dinheiro-publico-pontos-atencao.test.cjs tests/dinheiro-publico-medicoes-nacionais.test.cjs tests/dinheiro-publico-aplicacao.test.cjs
       - run: npm ci --no-audit --no-fund
       - run: npx tsc --noEmit
       - run: npm run build
@@ -44,3 +49,4 @@ jobs:
           done
           node tests/radar-fiscalizacao-mobile.cjs
           node tests/obrasgov-mobile.cjs
+

@@ -1,9 +1,10 @@
 "use client";
+import metadados from "@/data/eleicoes/gerado/metadados-obrasgov-nacional.json";
 import resumo from "@/data/eleicoes/gerado/resumo-rastreamento-nacional.json";
 import {criarIndiceObrasgov,dadosNaoConvergentes,type IndiceObras,type RegistroObra,type VersaoBase} from "@/lib/eleicoes/obrasgov-vinculos";
 
 const dataset="/dados/politicos/obrasgov-nacional.json";
-const sha="b62a2cd08321c46d0fb5f5aec04b01b478867a8a6c2b72f282b1e5af4ddc1f04";
+const sha=metadados.sha256;
 const versao:VersaoBase={fonteCGU:resumo.fonteCGU.sha256,fonteConvenios:resumo.fonteConvenios.sha256,arquivos:resumo.arquivos};
 let carregamento:Promise<IndiceObras>|undefined;
 export function carregarObrasgov():Promise<IndiceObras>{
@@ -13,7 +14,7 @@ export function carregarObrasgov():Promise<IndiceObras>{
       const resp=await fetch(dataset+"?v="+sha);
       if(!resp.ok)throw Error("Base de obras indisponível");
       const raw=await resp.arrayBuffer();
-      if(raw.byteLength!==174678)throw Error("Tamanho da base de obras divergente");
+      if(raw.byteLength!==metadados.bytes)throw Error("Tamanho da base de obras divergente");
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),b=>b.toString(16).padStart(2,"0")).join("");
       if(digest!==sha)throw Error("Integridade da base de obras divergente");
       return criarIndiceObrasgov(JSON.parse(new TextDecoder().decode(raw)),versao);
@@ -64,10 +65,10 @@ export function ObrasVinculadas({registros,atualizacao}:{registros:RegistroObra[
 export function MetodologiaObrasgov(){
   return <section className="mt-4 space-y-2 border-t border-[#344760] pt-3">
     <h3 className="font-semibold text-[#F4C64D]">Projetos e obras vinculados</h3>
-    <p className="text-sm text-slate-300">353 projetos em 231 municípios, dos quais 349 classificados como obras. Excluímos 29 candidatos sem localização municipal concordante. Consulta do Obrasgov: 30/12/2026.</p>
+    <p className="text-sm text-slate-300">{metadados.projetos.toLocaleString("pt-BR")} projetos em {metadados.municipios.toLocaleString("pt-BR")} municípios, dos quais {metadados.obras.toLocaleString("pt-BR")} classificados como obras. {metadados.semGeometria.toLocaleString("pt-BR")} candidatos sem localização municipal concordante foram excluídos. Consulta do Obrasgov: {data(metadados.atualizacao.slice(0,10))}.</p>
     <p className="text-xs text-slate-300">Vínculo conferido por ID do projeto CIPI, contrato, licitação e convênio, com dados do contrato corroborados e código IBGE coincidente. Os registros têm datas e escopos próprios; prazo previsto ultrapassado e divergência cadastral são pontos para esclarecimento, não conclusões de auditoria.</p>
     <p className="text-xs text-slate-300">Fontes: <a href="https://api-publica.obrasgov.gestao.gov.br/" className="text-[#F4C64D] underline" target="_blank" rel="noopener noreferrer">Dados Abertos Obrasgov.br — Governo Federal</a> e <a href="https://api-publica.transferegov.gestao.gov.br/downloads" className="text-[#F4C64D] underline" target="_blank" rel="noopener noreferrer">Transferegov.br</a>. Base derivada sob <a href="https://opendatacommons.org/licenses/odbl/1-0/" className="text-[#F4C64D] underline" target="_blank" rel="noopener noreferrer">ODbL 1.0</a>.</p>
-    <a href={dataset+"?v="+sha} download="obrasgov-nacional-20261230.json" className="inline-flex min-h-11 items-center text-sm text-[#F4C64D] underline">Baixar a base e suas fontes (JSON)</a>
+    <a href={dataset+"?v="+sha} download={"obrasgov-nacional-"+metadados.atualizacao.slice(0,10)+".json"} className="inline-flex min-h-11 items-center text-sm text-[#F4C64D] underline">Baixar a base e suas fontes (JSON)</a>
     <p className="break-all text-xs text-slate-300">SHA-256: {sha}</p>
   </section>;
 }

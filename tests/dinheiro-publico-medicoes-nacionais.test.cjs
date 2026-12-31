@@ -10,7 +10,7 @@ const base=data("medicoes-nacionais.json"), resumo=data("resumo-rastreamento-nac
 const sha=raw=>createHash("sha256").update(raw).digest("hex");
 const links=new Set(), cidades=new Set(), instrumentos=new Set();
 let exemplo;
-test("valida os 27 pacotes e todos os 1190 vínculos nacionais, sem supor entrega",()=>{
+test("valida os 27 pacotes e todos os vínculos nacionais, sem supor entrega",()=>{
   assert.equal(base.fonteCGU,resumo.fonteCGU.sha256);
   assert.equal(base.fonteConvenios.sha256,resumo.fonteConvenios.sha256);
   assert.equal(Object.keys(resumo.arquivos).length,27);
@@ -33,11 +33,10 @@ test("valida os 27 pacotes e todos os 1190 vínculos nacionais, sem supor entreg
       }
     }
   }
-  assert.equal(links.size,1190);assert.equal(cidades.size,699);assert.equal(instrumentos.size,1149);
+  assert.equal(links.size,Object.values(base.instrumentos).reduce((s,x)=>s+x.vinculos.length,0));assert.equal(cidades.size,base.cobertura.municipiosComMedicao);assert.equal(instrumentos.size,base.cobertura.instrumentosComMedicao);
   for(const [numero,v] of Object.entries(base.instrumentos))for(const [ibge,codigo] of v.vinculos)assert.ok(links.has([numero,ibge,codigo].join(":")));
   const m=Object.values(base.instrumentos).map(x=>x.medicao.percentual);
-  assert.equal(m.filter(x=>x===100).length,520);assert.equal(m.filter(x=>x===0).length,231);
-  assert.equal(m.filter(x=>x>0&&x<100).length,398);
+  assert.equal(m.filter(x=>x>=0&&x<=100).length,base.cobertura.instrumentosComMedicao);
 });
 test("rejeita versão, código, município, pacote, conflitos e percentuais inválidos",()=>{
   assert.ok(exemplo);
@@ -56,3 +55,4 @@ test("Londrina: uma medição nacional coincide com o piloto e a ligação docum
   assert.equal(ponte.conveniosArquivados,old.fonteVinculo.sha256);
   for(const r of old.instrumentos.filter(x=>x.medicao))assert.deepEqual(base.instrumentos[r.numero].medicao,r.medicao);
 });
+

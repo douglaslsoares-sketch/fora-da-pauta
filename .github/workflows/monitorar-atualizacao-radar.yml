@@ -26,8 +26,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verificar:
+    outputs:
+      aprovado: ${{ steps.testar.outputs.aprovado }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +43,7 @@ jobs:
           python3 tests/test-monitor-fontes-radar.py
           python3 scripts/validar-rastreamento-nacional.py
           python3 tests/test-medicoes-nacionais.py
-          node --test tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs
+          node --test tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs tests/dinheiro-publico-medicoes-nacionais.test.cjs tests/dinheiro-publico-aplicacao.test.cjs tests/dinheiro-publico-pontos-atencao.test.cjs
       - name: Verificar metadados das nove fontes
         id: fontes
         run: |
@@ -90,3 +92,79 @@ jobs:
             ${{ runner.temp }}/radar-fontes.json
           retention-days: 3
           if-no-files-found: error
+      - name: Preparar promoção somente se todas as proteções aceitarem
+        id: preparar
+        if: ${{ github.ref == 'refs/heads/main' && steps.candidato.outcome == 'success' }}
+        run: |
+          if node scripts/verificar-delta-publicacao-radar.cjs "$PWD" "$RUNNER_TEMP/radar-candidato" "$RUNNER_TEMP/radar-delta.json" "$GITHUB_SHA" &&
+            python3 scripts/promover-candidato-radar.py --raiz "$PWD" --candidato "$RUNNER_TEMP/radar-candidato" --relatorio "$RUNNER_TEMP/radar-relatorio.json" --delta "$RUNNER_TEMP/radar-delta.json" --promocao "$RUNNER_TEMP/radar-promocao" --base-git "$GITHUB_SHA"; then
+            echo 'pronto=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '## Publicação não autorizada automaticamente; versão anterior preservada.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Instalar e testar a versão candidata
+        id: testar
+        if: ${{ steps.preparar.outputs.pronto == 'true' }}
+        env:
+          DATABASE_URL: postgresql://isolado:isolado@127.0.0.1:1/isolado
+          NEXT_TELEMETRY_DISABLED: 1
+        run: |
+          python3 scripts/promover-candidato-radar.py --raiz "$PWD" --promocao "$RUNNER_TEMP/radar-promocao" --base-git "$GITHUB_SHA" --aplicar
+          python3 scripts/validar-rastreamento-nacional.py
+          node --test tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs tests/dinheiro-publico-pontos-atencao.test.cjs tests/dinheiro-publico-medicoes-nacionais.test.cjs tests/dinheiro-publico-aplicacao.test.cjs
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+          npm run build
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright
+          npx playwright install chromium
+          npm run start -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/radar-next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3100/politicos/dinheiro-publico/brasil > /dev/null; then break; fi
+            sleep 2
+          done
+          node tests/radar-fiscalizacao-mobile.cjs
+          node tests/obrasgov-mobile.cjs
+          echo 'aprovado=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.testar.outputs.aprovado == 'true' }}
+        with:
+          name: radar-promocao-${{ github.run_id }}
+          path: ${{ runner.temp }}/radar-promocao/
+          retention-days: 3
+          if-no-files-found: error
+  promover:
+    needs: verificar
+    if: ${{ github.ref == 'refs/heads/main' && needs.verificar.outputs.aprovado == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: radar-promocao-${{ github.run_id }}
+          path: ${{ runner.temp }}/radar-promocao
+      - name: Promover dados validados sem sobrescrever mudanças concorrentes
+        run: |
+          python3 scripts/promover-candidato-radar.py --raiz "$PWD" --promocao "$RUNNER_TEMP/radar-promocao" --base-git "$GITHUB_SHA" --aplicar
+          python3 - <<'PY2'
+          import json, os, subprocess
+          from pathlib import Path
+          m=json.loads((Path(os.environ["RUNNER_TEMP"])/"radar-promocao/promocao.json").read_text())
+          subprocess.run(["git","add","--",*m["manifesto"]],check=True)
+          PY2
+          if git diff --cached --quiet; then
+            echo "Nenhum arquivo de dados alterado." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Atualizar bases nacionais validadas do radar"
+          git push origin HEAD:refs/heads/main
+          echo "## Dados validados promovidos ao main; confirmar implantação Vercel." >> "$GITHUB_STEP_SUMMARY"
+
