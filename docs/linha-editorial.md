@@ -228,6 +228,20 @@ Títulos e chamadas podem despertar curiosidade e estimular reflexão, mas não 
 
 O projeto deve buscar linguagem acessível sem sacrificar precisão.
 
+### Imagens e recursos visuais
+
+> **A imagem não deve apenas chamar a atenção. Deve ajudar a entender.**
+
+As publicações devem, sempre que houver material pertinente, mesclar texto e imagem para atrair a leitura, esclarecer o assunto e documentar fatos.
+
+- Fotografias reais: mostrar pessoas, instituições, lugares ou acontecimentos ligados ao assunto, com legenda, crédito, fonte e data ou contexto quando disponíveis.
+- Infográficos, gráficos e mapas: explicar dados, comparações, trajetórias e o caminho do dinheiro público, indicando fonte, período, unidades e limitações.
+- Ilustrações e charges: facilitar a compreensão e estimular a reflexão, identificando-as como ilustrações, sem apresentá-las como registros reais.
+
+Imagens de arquivo, montagens e imagens geradas com inteligência artificial devem ser identificadas como tais. Nenhuma imagem ilustrativa deve servir de prova de uma acusação, substituir documentos ou sugerir fatos não comprovados. O enquadramento e a seleção de imagens devem respeitar os mesmos critérios de imparcialidade e verificação aplicados ao texto.
+
+Utilizar material próprio ou autorizado, respeitar direitos de uso, privacidade e acessibilidade (descrições alternativas). Inserir imagens junto aos trechos que ajudam a compreender, sem excesso decorativo. A abertura do site deve permanecer simples. Quando não houver imagem apropriada, é preferível publicar sem ela.
+
 ### Independência do Fora da Pauta
 
 O Fora da Pauta não deve incluir, retirar ou destacar uma informação para favorecer partido, candidato, governo, empresa, parceiro, financiador ou interesse pessoal.
