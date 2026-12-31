@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Agrega valores de repasses FAF municipais; não divulga CNPJ, contas ou saldos."""
-import argparse, collections, datetime, hashlib, io, json, re, unicodedata
+import argparse, collections, datetime, hashlib, io, json, re, unicodedata, sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from openpyxl import load_workbook
@@ -12,6 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 UFS="AC AL AM AP BA CE ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
 HEADER="BLOCO GRUPO ESTRATEGIA UF MUNICIPIO CO_MUNICIPIO_IBGE QT_POPULACAO NU_ANO_REFERENCIA_IBGE CNPJ ENTIDADE BANCO AGENCIA CONTA TP_REPASSE TP_REPASSE_ESTADO ST_FAF ST_HU DT_ULTIMA_LIBERACAO VL_BRUTO VL_LIQUIDO VL_SALDO_CONTA DT_SALDO_CONTA".split()
 PERIODS={2025:"2025-12-31",2026:"2026-07-31"}
+ALIASES={"2922250":"MUQUEM DE SAO FRANCISCO","2104552":"GOVERNADOR EDISON LOBAO","3105509":"BARAO DE MONTE ALTO","3122900":"DONA EUSEBIA","3165206":"SAO THOME DAS LETRAS","5107008":"POXOREO","5107800":"SANTO ANTONIO DO LEVERGER","1502954":"ELDORADO DOS CARAJAS","2400208":"ACU","2401206":"ARES","1400605":"SAO LUIZ","2800100":"AMPARO DE SAO FRANCISCO","2802601":"GRACHO CARDOSO","3550001":"SAO LUIS DO PARAITINGA"}
 def req(ok,msg):
     if not ok: raise ValueError(msg)
 def norm(s):return re.sub(r"[^A-Z0-9]","",unicodedata.normalize("NFKD",str(s)).encode("ascii","ignore").decode().upper())
@@ -20,8 +21,11 @@ def cents(v):
     if isinstance(v,bool) or v is None:raise ValueError("valor ausente/inválido")
     try:
         d=Decimal(str(v))*100
-        req(d.is_finite() and d==d.to_integral_value() and abs(d)<10**15,"valor fora de centavos exatos")
-        return int(d)
+        req(d.is_finite() and abs(d)<10**15,"valor fora do limite monetário")
+        rounded=d.to_integral_value()
+        # XLSX armazena números em ponto flutuante; aceitar apenas resíduos inferiores a 0,0001 centavo.
+        req(abs(d-rounded)<=Decimal("0.0001"),"valor fora de centavos exatos")
+        return int(rounded)
     except InvalidOperation:raise ValueError("valor não numérico")
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def ibge(root):
@@ -44,7 +48,7 @@ def collect_file(raw,ano,codes):
     agg=collections.defaultdict(lambda:collections.defaultdict(lambda:[0,0,0]))
     # Valores separados por recorte; nenhuma linha bruta ou conta no relatório/artefato.
     types=collections.Counter();flags=collections.Counter();excluded=collections.Counter();bad=collections.Counter();unmatched=set();mismatches=set();groups=set();blocks=set()
-    totals=collections.Counter();seen=set();dups=0;duplicate_keys=0;row_count=0;maxdate="";keys=set()
+    reasons=collections.Counter();samples=[];totals=collections.Counter();seen=set();dups=0;duplicate_keys=0;row_count=0;maxdate="";keys=set()
     for row in rows:
         if all(v is None for v in row):continue
         row_count+=1;row=dict(zip(HEADER,row))
@@ -60,7 +64,8 @@ def collect_file(raw,ano,codes):
             if norm(name)!=norm(row["MUNICIPIO"]):
                 mismatches.add((uf,code,name,text(row["MUNICIPIO"])))
                 # Código oficial de seis dígitos + UF é a chave; divergência de nome bloqueia publicação até revisão.
-                bad["nome_divergente"]+=1;continue
+                if norm(ALIASES.get(code,""))!=norm(row["MUNICIPIO"]):
+                    bad["nome_divergente"]+=1;continue
             block,group,strategy=(text(row[k]) for k in ("BLOCO","GRUPO","ESTRATEGIA"))
             req(0<len(block)<=150 and 0<len(group)<=160 and 0<len(strategy)<=400,"classificação inválida")
             a,b=cents(row["VL_BRUTO"]),cents(row["VL_LIQUIDO"])
@@ -79,8 +84,11 @@ def collect_file(raw,ano,codes):
             groups.add(group);blocks.add(block)
         except (ValueError,TypeError,OverflowError):
             bad["valor_data_classificacao"]+=1
+            reasons[str(sys.exc_info()[1]) if str(sys.exc_info()[1]) in {"classificação inválida","valor ausente/inválido","valor fora do limite monetário","valor fora de centavos exatos","valor não numérico","data fora do período"} else "outro"]+=1
+            if len(samples)<8:
+                samples.append({"gross":text(row["VL_BRUTO"])[:40],"net":text(row["VL_LIQUIDO"])[:40],"date":text(row["DT_ULTIMA_LIBERACAO"])[:40],"block":bool(text(row["BLOCO"])),"group":bool(text(row["GRUPO"])),"strategy":bool(text(row["ESTRATEGIA"]))})
     wb.close()
-    report={"ano":ano,"linhasArquivo":row_count,"tipos":dict(types),"flags":[[list(k),v] for k,v in sorted(flags.items())],"exclusoes":dict(excluded),"invalidos":dict(bad),"codigosSemVinculo":sorted(unmatched),"nomesDivergentes":sorted(mismatches),"duplicatasExatas":dups,"chavesRepetidas":duplicate_keys,"municipios":len(agg),"grupos":sorted(groups),"blocos":sorted(blocks),"totais":dict(totals),"ultimaLiberacao":maxdate}
+    report={"ano":ano,"linhasArquivo":row_count,"tipos":dict(types),"flags":[[list(k),v] for k,v in sorted(flags.items())],"exclusoes":dict(excluded),"invalidos":dict(bad),"motivosInvalidos":dict(reasons),"amostrasValoresInvalidos":samples,"codigosSemVinculo":sorted(unmatched),"nomesDivergentes":sorted(mismatches),"duplicatasExatas":dups,"chavesRepetidas":duplicate_keys,"municipios":len(agg),"grupos":sorted(groups),"blocos":sorted(blocks),"totais":dict(totals),"ultimaLiberacao":maxdate}
     print("FNS_RECONCILIACAO="+json.dumps(report,ensure_ascii=False,separators=(",",":")),flush=True)
     req(row_count==totals["linhas"]+sum(excluded.values())+sum(bad.values())+dups,"reconciliação de linhas divergente")
     req(not bad and not dups and not duplicate_keys and len(agg)>=5500 and totals["liquido"]>0,"revisão necessária: veja relatório de cobertura")
