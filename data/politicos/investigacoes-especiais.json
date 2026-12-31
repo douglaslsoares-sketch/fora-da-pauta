@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "revisadoEm": "2026-12-30",
+  "revisadoEm": "2026-12-31",
   "casos": [
     {
       "slug": "santa-casa-londrina",
@@ -18,7 +18,7 @@
       ],
       "nivel": "Dossiê especial",
       "dataOperacao": "2026-12-09",
-      "revisao": "2026-12-30",
+      "revisao": "2026-12-31",
       "estado": "Investigação oficial comunicada",
       "resumo": "Autoridades federais apuram a destinação de recursos da saúde repassados à Irmandade da Santa Casa de Londrina (ISCAL).",
       "impacto": "O recurso público deve se refletir no atendimento à população. Como foi aplicado e quais serviços foram efetivamente financiados?",
@@ -40,10 +40,10 @@
         },
         {
           "tipo": "Limite do bloqueio judicial",
-          "valor": 16800000,
-          "qualificacao": "Medida cautelar determinada; não significa recuperação nem dinheiro já bloqueado nesse montante.",
+          "valor": 16866734.77,
+          "qualificacao": "Limite exato informado pela CGU; medida cautelar, não valor já recuperado nem prejuízo definitivo.",
           "fontes": [
-            "mpf"
+            "cgu"
           ]
         }
       ],
@@ -100,6 +100,21 @@
           "texto": "Em 21/12/2026, a Secretaria Municipal de Saúde anunciou a antecipação de R$ 1,5 milhão referente a serviços hospitalares já prestados, para contribuir com a continuidade da assistência. A Prefeitura esclareceu que não era recurso adicional. O comunicado não é comprovante de liquidação, transferência bancária ou destino final; deve ser conferido independentemente da Operação Hemostasia e do quadro do RAG.",
           "fontes": [
             "pml-antecipacao"
+          ]
+        },
+        {
+          "texto": "No extrato do Fundo Municipal de Saúde, as nove propostas do RAG somam R$ 5.900.013,00 em registros de pagamento, de 2025 a 2026. Não há comprovação da destinação final ou vínculo desses recursos com a Operação Hemostasia.",
+          "fontes": [
+            "extrato-fms",
+            "rag"
+          ]
+        },
+        {
+          "texto": "A Prefeitura relatou em 2026 a eliminação da fila de litotripsia, a abertura de 18 leitos do SUS na ISCAL e a utilização de 50 vagas pediátricas por dia entre 25 e 28 de maio. São relatos de execução assistencial, não comprovantes da aplicação dos recursos investigados.",
+          "fontes": [
+            "pml-litotripsia",
+            "pml-leitos",
+            "pml-pediatria"
           ]
         }
       ],
@@ -166,6 +181,34 @@
           "data": "2026-12-29",
           "url": "https://www.folhadelondrina.com.br/cidades/santa-casa-tenta-reorganizar-gestao-com-deficit-de-r-5-mi-por-mes-3330786e.html",
           "tipo": "manifestação reproduzida"
+        },
+        {
+          "id": "extrato-fms",
+          "orgao": "Prefeitura de Londrina — extrato de movimentação por fornecedor",
+          "data": "2026-12-31",
+          "url": "https://portal-prefeitura-londrina.equiplano.cloud/relatorio/prestacao-contas/instrucao-normativa-tce/extrato-movimentacao-por-fornecedor",
+          "tipo": "documento consultado"
+        },
+        {
+          "id": "pml-litotripsia",
+          "orgao": "Prefeitura de Londrina — mutirão de litotripsia",
+          "data": "2026-05-08",
+          "url": "https://blog.londrina.pr.gov.br/?p=212849",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pml-leitos",
+          "orgao": "Prefeitura de Londrina — audiência do 2º quadrimestre",
+          "data": "2026-09-30",
+          "url": "https://blog.londrina.pr.gov.br/?p=243896",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pml-pediatria",
+          "orgao": "Prefeitura de Londrina — Rede Carinho",
+          "data": "2026-05-29",
+          "url": "https://blog.londrina.pr.gov.br/?p=214431",
+          "tipo": "oficial"
         }
       ]
     },

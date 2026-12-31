@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "revisao": "2026-12-31",
+  "ragLitotripsia": {
+    "fonte": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=139",
+    "segundaPagina": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=255",
+    "outraVersao": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_documento_final.pdf#page=139",
+    "totalPublicado": 19315600,
+    "pacientesPublicados": 326,
+    "meses": [
+      {
+        "mes": 1,
+        "pacientes": 9,
+        "centavos": 722400
+      },
+      {
+        "mes": 2,
+        "pacientes": 28,
+        "centavos": 1926400
+      },
+      {
+        "mes": 3,
+        "pacientes": 15,
+        "centavos": 1032000
+      },
+      {
+        "mes": 4,
+        "pacientes": 22,
+        "centavos": 1513600
+      },
+      {
+        "mes": 5,
+        "pacientes": 32,
+        "centavos": 2356400
+      },
+      {
+        "mes": 6,
+        "pacientes": 32,
+        "centavos": 2201600
+      },
+      {
+        "mes": 7,
+        "pacientes": 29,
+        "centavos": 1995200
+      },
+      {
+        "mes": 8,
+        "pacientes": 31,
+        "centavos": 2236000
+      },
+      {
+        "mes": 9,
+        "pacientes": 32,
+        "centavos": 2253200
+      },
+      {
+        "mes": 10,
+        "pacientes": 32,
+        "centavos": 2304800
+      },
+      {
+        "mes": 11,
+        "pacientes": 32,
+        "centavos": 2253200
+      },
+      {
+        "mes": 12,
+        "pacientes": 32,
+        "centavos": 2201600
+      }
+    ]
+  },
+  "relatos": [
+    {
+      "aditivo": "16º",
+      "titulo": "Fila de litotripsia",
+      "texto": "Em 08/05/2026, a Secretaria Municipal de Saúde relatou que 190 pessoas aguardavam o procedimento (espera média de sete meses) e que o mutirão em parceria com a ISCAL eliminou essa fila em três meses. A notícia não discrimina atendimentos mensais ou valores validados.",
+      "fonte": "https://blog.londrina.pr.gov.br/?p=212849",
+      "rotulo": "Prefeitura — 08/05/2026"
+    },
+    {
+      "aditivo": "17º",
+      "titulo": "Leitos SUS",
+      "texto": "Em 11/05/2026, a Prefeitura anunciou 18 leitos para o SUS na ISCAL; segundo a instituição, eram leitos existentes, antes utilizados por convênios e SAS, convertidos temporariamente. Na audiência de 30/09/2026, a Prefeitura informou a abertura dos 18 leitos. Falta o relatório de auditoria operativa e a relação agregada de diárias utilizadas.",
+      "fonte": "https://blog.londrina.pr.gov.br/?p=243896",
+      "rotulo": "Prefeitura — audiência de 30/09/2026",
+      "fonteComplementar": "https://blog.londrina.pr.gov.br/?p=212926",
+      "rotuloComplementar": "Prefeitura — anúncio de 11/05/2026"
+    },
+    {
+      "aditivo": "18º",
+      "titulo": "Consultas pediátricas",
+      "texto": "Em 29/05/2026, a Prefeitura informou a utilização das 50 vagas diárias de consulta pediátrica do Hospital Infantil da ISCAL nos dias 25 a 28 de maio (200 vagas utilizadas no período, por cálculo). Não é a produção total dos três meses nem comprovação individual dos pagamentos.",
+      "fonte": "https://blog.londrina.pr.gov.br/?p=214431",
+      "rotulo": "Prefeitura — 29/05/2026"
+    }
+  ]
+}

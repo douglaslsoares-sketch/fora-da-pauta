@@ -21,6 +21,13 @@ async function main(){
   await page.getByRole("button",{name:"Ouvir pagamentos do recorte"}).click();a.equal(await page.evaluate(()=>window.__contasAudio),"#texto-pagamentos-londrina-2026");
   for(let i=0;i<50&&audio<1;i++)await new Promise(r=>setTimeout(r,100));a.ok(audio>=1);
   await page.getByLabel("Buscar número",{exact:true}).fill("001071");a.match(await txt(),/200\.013,00/);a.match(await txt(),/1 registro/);
+  const entrega=page.locator("#texto-evidencias-assistenciais");const et=(await entrega.innerText()).replace(/\u00a0/g," ");
+  a.match(et,/366\.458,56/);a.match(et,/97\.200,00/);a.match(et,/36\.808,00/);
+  await page.getByText("Ver os pagamentos de pediatria",{exact:true}).click();
+  a.ok(await entrega.getByText("Pagamento 015210",{exact:false}).isVisible());
+  await page.getByRole("button",{name:"Ouvir resultados assistenciais",exact:true}).click();
+  a.equal(await page.evaluate(()=>window.__contasAudio),"#texto-evidencias-assistenciais");
+  a.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   a.deepEqual(errors,[]);console.log("PRESTACAO_SAUDE_MOBILE_OK: cruzamento, filtros, link e áudio sob demanda");
  }finally{await browser.close();}
 }

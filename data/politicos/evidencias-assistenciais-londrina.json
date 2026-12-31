@@ -1,0 +1,534 @@
+{
+  "schema": 1,
+  "fonteSha256": "47cb7a7e67a2e0bb548fb2d469deb1f0c692a40c0f367aff914bbe08f7fba511",
+  "cnes": "2580055",
+  "grupos": {
+    "litotripsia": [
+      {
+        "empenho": "003343",
+        "dataEmpenho": "2026-03-27",
+        "centavosEmpenhados": 6983200,
+        "pagamentos": [],
+        "liquidacoes": [],
+        "estornos": [],
+        "competencia": "FEV/2026",
+        "classificacao": "específico"
+      },
+      {
+        "empenho": "003344",
+        "dataEmpenho": "2026-03-27",
+        "centavosEmpenhados": 6983200,
+        "pagamentos": [],
+        "liquidacoes": [],
+        "estornos": [],
+        "competencia": "MAR/2026",
+        "classificacao": "específico"
+      },
+      {
+        "empenho": "003983",
+        "dataEmpenho": "2026-04-24",
+        "centavosEmpenhados": 452984346,
+        "pagamentos": [
+          {
+            "numero": "005003",
+            "data": "2026-05-07",
+            "centavos": 446001146
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "004637",
+            "data": "2026-05-05",
+            "centavos": 446001146
+          }
+        ],
+        "estornos": [
+          {
+            "numero": "003537",
+            "data": "2026-12-09",
+            "centavos": -6983200
+          }
+        ],
+        "competencia": "ABR/2026",
+        "classificacao": "misto"
+      },
+      {
+        "empenho": "004708",
+        "dataEmpenho": "2026-05-19",
+        "centavosEmpenhados": 452984346,
+        "pagamentos": [
+          {
+            "numero": "006138",
+            "data": "2026-06-03",
+            "centavos": 446001146
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "005753",
+            "data": "2026-06-02",
+            "centavos": 446001146
+          }
+        ],
+        "estornos": [
+          {
+            "numero": "003542",
+            "data": "2026-12-09",
+            "centavos": -6983200
+          }
+        ],
+        "competencia": "MAI/2026",
+        "classificacao": "misto"
+      },
+      {
+        "empenho": "006154",
+        "dataEmpenho": "2026-06-25",
+        "centavosEmpenhados": 452984346,
+        "pagamentos": [
+          {
+            "numero": "007624",
+            "data": "2026-07-03",
+            "centavos": 446001146
+          },
+          {
+            "numero": "009592",
+            "data": "2026-08-14",
+            "centavos": 3491600
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "007200",
+            "data": "2026-07-02",
+            "centavos": 446001146
+          },
+          {
+            "numero": "008925",
+            "data": "2026-08-12",
+            "centavos": 3491600
+          }
+        ],
+        "estornos": [
+          {
+            "numero": "003551",
+            "data": "2026-12-09",
+            "centavos": -3491600
+          }
+        ],
+        "competencia": "JUN/2026",
+        "classificacao": "misto"
+      },
+      {
+        "empenho": "007273",
+        "dataEmpenho": "2026-07-22",
+        "centavosEmpenhados": 452984346,
+        "pagamentos": [
+          {
+            "numero": "009091",
+            "data": "2026-08-04",
+            "centavos": 446001146
+          },
+          {
+            "numero": "011493",
+            "data": "2026-10-02",
+            "centavos": 1272800
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "008549",
+            "data": "2026-08-03",
+            "centavos": 446001146
+          },
+          {
+            "numero": "010740",
+            "data": "2026-09-30",
+            "centavos": 1272800
+          }
+        ],
+        "estornos": [
+          {
+            "numero": "003549",
+            "data": "2026-12-09",
+            "centavos": -5710400
+          }
+        ],
+        "competencia": "JUL/2026",
+        "classificacao": "misto"
+      },
+      {
+        "empenho": "008278",
+        "dataEmpenho": "2026-08-19",
+        "centavosEmpenhados": 452984346,
+        "pagamentos": [
+          {
+            "numero": "010128",
+            "data": "2026-09-03",
+            "centavos": 29885108
+          },
+          {
+            "numero": "010345",
+            "data": "2026-09-03",
+            "centavos": 416116038
+          },
+          {
+            "numero": "012071",
+            "data": "2026-10-16",
+            "centavos": 3164800
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "009749",
+            "data": "2026-09-03",
+            "centavos": 446001146
+          },
+          {
+            "numero": "011253",
+            "data": "2026-10-14",
+            "centavos": 3164800
+          }
+        ],
+        "estornos": [
+          {
+            "numero": "003554",
+            "data": "2026-12-09",
+            "centavos": -3118400
+          }
+        ],
+        "competencia": "AGO/2026",
+        "classificacao": "misto"
+      },
+      {
+        "empenho": "009554",
+        "dataEmpenho": "2026-09-22",
+        "centavosEmpenhados": 452984346,
+        "pagamentos": [
+          {
+            "numero": "011502",
+            "data": "2026-10-02",
+            "centavos": 446001146
+          },
+          {
+            "numero": "013345",
+            "data": "2026-11-13",
+            "centavos": 2167200
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "010788",
+            "data": "2026-10-02",
+            "centavos": 446001146
+          },
+          {
+            "numero": "012642",
+            "data": "2026-11-13",
+            "centavos": 2167200
+          }
+        ],
+        "estornos": [],
+        "competencia": "SET/2026",
+        "classificacao": "misto"
+      },
+      {
+        "empenho": "010309",
+        "dataEmpenho": "2026-10-09",
+        "centavosEmpenhados": 452984346,
+        "pagamentos": [
+          {
+            "numero": "013028",
+            "data": "2026-11-05",
+            "centavos": 446001146
+          },
+          {
+            "numero": "014945",
+            "data": "2026-12-17",
+            "centavos": 4093600
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "012230",
+            "data": "2026-11-05",
+            "centavos": 446001146
+          },
+          {
+            "numero": "014159",
+            "data": "2026-12-17",
+            "centavos": 4093600
+          }
+        ],
+        "estornos": [],
+        "competencia": "OUT/2026",
+        "classificacao": "misto"
+      },
+      {
+        "empenho": "011860",
+        "dataEmpenho": "2026-11-25",
+        "centavosEmpenhados": 452984346,
+        "pagamentos": [
+          {
+            "numero": "014424",
+            "data": "2026-12-03",
+            "centavos": 446001146
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "013662",
+            "data": "2026-12-03",
+            "centavos": 446001146
+          }
+        ],
+        "estornos": [],
+        "competencia": "OUT/2026",
+        "classificacao": "misto"
+      }
+    ],
+    "leitos18": [
+      {
+        "empenho": "007727",
+        "dataEmpenho": "2026-08-03",
+        "centavosEmpenhados": 8892622,
+        "pagamentos": [
+          {
+            "numero": "009305",
+            "data": "2026-08-07",
+            "centavos": 8892622
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "008648",
+            "data": "2026-08-05",
+            "centavos": 8892622
+          }
+        ],
+        "estornos": [],
+        "competencia": "MAI/2026",
+        "classificacao": "histórico específico"
+      },
+      {
+        "empenho": "008276",
+        "dataEmpenho": "2026-08-19",
+        "centavosEmpenhados": 15435900,
+        "pagamentos": [
+          {
+            "numero": "011497",
+            "data": "2026-10-02",
+            "centavos": 13860924
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "010696",
+            "data": "2026-09-30",
+            "centavos": 13860924
+          }
+        ],
+        "estornos": [],
+        "competencia": "AGO/2026",
+        "classificacao": "histórico específico"
+      },
+      {
+        "empenho": "009552",
+        "dataEmpenho": "2026-09-22",
+        "centavosEmpenhados": 15435900,
+        "pagamentos": [
+          {
+            "numero": "013782",
+            "data": "2026-11-26",
+            "centavos": 13892310
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "013346",
+            "data": "2026-11-26",
+            "centavos": 13892310
+          }
+        ],
+        "estornos": [],
+        "competencia": "SET/2026",
+        "classificacao": "histórico específico"
+      },
+      {
+        "empenho": "010307",
+        "dataEmpenho": "2026-10-09",
+        "centavosEmpenhados": 15435900,
+        "pagamentos": [],
+        "liquidacoes": [],
+        "estornos": [],
+        "competencia": "OUT/2026",
+        "classificacao": "histórico específico"
+      },
+      {
+        "empenho": "011858",
+        "dataEmpenho": "2026-11-25",
+        "centavosEmpenhados": 15435900,
+        "pagamentos": [],
+        "liquidacoes": [],
+        "estornos": [],
+        "competencia": "NOV/2026",
+        "classificacao": "histórico específico"
+      },
+      {
+        "empenho": "012929",
+        "dataEmpenho": "2026-12-21",
+        "centavosEmpenhados": 15435900,
+        "pagamentos": [],
+        "liquidacoes": [],
+        "estornos": [],
+        "competencia": "DEZ/2026",
+        "classificacao": "histórico específico"
+      }
+    ],
+    "leitos30": [
+      {
+        "empenho": "007956",
+        "dataEmpenho": "2026-08-11",
+        "centavosEmpenhados": 12122327,
+        "pagamentos": [
+          {
+            "numero": "011500",
+            "data": "2026-10-02",
+            "centavos": 12122327
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "010739",
+            "data": "2026-09-30",
+            "centavos": 12122327
+          }
+        ],
+        "estornos": [],
+        "competencia": "JUL/2026",
+        "classificacao": "histórico específico"
+      }
+    ],
+    "pediatria": [
+      {
+        "empenho": "007351",
+        "dataEmpenho": "2026-07-24",
+        "centavosEmpenhados": 4365000,
+        "pagamentos": [
+          {
+            "numero": "009088",
+            "data": "2026-08-04",
+            "centavos": 43600
+          },
+          {
+            "numero": "009089",
+            "data": "2026-08-04",
+            "centavos": 4321400
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "008554",
+            "data": "2026-08-04",
+            "centavos": 43600
+          },
+          {
+            "numero": "008555",
+            "data": "2026-08-04",
+            "centavos": 4321400
+          }
+        ],
+        "estornos": [],
+        "competencia": "MAI/2026",
+        "classificacao": "histórico específico"
+      },
+      {
+        "empenho": "009131",
+        "dataEmpenho": "2026-09-11",
+        "centavosEmpenhados": 3735000,
+        "pagamentos": [
+          {
+            "numero": "010843",
+            "data": "2026-09-18",
+            "centavos": 3735000
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "010162",
+            "data": "2026-09-17",
+            "centavos": 3735000
+          }
+        ],
+        "estornos": [],
+        "competencia": "JUN/2026",
+        "classificacao": "histórico específico"
+      },
+      {
+        "empenho": "009605",
+        "dataEmpenho": "2026-09-24",
+        "centavosEmpenhados": 1335000,
+        "pagamentos": [
+          {
+            "numero": "011501",
+            "data": "2026-10-02",
+            "centavos": 1335000
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "010792",
+            "data": "2026-10-02",
+            "centavos": 1335000
+          }
+        ],
+        "estornos": [],
+        "competencia": null,
+        "classificacao": "histórico específico"
+      },
+      {
+        "empenho": "011827",
+        "dataEmpenho": "2026-11-25",
+        "centavosEmpenhados": 45000,
+        "pagamentos": [
+          {
+            "numero": "014480",
+            "data": "2026-12-11",
+            "centavos": 45000
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "013799",
+            "data": "2026-12-08",
+            "centavos": 45000
+          }
+        ],
+        "estornos": [],
+        "competencia": "AGO/2026",
+        "classificacao": "histórico específico"
+      },
+      {
+        "empenho": "012770",
+        "dataEmpenho": "2026-12-18",
+        "centavosEmpenhados": 240000,
+        "pagamentos": [
+          {
+            "numero": "015210",
+            "data": "2026-12-29",
+            "centavos": 240000
+          }
+        ],
+        "liquidacoes": [
+          {
+            "numero": "014404",
+            "data": "2026-12-23",
+            "centavos": 240000
+          }
+        ],
+        "estornos": [],
+        "competencia": "NOV/2026",
+        "classificacao": "histórico específico"
+      }
+    ]
+  }
+}

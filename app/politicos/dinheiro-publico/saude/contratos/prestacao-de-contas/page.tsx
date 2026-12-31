@@ -5,6 +5,7 @@ import detalhe from "@/data/politicos/prestacao-contas-londrina.json";
 import pagamentos25 from "@/data/politicos/execucao-saude-londrina.json";
 import pagamentos26 from "@/data/politicos/execucao-saude-londrina-2026.json";
 import {ConsultaPagamentos} from "../ConsultaPagamentos";
+import {EvidenciasAssistenciais} from "./EvidenciasAssistenciais";
 
 export const metadata:Metadata={title:"Prestação de contas: Santa Casa de Londrina",description:"Rastreamento de nove propostas entre os pagamentos municipais de 2025 e 2026, documentos oficiais e pendências de comprovação da aplicação."};
 const moeda=(v:number)=>(v/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -29,7 +30,8 @@ Solicito acesso aos documentos de execução e fiscalização do contrato SMGP-0
 2. Nos processos SEI 60.021816/2025-29, 60.028529/2025-40 e 60.028483/2025-69, cópias dos documentos públicos de fiscalização, prestação de contas, notas fiscais ou comprovantes equivalentes, relatórios de produção e validação das cirurgias, pareceres e decisões de aprovação, ressalva ou reprovação, com datas e saldos/devoluções por proposta.
 3. Esclarecer a data do depósito municipal da proposta 3600067-7212-202500 (RAG: 16/09/2026; extrato municipal: pagamento em 16/12/2025), com indicação do documento que comprova a data correta.
 4. Informar os relatórios de fiscalização e a produção efetivamente validada para os aditivos 16º, 17º e 18º de 2026 (SEI 60.007292/2026-44, 60.010939/2026-15 e 60.016175/2026-71), distinguindo previsão, realização e pagamento.
-5. Relacionar os documentos que comprovam o repasse aos profissionais da assistência ao piso salarial da enfermagem de 2025, de forma agregada, sem identificar pacientes ou expor dados pessoais.
+5. Esclarecer o total do quadro de litotripsia do RAG 2025 (pp. 139 e 255): R$ 193.156 impressos, ante a soma das linhas de R$ 229.964. Disponibilizar a memória de cálculo, relatórios validados e documentos contábeis por competência. No extrato de 2026, esclarecer os empenhos específicos e mistos de litotripsia, a descrição de 30 leitos no empenho 007956/2026, e a eventual prorrogação das consultas pediátricas mencionadas no empenho 012770/2026.
+6. Relacionar os documentos que comprovam o repasse aos profissionais da assistência ao piso salarial da enfermagem de 2025, de forma agregada, sem identificar pacientes ou expor dados pessoais.
 
 Solicito resposta em meio eletrônico, com arquivos abertos ou links diretos para os documentos públicos existentes. Caso alguma informação esteja protegida, solicito acesso à parte não sigilosa, com o fundamento da restrição. Caso algum documento não tenha sido produzido, informar a situação e o órgão responsável.`;
 
@@ -42,7 +44,7 @@ export default function PrestacaoContasSaude(){
    <div className={caixa+" bg-[#14253A]"}>
     <h2 className="text-xl font-bold">Nove propostas conciliadas entre 2025 e 2026</h2>
     <p className="mt-2 break-words text-3xl font-bold tabular-nums text-[#F4C64D]">{moeda(total)}</p>
-    <p className="mt-2 text-sm leading-relaxed text-slate-300">Valor das nove propostas listadas no quadro do RAG 2025 (p. 194–195) para o CNES 2580055, conciliado com {registros.length} registros de pagamento do Fundo Municipal de Saúde à ISCAL. Não é todo o dinheiro destinado ao hospital nem significa comprovação do uso dos recursos.</p>
+    <p className="mt-2 text-sm leading-relaxed text-slate-300">Valor das nove propostas listadas no quadro do RAG 2025 (p. 194–195) para o CNES 2580055, conciliado com {registros.length} registros de pagamento do Fundo Municipal de Saúde à ISCAL. Não é todo o dinheiro destinado ao hospital nem significa comprovação do uso dos recursos. Estas propostas não foram vinculadas documentalmente aos recursos de equiparação SUS/TUNEP investigados na Operação Hemostasia.</p>
     <dl className="mt-3 space-y-2 text-sm"><div className="flex flex-wrap justify-between gap-1"><dt>Registrado como pago em 2025</dt><dd className="font-semibold">{moeda(ano25)}</dd></div><div className="flex flex-wrap justify-between gap-1"><dt>Registrado como pago em 2026</dt><dd className="font-semibold">{moeda(ano26)}</dd></div></dl>
     <p className="mt-3 text-sm text-slate-300">Seis propostas, de R$ 4,1 milhões, também coincidem com o anexo da Portaria GM/MS 7.599/2025. A portaria autoriza o recurso ao Fundo Municipal; a data do crédito federal ainda depende da ordem bancária. Nos outros três casos, o RAG identifica a portaria, mas não confirmamos independentemente o respectivo item federal.</p>
     <div className="mt-3"><PublicacaoAudioButton rootId="texto-prestacao-contas-saude" titulo="Prestação de contas da Santa Casa de Londrina" rotulo="Ouvir resumo da prestação de contas"/></div>
@@ -91,6 +93,7 @@ export default function PrestacaoContasSaude(){
    <p className="text-sm text-slate-300">Estes três aditivos são selecionados por preverem resultados mensuráveis. Não equivalem a pagamento ou resultado confirmado e não são somados às nove propostas acima.</p>
    {detalhe.metas2026.map(m=><article key={m.aditivo} className={caixa+" space-y-2"}><h3 className="font-bold">{m.aditivo} aditivo · {data(m.data)}</h3><p className="font-semibold">{m.valor}</p><p className="text-sm text-slate-300">{m.meta}</p><p className="text-sm"><span className="font-semibold">Documento necessário:</span> {m.evidencia}</p><p className="text-xs text-slate-300">SEI {m.sei}</p><a className={link} href={m.fonte} target="_blank" rel="noopener noreferrer">{m.rotulo}</a></article>)}
   </section>
+  <EvidenciasAssistenciais/>
   <section className={caixa+" space-y-2"}>
    <h2 className="text-xl font-bold">Pedido de acesso à informação</h2>
    <p className="text-sm text-slate-300">Minuta pronta para encaminhamento pelo cidadão. Ainda não protocolada pelo Fora da Pauta. Não é denúncia de crime: solicita documentos e esclarecimentos.</p>
