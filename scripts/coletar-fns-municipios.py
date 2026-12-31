@@ -4,7 +4,10 @@ import argparse, collections, datetime, hashlib, io, json, re, unicodedata
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from openpyxl import load_workbook
-from sondar_fns import URLS, coletar
+import importlib.util
+spec=importlib.util.spec_from_file_location("sondar_fns",Path(__file__).with_name("sondar-fns.py"))
+source=importlib.util.module_from_spec(spec);spec.loader.exec_module(source)
+URLS,coletar=source.URLS,source.coletar
 ROOT=Path(__file__).resolve().parents[1]
 UFS="AC AL AM AP BA CE ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
 HEADER="BLOCO GRUPO ESTRATEGIA UF MUNICIPIO CO_MUNICIPIO_IBGE QT_POPULACAO NU_ANO_REFERENCIA_IBGE CNPJ ENTIDADE BANCO AGENCIA CONTA TP_REPASSE TP_REPASSE_ESTADO ST_FAF ST_HU DT_ULTIMA_LIBERACAO VL_BRUTO VL_LIQUIDO VL_SALDO_CONTA DT_SALDO_CONTA".split()
