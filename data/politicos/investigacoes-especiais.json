@@ -23,7 +23,7 @@
       "resumo": "Autoridades federais apuram a destinação de recursos da saúde repassados à Irmandade da Santa Casa de Londrina (ISCAL).",
       "impacto": "O recurso público deve se refletir no atendimento à população. Como foi aplicado e quais serviços foram efetivamente financiados?",
       "origem": {
-        "texto": "Ministério da Saúde, por meio do Fundo Nacional de Saúde (FNS). Segundo a CGU, o repasse ocorreu em 2025, em processo de equiparação da tabela de pagamentos do SUS à TUNEP. Não foi divulgado como emenda parlamentar.",
+        "texto": "Ministério da Saúde, por meio do Fundo Nacional de Saúde (FNS). Segundo a CGU, o repasse ocorreu em 2025, em processo de equiparação da tabela de pagamentos do SUS à TUNEP (Tabela Única Nacional de Equivalência de Procedimentos). Não foi divulgado como emenda parlamentar. O valor integral creditado e a modalidade do pagamento ainda não foram identificados.",
         "fontes": [
           "cgu",
           "mpf"
@@ -56,6 +56,26 @@
           ]
         },
         {
+          "texto": "A CGU e o MPF informaram que a 3ª Vara Federal de Maringá autorizou medidas cautelares, posteriormente ampliadas pelo TRF4. Essa informação identifica os órgãos judiciais da operação, mas não o juízo ou o número do processo originário de equiparação da tabela SUS à TUNEP.",
+          "fontes": [
+            "cgu",
+            "mpf"
+          ]
+        },
+        {
+          "texto": "A identificação da matriz da ISCAL para a pesquisa financeira é CNPJ 78.614.971/0001-19, conforme o Jornal Oficial de Londrina nº 4966 (p. 9, 27/07/2023). O cadastro não comprova que o crédito investigado foi pago diretamente à matriz.",
+          "fontes": [
+            "pml-cnpj"
+          ]
+        },
+        {
+          "texto": "A TUNEP era uma referência para calcular o ressarcimento ao SUS pelas operadoras de planos de saúde; a ANS informa que foi substituída pelo Índice de Valoração do Ressarcimento (IVR). A equiparação mencionada na operação não permite presumir a modalidade de pagamento, a legalidade do crédito específico ou seu valor integral sem consultar o processo.",
+          "fontes": [
+            "ans-tunep",
+            "cgu"
+          ]
+        },
+        {
           "texto": "Em 10/12/2026, a ISCAL comunicou a substituição provisória na provedoria e declarou que manteria a assistência aos pacientes.",
           "fontes": [
             "nota"
@@ -78,7 +98,10 @@
         }
       ],
       "apurar": [
-        "Identificar o processo de equiparação, os valores efetivamente creditados, as ordens bancárias específicas e a classificação da despesa.",
+        "Obter do Ministério da Saúde, via Fala.BR, os números dos processos administrativos e judiciais relacionados à equiparação SUS/TUNEP da ISCAL e cópias não sigilosas da decisão ou do ato que fundamentou a despesa e da memória de cálculo (períodos, procedimentos e critérios).",
+        "Solicitar a relação de todos os pagamentos federais em 2025 vinculados a esse crédito: data, valor bruto e líquido, unidade gestora, classificação orçamentária, modalidade, favorecido identificado por CNPJ e números de empenho, liquidação e ordem bancária ou documento equivalente, incluindo retenções, cancelamentos e estornos.",
+        "Conferir se o pagamento foi direto à entidade ou intermediado por outro ente ou pelo Judiciário; identificar o valor total recebido sem confundi-lo com o limite do bloqueio judicial. Não obtivemos os documentos individualizados nas consultas realizadas em 31/12/2026: a consulta detalhada do FNS e o acesso ao formulário processual não se completaram.",
+        "Solicitar ao FNS os registros de acompanhamento e prestação de contas pertinentes ao crédito, se existentes, e os relatórios de fiscalização em versão pública. Se houver sigilo, requerer acesso à parte não protegida, com informações pessoais resguardadas. Minuta de solicitação; ainda não protocolada.",
         "Conferir os registros contábeis e as evidências de aplicação, os beneficiários finais e o valor efetivamente recuperado.",
         "Acompanhar a apuração pública e as respostas da instituição. Não há documentação examinada que estabeleça participação de parlamentar ou vínculo familiar de parlamentar com o desvio.",
         "Acompanhar a auditoria anunciada pela nova administração, obter demonstrações contábeis e confirmar a execução da antecipação municipal de dezembro, sem presumir vínculo com o valor investigado."
@@ -209,6 +232,41 @@
           "data": "2026-05-29",
           "url": "https://blog.londrina.pr.gov.br/?p=214431",
           "tipo": "oficial"
+        },
+        {
+          "id": "pml-cnpj",
+          "orgao": "Jornal Oficial de Londrina nº 4966 — identificação da entidade (p. 9)",
+          "data": "2023-07-27",
+          "url": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-4966-Assinado-pdf.pdf#page=9",
+          "tipo": "documento oficial"
+        },
+        {
+          "id": "ans-tunep",
+          "orgao": "Agência Nacional de Saúde Suplementar — TUNEP e IVR",
+          "data": "2026-12-31",
+          "url": "https://www.gov.br/ans/pt-br/assuntos/operadoras/compromissos-e-interacoes-com-a-ans-1/espaco-ressarcimento-ao-sus-1/aviso-de-beneficiarios-identificados",
+          "tipo": "documento consultado"
+        },
+        {
+          "id": "sic-ms",
+          "orgao": "Ministério da Saúde — solicitar acesso à informação (Fala.BR)",
+          "data": "2026-12-31",
+          "url": "https://www.gov.br/pt-br/servicos/solicitar-acesso-a-informacao-no-servico-de-informacao-ao-cidadao-do-ministerio-da-saude-sic-ms",
+          "tipo": "documento consultado"
+        },
+        {
+          "id": "consultas-fns",
+          "orgao": "Fundo Nacional de Saúde — catálogo de consultas",
+          "data": "2026-12-31",
+          "url": "https://portalfns.saude.gov.br/consultas/",
+          "tipo": "documento consultado"
+        },
+        {
+          "id": "trf4-consulta",
+          "orgao": "TRF4 — serviço de consulta processual",
+          "data": "2026-12-31",
+          "url": "https://www.trf4.jus.br/trf4/controlador.php?acao=pagina_visualizar&id_pagina=3929",
+          "tipo": "documento consultado"
         }
       ]
     },

@@ -28,10 +28,18 @@ test('fichas têm identificação, cobertura e fontes rastreáveis',()=>{
 test('Londrina: valores distintos; repasses independentes; lacuna documentada',()=>{
   const c=casos.find(c=>c.slug==='santa-casa-londrina');
   assert.equal(c.valores.length,2);
-  assert.ok(c.valores.every(v=>v.valor===16800000));
+  assert.equal(c.valores[0].valor,16800000);
+  assert.equal(c.valores[1].valor,16866734.77);
+  assert.match(c.valores[1].qualificacao,/não valor já recuperado/);
   assert.match(c.valores[0].tipo,/mais de/);
   assert.match(c.origem.texto,/Não foi divulgado como emenda parlamentar/);
   assert.ok(c.trilha.length && c.apurar.some(t=>t.includes('Não há documentação examinada')));
+  assert.match(c.origem.texto,/valor integral creditado.*ainda não foram identificados/);
+  assert.ok(c.fatos.some(e=>e.fontes.includes('ans-tunep')));
+  assert.ok(c.fatos.some(e=>e.fontes.includes('pml-cnpj')));
+  assert.ok(c.apurar.some(q=>q.includes('ordem bancária')));
+  assert.ok(c.apurar.some(q=>q.includes('ainda não protocolada')));
+  assert.ok(c.fontes.some(f=>f.id==='sic-ms'));
   assert.equal(casos.find(c=>c.slug==='corrente-reversa-aragarcas').valores.length,0);
   assert.deepEqual(casos.find(c=>c.slug==='lago-turvo-rodovias').ufs,['MG','PA']);
 });
