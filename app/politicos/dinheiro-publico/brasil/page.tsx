@@ -15,6 +15,7 @@ export default function EmendasBrasil(){
       <h1 className="mt-5 max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">Para onde está indo o nosso dinheiro?</h1>
       <p className="mt-2 text-slate-300">Emendas federais · cobertura parcial.</p>
       <Link href="/politicos/investigacoes" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-[#F4C64D] underline underline-offset-4">Investigações especiais</Link>
+      <div className="mb-4"><Link href="/politicos/dinheiro-publico/saude" className="inline-flex min-h-11 items-center text-sm font-medium text-[#F4C64D] underline underline-offset-4">Consultar repasses federais para a saúde</Link></div>
       <ConsultaTerritorio radar={montarRadar()}/>
       <details className="mt-4 border-t border-[#344760] pt-2">
         <summary className="min-h-11 cursor-pointer py-3 font-medium text-[#F4C64D]">Outros recursos públicos</summary>
@@ -24,7 +25,7 @@ export default function EmendasBrasil(){
             ["Emendas federais com localidade municipal","Integrado: autoria, orçamento e vínculos disponíveis; execução e entrega ainda parciais.","https://portaldatransparencia.gov.br/emendas"],
             ["Emendas sem município identificado, inclusive localidade estadual ou nacional","A integrar, sem atribuir valores a um município por suposição.","https://portaldatransparencia.gov.br/emendas"],
             ["Demais transferências federais e transferências especiais (Pix)","A ampliar: modalidades, recebedores, instrumentos e acompanhamento dos planos de trabalho.","https://portal.transferegov.sistema.gov.br/"],
-            ["Saúde: repasses e contas dos fundos","A ampliar: transferências e saldos publicados pelo Fundo Nacional de Saúde.","https://portalfns.saude.gov.br/consultas/"],
+            ["Saúde: repasses e contas dos fundos","Repasses fundo a fundo municipais integrados; saldos e aplicação final ainda a ampliar.","https://portalfns.saude.gov.br/consultas/"],
             ["Educação: repasses e programas","A integrar: dados de liberações e programas do FNDE.","https://www.gov.br/fnde/pt-br/acesso-a-informacao/dados-abertos/o-que-se-pode-acessar"],
             ["Orçamentos estaduais, distrital e municipais","A integrar: contas anuais e execução fiscal; portais de transparência e tribunais de contas de cada ente.","https://manualsiconfi.tesouro.gov.br/area-publica/consultas/consultar-finbra/consultar-dados-finbra"],
             ["Contratos e compras nas três esferas","A integrar nacionalmente: PNCP e fontes locais; contratos, pagamentos e comprovantes de entrega precisam ser conciliados.","https://www.gov.br/pncp/pt-br/acesso-a-informacao/copy_of_dados-abertos"]
