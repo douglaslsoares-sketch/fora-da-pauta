@@ -25,9 +25,7 @@ def main():
         wb=load_workbook(io.BytesIO(raw),read_only=True,data_only=True,keep_links=False)
         for sh in wb:
             print("FNS_ABA="+json.dumps({"nome":sh.title,"linhas":sh.max_row,"colunas":sh.max_column},ensure_ascii=False))
-            # Apenas cabeçalho e primeiros exemplos de tabela agregada publicada.
-            for i,row in enumerate(sh.iter_rows(min_row=1,max_row=min(sh.max_row or 15,15),max_col=min(sh.max_column or 30,40),values_only=True),1):
-                values=[str(v)[:130] if v is not None else None for v in row]
-                print("FNS_AMOSTRA="+json.dumps({"linha":i,"valores":values},ensure_ascii=False))
+            header=next(sh.iter_rows(min_row=1,max_row=1,values_only=True))
+            print("FNS_CABECALHO="+json.dumps(list(header),ensure_ascii=False))
         wb.close()
 if __name__=="__main__":main()

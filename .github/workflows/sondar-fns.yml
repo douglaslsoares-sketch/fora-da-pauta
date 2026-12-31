@@ -5,6 +5,7 @@ on:
     branches: [melhoria/saude-fns-20261230]
     paths:
       - 'scripts/sondar-fns.py'
+      - 'scripts/coletar-fns-municipios.py'
       - '.github/workflows/sondar-fns.yml'
 permissions:
   contents: read
@@ -20,4 +21,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install --disable-pip-version-check openpyxl==3.1.5 defusedxml==0.7.1
-      - run: python scripts/sondar-fns.py
+      - run: python scripts/coletar-fns-municipios.py --saida "$RUNNER_TEMP/fns-candidato"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fns-candidato-${{ github.run_id }}
+          path: ${{ runner.temp }}/fns-candidato/
+          retention-days: 3
+          if-no-files-found: error
