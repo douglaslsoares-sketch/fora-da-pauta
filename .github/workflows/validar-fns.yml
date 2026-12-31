@@ -2,12 +2,15 @@ name: Validar consulta de repasses FNS
 on:
   workflow_dispatch:
   push:
-    branches: [melhoria/validar-saude-fns-20261230]
+    branches: ['melhoria/validar-saude-fns-20261230', 'melhoria/prestadores-saude-*']
     paths:
       - 'data/politicos/fns-municipios.json'
       - 'public/dados/politicos/saude-fns/**'
       - 'app/politicos/dinheiro-publico/saude/**'
       - 'tests/fns-*'
+      - 'tests/prestadores-saude-*'
+      - 'data/politicos/prestadores-saude.json'
+      - 'lib/politicos/prestadores-saude.ts'
       - '.github/workflows/validar-fns.yml'
 permissions:
   contents: read
@@ -26,7 +29,7 @@ jobs:
         with:
           node-version: 24
       - run: python3 scripts/validar-fns-municipios.py
-      - run: node --test tests/fns-municipios.test.cjs tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs tests/dinheiro-publico-medicoes-nacionais.test.cjs
+      - run: node --test tests/fns-municipios.test.cjs tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs tests/dinheiro-publico-medicoes-nacionais.test.cjs tests/prestadores-saude-data.test.cjs
       - run: npm ci --no-audit --no-fund
       - run: npx tsc --noEmit
       - run: npm run build
@@ -41,5 +44,7 @@ jobs:
             if curl -fsS http://127.0.0.1:3100/politicos/dinheiro-publico/brasil > /dev/null; then break; fi
             sleep 2
           done
+          node tests/prestadores-saude-mobile.cjs
           node tests/fns-mobile.cjs
           node tests/radar-fiscalizacao-mobile.cjs
+

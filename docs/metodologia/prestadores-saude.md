@@ -1,0 +1,11 @@
+# Do município ao prestador — piloto de Londrina
+Revisão: 30/12/2026. Fonte: Relatórios Anuais de Gestão de Londrina (2023 e 2025) e comunicado da SMS de 21/12/2026. URLs, referência a páginas impressas e classificação de cada quadro no JSON. Identificação pelo CNES de cada estabelecimento conforme os relatórios, não por mera similaridade de nomes.
+- 39 registros documentais de 20 prestadores. São quadros selecionados, não censo de gastos ou pagamentos bancários, nem indícios de irregularidade. Um registro pode ser agregado por prestador, uma destinação única ou um anúncio; não equivale necessariamente a uma transação.
+- RAG 2023 p. 190–191: 15 entidades com auxílio repassado, R$ 16.998.046,30, reconciliação das duas colunas e dos totais.
+- RAG 2025 p. 223: 7 prestadores, R$ 32.114.527,73 transferidos para complementação do piso da enfermagem, inclusive saldo anterior. Não é prova de pagamento dos profissionais.
+- RAG 2025 p. 186 e 150: emenda 30840003, proposta 36000.595894/2024-00, R$ 500 mil, depósito municipal em 16/12/2024 e repasse à ISCAL informado em 06/02/2025, 6º aditivo. Não duplicar a linha contratual.
+- RAG 2025 p. 194–195: 9 destinações totalizando R$ 5.900.013,00; 8 emendas (R$ 4.400.013,00) e 1 programa (R$ 1.500.000). Data de 16/09/2026 reproduzida com ressalva. São registros no quadro do exercício 2025, não total de créditos à entidade em 2025.
+- RAG 2025 p. 150–151: 6 pactuações, R$ 20.416.206,00, não pagamentos. As propostas podem se sobrepor ao quadro anterior.
+- Comunicado 21/12/2026: R$ 1,5 milhão em antecipação anunciada, não recurso extra nem pagamento comprovado.
+- Não somar os grupos, nem com FNS, CGU ou a cifra investigada na Hemostasia. Cada registro precisa de fonte e classificação; no futuro, diferenciar o pagamento declarado do comprovante efetivamente conciliado, e relacionar execução e entrega por documento próprio.
+- Para ampliar a cobertura, exigir município/IBGE, entidade/CNES, período, fonte primária, etapa, valor em centavos, ressalvas e instrumento quando disponível. Não atribuir pagamento por inferência a partir de contratos/transferências a fundos municipais. Aplicar deduplicação por identificador da proposta/instrumento e etapa, e reconciliar totais do próprio quadro. Não publicar automaticamente alterações não revisadas.

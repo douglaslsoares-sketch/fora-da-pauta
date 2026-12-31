@@ -1,0 +1,558 @@
+{
+  "versao": 1,
+  "revisadoEm": "2026-12-30",
+  "municipio": {
+    "nome": "Londrina",
+    "uf": "PR",
+    "ibge": "4113700"
+  },
+  "cadastroFonte": {
+    "url": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=154",
+    "rotulo": "RAG Saúde de Londrina 2025",
+    "local": "Quadro 14 e seção de piso da enfermagem; RAG 2023 p. 190–191"
+  },
+  "prestadores": [
+    {
+      "cnes": "2580055",
+      "nome": "Santa Casa de Londrina (ISCAL)"
+    },
+    {
+      "cnes": "2577623",
+      "nome": "Hospital do Câncer de Londrina"
+    },
+    {
+      "cnes": "2550792",
+      "nome": "Hospital Evangélico de Londrina (AEBEL)"
+    },
+    {
+      "cnes": "2578506",
+      "nome": "Hoftalon — Hospital de Olhos"
+    },
+    {
+      "cnes": "2578468",
+      "nome": "Hospital Vida"
+    },
+    {
+      "cnes": "2578417",
+      "nome": "ILES — Instituto Londrinense de Educação de Surdos"
+    },
+    {
+      "cnes": "2578409",
+      "nome": "Hospital Nova Vida"
+    },
+    {
+      "cnes": "3114902",
+      "nome": "ILECE"
+    },
+    {
+      "cnes": "2578530",
+      "nome": "CEFIL"
+    },
+    {
+      "cnes": "3346439",
+      "nome": "Centro Ocupacional de Londrina (COL)"
+    },
+    {
+      "cnes": "3703835",
+      "nome": "Associação Flávia Cristina"
+    },
+    {
+      "cnes": "3250652",
+      "nome": "APAE de Londrina"
+    },
+    {
+      "cnes": "3385760",
+      "nome": "Instituto Roberto Miranda (IRM)"
+    },
+    {
+      "cnes": "3247031",
+      "nome": "APS Down"
+    },
+    {
+      "cnes": "3272583",
+      "nome": "Espaço Escuta"
+    },
+    {
+      "cnes": "2577984",
+      "nome": "Cismepar"
+    },
+    {
+      "cnes": "2578441",
+      "nome": "DaVita — Duque de Caxias"
+    },
+    {
+      "cnes": "2578298",
+      "nome": "DaVita — Bandeirantes"
+    },
+    {
+      "cnes": "3599426",
+      "nome": "Hospital Vascular de Londrina"
+    },
+    {
+      "cnes": "2781859",
+      "nome": "Hospital Universitário Regional do Norte do Paraná"
+    }
+  ],
+  "grupos": [
+    {
+      "id": "auxilio-2023",
+      "titulo": "Auxílio financeiro a entidades sem fins lucrativos",
+      "ano": 2023,
+      "etapa": "repassado",
+      "descricao": "O relatório registra os repasses de auxílio financeiro de 2023, com recursos de saldos anteriores e complemento federal (LC 197/2022, Portarias 96 e 443/2023). O quadro não inclui as duas entidades que, conforme o documento, não receberam os valores.",
+      "fonte": {
+        "url": "https://saude.londrina.pr.gov.br/images/DPGS/RAG_2023_final.pdf#page=190",
+        "rotulo": "RAG Saúde de Londrina 2023",
+        "local": "p. 190–191 impressas"
+      },
+      "registros": [
+        {
+          "cnes": "2577623",
+          "centavos": 722921745,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 75245316
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 647676429
+            }
+          ],
+          "documento": "4º e 6º aditivos · 0066/2022"
+        },
+        {
+          "cnes": "2580055",
+          "centavos": 493402087,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 51057381
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 442344706
+            }
+          ],
+          "documento": "53º e 54º aditivos · 0228/2016"
+        },
+        {
+          "cnes": "2550792",
+          "centavos": 300387659,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 31084196
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 269303463
+            }
+          ],
+          "documento": "1º aditivo · 0098/2022"
+        },
+        {
+          "cnes": "2578506",
+          "centavos": 102227191,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 13577357
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 88649834
+            }
+          ],
+          "documento": "5º e 6º aditivos · 0099/2022"
+        },
+        {
+          "cnes": "2578468",
+          "centavos": 32673732,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 3381087
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 29292645
+            }
+          ],
+          "documento": "4º aditivo · 0085/2020"
+        },
+        {
+          "cnes": "2578417",
+          "centavos": 19626787,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 2030985
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 17595802
+            }
+          ],
+          "documento": "Pagamento com saldo financeiro, conforme relatório"
+        },
+        {
+          "cnes": "2578409",
+          "centavos": 11202589,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 1159247
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 10043342
+            }
+          ],
+          "documento": "5º aditivo · 0086/2020"
+        },
+        {
+          "cnes": "3114902",
+          "centavos": 3468635,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 358935
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 3109700
+            }
+          ],
+          "documento": "5º aditivo · 0239/2018"
+        },
+        {
+          "cnes": "2578530",
+          "centavos": 3088406,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 319589
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 2768817
+            }
+          ],
+          "documento": "1º aditivo · 0107/2023"
+        },
+        {
+          "cnes": "3346439",
+          "centavos": 2410936,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 249484
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 2161452
+            }
+          ],
+          "documento": "3º aditivo · 0243/2018"
+        },
+        {
+          "cnes": "3703835",
+          "centavos": 2230213,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 230783
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 1999430
+            }
+          ],
+          "documento": "6º aditivo · 0251/2018"
+        },
+        {
+          "cnes": "3250652",
+          "centavos": 2048016,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 211929
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 1836087
+            }
+          ],
+          "documento": "5º aditivo · 0241/2018"
+        },
+        {
+          "cnes": "3385760",
+          "centavos": 1973142,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 204181
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 1768961
+            }
+          ],
+          "documento": "4º aditivo · 0242/2018"
+        },
+        {
+          "cnes": "3247031",
+          "centavos": 1248625,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 129208
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 1119417
+            }
+          ],
+          "documento": "4º aditivo · 0240/2018"
+        },
+        {
+          "cnes": "3272583",
+          "centavos": 894867,
+          "componentes": [
+            {
+              "rotulo": "Saldos transpostos (Portaria 96)",
+              "centavos": 92601
+            },
+            {
+              "rotulo": "Complemento federal (Portaria 443)",
+              "centavos": 802266
+            }
+          ],
+          "documento": "2º aditivo · 0258/2018"
+        }
+      ],
+      "totalQuadroCentavos": 1699804630
+    },
+    {
+      "id": "piso-2025",
+      "titulo": "Complementação do piso da enfermagem",
+      "ano": 2025,
+      "etapa": "repassado",
+      "descricao": "Quadro de valores transferidos pelo Fundo Municipal de Saúde aos prestadores durante 2025, incluindo saldo anterior. São repasses à instituição, não comprovação de crédito individual aos profissionais.",
+      "fonte": {
+        "url": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=223",
+        "rotulo": "RAG Saúde de Londrina 2025",
+        "local": "p. 223 impressa, quadro 27"
+      },
+      "registros": [
+        {
+          "cnes": "2580055",
+          "centavos": 1563479125
+        },
+        {
+          "cnes": "2550792",
+          "centavos": 1342141746
+        },
+        {
+          "cnes": "2577984",
+          "centavos": 377462
+        },
+        {
+          "cnes": "2578441",
+          "centavos": 100197818
+        },
+        {
+          "cnes": "2578298",
+          "centavos": 52922192
+        },
+        {
+          "cnes": "2578468",
+          "centavos": 123005115
+        },
+        {
+          "cnes": "2578409",
+          "centavos": 29329315
+        }
+      ],
+      "totalQuadroCentavos": 3211452773
+    },
+    {
+      "id": "emenda-2024-2025",
+      "titulo": "Emenda de 2024 repassada à Santa Casa em 2025",
+      "ano": 2025,
+      "etapa": "repassado",
+      "descricao": "Exemplo com indicação da proposta, depósito ao município, instrumento contratual e data de repasse ao prestador. A execução final da compra não foi demonstrada por estes quadros.",
+      "fonte": {
+        "url": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=186",
+        "rotulo": "RAG Saúde de Londrina 2025",
+        "local": "p. 186 (depósito e repasse) e p. 150 (finalidade)"
+      },
+      "registros": [
+        {
+          "cnes": "2580055",
+          "centavos": 50000000,
+          "proposta": "36000.595894/2024-00",
+          "emenda": "30840003",
+          "indicacao": "Diego Garcia (individual)",
+          "deposito": "2024-12-16",
+          "repasse": "2025-02-06",
+          "documento": "Portaria 3.626/2024 · 6º aditivo ao contrato SMGP-0001/2024",
+          "finalidade": "Medicamentos e materiais hospitalares"
+        }
+      ]
+    },
+    {
+      "id": "destinacoes-2025",
+      "titulo": "Emendas e programa destinados à Santa Casa",
+      "ano": 2025,
+      "etapa": "municipio",
+      "descricao": "Quadro municipal de destinações: R$ 4.400.013 em emendas e R$ 1.500.000 de programa federal. As datas se referem ao depósito no município; não comprovam repasse à Santa Casa. O quadro contém uma data de 2026, que exige conferência. As indicações orçamentárias não representam suspeita de ilícito.",
+      "fonte": {
+        "url": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=195",
+        "rotulo": "RAG Saúde de Londrina 2025",
+        "local": "p. 194–195 impressas"
+      },
+      "registros": [
+        {
+          "cnes": "2580055",
+          "centavos": 150000000,
+          "proposta": "6300064-5259-202500",
+          "tipo": "Programa federal",
+          "indicacao": "Paulo Litro (indicação em programa)",
+          "deposito": "2025-06-18"
+        },
+        {
+          "cnes": "2580055",
+          "centavos": 30000000,
+          "proposta": "3600067-1540-202500",
+          "emenda": "30840008",
+          "indicacao": "Diego Garcia",
+          "deposito": "2025-08-27"
+        },
+        {
+          "cnes": "2580055",
+          "centavos": 100000000,
+          "proposta": "3600067-6901-202500",
+          "emenda": "43130003",
+          "indicacao": "Beto Preto",
+          "deposito": "2025-08-27"
+        },
+        {
+          "cnes": "2580055",
+          "centavos": 50000000,
+          "proposta": "3600067-7216-202500",
+          "emenda": "18670003",
+          "indicacao": "Luiz Carlos Hauly",
+          "deposito": "2025-09-05"
+        },
+        {
+          "cnes": "2580055",
+          "centavos": 50000000,
+          "proposta": "3600067-7212-202500",
+          "emenda": "20380009",
+          "indicacao": "Flávio Arns",
+          "deposito": "2026-09-16",
+          "ressalva": "Data impressa fora do exercício de referência; ainda não confirmada por outro documento."
+        },
+        {
+          "cnes": "2580055",
+          "centavos": 30000000,
+          "proposta": "3600067-1460-202500",
+          "emenda": "40890007",
+          "indicacao": "Oriovisto Guimarães",
+          "deposito": "2025-09-26"
+        },
+        {
+          "cnes": "2580055",
+          "centavos": 150000000,
+          "proposta": "3600067-7140-202500",
+          "emenda": "39860004",
+          "indicacao": "Filipe Barros",
+          "deposito": "2025-10-30"
+        },
+        {
+          "cnes": "2580055",
+          "centavos": 20001300,
+          "proposta": "3600070-4813-202500",
+          "emenda": "50410002",
+          "indicacao": "Comissão da Saúde · indicação Zeca Dirceu",
+          "deposito": "2025-12-23"
+        },
+        {
+          "cnes": "2580055",
+          "centavos": 10000000,
+          "proposta": "3600071-7949-202500",
+          "emenda": "30840008",
+          "indicacao": "Diego Garcia",
+          "deposito": "2025-12-23"
+        }
+      ],
+      "totalQuadroCentavos": 590001300
+    },
+    {
+      "id": "pactuacao-2025",
+      "titulo": "Pactuação de procedimentos cirúrgicos",
+      "ano": 2025,
+      "etapa": "pactuado",
+      "descricao": "Valores pactuados no Conselho Municipal de Saúde em 08/12/2025 para procedimentos cirúrgicos. Não são valores pagos. As propostas podem coincidir com destinações do quadro de emendas; nunca somar os quadros.",
+      "fonte": {
+        "url": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=151",
+        "rotulo": "RAG Saúde de Londrina 2025",
+        "local": "p. 150–151 impressas"
+      },
+      "registros": [
+        {
+          "cnes": "3599426",
+          "centavos": 200000000,
+          "documento": "375ª Reunião Ordinária do Conselho Municipal de Saúde"
+        },
+        {
+          "cnes": "2578506",
+          "centavos": 660642200,
+          "documento": "375ª Reunião Ordinária do Conselho Municipal de Saúde"
+        },
+        {
+          "cnes": "2577623",
+          "centavos": 170000,
+          "documento": "375ª Reunião Ordinária do Conselho Municipal de Saúde"
+        },
+        {
+          "cnes": "2550792",
+          "centavos": 430000000,
+          "documento": "375ª Reunião Ordinária do Conselho Municipal de Saúde"
+        },
+        {
+          "cnes": "2580055",
+          "centavos": 720000000,
+          "documento": "375ª Reunião Ordinária do Conselho Municipal de Saúde"
+        },
+        {
+          "cnes": "2781859",
+          "centavos": 30808400,
+          "documento": "375ª Reunião Ordinária do Conselho Municipal de Saúde"
+        }
+      ],
+      "totalQuadroCentavos": 2041620600
+    },
+    {
+      "id": "antecipacao-2026",
+      "titulo": "Antecipação de repasse anunciada",
+      "ano": 2026,
+      "etapa": "anunciado",
+      "descricao": "A Secretaria Municipal de Saúde anunciou em 21/12/2026 a antecipação referente à produção hospitalar já prestada, não recurso adicional. Ainda não conferimos uma ordem de pagamento ou crédito efetivo.",
+      "fonte": {
+        "url": "https://blog.londrina.pr.gov.br/?p=250234",
+        "rotulo": "Prefeitura de Londrina — comunicado da SMS",
+        "local": "21/12/2026"
+      },
+      "registros": [
+        {
+          "cnes": "2580055",
+          "centavos": 150000000,
+          "dataAnuncio": "2026-12-21"
+        }
+      ]
+    }
+  ]
+}

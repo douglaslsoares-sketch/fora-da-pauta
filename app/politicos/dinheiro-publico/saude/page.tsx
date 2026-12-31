@@ -8,9 +8,11 @@ export default function SaudeDinheiroPublico(){
       <Link href="/politicos/dinheiro-publico/brasil" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Voltar ao rastreamento do dinheiro público</Link>
       <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">Dinheiro público na saúde</h1>
       <p className="mt-2 text-slate-300">Repasses do Fundo Nacional de Saúde aos municípios.</p>
+      <Link href="/politicos/dinheiro-publico/saude/prestadores" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Do município ao prestador — consulte o piloto de Londrina</Link>
       <ConsultaSaude/>
       <Link href="/politicos/investigacoes" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-[#F4C64D] underline">Investigações especiais</Link>
       <p className="mt-4 text-sm text-slate-300">Conhecer é importante. Entender é fundamental. Agir é necessário.</p>
     </div>
   </main>;
 }
+
