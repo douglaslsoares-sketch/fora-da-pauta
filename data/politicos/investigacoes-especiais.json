@@ -1276,6 +1276,222 @@
           "tipo": "oficial"
         }
       ]
+    },
+    {
+      "slug": "flyer-drop-julio-mesquita",
+      "titulo": "Materiais gráficos para saúde e educação",
+      "operacao": "Operação Flyer Drop",
+      "ufs": [
+        "SP"
+      ],
+      "localidades": [
+        "Júlio Mesquita"
+      ],
+      "local": "Júlio Mesquita, SP",
+      "temas": [
+        "Saúde",
+        "Educação",
+        "SUS",
+        "FNDE",
+        "Contratos"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-12-02",
+      "revisao": "2026-12-31",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "A Polícia Federal anunciou apuração sobre possíveis irregularidades nas contratações de materiais gráficos e publicitários destinadas ao município de Júlio Mesquita.",
+      "impacto": "Cartilhas e campanhas de informação devem chegar às pessoas que precisam delas. A fiscalização deve verificar quantidades, preços, pagamentos e entregas.",
+      "origem": {
+        "texto": "Segundo a PF, parte das contratações examinadas foi custeada com recursos federais vinculados ao SUS e ao FNDE. Os instrumentos, rubricas e valores específicos ainda não foram identificados nesta ficha.",
+        "fontes": [
+          "pf"
+        ]
+      },
+      "valores": [],
+      "fatos": [
+        {
+          "texto": "Em 02/12/2026, a PF comunicou a Operação Flyer Drop e informou que recolheu documentos e registros para esclarecer a destinação dos recursos. Não divulgou o valor de eventual prejuízo.",
+          "fontes": [
+            "pf"
+          ]
+        },
+        {
+          "texto": "Em manifestações reproduzidas pela imprensa local, a Prefeitura informou que não foi alvo de buscas ou intimações da operação e declarou que os contratos mencionados na reportagem haviam sido executados. O prefeito também relatou que a administração havia entregue documentos em uma apuração anterior e recebido comunicação de arquivamento em 03/07/2025.",
+          "fontes": [
+            "prefeitura-nota",
+            "prefeitura-entrevista"
+          ]
+        },
+        {
+          "texto": "A relação entre o procedimento anterior mencionado pela Prefeitura e a operação divulgada em dezembro de 2026 não foi confirmada nas fontes examinadas. A decisão de arquivamento citada ainda precisa ser obtida diretamente.",
+          "fontes": [
+            "pf",
+            "prefeitura-nota",
+            "prefeitura-entrevista"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A PF apura possíveis fraudes nas contratações, quantidades de materiais aparentemente incompatíveis com o número de moradores e preços possivelmente elevados. São indícios sob investigação, não comprovação de dano ou responsabilidade.",
+          "fontes": [
+            "pf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Obter os atos públicos do procedimento anterior citado pela Prefeitura; verificar seu objeto e eventual relação com a operação de dezembro de 2026.",
+        "Identificar contratos efetivamente examinados, recursos do SUS e FNDE, notas fiscais, quantidade entregue, destinatários e comprovação de distribuição; não associar contratos ao inquérito sem documento de vínculo.",
+        "Conferir preços e quantidades com as necessidades das campanhas; obter eventual prejuízo oficialmente quantificado e manifestações adicionais. A comunicação da PF de 02/12/2026 é a mais recente localizada nesta rodada de 31/12/2026."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-12-02",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-deflagra-operacao-contra-fraudes-em-contratacoes-publicas-na-regiao-de-marilia-sp/",
+          "tipo": "oficial"
+        },
+        {
+          "id": "prefeitura-nota",
+          "orgao": "Marília Notícia — nota da Prefeitura de Júlio Mesquita",
+          "data": "2026-12-02",
+          "url": "https://marilianoticia.com.br/policia/policia-federal-apura-desvio-de-verbas-da-saude-e-da-educacao-na-regiao/",
+          "tipo": "manifestação reproduzida"
+        },
+        {
+          "id": "prefeitura-entrevista",
+          "orgao": "Visão Notícias — manifestação do prefeito",
+          "data": "2026-12-02",
+          "url": "https://www.visaonoticias.com/noticia/pf-faz-operacao-ate-em-marilia-envolvendo-suspeita-de-fraudes-em-contratacoes-da-prefeitura-de-julio-mesquita-prefeito-afirma-que-denuncia-havia-sido-arquivada-66646",
+          "tipo": "manifestação reproduzida"
+        }
+      ]
+    },
+    {
+      "slug": "reduto-ariquemes-rondonia",
+      "titulo": "Locação de máquinas e recursos do Legislativo estadual",
+      "operacao": "Operação Reduto — três fases comunicadas",
+      "ufs": [
+        "RO"
+      ],
+      "localidades": [
+        "Ariquemes"
+      ],
+      "local": "Ariquemes e Legislativo estadual de Rondônia, RO",
+      "temas": [
+        "Infraestrutura",
+        "Licitações",
+        "Contratos",
+        "Gestão pública"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-07-09",
+      "revisao": "2026-12-31",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "PF e CGU anunciaram apuração sobre contratações municipais e movimentações ligadas a recursos do Legislativo estadual. Duas fases posteriores examinaram possível vazamento de informações e obstrução.",
+      "impacto": "É preciso conferir se os recursos de locação de veículos e máquinas resultaram em serviços efetivos, e esclarecer separadamente a linha de investigação relativa à folha do Legislativo.",
+      "origem": {
+        "texto": "Os comunicados tratam de contratos públicos municipais de Ariquemes e de suspeitas relativas a recursos do Poder Legislativo estadual. A fonte orçamentária específica dos contratos e eventual participação de recursos federais ainda precisam ser identificadas; não há atribuição de emenda parlamentar nesses comunicados.",
+        "fontes": [
+          "pf",
+          "cgu"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Movimentações financeiras examinadas (mais de)",
+          "valor": 9000000,
+          "qualificacao": "Limite inferior reportado pela PF e pela CGU para movimentações incompatíveis com a capacidade econômica declarada; não equivale a prejuízo comprovado nem necessariamente à quantia desviada.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        },
+        {
+          "tipo": "Limite de bloqueio determinado judicialmente",
+          "valor": 9000000,
+          "qualificacao": "Teto cautelar divulgado pela PF; não equivale a valor efetivamente bloqueado, subtraído ou devolvido. Não somar ao fluxo financeiro examinado.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 09/07/2026, a PF, com CGU e Ministério Público de Rondônia, anunciou a primeira fase. Segundo os órgãos, a apuração começou em 2024; a decisão judicial previa buscas, medidas de afastamento e patrimoniais.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        },
+        {
+          "texto": "Em 18/09/2026, a PF e o MP de Rondônia divulgaram nova etapa de apuração sobre possível violação de sigilo e obstrução da investigação inicial.",
+          "fontes": [
+            "pf-fase2"
+          ]
+        },
+        {
+          "texto": "Em 02/12/2026, a terceira fase foi anunciada para aprofundar a identificação da origem e circulação das informações sigilosas. O comunicado mencionou novas medidas judiciais e análise de material apreendido.",
+          "fontes": [
+            "pf-fase3"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "As autoridades descrevem duas possíveis linhas na investigação inicial: irregularidades na contratação de locação de veículos e máquinas em Ariquemes e eventual desvio de verbas por meio de contas de servidores do Legislativo estadual.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        },
+        {
+          "texto": "As etapas posteriores investigam possível divulgação indevida de informações protegidas e entraves à apuração. Elas não estabelecem nova cifra de prejuízo nem condenação.",
+          "fontes": [
+            "pf-fase2",
+            "pf-fase3"
+          ]
+        }
+      ],
+      "apurar": [
+        "Conferir edital, atas, contratos, execução das horas-máquina, medições, liquidações e pagamentos; consultar atos de contratação e alterações de vigência e verificar se têm relação documental com a operação.",
+        "Individualizar as fontes dos recursos municipais e estaduais e, separadamente, os registros públicos pertinentes à folha do Legislativo; identificar eventual prejuízo demonstrado e valores efetivamente devolvidos.",
+        "Acompanhar documentos públicos e decisões posteriores às três fases e buscar manifestações oficiais dos envolvidos. Na rodada de 31/12/2026, não localizamos manifestação institucional nem decisão conclusiva posterior nas fontes examinadas; o último comunicado oficial localizado é de 02/12/2026."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal — primeira fase",
+          "data": "2026-07-09",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/07/pf-deflagra-operacao-para-apurar-fraudes-em-licitacoes-e-desvio-de-recursos-publicos/",
+          "tipo": "oficial"
+        },
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União — primeira fase",
+          "data": "2026-07-09",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/defeso-eleitoral/cgu-e-pf-investigam-suspeitas-de-fraudes-a-licitacao-e-desvio-de-recursos-publicos-em-ro",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf-fase2",
+          "orgao": "Polícia Federal — segunda fase",
+          "data": "2026-09-18",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/09/pf-e-mp-ro-apuram-vazamento-de-informacoes-sigilosas-e-obstrucao-de-investigacao",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pf-fase3",
+          "orgao": "Polícia Federal — terceira fase",
+          "data": "2026-12-02",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-e-mpe-ro-apuram-vazamento-de-informacoes-sigilosas-no-estado/",
+          "tipo": "oficial"
+        }
+      ]
     }
   ]
 }
