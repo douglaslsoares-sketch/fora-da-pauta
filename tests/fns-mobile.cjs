@@ -7,7 +7,7 @@ async function main(){
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
-  let audio=0;await page.route("**/api/audio/ler",r=>{audio++;return r.abort();});
+  let audio=0;await page.route("**/api/audio/ler",r=>{audio++;return r.fulfill({status:503,contentType:"application/json",body:JSON.stringify({error:"Narração simulada no teste"})});});
   await page.route("**/dados/politicos/saude-fns/AC.json?*",r=>r.fulfill({status:200,contentType:"application/json",body:"{}"}));
   const response=await page.goto("http://127.0.0.1:3100/politicos/dinheiro-publico/brasil",{waitUntil:"networkidle"});
   assert.equal(response.status(),200);
@@ -17,10 +17,13 @@ async function main(){
   assert.ok((await text()).includes(real(pr.municipios.find(c=>c.ibge==="4113700").periodos["2026"].liquido)));
   assert.ok(await page.getByRole("button",{name:"Ouvir consulta de saúde"}).isVisible());
   assert.equal(audio,0);
-  // Simular o gatilho sem iniciar narração neural ou chamadas remotas.
-  await page.evaluate(()=>{window.addEventListener("fdp:audio-start",e=>{window.__fnsAudio=e.detail.rootSelector;e.stopImmediatePropagation()},true)});
+  // Observar o gatilho real e interceptar a requisição no navegador (sem chamada remota).
+  await page.evaluate(()=>{window.addEventListener("fdp:audio-start",e=>{window.__fnsAudio=e.detail.rootSelector;},true)});
   await page.getByRole("button",{name:"Ouvir consulta de saúde"}).click();
   assert.equal(await page.evaluate(()=>window.__fnsAudio),"#texto-fns-municipio");
+  await page.waitForFunction(()=>window.__fnsAudio==="#texto-fns-municipio");
+  for(let i=0;i<30&&audio===0;i++)await new Promise(r=>setTimeout(r,100));
+  assert.equal(audio,1,"Uma requisição de áudio somente após o clique");
   await page.getByLabel("Período",{exact:true}).selectOption("2025");
   assert.ok((await text()).includes(real(pr.municipios.find(c=>c.ibge==="4113700").periodos["2025"].liquido)));
   await page.getByLabel("Estado",{exact:true}).selectOption("SP");
@@ -33,7 +36,7 @@ async function main(){
   await page.getByLabel("Estado",{exact:true}).selectOption("AC");
   await page.getByText("Não foi possível verificar este arquivo.",{exact:false}).waitFor({timeout:20000});
   assert.equal(await page.getByRole("heading",{name:"São Paulo · SP"}).count(),0);
-  assert.equal(audio,0);assert.deepEqual(errors,[]);
+  assert.equal(audio,1,"Trocar filtros não inicia nova narração");assert.deepEqual(errors,[]);
   console.log("FNS_MOBILE_OK: Londrina 2025 e 2026; SP; proteção contra pacote corrompido; áudio simulado.");
  }finally{await browser.close();}
 }
