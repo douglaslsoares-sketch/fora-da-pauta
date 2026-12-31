@@ -1492,6 +1492,243 @@
           "tipo": "oficial"
         }
       ]
+    },
+    {
+      "slug": "death-note-acre",
+      "titulo": "Recursos do FNDE destinados à educação no Acre",
+      "operacao": "Operação Death Note",
+      "ufs": [
+        "AC"
+      ],
+      "localidades": [],
+      "local": "Acre — órgão e municípios beneficiários a identificar",
+      "temas": [
+        "Educação",
+        "FNDE",
+        "Licitações",
+        "Contratos"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-09-17",
+      "revisao": "2026-12-31",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "PF e CGU anunciaram apuração de suspeitas de irregularidades em recursos federais destinados a uma secretaria no Acre. A CGU informou uma estimativa de prejuízo superior a R$ 30 milhões.",
+      "impacto": "A investigação requer conferir se os recursos destinados à educação foram aplicados nas finalidades previstas e se os bens e serviços contratados chegaram aos beneficiários.",
+      "origem": {
+        "texto": "Os órgãos apontam recursos federais do Fundo Nacional de Desenvolvimento da Educação (FNDE). A secretaria destinatária, os instrumentos específicos de transferência e a distribuição entre municípios não estão individualizados nos comunicados examinados. Não há confirmação de origem em emenda parlamentar.",
+        "fontes": [
+          "pf",
+          "cgu"
+        ]
+      },
+      "valores": [
+        {
+          "tipo": "Prejuízo estimado pela CGU (mais de)",
+          "valor": 30000000,
+          "qualificacao": "Estimativa de dano divulgada pela CGU na abertura da operação; não constitui perda definitivamente comprovada nem valor recuperado ou devolvido.",
+          "fontes": [
+            "cgu"
+          ]
+        }
+      ],
+      "fatos": [
+        {
+          "texto": "Em 17/09/2026, PF e CGU comunicaram a operação. A investigação motivou medidas judiciais de busca e de sequestro patrimonial.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "Os órgãos investigam possível direcionamento de licitações, desvio de recursos públicos federais e corrupção. Essas hipóteses dependem da apuração e não representam condenação.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar, com documentos primários, a secretaria destinatária, os programas do FNDE, os instrumentos de transferência e os respectivos valores autorizados, pagos e executados.",
+        "Confrontar licitações, contratos, notas fiscais, recebimentos e eventuais auditorias com os bens e serviços entregues às escolas e aos demais beneficiários.",
+        "Acompanhar a metodologia da estimativa do dano, os valores efetivamente bloqueados ou devolvidos, as decisões posteriores e o contraditório. Na rodada de 31/12/2026, não localizamos decisão conclusiva nem manifestação institucional do órgão destinatário nas fontes examinadas."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-09-17",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/09/pf-combate-o-desvio-de-recursos-publicos-federais-no-acre",
+          "tipo": "oficial"
+        },
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-09-17",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/defeso-eleitoral/cgu-e-pf-investigam-suspeitas-de-desvios-de-recursos-publicos-no-acre",
+          "tipo": "oficial"
+        }
+      ]
+    },
+    {
+      "slug": "codex-paraiba",
+      "titulo": "Material didático e assessoria educacional",
+      "operacao": "Operação Codex",
+      "ufs": [
+        "PB"
+      ],
+      "localidades": [],
+      "local": "Paraíba — municípios contratantes a identificar",
+      "temas": [
+        "Educação",
+        "Fundeb",
+        "FNDE",
+        "Contratos"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-12-01",
+      "revisao": "2026-12-31",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "PF e CGU anunciaram investigação sobre possíveis irregularidades em contratos de material didático e assessoria educacional financiados com recursos destinados à educação na Paraíba.",
+      "impacto": "A fiscalização deve verificar se materiais e serviços chegaram às escolas e se os preços e as entregas correspondem aos contratos, sem presumir responsabilidade das administrações dos municípios onde houve diligências.",
+      "origem": {
+        "texto": "Os comunicados mencionam recursos do Fundeb e do FNDE. Os contratos, destinatários e valores por fonte precisam ser identificados. Não há confirmação de origem em emenda parlamentar.",
+        "fontes": [
+          "pf",
+          "cgu"
+        ]
+      },
+      "valores": [],
+      "fatos": [
+        {
+          "texto": "Em 01/12/2026, PF e CGU divulgaram a operação sobre contratações de material didático e assessoria educacional na Paraíba. Os comunicados não individualizam os municípios contratantes.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        },
+        {
+          "texto": "Em nota de 01/12/2026, a Prefeitura de Nova Floresta informou que a busca nessa cidade ocorreu em residência particular, não teve como alvo a Prefeitura nem a Secretaria Municipal de Educação e, segundo a administração, não possuía vínculo com o ente municipal. Trata-se da manifestação oficial da Prefeitura.",
+          "fontes": [
+            "pml-nota"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "As autoridades apuram possíveis direcionamentos de contratações, sobrepreço e corrupção associados às aquisições e serviços. A divulgação da operação não estabelece culpa individual ou institucional.",
+          "fontes": [
+            "pf",
+            "cgu"
+          ]
+        }
+      ],
+      "apurar": [
+        "Identificar contratos, municípios beneficiários e recursos de cada programa por meio de documentos orçamentários, licitatórios e de execução.",
+        "Conferir quantidades, preços, entrega dos materiais, prestação da assessoria e eventual dano quantificado. Os comunicados examinados não informam cifra de prejuízo.",
+        "Acompanhar decisões e manifestações institucionais posteriores. A cidade de uma busca não equivale a município contratante ou a prefeitura investigada. Na consulta de 31/12/2026, não localizamos decisão conclusiva nas fontes examinadas."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-12-01",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/12/pf-apura-suspeitas-de-fraudes-em-contratos-de-aquisicao-de-material-didatico-e-assessoria-educacional/",
+          "tipo": "oficial"
+        },
+        {
+          "id": "cgu",
+          "orgao": "Controladoria-Geral da União",
+          "data": "2026-12-01",
+          "url": "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/12/cgu-e-pf-apuram-suspeitas-de-fraudes-na-aplicacao-de-recursos-da-educacao-na-paraiba",
+          "tipo": "oficial"
+        },
+        {
+          "id": "pml-nota",
+          "orgao": "Prefeitura Municipal de Nova Floresta — nota informativa",
+          "data": "2026-12-01",
+          "url": "https://novafloresta.pb.gov.br/noticia/nota-informativa-a-populacao",
+          "tipo": "manifestação institucional"
+        }
+      ]
+    },
+    {
+      "slug": "prescricao-espuria-cariacica",
+      "titulo": "Registros de retiradas no Farmácia Popular",
+      "operacao": "Operação Prescrição Espúria",
+      "ufs": [
+        "ES"
+      ],
+      "localidades": [
+        "Cariacica"
+      ],
+      "local": "Cariacica, ES",
+      "temas": [
+        "Saúde",
+        "Farmácia Popular",
+        "Proteção de dados",
+        "Recursos federais"
+      ],
+      "nivel": "Ficha inicial",
+      "dataOperacao": "2026-11-12",
+      "revisao": "2026-12-31",
+      "estado": "Investigação oficial comunicada",
+      "resumo": "A PF anunciou apuração de possíveis irregularidades no Programa Farmácia Popular envolvendo um estabelecimento em Cariacica. O caso surgiu após uma usuária do SUS identificar registros de retirada de medicamentos que não reconhecia.",
+      "impacto": "O caso envolve tanto o emprego de recursos do programa quanto a proteção dos dados dos beneficiários e o acesso regular aos medicamentos. Qualquer pessoa usuária do SUS pode conferir os próprios registros por meio do Meu SUS Digital.",
+      "origem": {
+        "texto": "A apuração envolve recursos federais destinados ao Programa Farmácia Popular, relacionados a reembolsos por dispensação de medicamentos. O comunicado da PF não individualiza total pago, possível dano ou origem em emenda parlamentar.",
+        "fontes": [
+          "pf"
+        ]
+      },
+      "valores": [],
+      "fatos": [
+        {
+          "texto": "Em 12/11/2026 a Polícia Federal comunicou a operação. Segundo o órgão, o caso começou após relato de uma usuária que identificou retiradas que não reconhecia. A investigação envolve um estabelecimento farmacêutico de Cariacica.",
+          "fontes": [
+            "pf"
+          ]
+        },
+        {
+          "texto": "O Ministério da Saúde disponibiliza no Meu SUS Digital uma consulta ao próprio histórico de medicamentos recebidos pelo programa. Com a conta gov.br, é possível acessar Minha Saúde, selecionar Medicamentos e abrir a seção Recebidos. O serviço oficial também indica o Fala.BR para comunicar irregularidades.",
+          "fontes": [
+            "ms-servico"
+          ]
+        }
+      ],
+      "suspeitas": [
+        {
+          "texto": "A PF investiga possíveis registros irregulares de dispensação, uso não autorizado de dados de beneficiários e documentos de prescrição irregulares para obtenção de reembolsos. A apuração não equivale a condenação.",
+          "fontes": [
+            "pf"
+          ]
+        }
+      ],
+      "apurar": [
+        "Obter informações agregadas sobre pagamentos, autorizações e auditorias do estabelecimento, preservando os dados pessoais e clínicos dos beneficiários.",
+        "Verificar eventuais medidas administrativas, decisões judiciais, quantificação de prejuízo, valores efetivamente restituídos e manifestações dos envolvidos. Na consulta de 31/12/2026 não localizamos valor de dano, decisão conclusiva ou manifestação institucional posterior nas fontes examinadas.",
+        "Orientação cidadã: consulte apenas seus próprios registros pelos canais oficiais; caso identifique uma divergência, utilize o canal de denúncia indicado no serviço do Ministério da Saúde. Não divulgue dados pessoais ou clínicos de terceiros."
+      ],
+      "trilha": [],
+      "fontes": [
+        {
+          "id": "pf",
+          "orgao": "Polícia Federal",
+          "data": "2026-11-12",
+          "url": "https://www.gov.br/pf/pt-br/assuntos/noticias/2026/11/pf-investiga-possiveis-fraudes-ao-programa-farmacia-popular-no-espirito-santo",
+          "tipo": "oficial"
+        },
+        {
+          "id": "ms-servico",
+          "orgao": "Ministério da Saúde — consulta de medicamentos (atualização do serviço)",
+          "data": "2026-11-09",
+          "url": "https://www.gov.br/pt-br/servicos/consultar-medicamentos-retirados-em-estabelecimentos-do-farmacia-popular",
+          "tipo": "oficial"
+        }
+      ]
     }
   ]
 }
