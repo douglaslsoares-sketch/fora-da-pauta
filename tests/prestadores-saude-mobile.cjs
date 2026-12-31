@@ -21,11 +21,12 @@ async function main(){
   await page.getByRole("button",{name:"Ouvir consulta de prestadores"}).click();
   assert.equal(await page.evaluate(()=>window.__prestadorAudio),"#texto-prestadores-saude");
   // O leitor prepara também o trecho seguinte quando há mais de um.
-  await page.getByText("Narração simulada no teste",{exact:true}).waitFor({timeout:10000});
+  for(let i=0;i<50&&audio<2;i++)await new Promise(r=>setTimeout(r,100));
   await page.waitForLoadState("networkidle");
-  assert.ok(audio>=1&&audio<=2,"Solicitação sob demanda e pré-carga de no máximo um trecho");
+  assert.equal(audio,2,"Consulta longa: trecho atual e um trecho em pré-carga somente depois do clique");
   const chamadasAposClique=audio;
-  await page.getByRole("button",{name:"Fechar",exact:true}).click();
+  const alerta=page.getByRole("status").filter({hasText:"Narração simulada no teste"});
+  if(await alerta.isVisible())await alerta.getByRole("button",{name:"Fechar",exact:true}).click();
   await page.getByLabel("Buscar prestador",{exact:true}).fill("evangelico");
   await page.getByLabel("Prestador",{exact:true}).selectOption("2550792");
   await page.getByLabel("Ano do documento / recorte",{exact:true}).selectOption("2025");
