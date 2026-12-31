@@ -9,6 +9,7 @@ export default function PrestadoresSaude(){
       <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Do município ao prestador</h1>
       <p className="mt-2 text-slate-300">Acompanhe o destino do dinheiro do SUS nos hospitais e entidades. Cobertura inicial: Londrina, PR.</p>
       <Link href="/politicos/dinheiro-publico/saude/producao" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Consultar a produção hospitalar aprovada pelo SUS (Brasil, 2025)</Link>
+      <Link href="/politicos/dinheiro-publico/saude/contratos" className="block min-h-11 py-2 text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Contratos e pagamentos da saúde — piloto de Londrina</Link>
       <ConsultaPrestadores/>
       <p className="mt-4 text-sm text-slate-300">Conhecer é importante. Entender é fundamental. Agir é necessário.</p>
     </div>

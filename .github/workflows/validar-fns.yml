@@ -2,7 +2,7 @@ name: Validar consulta de repasses FNS
 on:
   workflow_dispatch:
   push:
-    branches: ['melhoria/validar-saude-fns-20261230', 'melhoria/prestadores-saude-*', 'melhoria/sih-nacional-*']
+    branches: ['melhoria/validar-saude-fns-20261230', 'melhoria/prestadores-saude-*', 'melhoria/sih-nacional-*', 'melhoria/execucao-saude-*']
     paths:
       - 'data/politicos/fns-municipios.json'
       - 'public/dados/politicos/saude-fns/**'
@@ -10,6 +10,8 @@ on:
       - 'tests/fns-*'
       - 'tests/prestadores-saude-*'
       - 'tests/sih-producao-*'
+      - 'tests/execucao-saude-*'
+      - 'data/politicos/execucao-saude-londrina.json'
       - 'data/politicos/sih-producao.json'
       - 'public/dados/politicos/producao-hospitalar/**'
       - 'lib/politicos/sih-producao.ts'
@@ -33,7 +35,7 @@ jobs:
         with:
           node-version: 24
       - run: python3 scripts/validar-fns-municipios.py
-      - run: node --test tests/fns-municipios.test.cjs tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs tests/dinheiro-publico-medicoes-nacionais.test.cjs tests/prestadores-saude-data.test.cjs tests/sih-producao-data.test.cjs
+      - run: node --test tests/fns-municipios.test.cjs tests/radar-fiscalizacao.test.cjs tests/obrasgov-vinculos.test.cjs tests/dinheiro-publico-medicoes-nacionais.test.cjs tests/prestadores-saude-data.test.cjs tests/sih-producao-data.test.cjs tests/execucao-saude-data.test.cjs
       - run: npm ci --no-audit --no-fund
       - run: npx tsc --noEmit
       - run: npm run build
@@ -48,6 +50,7 @@ jobs:
             if curl -fsS http://127.0.0.1:3100/politicos/dinheiro-publico/brasil > /dev/null; then break; fi
             sleep 2
           done
+          node tests/execucao-saude-mobile.cjs
           node tests/sih-producao-mobile.cjs
           node tests/prestadores-saude-mobile.cjs
           node tests/fns-mobile.cjs

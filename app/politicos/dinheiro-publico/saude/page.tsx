@@ -10,6 +10,7 @@ export default function SaudeDinheiroPublico(){
       <p className="mt-2 text-slate-300">Repasses do Fundo Nacional de Saúde aos municípios.</p>
       <Link href="/politicos/dinheiro-publico/saude/prestadores" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Do município ao prestador — consulte o piloto de Londrina</Link>
       <Link href="/politicos/dinheiro-publico/saude/producao" className="block min-h-11 py-2 text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Produção hospitalar aprovada pelo SUS — consulta nacional de 2025</Link>
+      <Link href="/politicos/dinheiro-publico/saude/contratos" className="block min-h-11 py-2 text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Contratos e pagamentos da saúde — piloto de Londrina</Link>
       <ConsultaSaude/>
       <Link href="/politicos/investigacoes" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-[#F4C64D] underline">Investigações especiais</Link>
       <p className="mt-4 text-sm text-slate-300">Conhecer é importante. Entender é fundamental. Agir é necessário.</p>

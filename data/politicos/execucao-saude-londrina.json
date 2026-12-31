@@ -1,0 +1,1555 @@
+{
+  "schema": 1,
+  "municipio": "Londrina",
+  "ibge": "4113700",
+  "uf": "PR",
+  "cnes": "2580055",
+  "cnpj": "78.614.971/0001-19",
+  "entidade": "Irmandade da Santa Casa de Londrina (ISCAL)",
+  "exercicio": 2025,
+  "consultaEm": "2026-12-31T04:01:00-03:00",
+  "fonte": {
+    "url": "https://portal-prefeitura-londrina.equiplano.cloud/relatorio/prestacao-contas/instrucao-normativa-tce/extrato-movimentacao-por-fornecedor",
+    "rotulo": "Portal da Transparência de Londrina — Extrato Movimentação por Fornecedor",
+    "fms": {
+      "sha256": "2bb823b7c4ea908b7403e53750a002b139cd5a138df52e3755b5d89bfde5b82b",
+      "bytes": 550169
+    },
+    "ams": {
+      "sha256": "f194d9ae0f146d210cd00ae50b797b9512efa49226c0cb239c5bf83e36fa9897",
+      "bytes": 179
+    },
+    "filtros": "Exercício 2025; fornecedor 6528-5; CNPJ 78.614.971/0001-19; FMS e AMS consultados separadamente; saldos zerados incluídos; página inicial 1."
+  },
+  "totais": {
+    "orcamento": {
+      "empenhadoOuInscrito": 19869616066,
+      "estornoEmpenhoOuCancelamento": -495539974,
+      "despesaLiquidaDeEstornos": 19374076092,
+      "liquidado": 17844286173,
+      "estornoLiquidacao": -15000000,
+      "liquidacaoLiquidaDeEstornos": 17829286173,
+      "pago": 17765249711,
+      "estornoPagamento": 0,
+      "pagoLiquidoDeEstornos": 17765249711,
+      "retidoInformado": 1932526023,
+      "saldoALiquidar": 1544789919,
+      "saldoAPagar": 1608826381,
+      "emPrevisao": 64036462,
+      "empenhos": 128,
+      "liquidacoes": 129,
+      "pagamentos": 128
+    },
+    "restos": {
+      "empenhadoOuInscrito": 1421267538,
+      "estornoEmpenhoOuCancelamento": -23051431,
+      "despesaLiquidaDeEstornos": 1398216107,
+      "liquidado": 1379094995,
+      "estornoLiquidacao": -144111142,
+      "liquidacaoLiquidaDeEstornos": 1234983853,
+      "pago": 1234973853,
+      "estornoPagamento": 0,
+      "pagoLiquidoDeEstornos": 1234973853,
+      "retidoInformado": 191399290,
+      "saldoALiquidar": 163232254,
+      "saldoAPagar": 163242254,
+      "emPrevisao": 0,
+      "empenhos": 52,
+      "liquidacoes": 19,
+      "pagamentos": 19
+    }
+  },
+  "pagamentos": [
+    {
+      "pagamento": "000004",
+      "data": "2025-01-03",
+      "centavos": 354457606,
+      "empenho": "012051",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000005",
+      "data": "2025-01-03",
+      "centavos": 46543540,
+      "empenho": "012051",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000009",
+      "data": "2025-01-03",
+      "centavos": 116699040,
+      "empenho": "012538",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "000071",
+      "data": "2025-01-10",
+      "centavos": 96155937,
+      "empenho": "010732",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000072",
+      "data": "2025-01-14",
+      "centavos": 40271294,
+      "empenho": "010732",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000076",
+      "data": "2025-01-15",
+      "centavos": 21460317,
+      "empenho": "012047",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000096",
+      "data": "2025-01-17",
+      "centavos": 42713741,
+      "empenho": "010233",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000097",
+      "data": "2025-01-17",
+      "centavos": 10416000,
+      "empenho": "000225",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000098",
+      "data": "2025-01-17",
+      "centavos": 99,
+      "empenho": "000225",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000099",
+      "data": "2025-01-17",
+      "centavos": 16178229,
+      "empenho": "000224",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000100",
+      "data": "2025-01-17",
+      "centavos": 42713741,
+      "empenho": "010730",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000321",
+      "data": "2025-01-24",
+      "centavos": 87939,
+      "empenho": "012446",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000493",
+      "data": "2025-01-28",
+      "centavos": 21458304,
+      "empenho": "012046",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000856",
+      "data": "2025-02-03",
+      "centavos": 115898996,
+      "empenho": "000954",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "000875",
+      "data": "2025-02-04",
+      "centavos": 401001146,
+      "empenho": "000713",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000877",
+      "data": "2025-02-05",
+      "centavos": 21873016,
+      "empenho": "000710",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "001267",
+      "data": "2025-02-06",
+      "centavos": 50000000,
+      "empenho": "001083",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "6º aditivo"
+    },
+    {
+      "pagamento": "001280",
+      "data": "2025-02-07",
+      "centavos": 114631300,
+      "empenho": "012050",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "001588",
+      "data": "2025-02-13",
+      "centavos": 139973394,
+      "empenho": "010732",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002337",
+      "data": "2025-02-27",
+      "centavos": 23510995,
+      "empenho": "000709",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002413",
+      "data": "2025-03-05",
+      "centavos": 401001146,
+      "empenho": "001468",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002420",
+      "data": "2025-03-05",
+      "centavos": 117105007,
+      "empenho": "002044",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "002423",
+      "data": "2025-03-06",
+      "centavos": 21873016,
+      "empenho": "001470",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002561",
+      "data": "2025-03-10",
+      "centavos": 144411142,
+      "empenho": "012050",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002619",
+      "data": "2025-03-12",
+      "centavos": 1014800,
+      "empenho": "010729",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002620",
+      "data": "2025-03-12",
+      "centavos": 1788800,
+      "empenho": "012048",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002621",
+      "data": "2025-03-12",
+      "centavos": 1840400,
+      "empenho": "007494",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002622",
+      "data": "2025-03-12",
+      "centavos": 37593362,
+      "empenho": "012049",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002627",
+      "data": "2025-03-13",
+      "centavos": 120493120,
+      "empenho": "000712",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003423",
+      "data": "2025-03-27",
+      "centavos": 459229524,
+      "empenho": "002805",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003636",
+      "data": "2025-03-31",
+      "centavos": 109696882,
+      "empenho": "000712",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003766",
+      "data": "2025-04-03",
+      "centavos": 92533,
+      "empenho": "012049",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003767",
+      "data": "2025-04-03",
+      "centavos": 42455703,
+      "empenho": "000711",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003768",
+      "data": "2025-04-03",
+      "centavos": 21873016,
+      "empenho": "002834",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003772",
+      "data": "2025-04-03",
+      "centavos": 23212949,
+      "empenho": "001469",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003783",
+      "data": "2025-04-03",
+      "centavos": 401001146,
+      "empenho": "002804",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003791",
+      "data": "2025-04-03",
+      "centavos": 116927750,
+      "empenho": "003249",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "004019",
+      "data": "2025-04-10",
+      "centavos": 45000000,
+      "empenho": "003619",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004317",
+      "data": "2025-04-17",
+      "centavos": 3776072,
+      "empenho": "001471",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004328",
+      "data": "2025-04-17",
+      "centavos": 100207213,
+      "empenho": "001471",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004532",
+      "data": "2025-04-30",
+      "centavos": 56422187,
+      "empenho": "004066",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004940",
+      "data": "2025-05-06",
+      "centavos": 446001146,
+      "empenho": "003983",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004947",
+      "data": "2025-05-06",
+      "centavos": 116710419,
+      "empenho": "004453",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "004954",
+      "data": "2025-05-07",
+      "centavos": 21873016,
+      "empenho": "003982",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "005103",
+      "data": "2025-05-08",
+      "centavos": 23649630,
+      "empenho": "002801",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "005109",
+      "data": "2025-05-08",
+      "centavos": 136667531,
+      "empenho": "001471",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "005112",
+      "data": "2025-05-09",
+      "centavos": 103983285,
+      "empenho": "003618",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "005432",
+      "data": "2025-05-16",
+      "centavos": 150000000,
+      "empenho": "003618",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "005433",
+      "data": "2025-05-16",
+      "centavos": 26496815,
+      "empenho": "004528",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006045",
+      "data": "2025-05-29",
+      "centavos": 23827668,
+      "empenho": "003981",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006125",
+      "data": "2025-06-03",
+      "centavos": 45000000,
+      "empenho": "005556",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006126",
+      "data": "2025-06-03",
+      "centavos": 401001146,
+      "empenho": "005500",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006127",
+      "data": "2025-06-04",
+      "centavos": 21873000,
+      "empenho": "005501",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006128",
+      "data": "2025-06-04",
+      "centavos": 51533542,
+      "empenho": "005036",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006135",
+      "data": "2025-06-04",
+      "centavos": 113972622,
+      "empenho": "005718",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "006415",
+      "data": "2025-06-05",
+      "centavos": 15109948,
+      "empenho": "005754",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006769",
+      "data": "2025-06-18",
+      "centavos": 103983285,
+      "empenho": "003984",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007136",
+      "data": "2025-06-26",
+      "centavos": 19870583,
+      "empenho": "005504",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007139",
+      "data": "2025-06-26",
+      "centavos": 153724521,
+      "empenho": "006524",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007366",
+      "data": "2025-07-03",
+      "centavos": 446001146,
+      "empenho": "006277",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007587",
+      "data": "2025-07-04",
+      "centavos": 21873000,
+      "empenho": "006274",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007591",
+      "data": "2025-07-04",
+      "centavos": 44611121,
+      "empenho": "006490",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007602",
+      "data": "2025-07-04",
+      "centavos": 110915045,
+      "empenho": "006867",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "007918",
+      "data": "2025-07-10",
+      "centavos": 86501289,
+      "empenho": "003985",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008360",
+      "data": "2025-07-24",
+      "centavos": 101441298,
+      "empenho": "005502",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008361",
+      "data": "2025-07-24",
+      "centavos": 11066663,
+      "empenho": "012050",
+      "anoEmpenho": 2024,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008580",
+      "data": "2025-07-25",
+      "centavos": 42713741,
+      "empenho": "005503",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008581",
+      "data": "2025-07-25",
+      "centavos": 5615583,
+      "empenho": "007542",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009020",
+      "data": "2025-08-01",
+      "centavos": 106899641,
+      "empenho": "007846",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "009023",
+      "data": "2025-08-05",
+      "centavos": 20046217,
+      "empenho": "006273",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009031",
+      "data": "2025-08-05",
+      "centavos": 446001146,
+      "empenho": "007446",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009038",
+      "data": "2025-08-06",
+      "centavos": 21873016,
+      "empenho": "007616",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009080",
+      "data": "2025-08-08",
+      "centavos": 6746693909,
+      "empenho": "007980",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009497",
+      "data": "2025-08-14",
+      "centavos": 103983285,
+      "empenho": "006278",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009720",
+      "data": "2025-08-28",
+      "centavos": 20687547,
+      "empenho": "007444",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009731",
+      "data": "2025-08-28",
+      "centavos": 24475725,
+      "empenho": "008022",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009885",
+      "data": "2025-08-28",
+      "centavos": 96437294,
+      "empenho": "005502",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010189",
+      "data": "2025-09-02",
+      "centavos": 107146392,
+      "empenho": "009108",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "010209",
+      "data": "2025-09-03",
+      "centavos": 1396000,
+      "empenho": "006276",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010210",
+      "data": "2025-09-03",
+      "centavos": 446001146,
+      "empenho": "008979",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010550",
+      "data": "2025-09-11",
+      "centavos": 132032307,
+      "empenho": "006278",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010551",
+      "data": "2025-09-11",
+      "centavos": 1810000,
+      "empenho": "007445",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010552",
+      "data": "2025-09-11",
+      "centavos": 75000000,
+      "empenho": "009392",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "11º aditivo"
+    },
+    {
+      "pagamento": "010838",
+      "data": "2025-09-12",
+      "centavos": 42713741,
+      "empenho": "006275",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010839",
+      "data": "2025-09-12",
+      "centavos": 13780479,
+      "empenho": "009243",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010840",
+      "data": "2025-09-12",
+      "centavos": 80000000,
+      "empenho": "009315",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010841",
+      "data": "2025-09-12",
+      "centavos": 21873016,
+      "empenho": "008976",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010885",
+      "data": "2025-09-18",
+      "centavos": 11747600,
+      "empenho": "009224",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010886",
+      "data": "2025-09-18",
+      "centavos": 41217252,
+      "empenho": "007447",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010889",
+      "data": "2025-09-19",
+      "centavos": 103983285,
+      "empenho": "007447",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011327",
+      "data": "2025-09-26",
+      "centavos": 42713741,
+      "empenho": "007617",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011328",
+      "data": "2025-09-26",
+      "centavos": 15622799,
+      "empenho": "009761",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011754",
+      "data": "2025-10-02",
+      "centavos": 19902516,
+      "empenho": "008975",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011768",
+      "data": "2025-10-02",
+      "centavos": 2698000,
+      "empenho": "008978",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011769",
+      "data": "2025-10-02",
+      "centavos": 446001146,
+      "empenho": "009885",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011777",
+      "data": "2025-10-03",
+      "centavos": 109108362,
+      "empenho": "010211",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "011784",
+      "data": "2025-10-03",
+      "centavos": 25174603,
+      "empenho": "009882",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011908",
+      "data": "2025-10-09",
+      "centavos": 94204864,
+      "empenho": "007447",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012447",
+      "data": "2025-10-16",
+      "centavos": 2236000,
+      "empenho": "010496",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012449",
+      "data": "2025-10-16",
+      "centavos": 103983285,
+      "empenho": "008980",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012480",
+      "data": "2025-10-23",
+      "centavos": 2000000,
+      "empenho": "009881",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012481",
+      "data": "2025-10-23",
+      "centavos": 10300000,
+      "empenho": "010570",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012491",
+      "data": "2025-10-23",
+      "centavos": 27528379,
+      "empenho": "010497",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012542",
+      "data": "2025-10-24",
+      "centavos": 4450000,
+      "empenho": "006115",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012543",
+      "data": "2025-10-24",
+      "centavos": 8900000,
+      "empenho": "007393",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012544",
+      "data": "2025-10-24",
+      "centavos": 8900000,
+      "empenho": "008812",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012545",
+      "data": "2025-10-24",
+      "centavos": 8900000,
+      "empenho": "009077",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013006",
+      "data": "2025-11-05",
+      "centavos": 104790417,
+      "empenho": "011410",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "013007",
+      "data": "2025-11-05",
+      "centavos": 446001146,
+      "empenho": "011047",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013008",
+      "data": "2025-11-05",
+      "centavos": 150000000,
+      "empenho": "008980",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013009",
+      "data": "2025-11-05",
+      "centavos": 19503836,
+      "empenho": "011296",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013016",
+      "data": "2025-11-06",
+      "centavos": 25174603,
+      "empenho": "011049",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013597",
+      "data": "2025-11-13",
+      "centavos": 103983285,
+      "empenho": "009886",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013598",
+      "data": "2025-11-13",
+      "centavos": 2253200,
+      "empenho": "011542",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013599",
+      "data": "2025-11-13",
+      "centavos": 1728000,
+      "empenho": "009884",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013605",
+      "data": "2025-11-13",
+      "centavos": 42713741,
+      "empenho": "008977",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013606",
+      "data": "2025-11-13",
+      "centavos": 6704005,
+      "empenho": "011508",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014328",
+      "data": "2025-12-02",
+      "centavos": 19979689,
+      "empenho": "009881",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014349",
+      "data": "2025-12-04",
+      "centavos": 431001146,
+      "empenho": "012526",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014350",
+      "data": "2025-12-04",
+      "centavos": 42225884,
+      "empenho": "011541",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014351",
+      "data": "2025-12-04",
+      "centavos": 114943943,
+      "empenho": "009886",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014405",
+      "data": "2025-12-04",
+      "centavos": 42713741,
+      "empenho": "009883",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014406",
+      "data": "2025-12-04",
+      "centavos": 6979061,
+      "empenho": "012039",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014407",
+      "data": "2025-12-04",
+      "centavos": 25174600,
+      "empenho": "012518",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014635",
+      "data": "2025-12-09",
+      "centavos": 20107423,
+      "empenho": "011045",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014657",
+      "data": "2025-12-09",
+      "centavos": 84000,
+      "empenho": "011046",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014698",
+      "data": "2025-12-12",
+      "centavos": 8900000,
+      "empenho": "011661",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014699",
+      "data": "2025-12-12",
+      "centavos": 8900000,
+      "empenho": "010844",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014866",
+      "data": "2025-12-12",
+      "centavos": 88150687,
+      "empenho": "011048",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014877",
+      "data": "2025-12-16",
+      "centavos": 50000000,
+      "empenho": "012945",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "14º aditivo"
+    },
+    {
+      "pagamento": "014878",
+      "data": "2025-12-16",
+      "centavos": 150000000,
+      "empenho": "012946",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "14º aditivo"
+    },
+    {
+      "pagamento": "014879",
+      "data": "2025-12-16",
+      "centavos": 30000000,
+      "empenho": "012947",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "14º aditivo"
+    },
+    {
+      "pagamento": "014880",
+      "data": "2025-12-16",
+      "centavos": 30000000,
+      "empenho": "012948",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "14º aditivo"
+    },
+    {
+      "pagamento": "014881",
+      "data": "2025-12-16",
+      "centavos": 100000000,
+      "empenho": "012949",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "14º aditivo"
+    },
+    {
+      "pagamento": "014882",
+      "data": "2025-12-16",
+      "centavos": 50000000,
+      "empenho": "012950",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "14º aditivo"
+    },
+    {
+      "pagamento": "014904",
+      "data": "2025-12-16",
+      "centavos": 15000000,
+      "empenho": "012526",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014917",
+      "data": "2025-12-16",
+      "centavos": 46795848,
+      "empenho": "012894",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "014918",
+      "data": "2025-12-16",
+      "centavos": 53390922,
+      "empenho": "012895",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "014919",
+      "data": "2025-12-16",
+      "centavos": 11222536,
+      "empenho": "012896",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "015208",
+      "data": "2025-12-19",
+      "centavos": 106027712,
+      "empenho": "012697",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "015320",
+      "data": "2025-12-22",
+      "centavos": 19825344,
+      "empenho": "012517",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015332",
+      "data": "2025-12-22",
+      "centavos": 1022000,
+      "empenho": "009884",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015365",
+      "data": "2025-12-23",
+      "centavos": 2304800,
+      "empenho": "012996",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015397",
+      "data": "2025-12-24",
+      "centavos": 42713741,
+      "empenho": "011050",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015398",
+      "data": "2025-12-24",
+      "centavos": 1508593,
+      "empenho": "013605",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015613",
+      "data": "2025-12-30",
+      "centavos": 109868416,
+      "empenho": "013806",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "015672",
+      "data": "2025-12-30",
+      "centavos": 121031107,
+      "empenho": "011048",
+      "anoEmpenho": 2025,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    }
+  ],
+  "piso": {
+    "centavos": 1563479125,
+    "registros": 16,
+    "rag": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=223",
+    "ressalva": "Soma de históricos de empenho que identificam complementação do piso salarial da enfermagem. Coincide com RAG 2025, página impressa 223. Não prova pagamento individual de profissionais."
+  },
+  "vinculos": [
+    {
+      "empenho": "001083",
+      "proposta": "36000.595894/2024-00",
+      "emenda": "30840003",
+      "centavos": 50000000,
+      "pagamento": "001267",
+      "data": "2025-02-06",
+      "documento": "aditivo6",
+      "ressalva": "Vínculo por valor, data, Portaria 3.626/2024, RAG 2025 e 6º aditivo. O histórico do empenho imprime 3084003, sem um zero, e menciona o 5º termo; o extrato do 6º aditivo e o RAG identificam a proposta e emenda completas."
+    },
+    {
+      "empenho": "009392",
+      "proposta": "63000.645259/2025-00",
+      "centavos": 75000000,
+      "pagamento": "010552",
+      "data": "2025-09-11",
+      "documento": "aditivo11"
+    },
+    {
+      "empenho": "012945",
+      "proposta": "3600067-7216-202500",
+      "emenda": "18670003",
+      "centavos": 50000000,
+      "pagamento": "014877",
+      "data": "2025-12-16",
+      "documento": "aditivo14"
+    },
+    {
+      "empenho": "012946",
+      "proposta": "3600067-7140-202500",
+      "emenda": "39860004",
+      "centavos": 150000000,
+      "pagamento": "014878",
+      "data": "2025-12-16",
+      "documento": "aditivo14"
+    },
+    {
+      "empenho": "012947",
+      "proposta": "3600067-1460-202500",
+      "emenda": "40890007",
+      "centavos": 30000000,
+      "pagamento": "014879",
+      "data": "2025-12-16",
+      "documento": "aditivo14"
+    },
+    {
+      "empenho": "012948",
+      "proposta": "3600067-1540-202500",
+      "emenda": "30840008",
+      "centavos": 30000000,
+      "pagamento": "014880",
+      "data": "2025-12-16",
+      "documento": "aditivo14"
+    },
+    {
+      "empenho": "012949",
+      "proposta": "3600067-6901-202500",
+      "emenda": "43130003",
+      "centavos": 100000000,
+      "pagamento": "014881",
+      "data": "2025-12-16",
+      "documento": "aditivo14"
+    },
+    {
+      "empenho": "012950",
+      "proposta": "3600067-7212-202500",
+      "emenda": "20380009",
+      "centavos": 50000000,
+      "pagamento": "014882",
+      "data": "2025-12-16",
+      "documento": "aditivo14"
+    }
+  ],
+  "parcelaSemRegistro": {
+    "empenho": "009393",
+    "dataEmpenho": "2025-09-10",
+    "centavos": 75000000,
+    "proposta": "63000.645259/2025-00",
+    "documento": "aditivo11"
+  },
+  "documentos": [
+    {
+      "id": "contrato",
+      "titulo": "Contrato SMGP-0001/2024",
+      "assinatura": "2024-02-27",
+      "centavos": 37475737860,
+      "tipo": "valor inicial para 60 meses",
+      "sei": "19.008.225160/2023-12",
+      "resumo": "Prestação de assistência hospitalar e ambulatorial de média e alta complexidade no SUS. Valor inicial plurianual, não pagamento.",
+      "fonte": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5127-Assinado-pdf.pdf#page=4",
+      "local": "Jornal Oficial 5127, p. 4"
+    },
+    {
+      "id": "aditivo6",
+      "titulo": "6º aditivo",
+      "assinatura": "2025-02-03",
+      "centavos": 50000000,
+      "tipo": "acréscimo previsto",
+      "sei": "60.002345/2025-50",
+      "resumo": "Emenda 30840003, proposta 36000.595894/2024-00, para medicamentos, soros e materiais médico-hospitalares. Exige prestação de contas após aplicação.",
+      "fonte": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5406-Assinado.pdf#page=7",
+      "local": "Jornal Oficial 5406, p. 7"
+    },
+    {
+      "id": "aditivo7",
+      "titulo": "7º aditivo",
+      "assinatura": "2025-04-01",
+      "centavos": 45000000,
+      "tipo": "remanejamento, não acréscimo",
+      "sei": "60.009279/2025-49",
+      "resumo": "Redistribuição da programação da alta para a média complexidade.",
+      "fonte": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5455-Assinado.pdf#page=48",
+      "local": "Jornal Oficial 5455, p. 48"
+    },
+    {
+      "id": "apost4",
+      "titulo": "4º apostilamento",
+      "assinatura": "2025-06-18",
+      "centavos": 153724521,
+      "tipo": "reajuste previsto",
+      "sei": "60.019075/2025-16",
+      "resumo": "Revisão de remuneração conforme Portaria GM/MS 6.464/2024; condicionada ao depósito federal, com prestação de contas.",
+      "fonte": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5515-Assinado.pdf#page=12",
+      "local": "Jornal Oficial 5515, p. 12"
+    },
+    {
+      "id": "aditivo11",
+      "titulo": "11º aditivo",
+      "assinatura": "2025-09-01",
+      "centavos": 230000000,
+      "tipo": "acréscimo previsto",
+      "sei": "60.021816/2025-29",
+      "resumo": "R$ 1,5 milhão do InvestSUS (proposta 63000.645259/2025-00), metade para insumos e metade para cirurgias de agosto/2025 a janeiro/2026; R$ 800 mil de apoio estadual à cirurgia cardíaca infantil.",
+      "fonte": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5571-Assinado.pdf#page=9",
+      "local": "Jornal Oficial 5571, p. 9"
+    },
+    {
+      "id": "aditivo14",
+      "titulo": "14º aditivo",
+      "assinatura": "2025-12-05",
+      "centavos": 410000000,
+      "tipo": "acréscimo previsto",
+      "sei": "60.028529/2025-40",
+      "resumo": "Seis propostas de incremento de custeio para materiais de consumo, conforme Portaria GM/MS 7.599/2025. A aplicação está sujeita a prestação de contas.",
+      "fonte": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5648-Assinado.pdf#page=13",
+      "local": "Jornal Oficial 5648, p. 13"
+    },
+    {
+      "id": "aditivo15",
+      "titulo": "15º aditivo",
+      "assinatura": "2026-01-16",
+      "centavos": null,
+      "tipo": "prorrogação documentada",
+      "sei": "60.001035/2026-07",
+      "resumo": "Extrato prevê extensão da execução de 01/02/2026 a 31/01/2027, com vigência até 31/07/2027. Não informa, neste item, pagamento.",
+      "fonte": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5677-Assinado.pdf#page=18",
+      "local": "Jornal Oficial 5677, p. 18"
+    }
+  ],
+  "rag": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf",
+  "observacaoAMS": "Relatório da AMS retornou apenas cabeçalho e data de atualização, sem linhas. Não é prova de ausência de pagamentos por outras entidades, períodos ou filtros."
+}
