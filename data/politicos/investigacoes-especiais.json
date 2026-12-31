@@ -98,10 +98,11 @@
         }
       ],
       "apurar": [
-        "Obter do Ministério da Saúde, via Fala.BR, os números dos processos administrativos e judiciais relacionados à equiparação SUS/TUNEP da ISCAL e cópias não sigilosas da decisão ou do ato que fundamentou a despesa e da memória de cálculo (períodos, procedimentos e critérios).",
+        "Obter do Ministério da Saúde, via Informa.BR, os números dos processos administrativos e judiciais relacionados à equiparação SUS/TUNEP da ISCAL e cópias não sigilosas da decisão ou do ato que fundamentou a despesa e da memória de cálculo (períodos, procedimentos e critérios).",
         "Solicitar a relação de todos os pagamentos federais em 2025 vinculados a esse crédito: data, valor bruto e líquido, unidade gestora, classificação orçamentária, modalidade, favorecido identificado por CNPJ e números de empenho, liquidação e ordem bancária ou documento equivalente, incluindo retenções, cancelamentos e estornos.",
         "Conferir se o pagamento foi direto à entidade ou intermediado por outro ente ou pelo Judiciário; identificar o valor total recebido sem confundi-lo com o limite do bloqueio judicial. Não obtivemos os documentos individualizados nas consultas realizadas em 31/12/2026: a consulta detalhada do FNS e o acesso ao formulário processual não se completaram.",
         "Solicitar ao FNS os registros de acompanhamento e prestação de contas pertinentes ao crédito, se existentes, e os relatórios de fiscalização em versão pública. Se houver sigilo, requerer acesso à parte não protegida, com informações pessoais resguardadas. Minuta de solicitação; ainda não protocolada.",
+        "Em 31/12/2026, o Fala.BR informou a migração dos pedidos de acesso à informação para o Informa.BR. A busca e o formulário do novo portal apresentaram indisponibilidade temporária, inclusive após nova tentativa de registro. Não foi gerado protocolo. Pendência: retomar o registro quando o serviço estiver disponível.",
         "Conferir os registros contábeis e as evidências de aplicação, os beneficiários finais e o valor efetivamente recuperado.",
         "Acompanhar a apuração pública e as respostas da instituição. Não há documentação examinada que estabeleça participação de parlamentar ou vínculo familiar de parlamentar com o desvio.",
         "Acompanhar a auditoria anunciada pela nova administração, obter demonstrações contábeis e confirmar a execução da antecipação municipal de dezembro, sem presumir vínculo com o valor investigado."
@@ -249,7 +250,7 @@
         },
         {
           "id": "sic-ms",
-          "orgao": "Ministério da Saúde — solicitar acesso à informação (Fala.BR)",
+          "orgao": "Ministério da Saúde — orientação do serviço de acesso à informação",
           "data": "2026-12-31",
           "url": "https://www.gov.br/pt-br/servicos/solicitar-acesso-a-informacao-no-servico-de-informacao-ao-cidadao-do-ministerio-da-saude-sic-ms",
           "tipo": "documento consultado"
@@ -267,6 +268,27 @@
           "data": "2026-12-31",
           "url": "https://www.trf4.jus.br/trf4/controlador.php?acao=pagina_visualizar&id_pagina=3929",
           "tipo": "documento consultado"
+        },
+        {
+          "id": "informa-br-migracao",
+          "orgao": "CGU — migração dos pedidos de acesso à informação para o Informa.BR",
+          "data": "2026-12-31",
+          "url": "https://falabr.cgu.gov.br/web/cidadao/novo-informa-br",
+          "tipo": "documento consultado"
+        },
+        {
+          "id": "informa-br-servico",
+          "orgao": "Governo Federal — serviço de acesso à informação",
+          "data": "2026-12-31",
+          "url": "https://www.gov.br/pt-br/servicos/acessar-informacoes-de-orgaos-publicos?pk_campaign=orgao",
+          "tipo": "documento consultado"
+        },
+        {
+          "id": "informa-br-pedido",
+          "orgao": "CGU — formulário de pedido de acesso à informação",
+          "data": "2026-12-31",
+          "url": "https://informabr.cgu.gov.br/cidadao/pedidos/novo",
+          "tipo": "canal de consulta"
         }
       ]
     },
