@@ -87,6 +87,12 @@
             "cbn-coletiva",
             "folha-coletiva"
           ]
+        },
+        {
+          "texto": "Em 30/12/2026, a Tarobá noticiou aprovação, em assembleia de trabalhadores, de uma greve prevista para 05/01/2027, com reivindicações trabalhistas. A informação está atribuída à reportagem; não demonstra que a paralisação ocorrerá ou que haja vínculo entre as pendências trabalhistas e o crédito investigado.",
+          "fontes": [
+            "taroba-assembleia"
+          ]
         }
       ],
       "suspeitas": [
@@ -105,9 +111,31 @@
         "Em 31/12/2026, o Fala.BR informou a migração dos pedidos de acesso à informação para o Informa.BR. A busca e o formulário do novo portal apresentaram indisponibilidade temporária, inclusive após nova tentativa de registro. Não foi gerado protocolo. Pendência: retomar o registro quando o serviço estiver disponível.",
         "Conferir os registros contábeis e as evidências de aplicação, os beneficiários finais e o valor efetivamente recuperado.",
         "Acompanhar a apuração pública e as respostas da instituição. Não há documentação examinada que estabeleça participação de parlamentar ou vínculo familiar de parlamentar com o desvio.",
-        "Acompanhar a auditoria anunciada pela nova administração, obter demonstrações contábeis e confirmar a execução da antecipação municipal de dezembro, sem presumir vínculo com o valor investigado."
+        "Acompanhar a auditoria anunciada pela nova administração, obter demonstrações contábeis e confirmar a execução da antecipação municipal de dezembro, sem presumir vínculo com o valor investigado.",
+        "Obter os processos SEI 60.007828/2024-60, 60.030959/2024-41 e 60.002346/2025-02, os atos federais e processos judiciais correspondentes à Portaria 2.810/2023, e as ordens bancárias, pagamentos municipais e registros de produção associados. Comparar os identificadores, competências e favorecidos com o crédito SUS/TUNEP de 2025; não presumir que se trata do mesmo dinheiro.",
+        "Acompanhar os desdobramentos da assembleia de 30/12/2026 e ouvir a instituição, o sindicato e o gestor municipal sobre a continuidade assistencial e as reivindicações, sem antecipar a ocorrência de greve."
       ],
       "trilha": [
+        {
+          "texto": "Outra trilha: o RAG da Saúde de Londrina de 2024 (p. 135–136) registra, ao tratar de ações judiciais de hospitais, que o Ministério da Saúde reconheceu parte do déficit e que o reforço de custeio da Santa Casa, previsto na Portaria GM/MS 2.810/2023, foi repassado por meio do 1º aditivo ao contrato municipal SMGP-0001/2024. O relatório não identifica o processo originário nem comprova relação com o crédito de 2025 investigado na Hemostasia.",
+          "fontes": [
+            "rag-2024",
+            "pml-aditivo-1"
+          ]
+        },
+        {
+          "texto": "Em 21/03/2024, o Jornal Oficial publicou o 1º aditivo (SEI 60.007828/2024-60). O documento prevê R$ 15.600.000,00 para custeio de média e alta complexidade do SUS, a R$ 1.300.000,00 por mês, de dezembro/2023 a novembro/2024. O acréscimo total do aditivo é R$ 15.946.752,00, porque inclui também R$ 346.752,00 para litotripsia, condicionados à produção. São valores contratuais, não comprovantes de recebimento ou de aplicação final.",
+          "fontes": [
+            "pml-aditivo-1"
+          ]
+        },
+        {
+          "texto": "O 5º aditivo, publicado em 20/12/2024 (SEI 60.030959/2024-41), manteve o reforço mensal de R$ 1.300.000,00 a partir de dezembro/2024: R$ 850 mil para média complexidade e R$ 450 mil para alta complexidade. Em janeiro/2025, o 2º apostilamento (SEI 60.002346/2025-02) reagrupou esses itens nas rubricas ordinárias de média e alta complexidade. A mudança de classificação não demonstra, por si, pagamento, desvio ou vínculo com a Hemostasia. Os fluxos não devem ser somados ao montante sob investigação.",
+          "fontes": [
+            "pml-aditivo-5",
+            "pml-apostilamento-2"
+          ]
+        },
         {
           "texto": "O Relatório Anual de Gestão da Saúde de Londrina de 2025 (p. 194–195 impressas) registra R$ 5.900.013,00 em um quadro próprio: R$ 4.400.013,00 classificados como emendas e R$ 1.500.000,00 de programa federal. São valores do quadro, não prova de aplicação final. A data de um depósito consta como 16/09/2026 e requer conferência. Não há vínculo documentado com os recursos da Hemostasia.",
           "fontes": [
@@ -289,6 +317,41 @@
           "data": "2026-12-31",
           "url": "https://informabr.cgu.gov.br/cidadao/pedidos/novo",
           "tipo": "canal de consulta"
+        },
+        {
+          "id": "rag-2024",
+          "orgao": "Prefeitura de Londrina — RAG Saúde 2024, p. 135–136",
+          "data": "2026-12-31",
+          "url": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/_RAG_2024_CMS_final_1.pdf#page=136",
+          "tipo": "documento consultado"
+        },
+        {
+          "id": "pml-aditivo-1",
+          "orgao": "Jornal Oficial de Londrina nº 5147 — 1º aditivo, p. 11–12",
+          "data": "2024-03-21",
+          "url": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5147-Assinado-pdf.pdf#page=11",
+          "tipo": "documento oficial"
+        },
+        {
+          "id": "pml-aditivo-5",
+          "orgao": "Jornal Oficial de Londrina nº 5370 — 5º aditivo, p. 55",
+          "data": "2024-12-20",
+          "url": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5370-Assinado.pdf#page=55",
+          "tipo": "documento oficial"
+        },
+        {
+          "id": "pml-apostilamento-2",
+          "orgao": "Jornal Oficial de Londrina nº 5390 — 2º apostilamento, p. 6–7",
+          "data": "2025-01-16",
+          "url": "https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5390-Assinado.pdf#page=6",
+          "tipo": "documento oficial"
+        },
+        {
+          "id": "taroba-assembleia",
+          "orgao": "Tarobá — relato de assembleia dos trabalhadores",
+          "data": "2026-12-30",
+          "url": "https://taroba.com.br/noticias/cidade/funcionarios-da-santa-casa-aprovam-greve-a-partir-de-janeiro/amp",
+          "tipo": "reportagem"
         }
       ]
     },
@@ -2192,7 +2255,22 @@
     {
       "nivel": "Ficha inicial",
       "revisao": "2026-12-31",
-      "trilha": [],
+      "trilha": [
+        {
+          "texto": "A reprodução da página 336, seção 3, do DOU de 03/06/2022 identifica o contrato municipal 53/2022, citado na ação do MPF. O objeto é a recuperação da pavimentação das vias de Praia Norte, com valor inicial de R$ 1.925.217,14. A publicação reproduzida traz o código de autenticidade 05302022060300336; a página original da Imprensa Nacional ainda não foi conferida.",
+          "fontes": [
+            "dou-53",
+            "mpf"
+          ]
+        },
+        {
+          "texto": "O extrato prevê R$ 1.912.356,00 de repasse federal, sob a referência 050334/2021, e R$ 12.861,14 de contrapartida municipal. Trata-se da composição financeira prevista no contrato, não de comprovante de desembolso ou dano. O valor inicial desse contrato não equivale necessariamente aos cerca de R$ 2,3 milhões mencionados na ação.",
+          "fontes": [
+            "dou-53",
+            "mpf"
+          ]
+        }
+      ],
       "slug": "pavimentacao-praia-norte",
       "titulo": "Recursos federais de pavimentação em Praia Norte",
       "operacao": "Ação de improbidade administrativa e auditoria do TCE/TO",
@@ -2214,9 +2292,10 @@
       "resumo": "O Ministério Público Federal anunciou ação de improbidade sobre cerca de R$ 2,3 milhões repassados para pavimentação e recuperação de vias. A ação se fundamenta, entre outros elementos, em auditoria do Tribunal de Contas do Tocantins.",
       "impacto": "O dinheiro de pavimentação deve resultar em obras verificáveis no local, com medições, notas fiscais e pagamentos correspondentes às entregas.",
       "origem": {
-        "texto": "O MPF identificou repasse ao município por convênio com o então Ministério das Cidades. O número do convênio e seus registros de desembolso ainda precisam ser recuperados; o comunicado não qualifica a transferência como emenda parlamentar.",
+        "texto": "O MPF identificou transferência federal ao município por convênio da área de desenvolvimento urbano. A reprodução do extrato do Contrato 53/2022 no Diário Oficial da União (03/06/2022) indica referência 050334/2021, atribuída ao então Ministério do Desenvolvimento Regional. O identificador no Transferegov e os desembolsos ainda precisam ser confirmados no instrumento original. O MPF não qualifica a transferência como emenda parlamentar.",
         "fontes": [
-          "mpf"
+          "mpf",
+          "dou-53"
         ]
       },
       "valores": [
@@ -2252,8 +2331,9 @@
         }
       ],
       "apurar": [
-        "Localizar o convênio federal e sua prestação de contas, obter o processo de tomada de contas especial e as peças públicas da ação de improbidade; recuperar as medições e os comprovantes referentes ao Contrato 53/2022.",
-        "Comparar a execução física das vias com os pagamentos do convênio. Acompanhar as manifestações dos réus e eventual decisão ou efetivo ressarcimento. Na consulta de 31/12/2026, não localizamos decisão judicial conclusiva nas fontes examinadas."
+        "Confirmar a página original do DOU com o código 05302022060300336; localizar o instrumento federal usando a referência publicada 050334/2021 e identificar seu número no Transferegov, fontes orçamentárias, desembolsos e prestação de contas. Obter a tomada de contas especial, peças públicas da ação, medições e comprovantes referentes ao Contrato 53/2022.",
+        "Comparar a execução física das vias com os pagamentos do convênio. Acompanhar as manifestações dos réus e eventual decisão ou efetivo ressarcimento. Na consulta de 31/12/2026, não localizamos decisão judicial conclusiva nas fontes examinadas.",
+        "Conferir empenhos, liquidações, ordens de pagamento e extratos relativos ao contrato e à contrapartida municipal, especialmente em 2023. Verificar eventual origem parlamentar do repasse sem atribuir autoria antes de obter o registro correspondente."
       ],
       "fontes": [
         {
@@ -2262,6 +2342,13 @@
           "data": "2026-02-05",
           "url": "https://www.mpf.mp.br/o-mpf/unidades/pr-to/noticias/mpf-aciona-ex-prefeito-de-praia-norte-to-e-mais-cinco-por-desvio-de-r-2-3-milhoes-em-obras-de-pavimentacao",
           "tipo": "oficial"
+        },
+        {
+          "id": "dou-53",
+          "orgao": "Reprodução no Escavador do DOU, seção 3, p. 336 — contrato 53/2022",
+          "data": "2022-06-03",
+          "url": "https://www.escavador.com/diarios/5524927/DOU/secao-3/2022-06-03?page=336",
+          "tipo": "reprodução de documento oficial; original pendente"
         }
       ]
     }
