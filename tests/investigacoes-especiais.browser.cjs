@@ -32,7 +32,11 @@ function wavSilencioso(){
     await page.waitForLoadState('networkidle');
     await noOverflow();
     await uf.selectOption('PR');
-    await visible(page.getByText('1 caso encontrado',{exact:true}));
+    const verificarTotalUF=async sigla=>{
+      const total=casos.filter(c=>c.ufs.includes(sigla)).length;
+      await visible(page.getByText(total+' '+(total===1?'caso encontrado':'casos encontrados'),{exact:true}));
+    };
+    await verificarTotalUF('PR');
     await page.getByRole('link',{name:/Santa Casa de Londrina/}).click();
     await visible(page.getByRole('heading',{name:'Santa Casa de Londrina',exact:true}));
     await visible(page.getByText(/não confirmado nas fontes examinadas/));
@@ -45,6 +49,9 @@ function wavSilencioso(){
     await visible(uf);
     await page.waitForLoadState('networkidle');
     await uf.selectOption('AP');
+    await verificarTotalUF('AP');
+    await busca.fill('teste-sem-correspondencia-qzxw987');
+    await visible(page.getByText('0 casos encontrados',{exact:true}));
     await visible(page.getByText(/Nenhum caso catalogado/));
     await page.getByRole('button',{name:'Limpar filtros'}).click();
     await busca.fill('aquidaba');
@@ -54,7 +61,7 @@ function wavSilencioso(){
     for(const sigla of ['MG','PA']){
       await uf.selectOption(sigla);
       await visible(page.getByRole('link',{name:/Manutenção de rodovias federais/}));
-      await visible(page.getByText('1 caso encontrado',{exact:true}));
+      await verificarTotalUF(sigla);
     }
     for(const c of casos){
       await go(route+'/'+c.slug);
