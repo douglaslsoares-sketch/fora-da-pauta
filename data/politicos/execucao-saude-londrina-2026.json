@@ -1,0 +1,1623 @@
+{
+  "schema": 1,
+  "municipio": "Londrina",
+  "ibge": "4113700",
+  "uf": "PR",
+  "cnes": "2580055",
+  "cnpj": "78.614.971/0001-19",
+  "exercicio": 2026,
+  "consultaEm": "2026-12-31T05:13:00-03:00",
+  "fonte": {
+    "url": "https://portal-prefeitura-londrina.equiplano.cloud/relatorio/prestacao-contas/instrucao-normativa-tce/extrato-movimentacao-por-fornecedor",
+    "fms": {
+      "sha256": "47cb7a7e67a2e0bb548fb2d469deb1f0c692a40c0f367aff914bbe08f7fba511",
+      "bytes": 788300
+    },
+    "filtros": "Exercício 2026; fornecedor 6528-5; CNPJ 78.614.971/0001-19; Fundo Municipal de Saúde; saldos zerados incluídos; página inicial 1."
+  },
+  "totais": {
+    "orcamento": {
+      "empenhadoOuInscrito": 12478448065,
+      "estornoEmpenhoOuCancelamento": -109927098,
+      "despesaLiquidaDeEstornos": 12368520967,
+      "liquidado": 10985720487,
+      "estornoLiquidacao": -26818866,
+      "liquidacaoLiquidaDeEstornos": 10958901621,
+      "pago": 10958901621,
+      "estornoPagamento": 0,
+      "pagoLiquidoDeEstornos": 10958901621,
+      "retidoInformado": 2090398697,
+      "saldoALiquidar": 1409619346,
+      "saldoAPagar": 1409619346,
+      "emPrevisao": 0,
+      "empenhos": 146,
+      "liquidacoes": 151,
+      "pagamentos": 151
+    },
+    "restos": {
+      "empenhadoOuInscrito": 1772068635,
+      "estornoEmpenhoOuCancelamento": -703492215,
+      "despesaLiquidaDeEstornos": 1068576420,
+      "liquidado": 1020883164,
+      "estornoLiquidacao": 0,
+      "liquidacaoLiquidaDeEstornos": 1020883164,
+      "pago": 1020873164,
+      "estornoPagamento": 0,
+      "pagoLiquidoDeEstornos": 1020873164,
+      "retidoInformado": 185619192,
+      "saldoALiquidar": 47693256,
+      "saldoAPagar": 47703256,
+      "emPrevisao": 0,
+      "empenhos": 87,
+      "liquidacoes": 15,
+      "pagamentos": 14
+    }
+  },
+  "pagamentos": [
+    {
+      "pagamento": "000006",
+      "data": "2026-01-06",
+      "centavos": 446001146,
+      "empenho": "013541",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000007",
+      "data": "2026-01-06",
+      "centavos": 25174600,
+      "empenho": "013537",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000024",
+      "data": "2026-01-07",
+      "centavos": 28968893,
+      "empenho": "011048",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000025",
+      "data": "2026-01-07",
+      "centavos": 35067569,
+      "empenho": "012997",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000196",
+      "data": "2026-01-23",
+      "centavos": 24552047,
+      "empenho": "009393",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "11º aditivo — parcela para cirurgias"
+    },
+    {
+      "pagamento": "000226",
+      "data": "2026-01-23",
+      "centavos": 101430659,
+      "empenho": "012528",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000411",
+      "data": "2026-01-28",
+      "centavos": 19420854,
+      "empenho": "013536",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "000423",
+      "data": "2026-01-29",
+      "centavos": 40683204,
+      "empenho": "012525",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "001068",
+      "data": "2026-02-04",
+      "centavos": 50447953,
+      "empenho": "009393",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "11º aditivo — parcela para cirurgias"
+    },
+    {
+      "pagamento": "001069",
+      "data": "2026-02-04",
+      "centavos": 446001146,
+      "empenho": "000269",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "001070",
+      "data": "2026-02-04",
+      "centavos": 10000000,
+      "empenho": "001010",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "Emendas complementares para cirurgias"
+    },
+    {
+      "pagamento": "001071",
+      "data": "2026-02-04",
+      "centavos": 20001300,
+      "empenho": "001011",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "Emendas complementares para cirurgias"
+    },
+    {
+      "pagamento": "001072",
+      "data": "2026-02-04",
+      "centavos": 16957372,
+      "empenho": "001012",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "001086",
+      "data": "2026-02-05",
+      "centavos": 23111100,
+      "empenho": "000265",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "001286",
+      "data": "2026-02-06",
+      "centavos": 108700145,
+      "empenho": "001233",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "001919",
+      "data": "2026-02-19",
+      "centavos": 73586805,
+      "empenho": "013540",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "001943",
+      "data": "2026-02-25",
+      "centavos": 83549418,
+      "empenho": "012528",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002149",
+      "data": "2026-02-26",
+      "centavos": 22552992,
+      "empenho": "000264",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002157",
+      "data": "2026-02-26",
+      "centavos": 2066030,
+      "empenho": "001776",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002158",
+      "data": "2026-02-26",
+      "centavos": 33042628,
+      "empenho": "001775",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002165",
+      "data": "2026-02-27",
+      "centavos": 34040921,
+      "empenho": "013538",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002432",
+      "data": "2026-03-04",
+      "centavos": 446001146,
+      "empenho": "001907",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "002438",
+      "data": "2026-03-05",
+      "centavos": 111229670,
+      "empenho": "002257",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "002711",
+      "data": "2026-03-05",
+      "centavos": 23111111,
+      "empenho": "001903",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003068",
+      "data": "2026-03-13",
+      "centavos": 49049095,
+      "empenho": "013540",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003156",
+      "data": "2026-03-19",
+      "centavos": 8900000,
+      "empenho": "013472",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003157",
+      "data": "2026-03-19",
+      "centavos": 8900000,
+      "empenho": "000171",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003410",
+      "data": "2026-03-20",
+      "centavos": 129421062,
+      "empenho": "002627",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003501",
+      "data": "2026-03-26",
+      "centavos": 103983285,
+      "empenho": "000268",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003664",
+      "data": "2026-03-27",
+      "centavos": 42713741,
+      "empenho": "000266",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003665",
+      "data": "2026-03-27",
+      "centavos": 9183781,
+      "empenho": "002949",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003690",
+      "data": "2026-03-27",
+      "centavos": 150000000,
+      "empenho": "000268",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "003691",
+      "data": "2026-03-27",
+      "centavos": 10678065,
+      "empenho": "002626",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004008",
+      "data": "2026-03-31",
+      "centavos": 111229670,
+      "empenho": "003373",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "004009",
+      "data": "2026-03-31",
+      "centavos": 25658519,
+      "empenho": "001902",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004054",
+      "data": "2026-03-31",
+      "centavos": 446001146,
+      "empenho": "002837",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004130",
+      "data": "2026-04-16",
+      "centavos": 23111111,
+      "empenho": "002834",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004147",
+      "data": "2026-04-20",
+      "centavos": 130774115,
+      "empenho": "001906",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004179",
+      "data": "2026-04-24",
+      "centavos": 8900000,
+      "empenho": "002496",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004181",
+      "data": "2026-04-24",
+      "centavos": 8900000,
+      "empenho": "001272",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004524",
+      "data": "2026-04-29",
+      "centavos": 25669164,
+      "empenho": "002833",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004537",
+      "data": "2026-04-29",
+      "centavos": 42713741,
+      "empenho": "001904",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004538",
+      "data": "2026-04-29",
+      "centavos": 5681913,
+      "empenho": "003649",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "004872",
+      "data": "2026-05-06",
+      "centavos": 112952080,
+      "empenho": "004116",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "005003",
+      "data": "2026-05-07",
+      "centavos": 446001146,
+      "empenho": "003983",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "005006",
+      "data": "2026-05-07",
+      "centavos": 23111111,
+      "empenho": "003980",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "005416",
+      "data": "2026-05-15",
+      "centavos": 98004957,
+      "empenho": "002836",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "005434",
+      "data": "2026-05-21",
+      "centavos": 102891108,
+      "empenho": "004684",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "005996",
+      "data": "2026-05-28",
+      "centavos": 95927469,
+      "empenho": "001906",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "005999",
+      "data": "2026-05-28",
+      "centavos": 83438833,
+      "empenho": "004690",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006131",
+      "data": "2026-06-01",
+      "centavos": 25807542,
+      "empenho": "003979",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006138",
+      "data": "2026-06-03",
+      "centavos": 446001146,
+      "empenho": "004708",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006175",
+      "data": "2026-06-05",
+      "centavos": 87304,
+      "empenho": "005286",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006178",
+      "data": "2026-06-05",
+      "centavos": 25174603,
+      "empenho": "004705",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006182",
+      "data": "2026-06-05",
+      "centavos": 49290793,
+      "empenho": "002835",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006222",
+      "data": "2026-06-05",
+      "centavos": 8900000,
+      "empenho": "004013",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006410",
+      "data": "2026-06-09",
+      "centavos": 111848309,
+      "empenho": "005545",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "006553",
+      "data": "2026-06-12",
+      "centavos": 78552098,
+      "empenho": "003982",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006820",
+      "data": "2026-06-19",
+      "centavos": 80000000,
+      "empenho": "005686",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "006842",
+      "data": "2026-06-19",
+      "centavos": 145738682,
+      "empenho": "002836",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007097",
+      "data": "2026-06-26",
+      "centavos": 44961825,
+      "empenho": "003981",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007102",
+      "data": "2026-06-26",
+      "centavos": 25525463,
+      "empenho": "004704",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007332",
+      "data": "2026-06-29",
+      "centavos": 98401915,
+      "empenho": "003982",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007624",
+      "data": "2026-07-03",
+      "centavos": 446001146,
+      "empenho": "006154",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007642",
+      "data": "2026-07-03",
+      "centavos": 105972003,
+      "empenho": "006586",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "007652",
+      "data": "2026-07-03",
+      "centavos": 25174603,
+      "empenho": "006151",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007855",
+      "data": "2026-07-13",
+      "centavos": 103983285,
+      "empenho": "004707",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007859",
+      "data": "2026-07-14",
+      "centavos": 65918889,
+      "empenho": "005687",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007860",
+      "data": "2026-07-14",
+      "centavos": 71447902,
+      "empenho": "003982",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "007941",
+      "data": "2026-07-16",
+      "centavos": 8900000,
+      "empenho": "004587",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008242",
+      "data": "2026-07-23",
+      "centavos": 10000000,
+      "empenho": "007159",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008243",
+      "data": "2026-07-23",
+      "centavos": 16098700,
+      "empenho": "007158",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008486",
+      "data": "2026-07-29",
+      "centavos": 2740000,
+      "empenho": "007102",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008487",
+      "data": "2026-07-29",
+      "centavos": 20000,
+      "empenho": "006405",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008488",
+      "data": "2026-07-29",
+      "centavos": 1980000,
+      "empenho": "006405",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008489",
+      "data": "2026-07-29",
+      "centavos": 25363135,
+      "empenho": "006405",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008490",
+      "data": "2026-07-29",
+      "centavos": 3887200,
+      "empenho": "006752",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008491",
+      "data": "2026-07-29",
+      "centavos": 4196800,
+      "empenho": "007277",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008492",
+      "data": "2026-07-29",
+      "centavos": 2803600,
+      "empenho": "007276",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008493",
+      "data": "2026-07-29",
+      "centavos": 50468819,
+      "empenho": "004707",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "008494",
+      "data": "2026-07-29",
+      "centavos": 3457200,
+      "empenho": "005688",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009067",
+      "data": "2026-07-31",
+      "centavos": 40000000,
+      "empenho": "007624",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009088",
+      "data": "2026-08-04",
+      "centavos": 43600,
+      "empenho": "007351",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009089",
+      "data": "2026-08-04",
+      "centavos": 4321400,
+      "empenho": "007351",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009091",
+      "data": "2026-08-04",
+      "centavos": 446001146,
+      "empenho": "007273",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009092",
+      "data": "2026-08-04",
+      "centavos": 14694977,
+      "empenho": "007599",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009099",
+      "data": "2026-08-04",
+      "centavos": 106771726,
+      "empenho": "007425",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "009106",
+      "data": "2026-08-05",
+      "centavos": 25174603,
+      "empenho": "007270",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009298",
+      "data": "2026-08-07",
+      "centavos": 99531181,
+      "empenho": "004707",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009303",
+      "data": "2026-08-07",
+      "centavos": 19613399,
+      "empenho": "006753",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009305",
+      "data": "2026-08-07",
+      "centavos": 8892622,
+      "empenho": "007727",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009555",
+      "data": "2026-08-14",
+      "centavos": 3600561,
+      "empenho": "007903",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009556",
+      "data": "2026-08-14",
+      "centavos": 49290793,
+      "empenho": "004706",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009592",
+      "data": "2026-08-14",
+      "centavos": 3491600,
+      "empenho": "006154",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009593",
+      "data": "2026-08-14",
+      "centavos": 102891108,
+      "empenho": "007952",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "009595",
+      "data": "2026-08-14",
+      "centavos": 64463941,
+      "empenho": "006153",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010028",
+      "data": "2026-08-31",
+      "centavos": 103983285,
+      "empenho": "006153",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010128",
+      "data": "2026-09-03",
+      "centavos": 29885108,
+      "empenho": "008278",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010345",
+      "data": "2026-09-03",
+      "centavos": 416116038,
+      "empenho": "008278",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010355",
+      "data": "2026-09-03",
+      "centavos": 106801416,
+      "empenho": "008880",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "010358",
+      "data": "2026-09-03",
+      "centavos": 25280640,
+      "empenho": "007269",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010362",
+      "data": "2026-09-04",
+      "centavos": 3088336,
+      "empenho": "008718",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010363",
+      "data": "2026-09-04",
+      "centavos": 49290793,
+      "empenho": "006152",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010366",
+      "data": "2026-09-04",
+      "centavos": 25174603,
+      "empenho": "008274",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010526",
+      "data": "2026-09-11",
+      "centavos": 85536059,
+      "empenho": "006153",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010527",
+      "data": "2026-09-11",
+      "centavos": 15060760,
+      "empenho": "007726",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "010843",
+      "data": "2026-09-18",
+      "centavos": 3735000,
+      "empenho": "009131",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011318",
+      "data": "2026-09-30",
+      "centavos": 103983285,
+      "empenho": "007272",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011483",
+      "data": "2026-10-02",
+      "centavos": 25474902,
+      "empenho": "008273",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011493",
+      "data": "2026-10-02",
+      "centavos": 1272800,
+      "empenho": "007273",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011494",
+      "data": "2026-10-02",
+      "centavos": 74994361,
+      "empenho": "007272",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011497",
+      "data": "2026-10-02",
+      "centavos": 13860924,
+      "empenho": "008276",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011500",
+      "data": "2026-10-02",
+      "centavos": 12122327,
+      "empenho": "007956",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011501",
+      "data": "2026-10-02",
+      "centavos": 1335000,
+      "empenho": "009605",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011502",
+      "data": "2026-10-02",
+      "centavos": 446001146,
+      "empenho": "009554",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011503",
+      "data": "2026-10-05",
+      "centavos": 49290793,
+      "empenho": "007271",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011513",
+      "data": "2026-10-05",
+      "centavos": 4539961,
+      "empenho": "009872",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011516",
+      "data": "2026-10-05",
+      "centavos": 25593750,
+      "empenho": "009550",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011579",
+      "data": "2026-10-05",
+      "centavos": 106742254,
+      "empenho": "009928",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "011601",
+      "data": "2026-10-08",
+      "centavos": 9073562,
+      "empenho": "006696",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011827",
+      "data": "2026-10-09",
+      "centavos": 55776181,
+      "empenho": "008277",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "011837",
+      "data": "2026-10-09",
+      "centavos": 73607106,
+      "empenho": "007272",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012071",
+      "data": "2026-10-16",
+      "centavos": 3164800,
+      "empenho": "008278",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012184",
+      "data": "2026-10-21",
+      "centavos": 103983285,
+      "empenho": "008277",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012193",
+      "data": "2026-10-22",
+      "centavos": 9073562,
+      "empenho": "009011",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012194",
+      "data": "2026-10-22",
+      "centavos": 9073562,
+      "empenho": "005892",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012197",
+      "data": "2026-10-22",
+      "centavos": 9073562,
+      "empenho": "008133",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "012429",
+      "data": "2026-10-28",
+      "centavos": 26291866,
+      "empenho": "009549",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013013",
+      "data": "2026-11-05",
+      "centavos": 90267513,
+      "empenho": "010977",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "013018",
+      "data": "2026-11-05",
+      "centavos": 13953955,
+      "empenho": "010978",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "013028",
+      "data": "2026-11-05",
+      "centavos": 446001146,
+      "empenho": "010309",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013033",
+      "data": "2026-11-06",
+      "centavos": 25593750,
+      "empenho": "010306",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013108",
+      "data": "2026-11-11",
+      "centavos": 49290793,
+      "empenho": "008275",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013109",
+      "data": "2026-11-11",
+      "centavos": 2915453,
+      "empenho": "010972",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013345",
+      "data": "2026-11-13",
+      "centavos": 2167200,
+      "empenho": "009554",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013750",
+      "data": "2026-11-19",
+      "centavos": 34790947,
+      "empenho": "011319",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013751",
+      "data": "2026-11-19",
+      "centavos": 41666667,
+      "empenho": "009555",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013769",
+      "data": "2026-11-25",
+      "centavos": 94223819,
+      "empenho": "008277",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013770",
+      "data": "2026-11-25",
+      "centavos": 21362243,
+      "empenho": "010338",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013771",
+      "data": "2026-11-25",
+      "centavos": 82146652,
+      "empenho": "009553",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013779",
+      "data": "2026-11-26",
+      "centavos": 2253200,
+      "empenho": "000172",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013782",
+      "data": "2026-11-26",
+      "centavos": 13892310,
+      "empenho": "009552",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "013784",
+      "data": "2026-11-26",
+      "centavos": 26226593,
+      "empenho": "010305",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014175",
+      "data": "2026-11-30",
+      "centavos": 12500,
+      "empenho": "010338",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014424",
+      "data": "2026-12-03",
+      "centavos": 446001146,
+      "empenho": "011860",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014443",
+      "data": "2026-12-03",
+      "centavos": 25593750,
+      "empenho": "011856",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014451",
+      "data": "2026-12-04",
+      "centavos": 103252386,
+      "empenho": "012073",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "014463",
+      "data": "2026-12-09",
+      "centavos": 9073562,
+      "empenho": "010867",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014464",
+      "data": "2026-12-09",
+      "centavos": 9073562,
+      "empenho": "011075",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014480",
+      "data": "2026-12-11",
+      "centavos": 45000,
+      "empenho": "011827",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014942",
+      "data": "2026-12-17",
+      "centavos": 103252386,
+      "empenho": "012247",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    },
+    {
+      "pagamento": "014945",
+      "data": "2026-12-17",
+      "centavos": 4093600,
+      "empenho": "010309",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "014966",
+      "data": "2026-12-17",
+      "centavos": 41298343,
+      "empenho": "009551",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015045",
+      "data": "2026-12-18",
+      "centavos": 117309122,
+      "empenho": "009553",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015046",
+      "data": "2026-12-18",
+      "centavos": 103983285,
+      "empenho": "010308",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015131",
+      "data": "2026-12-22",
+      "centavos": 17899441,
+      "empenho": "012234",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015132",
+      "data": "2026-12-22",
+      "centavos": 6315105,
+      "empenho": "012233",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015133",
+      "data": "2026-12-22",
+      "centavos": 150000000,
+      "empenho": "010308",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015134",
+      "data": "2026-12-22",
+      "centavos": 41666667,
+      "empenho": "010310",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015139",
+      "data": "2026-12-23",
+      "centavos": 33901300,
+      "empenho": "007160",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015202",
+      "data": "2026-12-28",
+      "centavos": 26440888,
+      "empenho": "011854",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015210",
+      "data": "2026-12-29",
+      "centavos": 240000,
+      "empenho": "012770",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015211",
+      "data": "2026-12-29",
+      "centavos": 3397646,
+      "empenho": "013037",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015212",
+      "data": "2026-12-29",
+      "centavos": 49290793,
+      "empenho": "010695",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "outras despesas"
+    },
+    {
+      "pagamento": "015393",
+      "data": "2026-12-30",
+      "centavos": 105621595,
+      "empenho": "013265",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "piso da enfermagem"
+    }
+  ],
+  "vinculos": [
+    {
+      "proposta": "3600071-7949-202500",
+      "valorCentavos": 10000000,
+      "empenho": "001010",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "Emendas complementares para cirurgias",
+      "pagamentos": [
+        {
+          "pagamento": "001070",
+          "data": "2026-02-04",
+          "centavos": 10000000
+        }
+      ],
+      "liquidacoes": [
+        {
+          "liquidacao": "000732",
+          "data": "2026-02-03",
+          "centavos": 10000000
+        }
+      ]
+    },
+    {
+      "proposta": "3600070-4813-202500",
+      "valorCentavos": 20001300,
+      "empenho": "001011",
+      "anoEmpenho": 2026,
+      "secao": "orcamento",
+      "categoria": "Emendas complementares para cirurgias",
+      "pagamentos": [
+        {
+          "pagamento": "001071",
+          "data": "2026-02-04",
+          "centavos": 20001300
+        }
+      ],
+      "liquidacoes": [
+        {
+          "liquidacao": "000733",
+          "data": "2026-02-03",
+          "centavos": 20001300
+        }
+      ]
+    },
+    {
+      "proposta": "63000.645259/2025-00",
+      "valorCentavos": 75000000,
+      "empenho": "009393",
+      "anoEmpenho": 2025,
+      "secao": "restos",
+      "categoria": "11º aditivo — parcela para cirurgias",
+      "pagamentos": [
+        {
+          "pagamento": "000196",
+          "data": "2026-01-23",
+          "centavos": 24552047
+        },
+        {
+          "pagamento": "001068",
+          "data": "2026-02-04",
+          "centavos": 50447953
+        }
+      ],
+      "liquidacoes": [
+        {
+          "liquidacao": "000084",
+          "data": "2026-01-22",
+          "centavos": 24552047
+        },
+        {
+          "liquidacao": "000731",
+          "data": "2026-02-03",
+          "centavos": 50447953
+        }
+      ]
+    }
+  ],
+  "primeiroPagamento": "2026-01-06",
+  "ultimoPagamento": "2026-12-30"
+}

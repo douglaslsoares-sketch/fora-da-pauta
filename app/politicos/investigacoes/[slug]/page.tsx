@@ -66,6 +66,7 @@ export default async function Investigacao({params}:Props){
         <Evidencias caso={caso} itens={caso.trilha}/>
       </details>}
       {caso.slug==="santa-casa-londrina"&&<Link href="/politicos/dinheiro-publico/saude/prestadores" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Consultar repasses aos prestadores de Londrina (trilha independente)</Link>}
+      {caso.slug==="santa-casa-londrina"&&<Link href="/politicos/dinheiro-publico/saude/contratos/prestacao-de-contas" className="block min-h-11 py-2 text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Prestação de contas: conciliação de 2025 e 2026</Link>}
       {caso.slug==="santa-casa-londrina"&&<Link href="/politicos/dinheiro-publico/saude/contratos" className="block min-h-11 py-2 text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Consultar contratos e pagamentos de 2025 (trilha contábil independente)</Link>}
       <section className="mt-6 border-t border-[#344760] pt-5">
         <h2 className="text-xl font-bold">O que falta esclarecer</h2>

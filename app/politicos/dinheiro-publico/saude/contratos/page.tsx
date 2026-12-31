@@ -3,7 +3,7 @@ import Link from "next/link";
 import {PublicacaoAudioButton} from "@/components/PublicacaoAudio";
 import dados from "@/data/politicos/execucao-saude-londrina.json";
 import {ConsultaPagamentos} from "./ConsultaPagamentos";
-export const metadata:Metadata={title:"Contratos e pagamentos da saúde | Políticos",description:"Rastreie os pagamentos contábeis do Fundo Municipal de Saúde de Londrina à ISCAL, com vínculos a contratos e emendas e distinção entre pagamentos e prestação de contas."};
+export const metadata:Metadata={title:"Contratos e pagamentos da saúde",description:"Rastreie os pagamentos contábeis do Fundo Municipal de Saúde de Londrina à ISCAL, com vínculos a contratos e emendas e distinção entre pagamentos e prestação de contas."};
 const moeda=(v:number)=>(v/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const date=(s:string)=>s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4);
 const o=dados.totais.orcamento,r=dados.totais.restos;
@@ -42,6 +42,9 @@ export default function ContratosSaude(){
      <a className={sourceClass} href={docs.get("aditivo14")!.fonte} target="_blank" rel="noopener noreferrer">Jornal Oficial 5648, p. 13 — 14º aditivo</a>
     </section>
    </section>
+   <div className="mt-6 rounded-xl border border-[#4C617C] bg-[#14253A] p-4">
+    <h2 className="text-lg font-bold">Acompanhamento em 2026</h2><p className="mt-2 text-sm text-slate-300">Localizamos pagamentos posteriores da parcela de R$ 750 mil e de duas emendas complementares. Veja a conciliação das nove propostas e o que ainda falta comprovar.</p><Link className={sourceClass} href="/politicos/dinheiro-publico/saude/contratos/prestacao-de-contas">Prestação de contas e pagamentos de 2026</Link>
+   </div>
    <ConsultaPagamentos/>
    <section className="mt-6">
     <h2 className="text-xl font-bold">Vínculos verificados com emendas e programas</h2>
@@ -56,7 +59,7 @@ export default function ContratosSaude(){
     </li>)}</ul>
     <aside className="mt-3 rounded-xl border border-[#4C617C] p-4 text-sm text-slate-300">
      <p className="font-semibold text-white">Parcela sem pagamento localizado no extrato de 2025</p>
-     <p className="mt-2">{moeda(dados.parcelaSemRegistro.centavos)} · empenho {dados.parcelaSemRegistro.empenho}/2025, da proposta {dados.parcelaSemRegistro.proposta}. O 11º aditivo prevê cirurgias condicionadas à produção até janeiro/2026. O relatório de 2025 não contém liquidação ou pagamento dessa parcela; isso não prova irregularidade nem exclui pagamento em outro exercício.</p>
+     <p className="mt-2">{moeda(dados.parcelaSemRegistro.centavos)} · empenho {dados.parcelaSemRegistro.empenho}/2025, da proposta {dados.parcelaSemRegistro.proposta}. O 11º aditivo prevê cirurgias condicionadas à produção até janeiro/2026. O relatório de 2025 não contém liquidação ou pagamento dessa parcela; A consulta de 2026 identificou dois pagamentos referentes a esse mesmo empenho, totalizando R$ 750 mil. <Link className={sourceClass} href="/politicos/dinheiro-publico/saude/contratos/prestacao-de-contas">Conferir os registros de 2026</Link>.</p>
     </aside>
    </section>
    <section className="mt-6">

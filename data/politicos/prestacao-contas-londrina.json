@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "consultaEm": "2026-12-31",
+  "cnes": "2580055",
+  "contrato": "SMGP-0001/2024",
+  "fontes": {
+    "rag194": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=194",
+    "rag195": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=195",
+    "ragAnterior195": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_documento_final.pdf#page=195",
+    "rag150": "https://saude.londrina.pr.gov.br/images/relatorio_gestao/RAG_2025_final.pdf#page=150",
+    "portaria7599": "https://bvsms.saude.gov.br/bvs/saudelegis/gm/2025/prt7599_17_07_2025.html",
+    "conselho": "https://saude.londrina.pr.gov.br/images/Conselho_de_Sa%C3%BAde/Atas/2026/Ata_378.pdf#page=2",
+    "quadrimestral": "https://saude.londrina.pr.gov.br/images/DPGS/3_Quadri_Audiencia.pdf#page=62",
+    "sic": "https://portal.londrina.pr.gov.br/servicos-online",
+    "sei": "https://sei.londrina.pr.gov.br/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=0"
+  },
+  "propostas": [
+    {"id":"63000.645259/2025-00","emenda":null,"tipo":"Programa (indicação: Paulo Litro, segundo RAG)","centavos":150000000,"depositoRag":"2025-06-18","portaria":"7.226/2025","paginaRag":194,"federalVerificado":false,"aplicacao":"Insumos e produção cirúrgica prevista no 11º aditivo"},
+    {"id":"3600067-1540-202500","emenda":"30840008","tipo":"Individual — Diego Garcia","centavos":30000000,"depositoRag":"2025-08-27","portaria":"7.599/2025","paginaRag":195,"federalVerificado":true,"aplicacao":"Materiais de consumo"},
+    {"id":"3600067-6901-202500","emenda":"43130003","tipo":"Individual — Beto Preto","centavos":100000000,"depositoRag":"2025-08-27","portaria":"7.599/2025","paginaRag":195,"federalVerificado":true,"aplicacao":"Materiais de consumo"},
+    {"id":"3600067-7216-202500","emenda":"18670003","tipo":"Individual — Luiz Carlos Hauly","centavos":50000000,"depositoRag":"2025-09-05","portaria":"7.599/2025","paginaRag":195,"federalVerificado":true,"aplicacao":"Materiais de consumo"},
+    {"id":"3600067-7212-202500","emenda":"20380009","tipo":"Individual — Flávio Arns","centavos":50000000,"depositoRag":"2026-09-16","portaria":"7.599/2025","paginaRag":195,"federalVerificado":true,"aplicacao":"Materiais de consumo"},
+    {"id":"3600067-1460-202500","emenda":"40890007","tipo":"Individual — Oriovisto Guimarães","centavos":30000000,"depositoRag":"2025-09-26","portaria":"7.599/2025","paginaRag":195,"federalVerificado":true,"aplicacao":"Materiais de consumo"},
+    {"id":"3600067-7140-202500","emenda":"39860004","tipo":"Individual — Filipe Barros","centavos":150000000,"depositoRag":"2025-10-30","portaria":"7.599/2025","paginaRag":195,"federalVerificado":true,"aplicacao":"Materiais de consumo"},
+    {"id":"3600070-4813-202500","emenda":"50410002","tipo":"Comissão de Saúde — indicação: Zeca Dirceu, segundo RAG","centavos":20001300,"depositoRag":"2025-12-23","portaria":"8.268/2025","paginaRag":195,"federalVerificado":false,"aplicacao":"Cirurgias (histórico do empenho)"},
+    {"id":"3600071-7949-202500","emenda":"30840008","tipo":"Individual — Diego Garcia","centavos":10000000,"depositoRag":"2025-12-23","portaria":"8.885/2025","paginaRag":195,"federalVerificado":false,"aplicacao":"Cirurgias (histórico do empenho)"}
+  ],
+  "metas2026": [
+    {"aditivo":"16º","data":"2026-03-23","sei":"60.007292/2026-44","valor":"R$ 69.832 por mês","meta":"Previsão de mais 58 pacientes por mês para litotripsia, de fevereiro de 2026 a janeiro de 2027, paga conforme produção.","evidencia":"Relatório de produção conferido, discriminando procedimentos, competência, quantidade e autorização.","fonte":"https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5731-Assinado.pdf#page=15","rotulo":"Jornal Oficial 5731, pp. 15–16"},
+    {"aditivo":"17º","data":"2026-05-04","sei":"60.010939/2026-15","valor":"R$ 926.154 previstos","meta":"Complemento estimado de seis meses para pelo menos 18 novos leitos de enfermaria; R$ 285,85 por leito/dia efetivamente utilizado.","evidencia":"Relatório de auditoria operativa da abertura dos leitos, utilização mensal e conferência das diárias.","fonte":"https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5764-Assinado.pdf#page=24","rotulo":"Jornal Oficial 5764, p. 24"},
+    {"aditivo":"18º","data":"2026-05-22","sei":"60.016175/2026-71","valor":"R$ 495.000 previstos","meta":"Atendimento pediátrico provisório, até 50 consultas/dia a R$ 150 por consulta, com pagamento condicionado à validação da produção.","evidencia":"Relatório agregado da produção registrada no Saúde Web, validação das consultas e discriminação dos pagamentos.","fonte":"https://portal.londrina.pr.gov.br/images/stories/jornalOficial/Jornal-5781-Assinado.pdf#page=9","rotulo":"Jornal Oficial 5781, p. 9"}
+  ]
+}
