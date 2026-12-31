@@ -1,0 +1,19 @@
+name: Sondar fonte nacional de produção hospitalar
+on:
+  workflow_dispatch:
+  push:
+    branches: ['melhoria/sih-nacional-*']
+    paths:
+      - 'scripts/sondar-sih.py'
+      - '.github/workflows/sondar-sih.yml'
+permissions:
+  contents: read
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/sondar-sih.py
