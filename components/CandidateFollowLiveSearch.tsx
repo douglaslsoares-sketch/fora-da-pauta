@@ -145,6 +145,7 @@ export function CandidateFollowLiveSearch({
             onChange={evento => digitar(evento.target.value)}
             placeholder={compacto ? "Nome do político" : ""}
             autoComplete="off"
+            aria-describedby="abrangencia-busca-politicos"
             aria-controls="resultados-politicos-ao-digitar"
             className={compacto
               ? `min-h-14 w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 ${nome?"pr-12":"pr-3"} text-left text-base text-[#0C192B] caret-[#0C192B] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#F4C64D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C192B]`
@@ -154,6 +155,7 @@ export function CandidateFollowLiveSearch({
         </div>
         {compacto && <PesquisaPorVoz onTexto={digitar} compacto />}
       </div>
+      <p id="abrangencia-busca-politicos" className="mt-2 text-sm leading-5 text-slate-300">Prefeitos, vice-prefeitos e vereadores ainda não estão incluídos na pesquisa.</p>
 
       <div
         id="resultados-politicos-ao-digitar"
