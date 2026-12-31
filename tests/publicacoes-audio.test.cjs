@@ -6,6 +6,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 test("modelos públicos textuais oferecem escuta e apontam para conteúdo delimitado",()=>{
   for(const p of [
    "app/politicos/investigacoes/[slug]/page.tsx",
+   "app/politicos/dinheiro-publico/page.tsx",
    "app/politicos/historico/[id]/page.tsx",
    "app/historico/[id]/page.tsx",
    "app/politicos/sobre/page.tsx",
@@ -38,4 +39,12 @@ test("preservação das qualificações e exclusão de controles",()=>{
  assert.match(s,/caso\.suspeitas/);
  assert.match(s,/não equivalem à condenação/);
  assert.match(read("app/politicos/historico/[id]/page.tsx"),/data-editorial-ignore className="mt-3"/);
+});
+
+test("rastreamento narra o texto e a legenda, sem ler filtros e resultados interativos",()=>{
+ const s=read("app/politicos/dinheiro-publico/page.tsx");
+ assert.match(s,/id="texto-rastreamento" data-publicacao-texto/);
+ assert.match(s,/PublicacaoAudioButton rootId="texto-rastreamento"/);
+ assert.match(s,/<div data-editorial-ignore><ConsultaEmendas\s*\/><\/div>/);
+ assert.match(s,/<p>Dos registros do orçamento aos serviços e obras que chegam à população/);
 });
