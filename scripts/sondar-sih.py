@@ -2,7 +2,8 @@
 from pathlib import Path
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.parse import urlsplit
-import csv, hashlib, io, json, os, subprocess, tempfile, zipfile
+import csv, hashlib, io, json, os, tempfile, zipfile
+from pypdf import PdfReader
 HOST="s3.sa-east-1.amazonaws.com"
 BASE="https://"+HOST+"/ckan.saude.gov.br/saes/drac/"
 URL=BASE+"SIH_Pprocedimento_Hosp/csv/sih_procedimentos_hospitalares_sus_2025_csv.zip"
@@ -28,7 +29,7 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         d=Path(td)/"dictionary.pdf"; z=Path(td)/"sih.zip"
         dm=download(DICT,d,5_000_000);print("SIH_DICIONARIO="+json.dumps(dm),flush=True)
-        print("SIH_DICIONARIO_TEXTO="+subprocess.check_output(["pdftotext","-layout",str(d),"-"],text=True)[:18000],flush=True)
+        print("SIH_DICIONARIO_TEXTO="+"\n".join(p.extract_text() or "" for p in PdfReader(d).pages)[:18000],flush=True)
         zm=download(URL,z,650_000_000);print("SIH_FONTE="+json.dumps(zm),flush=True)
         with zipfile.ZipFile(z) as ar:
             infos=[i for i in ar.infolist() if not i.is_dir()]
