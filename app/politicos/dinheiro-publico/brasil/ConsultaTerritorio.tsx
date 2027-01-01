@@ -247,6 +247,7 @@ function DetalhesNacionais({cidade,uf,emendaInicial=""}:{cidade:Cidade;uf:string
           <p className="mt-1 text-slate-300">Pago: {real(r.valores[2])} · Restos a pagar pagos: {real(r.valores[3])}</p>
         </div>)}
         {pack&&<Caminho codigo={codigo} det={det} instrumentos={pack.instrumentos} ibge={cidade[0]} fonteCGU={pack.fonteCGU} uf={pack.uf} obras={obrasPorCodigo.get(codigo)??[]} atualizacaoObras={indiceObras?.atualizacao??""}/>}
+        <Link href={{pathname:"/politicos/dinheiro-publico/brasil/esclarecimentos",query:{municipio:cidade[0],emenda:codigo}}} className="mt-4 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#FF7043] px-4 py-3 text-center text-sm font-bold text-[#0C192B] hover:bg-[#FF855F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7043]">Pedir esclarecimentos</Link>
       </details>;
     })}</div>
     {grupos.length>limite&&<button type="button" onClick={()=>setLimite(v=>v+15)} className="mt-3 min-h-11 w-full rounded-lg border border-[#F4C64D] px-3 font-semibold text-[#F4C64D]">Carregar mais emendas</button>}
