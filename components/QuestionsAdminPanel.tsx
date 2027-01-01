@@ -344,7 +344,7 @@ function QuestionCard({
               Se ficar desmarcado, a pessoa verá a resposta pelo link individual, mas ela não aparecerá em “Perguntas e respostas”.
             </span>
           </label>}
-          {item.isAja && <p className="mt-4 text-sm text-black/60">Resposta privada. Se houver interesse coletivo, elabore uma publicação separada, sem identificar a pessoa.</p>}
+          {item.isAja && <p className="mt-4 text-sm text-black/60">Resposta privada. Preserve a identidade pessoal de quem conduz o projeto; use a apresentação institucional e o Espaço de Fala. Se houver interesse coletivo, elabore uma publicação separada, sem identificar quem perguntou.</p>}
 
           {item.status ===
             "answered" ? (

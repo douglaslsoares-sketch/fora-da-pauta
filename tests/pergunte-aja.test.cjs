@@ -1,7 +1,7 @@
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const {respostaConhecida,normalizarPergunta,validarContato,origemPergunte} = require("../lib/pergunte-modelo.ts");
+const {respostaConhecida,normalizarPergunta,validarContato,origemPergunte,perguntaSobreResponsabilidade} = require("../lib/pergunte-modelo.ts");
 test("FAQ reconhece apenas perguntas ou variantes confirmadas", () => {
   assert.equal(normalizarPergunta(" O QUE É EMPENHO? "), "o que e empenho");
   assert.equal(respostaConhecida("O que é empenho?").fonte, "/politicos/dinheiro-publico");
@@ -36,4 +36,26 @@ test("contatos separados e publicação privada protegida no servidor",()=>{
   assert.match(api,/INSERT INTO public\.pergunte_retornos/);
   assert.match(admin,/rows\[0\]\.is_aja && publishPublicly/);
   assert.match(fs.readFileSync("app/api/admin/perguntas/retorno/route.ts","utf8"),/contato = NULL/);
+});
+
+test("identidade de quem conduz o projeto não é divulgada", () => {
+  for(const pergunta of [
+    "Quem é o responsável pelo Fora da Pauta?",
+    "Quem criou o Fora da Pauta?",
+    "Quem está por trás do foradapauta.org?",
+    "Qual o nome do fundador do Fora da Pauta?",
+    "Quem administra este site?",
+    "Quem é o dono?",
+    "Fulano é o criador do Fora da Pauta?",
+    "Qual é a identidade do responsável?"
+  ]) {
+    const resposta = respostaConhecida(pergunta);
+    assert.ok(resposta, pergunta);
+    assert.match(resposta.resposta,/não divulgamos a identidade pessoal/);
+    assert.equal(resposta.fonte,"/espaco-de-escuta");
+  }
+  assert.equal(perguntaSobreResponsabilidade("Quem é responsável pela execução de uma emenda?"),false);
+  assert.equal(perguntaSobreResponsabilidade("Qual o nome da série do Fora da Pauta?"),false);
+  assert.equal(perguntaSobreResponsabilidade("Quem financia o Fora da Pauta?"),false);
+  assert.equal(respostaConhecida("O que é o Fora da Pauta?").fonte,"/por-que-estamos-aqui");
 });
