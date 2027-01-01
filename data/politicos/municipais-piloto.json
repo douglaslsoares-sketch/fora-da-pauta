@@ -1,0 +1,291 @@
+{
+  "revisao": "2027-01-01",
+  "municipios": [
+    {
+      "ibge": "4113700",
+      "nome": "Londrina",
+      "uf": "PR",
+      "legislatura": "2025–2028",
+      "fontes": {
+        "gabinete": {
+          "titulo": "Prefeitura de Londrina — responsáveis pelo gabinete (atualização de 16/12/2026)",
+          "url": "https://portal.londrina.pr.gov.br/index.php?id=466&option=com_content&view=article"
+        },
+        "prefeito": {
+          "titulo": "Prefeitura de Londrina — perfil do prefeito",
+          "url": "https://portal.londrina.pr.gov.br/index.php?id=472&option=com_content&view=article"
+        },
+        "vice": {
+          "titulo": "Prefeitura de Londrina — perfil do vice-prefeito",
+          "url": "https://portal.londrina.pr.gov.br/menu-oculto-gabinete-prefeito/perfil-vice-prefeito-gab-prefeito"
+        },
+        "diplomacao": {
+          "titulo": "Prefeitura de Londrina — diplomação dos eleitos em 17/12/2024",
+          "url": "https://blog.londrina.pr.gov.br/?amp=&p=183728"
+        },
+        "posse": {
+          "titulo": "Câmara Municipal de Londrina — ata de posse de 01/01/2025",
+          "url": "https://www.cml.pr.gov.br/assinatura/assinado/2025/02/250203110029E5636.pdf?vh=fe63f65"
+        },
+        "tre": {
+          "titulo": "TRE-PR — resultados das eleições municipais",
+          "url": "https://www.tre-pr.jus.br/eleicoes/resultados/resultados-de-eleicoes-municipais-tre-pr"
+        }
+      },
+      "pessoas": [
+        {
+          "id": "londrina-tiago-amaral",
+          "nome": "Tiago Amaral",
+          "nomeCompleto": "José Tiago Camargo do Amaral",
+          "cargo": "prefeito",
+          "partidoEleicao": null,
+          "situacao": "gabinete-2026-12-16",
+          "fontes": [
+            "gabinete",
+            "prefeito"
+          ]
+        },
+        {
+          "id": "londrina-junior-santos-rosa",
+          "nome": "Junior Santos Rosa",
+          "nomeCompleto": "Ederson Junior Santos Rosa",
+          "cargo": "vice-prefeito",
+          "partidoEleicao": null,
+          "situacao": "gabinete-2026-12-16",
+          "fontes": [
+            "gabinete",
+            "vice"
+          ]
+        },
+        {
+          "id": "londrina-anne-ada",
+          "nome": "Anne Ada",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PL",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-antonio-amaral",
+          "nome": "Antonio Amaral",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PSD",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-chavao",
+          "nome": "Chavão",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "Republicanos",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-deivid-wisley",
+          "nome": "Deivid Wisley",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "Republicanos",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-emanoel",
+          "nome": "Emanoel",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "Republicanos",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-prof-flavia-cabral",
+          "nome": "Prof.ª Flávia Cabral",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PP",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-giovani-mattos",
+          "nome": "Giovani Mattos",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PSD",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-jessicao",
+          "nome": "Jessicão",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PP",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-lenir-de-assis",
+          "nome": "Lenir de Assis",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PT",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-marcelo-oguido",
+          "nome": "Marcelo Oguido",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PL",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-marinho",
+          "nome": "Marinho",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PL",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-matheus-thum",
+          "nome": "Matheus Thum",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PP",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-mestre-madureira",
+          "nome": "Mestre Madureira",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PP",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-michele-thomazinho",
+          "nome": "Michele Thomazinho",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PL",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-regis-choucino",
+          "nome": "Régis Choucino",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PP",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-roberto-fu",
+          "nome": "Roberto Fú",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PL",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-santao",
+          "nome": "Santão",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PL",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-sidnei-matias",
+          "nome": "Sidnei Matias",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "Avante",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        },
+        {
+          "id": "londrina-valdir-santa-fe",
+          "nome": "Valdir Santa Fé",
+          "nomeCompleto": null,
+          "cargo": "vereador",
+          "partidoEleicao": "PP",
+          "situacao": "posse-inicial",
+          "fontes": [
+            "diplomacao",
+            "posse"
+          ]
+        }
+      ]
+    }
+  ]
+}

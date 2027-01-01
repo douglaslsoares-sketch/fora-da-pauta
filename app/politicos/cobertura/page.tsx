@@ -59,6 +59,11 @@ export default function CoberturaFiscalizacao() {
           <p className="mt-5 rounded-lg bg-[#14253A] p-4 text-sm text-slate-200">A fiscalização de presidente e governadores requer documentos próprios do Executivo: atos, despesas, contratos, execução e resultados de políticas públicas. Votos e proposições legislativas não medem essa atuação.</p>
         </section>
         <section className="mt-8 rounded-xl border border-[#344760] bg-[#14253A] p-4">
+          <h2 className="text-xl font-bold">Políticos municipais</h2>
+          <p className="mt-2 text-sm text-slate-300">Piloto separado da base 2026: Londrina, com dois registros do Executivo (gabinete de 16/12/2026) e 19 vereadores da posse em 01/01/2025. A composição atual da Câmara e os demais municípios ainda precisam de atualização e integração.</p>
+          <Link href="/politicos/municipais" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Consultar piloto municipal</Link>
+        </section>
+        <section className="mt-8 rounded-xl border border-[#344760] bg-[#14253A] p-4">
           <h2 className="text-xl font-bold">Fiscalização do dinheiro público</h2>
           <p className="mt-2 text-sm text-slate-300">Consulta nacional de emendas federais por município, com detalhamento das linhas validadas, vínculos a recebedores, convênios, parcerias e movimentação financeira quando localizada. Londrina tem análise adicional de documentos e medições. Outras transferências federais, orçamentos estaduais e municipais, e a comprovação de entrega precisam ser ampliados.</p>
           <Link href="/politicos/dinheiro-publico" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Consultar aprofundamento de Londrina</Link>

@@ -4,9 +4,15 @@ on:
     branches:
       - melhoria/investigacoes-especiais-20261230
       - melhoria/audio-publicacoes-20261230
+      - qualidade-municipais-20270101
     paths:
       - 'app/politicos/**'
-      - 'data/politicos/investigacoes-especiais.json'
+      - 'data/politicos/**'
+      - 'components/GraficoValores.tsx'
+      - 'components/IlustracaoEditorial.tsx'
+      - 'lib/visualizacao/**'
+      - 'tests/visuais-publicacoes.test.cjs'
+      - 'tests/municipais-piloto.test.cjs'
       - 'lib/politicos/investigacoes-especiais.ts'
       - 'tests/investigacoes-especiais.*'
       - 'tests/publicacoes-audio.test.cjs'
@@ -29,6 +35,7 @@ jobs:
           cache: npm
       - run: node --test tests/investigacoes-especiais.test.cjs tests/publicacoes-audio.test.cjs tests/edicoes-audio.test.cjs
       - run: npm ci
+      - run: node --test tests/visuais-publicacoes.test.cjs tests/municipais-piloto.test.cjs
       - run: npx tsc --noEmit
       - run: npm run build
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright

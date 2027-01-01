@@ -68,6 +68,11 @@ function wavSilencioso(){
       await visible(page.getByRole('heading',{name:c.titulo,exact:true}));
       await visible(page.getByRole('heading',{name:'O que as autoridades apuram'}));
       await visible(page.getByRole('button',{name:'Ouvir publicação',exact:true}));
+      const imagem=page.getByRole('img',{name:/Ilustração temática:/});
+      await visible(imagem);
+      await imagem.scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>{const img=document.querySelector('img[alt^="Ilustração temática:"]');return img&&img.complete&&img.naturalWidth>0;});
+      await visible(page.getByText('O caminho a verificar',{exact:true}));
       await noOverflow();
       for(const f of c.fontes){
         const href=await page.locator('#fonte-'+f.id+' a').getAttribute('href');
@@ -127,6 +132,22 @@ function wavSilencioso(){
     assert.equal((await page.goto(base+route+'/caso-inexistente')).status(),404);
     await go('/politicos/dinheiro-publico/brasil');
     await visible(page.getByRole('link',{name:'Investigações especiais',exact:true}).first());
-    console.log('Navegação, fontes, filtragem e páginas móveis verificadas.');
+    await page.getByLabel('Estado ou DF',{exact:true}).selectOption('PR');
+    await page.getByLabel('Buscar município',{exact:true}).fill('Londrina');
+    await page.getByLabel('Município',{exact:true}).selectOption('4113700');
+    await visible(page.getByRole('heading',{name:'Etapas da execução orçamentária',exact:true}));
+    await visible(page.getByRole('button',{name:'Ouvir resumo do município',exact:true}));
+    await noOverflow();
+    await go('/politicos/municipais');
+    await visible(page.getByText('21 registros encontrados',{exact:true}));
+    await visible(page.getByText('Posse registrada em 01/01/2025. Exercício atual ainda não verificado.',{exact:true}).first());
+    await visible(page.getByRole('button',{name:'Ouvir resumo da consulta'}));
+    await page.getByLabel('Cargo',{exact:true}).selectOption('vereador');
+    await visible(page.getByText('19 registros encontrados',{exact:true}));
+    await page.getByLabel('Buscar por nome ou partido da eleição').fill('chavao');
+    await visible(page.getByRole('heading',{name:'Chavão',exact:true}));
+    await visible(page.getByText('1 registro encontrado',{exact:true}));
+    await noOverflow();
+    console.log('Navegação, fontes, imagens carregadas, gráficos, filtragem e páginas móveis verificadas.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
