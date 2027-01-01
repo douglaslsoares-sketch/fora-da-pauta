@@ -53,6 +53,7 @@ export default async function FichaMunicipal({params}:Props){
         <ul className="mt-1 divide-y divide-[#344760]">{p.fontes.map(id=>c.fontes[id]).map(f=><li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer" className={linkClass}>{f.titulo}</a></li>)}</ul>
       </section>
     </article>
+    <p className="mt-5"><Link href={`/politicos?perfil=${encodeURIComponent(p.id)}`} className={linkClass}>Conhecer, seguir ou cobrar este representante</Link></p>
     <nav aria-label="Fiscalização" className="mt-6 divide-y divide-[#344760] border-y border-[#344760]">
       {a&&<Link href="/politicos/municipais/despesas" className="block min-h-11 py-3 text-[#F4C64D] underline">Despesas e transparência da Câmara</Link>}
       <Link href="/politicos/dinheiro-publico" className="block min-h-11 py-3 text-[#F4C64D] underline">Rastrear dinheiro público em Londrina</Link>

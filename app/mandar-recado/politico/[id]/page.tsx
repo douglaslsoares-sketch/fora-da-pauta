@@ -6,9 +6,28 @@ import { RecadoPoliticoRascunho } from "@/components/RecadoPoliticoRascunho";
 import { fontesOficiaisVerificadas } from "@/data/eleicoes/fontes-oficiais-verificadas";
 import { candidaturas } from "@/data/eleicoes/candidaturas";
 import { situacaoRecadoPolitico } from "@/lib/eleicoes/situacao-recado";
+import { buscarMunicipal, cargos, situacaoMunicipal } from "@/lib/politicos/municipais";
 export const metadata: Metadata = { title: "Recado para político | Fora da Pauta" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const municipal = buscarMunicipal(id);
+  if (municipal) {
+    const {municipio:m,pessoa:p}=municipal;
+    return <main className="min-h-screen bg-[#141c2b] px-5 pb-24 pt-4 text-white"><section className="mx-auto max-w-xl">
+      <CabecalhoInterno titulo="Mandar um recado" />
+      <div className="mx-auto mt-4 flex max-w-md items-center gap-4 rounded-xl border border-[#344760] bg-[#24334b] p-4">
+        <CandidatePhoto id={p.id} name={p.nome}/><div className="min-w-0"><p className="text-lg font-bold">{p.nome}</p><p className="mt-1 text-sm text-slate-300">{cargos[p.cargo]} · {m.nome} ({m.uf})</p><p className="mt-1 text-sm text-slate-300">{situacaoMunicipal(p)}</p></div>
+      </div>
+      <aside className="mx-auto mt-4 max-w-md rounded-xl border border-[#344760] bg-[#24334b] p-4">
+        <h2 className="font-bold text-[#f4c542]">Consulta a canais oficiais</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-200">O envio direto pelo Fora da Pauta está indisponível. Consulte o perfil oficial do representante e confirme os contatos e o mandato antes de enviar. Nenhuma mensagem será enviada pelo site.</p>
+        <a className="mt-3 block min-h-11 font-semibold underline" href={p.perfilOficial} target="_blank" rel="noopener noreferrer">Consultar perfil oficial de {p.nome}</a>
+        <a className="mt-2 block min-h-11 font-semibold underline" href={p.cargo==="vereador"?m.fontes.camaraAtual.url:m.fontes.gabinete.url} target="_blank" rel="noopener noreferrer">Consultar {p.cargo==="vereador"?"Câmara Municipal":"gabinete da Prefeitura"}</a>
+      </aside>
+      <RecadoPoliticoRascunho />
+      <div className="mt-6 text-center"><Link href={`/politicos?perfil=${encodeURIComponent(p.id)}`} className="inline-flex min-h-12 items-center rounded-lg bg-red-600 px-8 py-3 font-bold">Fechar</Link></div>
+    </section></main>;
+  }
   const pessoa = candidaturas.find(p => p.id === id);
   const situacao = pessoa ? situacaoRecadoPolitico(pessoa) : null;
   const fonteVerificada = pessoa ? fontesOficiaisVerificadas(pessoa) : undefined;

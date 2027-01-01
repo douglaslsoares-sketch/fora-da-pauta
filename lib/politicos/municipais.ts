@@ -10,3 +10,11 @@ export const dataMunicipal=(v:string)=>v.split("-").reverse().join("/");
 export const situacaoMunicipal=(p:PessoaMunicipal)=>p.situacao==="em-exercicio"?"Em exercício segundo a Câmara em "+dataMunicipal(p.referenciaSituacao)+".":"Identificado no gabinete municipal em "+dataMunicipal(p.referenciaSituacao)+".";
 export const mudouLegenda=(p:PessoaMunicipal)=>!!p.partidoAtual&&!!p.partidoEleicao&&p.partidoAtual!==p.partidoEleicao;
 export const buscarMunicipal=(id:string)=>{for(const municipio of municipios){const pessoa=municipio.pessoas.find(p=>p.id===id);if(pessoa)return {municipio,pessoa};}return null;};
+
+/** Identidade municipal independente: não converter nomes em IDs do TSE nem fundir homônimos. */
+export const idsMunicipais = new Set(municipios.flatMap(m=>m.pessoas.map(p=>p.id)));
+export function resumoMunicipal(m:MunicipioPiloto,p:PessoaMunicipal){
+  return {id:p.id,nomeUrna:p.nome,nomeCompleto:p.nomeCompleto??p.nome,nomeEleitoral:p.nomeEleitoral,
+    cargo:p.cargo,cargoLabel:cargos[p.cargo],uf:m.uf,siglaPartido:p.partidoAtual??p.partidoEleicao??"",
+    municipio:m.nome,numero:null,situacaoEleitoral:situacaoMunicipal(p),pessoaPoliticaId:null};
+}

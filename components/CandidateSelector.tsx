@@ -13,7 +13,8 @@ type CandidateResult = {
   id: string;
   nomeUrna: string;
   nomeCompleto: string;
-  numero: number;
+  numero: number | null;
+  municipio?: string;
   cargo: string;
   cargoLabel: string;
   uf: string;
@@ -156,6 +157,8 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
             const params =
               new URLSearchParams();
 
+            if (resultBasePath === "/politicos") params.set("municipais", "1");
+
             if (nome.trim()) {
               params.set(
                 "nome",
@@ -262,6 +265,7 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
     uf,
     pagina,
     podeBuscar,
+    resultBasePath,
   ]);
 
   function limpar() {
@@ -296,7 +300,7 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
               setNome(event.target.value);
               setPagina(1);
             }}
-            placeholder={apenasNome ? "Nome do político" : "Nome do candidato"}
+            placeholder={apenasNome || resultBasePath === "/politicos" ? "Nome do político" : "Nome do candidato"}
             autoComplete="off"
             className="min-h-12 w-full border border-black/20 bg-white px-3 text-sm text-black caret-black outline-none transition placeholder:text-black/50 focus:border-black"
           />
@@ -379,7 +383,7 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
               focus:border-black
             "
           >
-            {cargos.map(
+            {(resultBasePath === "/politicos" ? [...cargos,{value:"prefeito",label:"Prefeito"},{value:"vice-prefeito",label:"Vice-prefeito"},{value:"vereador",label:"Vereador(a)"}] : cargos).map(
               (item) => (
                 <option
                   key={
@@ -494,7 +498,7 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
             <>
               <div className="flex items-end justify-between gap-4 border-b border-black/15 pb-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black/45">
-                  {apenasNome ? "Políticos encontrados" : "Candidatos encontrados"}
+                  {apenasNome || resultBasePath === "/politicos" ? "Políticos encontrados" : "Candidatos encontrados"}
                 </p>
 
                 <p className="text-xs text-black/40">
@@ -547,7 +551,7 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
                           )}
 
                           <p className="mt-3 text-sm leading-6 text-black/60">
-                            {resultBasePath === "/politicos" ? "Candidatura a " : ""}
+                            {!candidate.municipio && (resultBasePath === "/politicos" ? "Candidatura a " : "")}
                             {
                               candidate.cargoLabel
                             }
@@ -557,13 +561,9 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
                             }
                             {" · "}
                             {
-                              candidate.uf
+                              candidate.municipio ? candidate.municipio+" ("+candidate.uf+")" : candidate.uf
                             }
-                            {" · "}
-                            Nº{" "}
-                            {
-                              candidate.numero
-                            }
+                            {candidate.numero!==null && <>{" · "}Nº{" "}{candidate.numero}</>}
                           </p>
                           {resultBasePath === "/politicos" && candidate.situacaoEleitoral && (
                             <p className="mt-1 text-sm font-medium text-slate-700">{candidate.situacaoEleitoral}</p>

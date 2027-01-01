@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/interesses/db";
 import { idsAcompanhaveis } from "@/lib/eleicoes/acompanhamento-politico";
+import { idsMunicipais } from "@/lib/politicos/municipais";
 import { consumeRateLimit } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
@@ -99,7 +100,7 @@ async function alterar(request: Request, remover: boolean) {
   }
   const body = await request.json().catch(() => null) as { id?: unknown } | null;
   const id = body?.id;
-  if (typeof id !== "string" || !ID_VALIDO.test(id) || (!remover && !idsAcompanhaveis.has(id))) {
+  if (typeof id !== "string" || (!ID_VALIDO.test(id) && !idsMunicipais.has(id)) || (!remover && !idsAcompanhaveis.has(id) && !idsMunicipais.has(id))) {
     return NextResponse.json({ erro: "Político não encontrado." }, { status: 400, headers: HEADERS });
   }
   try {

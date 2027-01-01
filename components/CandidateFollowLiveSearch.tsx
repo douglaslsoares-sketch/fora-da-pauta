@@ -11,7 +11,8 @@ type Politico = {
   cargoLabel: string;
   uf: string;
   siglaPartido: string;
-  numero: number;
+  numero: number | null;
+  municipio?: string;
   situacaoEleitoral?: string;
 };
 
@@ -73,6 +74,7 @@ export function CandidateFollowLiveSearch({
         const parametros = new URLSearchParams(mode === "history"
           ? { nome: termo, pagina: String(pagina) }
           : { q: termo, pagina: String(pagina), escopo: "acompanhamento" });
+        parametros.set("municipais", "1");
         const resposta = await fetch(
           `/api/candidatos/buscar?${parametros.toString()}`,
           { signal: controller.signal, cache: "no-store" },
@@ -155,7 +157,7 @@ export function CandidateFollowLiveSearch({
         </div>
         {compacto && <PesquisaPorVoz onTexto={digitar} compacto />}
       </div>
-      <p id="abrangencia-busca-politicos" className="mt-2 text-sm leading-5 text-slate-300">Prefeitos, vice-prefeitos e vereadores ainda não estão incluídos na pesquisa.</p>
+      <p id="abrangencia-busca-politicos" className="mt-2 text-sm leading-5 text-slate-300">Cobertura municipal: Londrina (PR). Outros municípios serão incorporados gradualmente.</p>
 
       <div
         id="resultados-politicos-ao-digitar"
@@ -202,7 +204,7 @@ export function CandidateFollowLiveSearch({
             <div className="space-y-3" aria-label="Resultados da pesquisa">
               {resultados.map(politico => {
                 const selecionado = selectedIds.includes(politico.id);
-                if (onOpen) return <button key={politico.id} type="button" onClick={() => onOpen(politico)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left text-slate-950"><CandidatePhoto id={politico.id} name={politico.nomeUrna}/><span className="min-w-0 flex-1"><strong className="block">{politico.nomeUrna}</strong><span className="text-sm text-slate-600">Candidatura a {politico.cargoLabel} · {politico.siglaPartido} · {politico.uf}</span>{politico.situacaoEleitoral && <span className="mt-1 block text-xs text-slate-600">{politico.situacaoEleitoral}</span>}</span><span aria-hidden="true">›</span></button>;
+                if (onOpen) return <button key={politico.id} type="button" onClick={() => onOpen(politico)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left text-slate-950"><CandidatePhoto id={politico.id} name={politico.nomeUrna}/><span className="min-w-0 flex-1"><strong className="block">{politico.nomeUrna}</strong><span className="text-sm text-slate-600">{politico.municipio ? `${politico.cargoLabel} · ${politico.municipio} (${politico.uf})${politico.siglaPartido ? " · "+politico.siglaPartido : ""}` : <>Candidatura a {politico.cargoLabel} · {politico.siglaPartido} · {politico.uf}</>}</span>{politico.situacaoEleitoral && <span className="mt-1 block text-xs text-slate-600">{politico.situacaoEleitoral}</span>}</span><span aria-hidden="true">›</span></button>;
                 return (
                   <div
                     key={politico.id}
@@ -214,15 +216,15 @@ export function CandidateFollowLiveSearch({
                         {politico.nomeUrna}
                       </p>
                       <p className="mt-2 text-sm leading-5 text-slate-600">
-                        Candidatura a {politico.cargoLabel} · {politico.uf}
+                        {politico.municipio ? <>{politico.cargoLabel} · {politico.municipio} ({politico.uf})</> : <>Candidatura a {politico.cargoLabel} · {politico.uf}</>}
                         <span className="block">
-                          {politico.siglaPartido} · Nº {politico.numero}
+                          {politico.siglaPartido}{politico.numero!==null ? " · Nº "+politico.numero : ""}
                         </span>
                         {politico.situacaoEleitoral && <span className="block text-xs">{politico.situacaoEleitoral}</span>}
                       </p>
                     </div>
                     {mode === "history" ? (
-                      <Link href={`/politicos/historico/${encodeURIComponent(politico.id)}`} className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#FFC400] px-3 py-3 text-xs font-bold text-black hover:bg-[#e9b300] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950">Ver histórico</Link>
+                      <Link href={politico.municipio ? `/politicos/municipais/${encodeURIComponent(politico.id)}` : `/politicos/historico/${encodeURIComponent(politico.id)}`} className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#FFC400] px-3 py-3 text-xs font-bold text-black hover:bg-[#e9b300] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950">Ver histórico</Link>
                     ) : selecionado ? (
                       <div className="flex shrink-0 flex-col items-end gap-2">
                         <span className="inline-flex min-h-10 items-center rounded-xl bg-green-600 px-3 py-2 text-xs font-bold text-white" aria-label={`Você está acompanhando ${politico.nomeUrna}`}>

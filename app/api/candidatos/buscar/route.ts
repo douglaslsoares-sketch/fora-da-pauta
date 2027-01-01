@@ -5,6 +5,8 @@ import { situacaoEleitoral2026 } from "@/lib/eleicoes/acompanhamento-politico";
 import { formatarCargo } from "@/lib/eleicoes/formatar-cargo";
 import { buscarPessoaPoliticaConfirmadaPorCandidatura } from "@/lib/eleicoes/identidade-politica";
 
+import { municipios, resumoMunicipal } from "@/lib/politicos/municipais";
+
 const TAMANHO_PAGINA = 40;
 
 function normalizar(valor: string) {
@@ -78,7 +80,8 @@ export async function GET(
     .split(",")
     .map(valor => valor.trim())
     .filter(Boolean);
-  const cargosPermitidos = new Set(["presidente", "governador", "senador", "deputado-federal", "deputado-estadual", "deputado-distrital"]);
+  const incluirMunicipais = searchParams.get("municipais") === "1";
+  const cargosPermitidos = new Set(["presidente", "governador", "senador", "deputado-federal", "deputado-estadual", "deputado-distrital", ...(incluirMunicipais ? ["prefeito", "vice-prefeito", "vereador"] : [])]);
   const cargosSelecionados = new Set(cargosSolicitados.filter(valor => cargosPermitidos.has(valor)));
 
   const uf =
@@ -119,7 +122,7 @@ export async function GET(
       ? candidaturas
       : candidaturas;
 
-  const encontrados =
+  const encontradosEleitorais =
     base
       .filter((candidate) => {
         if (
@@ -199,12 +202,24 @@ export async function GET(
           correspondeAoNumero
         );
       })
-      .sort((a, b) =>
-        a.nomeUrna.localeCompare(
-          b.nomeUrna,
-          "pt-BR",
-        ),
-      );
+
+  const encontradosMunicipais = incluirMunicipais ? municipios.flatMap(m=>m.pessoas
+    .filter(p=>{
+      if ((cargo && p.cargo !== cargo) || (cargosSolicitados.length > 0 && !cargosSelecionados.has(p.cargo))) return false;
+      if (uf && m.uf !== uf) return false;
+      // Número eleitoral municipal não consta da base verificada.
+      if (numero) return false;
+      const nomes = [p.nome,p.nomeEleitoral,p.nomeCompleto??""].join(" ");
+      const partidos = [p.partidoAtual,p.partidoEleicao].filter(Boolean).map(v=>normalizar(v!));
+      if (nome && !nomeCorresponde(nomes,nome)) return false;
+      if (partido && !partidos.includes(partido)) return false;
+      return !termo || nomeCorresponde(nomes,termo) || partidos.includes(termo);
+    }).map(p=>resumoMunicipal(m,p))) : [];
+  // Paginar depois da união, sem atribuir situação eleitoral de 2026 a mandatos municipais.
+  const encontrados = [
+    ...encontradosEleitorais.map(p=>({tipo:"eleitoral" as const,nome:p.nomeUrna,id:p.id,p})),
+    ...encontradosMunicipais.map(p=>({tipo:"municipal" as const,nome:p.nomeUrna,id:p.id,p})),
+  ].sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR") || (a.tipo===b.tipo ? a.id.localeCompare(b.id) : a.tipo==="municipal" ? -1 : 1));
 
   const total =
     encontrados.length;
@@ -233,7 +248,7 @@ export async function GET(
         inicio,
         inicio + TAMANHO_PAGINA,
       )
-      .map((candidate) => ({
+      .map((item) => item.tipo === "municipal" ? item.p : ((candidate)=>({
         id: candidate.id,
         nomeUrna: candidate.nomeUrna,
         nomeCompleto:
@@ -249,7 +264,7 @@ export async function GET(
           candidate.siglaPartido,
         situacaoEleitoral: situacaoEleitoral2026(candidate),
         pessoaPoliticaId: buscarPessoaPoliticaConfirmadaPorCandidatura(candidate.id),
-      }));
+      }))(item.p));
 
   return NextResponse.json({
     resultados,

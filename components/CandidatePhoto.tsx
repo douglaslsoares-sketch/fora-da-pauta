@@ -53,7 +53,7 @@ export function CandidatePhoto({
           : "rgba(0,0,0,0.03)",
       }}
     >
-      {!erro ? (
+      {!erro && /^\d{8,20}$/.test(id) ? (
         <img
           src={`https://fotos.foradapauta.org/candidatos/2026/${id}.jpg`}
           alt={`Foto de ${name}`}

@@ -33,7 +33,7 @@ export default function Politicos() {
               <span aria-hidden="true">›</span>
             </Link>
 
-            <Link href="/politicos/municipais" className="block min-h-11 py-3 text-sm text-slate-300 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4C64D]">Políticos municipais · piloto Londrina <span aria-hidden="true">›</span></Link>
+            <Link href="/politicos/municipais" className="block min-h-11 py-3 text-sm text-slate-300 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4C64D]">Consultar todos os representantes de Londrina <span aria-hidden="true">›</span></Link>
 
             <nav aria-label="Outras consultas" className="mt-6 divide-y divide-[#344760] border-y border-[#344760]">
               <Link href="/politicos/dinheiro-publico/brasil" className="flex min-h-14 items-center justify-between gap-3 py-3 text-base font-medium text-white transition-colors hover:text-[#F4C64D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4C64D]">
