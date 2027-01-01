@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { PesquisaPorVoz } from "@/components/PesquisaPorVoz";
 import { CandidatePhoto } from "@/components/CandidatePhoto";
-import { parametrosRepresentantes } from "@/lib/politicos/consulta-representantes";
 
 type Politico = {
   id: string;
@@ -21,6 +20,7 @@ type RespostaBusca = {
   resultados: Politico[];
   total: number;
   totalPaginas: number;
+  aviso?: string;
 };
 
 type Props = { compacto?: boolean; onOpen?: (politico: Politico) => void } & ({ mode?: "follow";
@@ -51,6 +51,7 @@ export function CandidateFollowLiveSearch({
   const [totalPaginas, setTotalPaginas] = useState(0);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
+  const [avisoConsulta,setAvisoConsulta]=useState("");
   const [tentativa, setTentativa] = useState(0);
 
   const termo = nome.trim();
@@ -63,6 +64,7 @@ export function CandidateFollowLiveSearch({
       setTotalPaginas(0);
       setCarregando(false);
       setErro("");
+      setAvisoConsulta("");
       return;
     }
 
@@ -70,11 +72,12 @@ export function CandidateFollowLiveSearch({
     const timer = window.setTimeout(async () => {
       setCarregando(true);
       setErro("");
+      setAvisoConsulta("");
 
       try {
         const parametros = new URLSearchParams(mode === "history"
           ? { nome: termo, pagina: String(pagina) }
-          : Object.fromEntries(parametrosRepresentantes(termo, pagina)));
+          : {frase:termo,pagina:String(pagina)});
         parametros.set("municipais", "1");
         const resposta = await fetch(
           `/api/candidatos/buscar?${parametros.toString()}`,
@@ -102,6 +105,7 @@ export function CandidateFollowLiveSearch({
         });
         setTotal(dados.total);
         setTotalPaginas(dados.totalPaginas);
+        setAvisoConsulta(typeof dados.aviso==="string"?dados.aviso:"");
       } catch {
         if (!controller.signal.aborted) {
           setErro("Não foi possível pesquisar. Tente novamente.");
@@ -126,6 +130,7 @@ export function CandidateFollowLiveSearch({
     setTotal(0);
     setTotalPaginas(0);
     setErro("");
+    setAvisoConsulta("");
     setCarregando(valor.trim().length >= 2);
   }
 
@@ -168,7 +173,7 @@ export function CandidateFollowLiveSearch({
       >
         {!podeBuscar && (
           <p className="text-sm leading-6 text-slate-300">
-            Digite pelo menos duas letras do nome.
+            Digite um nome ou faça uma pergunta.
           </p>
         )}
 
@@ -193,12 +198,13 @@ export function CandidateFollowLiveSearch({
 
         {podeBuscar && !carregando && !erro && total === 0 && (
           <p className="rounded-xl border border-[#344760] p-4 text-sm text-slate-300">
-            Nenhum resultado encontrado. Tente outra parte do nome.
+            {avisoConsulta||"Nenhum resultado encontrado. Tente um nome, município ou cargo."}
           </p>
         )}
 
         {podeBuscar && !erro && resultados.length > 0 && (
           <>
+            {avisoConsulta&&<p className="mb-3 text-sm text-slate-300" role="status">{avisoConsulta}</p>}
             <p className="mb-3 text-sm text-slate-300">
               {total} {total === 1 ? "resultado encontrado" : "resultados encontrados"}
             </p>
