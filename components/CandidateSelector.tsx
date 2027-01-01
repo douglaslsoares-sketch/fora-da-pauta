@@ -13,8 +13,7 @@ type CandidateResult = {
   id: string;
   nomeUrna: string;
   nomeCompleto: string;
-  numero: number | null;
-  municipio?: string;
+  numero: number;
   cargo: string;
   cargoLabel: string;
   uf: string;
@@ -23,8 +22,10 @@ type CandidateResult = {
   pessoaPoliticaId?: string | null;
 };
 
-type SearchResponse = {
-  resultados: CandidateResult[];
+type BrowseResult = Omit<CandidateResult, "numero"> & { numero: number | null; municipio?: string };
+
+type SearchResponse<T = CandidateResult> = {
+  resultados: T[];
   total: number;
   pagina: number;
   totalPaginas: number;
@@ -110,7 +111,7 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
   const [
     resultados,
     setResultados,
-  ] = useState<CandidateResult[]>([]);
+  ] = useState<BrowseResult[]>([]);
 
   const [total, setTotal] =
     useState(0);
@@ -214,7 +215,7 @@ function CandidateBrowseSelector({ resultBasePath = "/conheca-seu-candidato", ap
             }
 
             const data =
-              (await response.json()) as SearchResponse;
+              (await response.json()) as SearchResponse<BrowseResult>;
 
             setResultados(
               data.resultados,
