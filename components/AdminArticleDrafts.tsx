@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import EditorialTexto from "@/components/EditorialTexto";
+import { vozEditorialPorSlug } from "@/lib/vozEditorial";
 
 type Draft = { id: string; titulo: string; resumo: string; conteudo: string; fontes: string; audio_url?: string; capa_url?: string; slug?: string|null; status: string; updated_at: string };
 
@@ -112,7 +113,7 @@ export default function AdminArticleDrafts({modo="todos",textoInicial}:{modo?:"t
   },[id,versao]);
   async function gerarAudio(){
     if(!id||temAlteracoes()||gerando||saving||publicando)return;
-    const voz=endereco==="o-poder-de-informar"?"Roberta":"Marim";
+    const voz=vozEditorialPorSlug(endereco);
     if(!window.confirm("Gerar a narração da versão salva com a voz "+voz+"? A operação pode ter custo."))return;
     setGerando(true);setOuvindo(false);setNotice("Gerando áudio…");
     try{const r=await fetch("/api/admin/artigos/audio-completo",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,acao:"gerar"})});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.erro||"Falha na geração.");const s=await fetch("/api/admin/artigos/audio-completo?id="+encodeURIComponent(id),{cache:"no-store"});const info=await s.json();if(!s.ok)throw Error(info.erro);setAudio(info);setNotice("Áudio gerado. Clique em Ouvir.");}catch(e){setNotice(e instanceof Error?e.message:"Falha na geração.");}finally{setGerando(false);}

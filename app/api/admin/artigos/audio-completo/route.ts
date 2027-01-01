@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { sql } from "@/lib/interesses/db";
 import { ensureArticleAudioTable } from "@/lib/articleAudio";
 import { localizarRoberta, narrarRoberta, ErroVoz } from "@/lib/elevenlabsNarracao";
+import { vozEditorialPorSlug } from "@/lib/vozEditorial";
 import { splitNarration, combinePcmToWav } from "@/lib/narrationWav";
 import { QUESTIONS_ADMIN_COOKIE, verifyQuestionsAdminSessionToken } from "@/lib/questionsAdminAuth";
 import { consumeRateLimit } from "@/lib/rateLimit";
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
     if (!script.trim() || script.length > 14000) return reply("A geração aceita textos de até 14.000 caracteres nesta etapa.", 400);
     let bytes: Uint8Array;
     let formato = "audio/wav";
-    if(article.slug==="o-poder-de-informar"){
+    if(vozEditorialPorSlug(article.slug)==="Roberta"){
       try { bytes=await narrarRoberta(script,await localizarRoberta()); formato="audio/mpeg"; }
       catch(e){ return reply(e instanceof ErroVoz?e.message:"Não foi possível gerar a voz Roberta.",502); }
     }else{
