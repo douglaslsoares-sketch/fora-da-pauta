@@ -79,7 +79,7 @@ export function RodapeEcossistema({base}:{base:string}) {
           </Link>
 
           {apresentacao ? (
-            <InstalarAplicativo compacto />
+            <InstalarAplicativo compacto comAvisos />
           ) : (
             <button type="button" onClick={() => window.location.assign("/?acao=instalar#menu")} className={acao}>
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F4C64D" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>
