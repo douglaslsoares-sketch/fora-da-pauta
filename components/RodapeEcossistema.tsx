@@ -49,8 +49,7 @@ export function RodapeEcossistema({base}:{base:string}) {
   },[path,base]);
 
   return (
-    <footer data-editorial-ignore className="fixed inset-x-0 bottom-0 z-40 border-t border-[#344760] bg-[#0C192B] text-white"
-      style={{paddingBottom:"env(safe-area-inset-bottom)"}}
+    <footer data-editorial-ignore className="fixed inset-x-0 bottom-0 z-40 bg-[#0C192B] text-white"
       onKeyDown={(evento) => {
         if(evento.key === "Escape" && aberto && !qr && !post) {
           evento.preventDefault();
@@ -58,15 +57,15 @@ export function RodapeEcossistema({base}:{base:string}) {
           botaoAja.current?.focus();
         }
       }}>
-      <div className="mx-auto max-w-xl px-5 py-2">
+      <div className="flex w-full flex-col-reverse">
         <button ref={botaoAja} type="button" aria-expanded={aberto} aria-controls={acoesId}
           onClick={() => setAberto(anterior => !anterior)}
-          className="mx-auto flex min-h-12 w-full max-w-[280px] items-center justify-center gap-3 rounded-xl bg-[#FF7043] px-5 py-3 text-lg font-extrabold tracking-wide text-[#0C192B] hover:bg-[#FF8A65] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFAB91]">
+          className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#FF7043] px-5 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] text-lg font-extrabold tracking-wide text-[#0C192B] hover:bg-[#FF8A65] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#0C192B]">
           Agir
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={aberto?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={aberto?"m6 9 6 6 6-6":"m6 15 6-6 6 6"}/></svg>
         </button>
 
-        <nav id={acoesId} hidden={!aberto} aria-label="Ações" className="mx-auto mt-2 max-h-[50dvh] max-w-[280px] space-y-1 overflow-y-auto overscroll-contain py-1">
+        <nav id={acoesId} hidden={!aberto} aria-label="Ações" className="mx-auto max-h-[50dvh] w-full max-w-[320px] space-y-1 overflow-y-auto overscroll-contain px-4 py-3">
           <BotaoCompartilharWhatsApp mensagem={url} antesDeCompartilhar={editorial?()=>{preparar();return false}:undefined} className={acao}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F4C64D" strokeWidth="1.8" aria-hidden="true" className="shrink-0"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8 11 8-5M8 13l8 5"/></svg>Compartilhar
           </BotaoCompartilharWhatsApp>
