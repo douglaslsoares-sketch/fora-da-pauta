@@ -13,9 +13,9 @@ export function ConsultaMunicipais() {
   const pessoas = cidade.pessoas.filter(p => (!cargo || p.cargo === cargo) && normalizar([p.nome, p.nomeCompleto, p.partidoEleicao].filter(Boolean).join(" ")).includes(normalizar(busca)));
   return <>
     <div className="mt-5 grid gap-3 sm:grid-cols-2" data-editorial-ignore>
-      <label className="text-sm font-medium">Município<select className={entrada} value={cidadeId} onChange={e=>{setCidadeId(e.target.value);setBusca("");setCargo("");}}>{dados.municipios.map(c=><option key={c.ibge} value={c.ibge}>{c.nome} ({c.uf})</option>)}</select></label>
-      <label className="text-sm font-medium">Cargo<select className={entrada} value={cargo} onChange={e=>setCargo(e.target.value)}><option value="">Todos os cargos</option>{Object.entries(cargos).map(([valor,rotulo])=><option key={valor} value={valor}>{rotulo}</option>)}</select></label>
-      <label className="text-sm font-medium sm:col-span-2">Buscar por nome ou partido da eleição<input className={entrada} placeholder="Nome ou legenda" value={busca} onChange={e=>setBusca(e.target.value)}/></label>
+      <label className="text-sm font-medium">Município<select aria-label="Município" className={entrada} value={cidadeId} onChange={e=>{setCidadeId(e.target.value);setBusca("");setCargo("");}}>{dados.municipios.map(c=><option key={c.ibge} value={c.ibge}>{c.nome} ({c.uf})</option>)}</select></label>
+      <label className="text-sm font-medium">Cargo<select aria-label="Cargo" className={entrada} value={cargo} onChange={e=>setCargo(e.target.value)}><option value="">Todos os cargos</option>{Object.entries(cargos).map(([valor,rotulo])=><option key={valor} value={valor}>{rotulo}</option>)}</select></label>
+      <label className="text-sm font-medium sm:col-span-2">Buscar por nome ou partido da eleição<input aria-label="Buscar por nome ou partido da eleição" className={entrada} placeholder="Nome ou legenda" value={busca} onChange={e=>setBusca(e.target.value)}/></label>
     </div>
     <p role="status" className="mt-5 text-sm text-slate-300">{pessoas.length} {pessoas.length===1?"registro encontrado":"registros encontrados"}</p>
     <ul className="mt-3 divide-y divide-[#344760] rounded-xl border border-[#344760] bg-[#14253A] px-4">
