@@ -1,5 +1,6 @@
 import type {Metadata} from "next";
 import Link from "next/link";
+import {IlustracaoEditorial} from "@/components/IlustracaoEditorial";
 import {ConsultaSaude} from "./ConsultaSaude";
 export const metadata:Metadata={title:"Repasses para a saúde | Políticos",description:"Consulte os repasses federais fundo a fundo do SUS por município e grupo de financiamento."};
 export default function SaudeDinheiroPublico(){
@@ -12,6 +13,7 @@ export default function SaudeDinheiroPublico(){
       <Link href="/politicos/dinheiro-publico/saude/producao" className="block min-h-11 py-2 text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Produção hospitalar aprovada pelo SUS — consulta nacional de 2025</Link>
       <Link href="/politicos/dinheiro-publico/saude/contratos" className="block min-h-11 py-2 text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Contratos e pagamentos da saúde — piloto de Londrina</Link>
       <ConsultaSaude/>
+      <div className="mx-auto max-w-md"><IlustracaoEditorial tema="recursos-saude"/></div>
       <Link href="/politicos/investigacoes" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-[#F4C64D] underline">Investigações especiais</Link>
       <p className="mt-4 text-sm text-slate-300">Conhecer é importante. Entender é fundamental. Agir é necessário.</p>
     </div>

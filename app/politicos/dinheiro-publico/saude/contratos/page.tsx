@@ -1,5 +1,7 @@
 import type {Metadata} from "next";
 import Link from "next/link";
+import {GraficoValores} from "@/components/GraficoValores";
+
 import {PublicacaoAudioButton} from "@/components/PublicacaoAudio";
 import dados from "@/data/politicos/execucao-saude-londrina.json";
 import {ConsultaPagamentos} from "./ConsultaPagamentos";
@@ -21,10 +23,7 @@ export default function ContratosSaude(){
      <h2 className="text-xl font-bold">Pagamentos registrados pelo Fundo Municipal de Saúde</h2>
      <p className="mt-3 text-3xl font-bold tabular-nums text-[#F4C64D] break-words">{moeda(total)}</p>
      <p className="mt-1 text-sm text-slate-300">{dados.pagamentos.length} registros contábeis de pagamento, sem estornos de pagamento no extrato. CNES {dados.cnes} · CNPJ {dados.cnpj}.</p>
-     <dl className="mt-3 space-y-2 text-sm">
-      <div className="flex flex-wrap justify-between gap-1"><dt>Empenhos de 2025 pagos</dt><dd className="font-semibold">{moeda(o.pago)}</dd></div>
-      <div className="flex flex-wrap justify-between gap-1"><dt>Restos a pagar pagos em 2025</dt><dd className="font-semibold">{moeda(r.pago)}</dd></div>
-     </dl>
+     <GraficoValores titulo="Composição dos pagamentos registrados em 2025" linhas={[{id:"orcamento",rotulo:"Empenhos de 2025 pagos",valor:o.pago},{id:"restos",rotulo:"Restos a pagar pagos em 2025",valor:r.pago}]} nota="Fonte: extrato contábil do Fundo Municipal de Saúde de Londrina, ISCAL. Não são parcelas do valor investigado."/>
      <p className="mt-3 text-sm leading-relaxed text-slate-300">Inclui despesas de várias naturezas e exercícios anteriores pagas em 2025. O valor Pago é contábil e não comprova quanto foi creditado em conta. Retenções são informadas separadamente na fonte. Não é o valor de uma emenda, de um único contrato ou de uma investigação.</p>
      <div className="mt-4"><PublicacaoAudioButton rootId="texto-execucao-saude" titulo="Contratos e pagamentos da Santa Casa de Londrina" rotulo="Ouvir resumo da execução"/></div>
     </div>

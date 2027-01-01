@@ -1,5 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
+import {GraficoValores} from "@/components/GraficoValores";
+
 import {PublicacaoAudioButton} from "@/components/PublicacaoAudio";
 import fonte from "@/data/politicos/sih-producao.json";
 import {nomeExibicaoSIH,nomesUF,normalizarSIH,somarSIH,validarPacoteSIH,type ManifestoSIH,type PacoteSIH} from "@/lib/politicos/sih-producao";
@@ -58,7 +60,7 @@ export function ConsultaProducao(){
     {resultados?<><p className="mt-5 text-sm text-slate-300">Valor de produção aprovado no SIH/SUS</p><p className="break-words text-3xl font-bold tabular-nums text-[#F4C64D]">{dinheiro(v)}</p>
      <p className="mt-3 text-sm">Contagem de AIHs processadas: <strong className="tabular-nums">{n(q)}</strong> (soma das linhas, não pacientes únicos)</p>
      <div className="mt-4"><PublicacaoAudioButton rootId="texto-producao-hospitalar" titulo={"Produção hospitalar aprovada — "+(selecionado?nomeExibicaoSIH(selecionado,uf,ibge):cidade.nome)+" — "+competencia} rotulo="Ouvir consulta de produção hospitalar"/></div>
-     {!mes&&<><h3 className="mt-5 text-base font-semibold">Por mês de processamento</h3><ul className="mt-2 divide-y divide-[#344760]">{meses.map((nome,i)=>{const [mq,mv,mr]=somarSIH(recorte,i+1);return <li key={nome} className="flex flex-wrap items-baseline justify-between gap-1 py-2 text-sm"><span>{nome}{mr>0&&<span className="block text-xs text-slate-300">{n(mq)} AIHs processadas</span>}</span><strong className="tabular-nums">{mr>0?dinheiro(mv):"Sem registro"}</strong></li>})}</ul></>}
+     {!mes&&<GraficoValores titulo="Por mês de processamento" linhas={meses.map((nome,i)=>{const [mq,mv,mr]=somarSIH(recorte,i+1);return {id:nome,rotulo:nome,valor:mr>0?mv:null,detalhe:mr>0?n(mq)+" AIHs processadas":undefined,ausencia:"Sem registro"};})} nota="Fonte: SIH/SUS, 2025. Valores de produção aprovada, não comprovantes de repasse. Mês sem registro não significa valor zero."/>}
     </>:<p className="mt-4 text-slate-300">Nenhum registro neste recorte. Não significa valor zero nem ausência de serviços.</p>}
    </div>}
    <aside className="rounded-xl border border-[#344760] p-4 text-sm leading-relaxed text-slate-300">

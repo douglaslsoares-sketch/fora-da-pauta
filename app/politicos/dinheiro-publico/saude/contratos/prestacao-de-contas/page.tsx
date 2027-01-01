@@ -1,5 +1,7 @@
 import type {Metadata} from "next";
 import Link from "next/link";
+import {GraficoValores} from "@/components/GraficoValores";
+
 import {PublicacaoAudioButton} from "@/components/PublicacaoAudio";
 import detalhe from "@/data/politicos/prestacao-contas-londrina.json";
 import pagamentos25 from "@/data/politicos/execucao-saude-londrina.json";
@@ -45,7 +47,7 @@ export default function PrestacaoContasSaude(){
     <h2 className="text-xl font-bold">Nove propostas conciliadas entre 2025 e 2026</h2>
     <p className="mt-2 break-words text-3xl font-bold tabular-nums text-[#F4C64D]">{moeda(total)}</p>
     <p className="mt-2 text-sm leading-relaxed text-slate-300">Valor das nove propostas listadas no quadro do RAG 2025 (p. 194–195) para o CNES 2580055, conciliado com {registros.length} registros de pagamento do Fundo Municipal de Saúde à ISCAL. Não é todo o dinheiro destinado ao hospital nem significa comprovação do uso dos recursos. Estas propostas não foram vinculadas documentalmente aos recursos de equiparação SUS/TUNEP investigados na Operação Hemostasia.</p>
-    <dl className="mt-3 space-y-2 text-sm"><div className="flex flex-wrap justify-between gap-1"><dt>Registrado como pago em 2025</dt><dd className="font-semibold">{moeda(ano25)}</dd></div><div className="flex flex-wrap justify-between gap-1"><dt>Registrado como pago em 2026</dt><dd className="font-semibold">{moeda(ano26)}</dd></div></dl>
+    <GraficoValores titulo="Pagamentos vinculados às nove propostas" linhas={[{id:"2025",rotulo:"Registrado como pago em 2025",valor:ano25},{id:"2026",rotulo:"Registrado como pago em 2026",valor:ano26}]} nota="Fonte: extratos do Fundo Municipal de Saúde e conciliação das nove propostas. Não compara todo o orçamento anual nem comprova a aplicação."/>
     <p className="mt-3 text-sm text-slate-300">Seis propostas, de R$ 4,1 milhões, também coincidem com o anexo da Portaria GM/MS 7.599/2025. A portaria autoriza o recurso ao Fundo Municipal; a data do crédito federal ainda depende da ordem bancária. Nos outros três casos, o RAG identifica a portaria, mas não confirmamos independentemente o respectivo item federal.</p>
     <div className="mt-3"><PublicacaoAudioButton rootId="texto-prestacao-contas-saude" titulo="Prestação de contas da Santa Casa de Londrina" rotulo="Ouvir resumo da prestação de contas"/></div>
     <a className={link} href={fontes.rag194} target="_blank" rel="noopener noreferrer">RAG 2025, p. 194–195</a><a className={"ml-3 "+link} href={fontes.portaria7599} target="_blank" rel="noopener noreferrer">Portaria federal 7.599/2025</a>

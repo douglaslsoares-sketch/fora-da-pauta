@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import {Fragment,type ReactNode} from "react";
+import {VisualAposParagrafo} from "@/components/VisuaisDentroEditorial";
 
 function inline(texto:string):ReactNode[]{
   const partes=texto.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|\+\+[^+\n]+\+\+|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g);
@@ -11,7 +12,7 @@ function inline(texto:string):ReactNode[]{
     return p;
   });
 }
-export default function EditorialTexto({texto}:{texto:string}){
+export default function EditorialTexto({texto,slug}:{texto:string;slug?:string}){
   return <div className="space-y-5 break-words">{texto.replace(/\r\n/g,"\n").split(/\n\s*\n/).filter(p=>p.trim()).map((p,i)=>{
     const linhas=p.split("\n");
     if(linhas.length===1){
@@ -21,6 +22,6 @@ export default function EditorialTexto({texto}:{texto:string}){
     }
     if(linhas.every(l=>/^[-•] +/.test(l)))return <ul key={i} className="list-disc space-y-1 pl-6">{linhas.map((l,j)=><li key={j}>{inline(l.replace(/^[-•] +/,""))}</li>)}</ul>;
     if(linhas.every(l=>/^\d+\. +/.test(l)))return <ol key={i} className="list-decimal space-y-1 pl-6">{linhas.map((l,j)=><li key={j}>{inline(l.replace(/^\d+\. +/,""))}</li>)}</ol>;
-    return <p key={i} className="whitespace-pre-line">{inline(p)}</p>;
+    return <Fragment key={i}><p className="whitespace-pre-line">{inline(p)}</p>{slug&&<VisualAposParagrafo slug={slug} paragrafo={p}/>}</Fragment>;
   })}</div>;
 }

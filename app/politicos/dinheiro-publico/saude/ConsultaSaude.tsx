@@ -1,5 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
+import {GraficoValores} from "@/components/GraficoValores";
+
 import {PublicacaoAudioButton} from "@/components/PublicacaoAudio";
 import fonte from "@/data/politicos/fns-municipios.json";
 import {buscarMunicipiosFNS,validarPacoteFNS,type ManifestoFNS,type PacoteFNS} from "@/lib/politicos/fns-municipios";
@@ -60,10 +62,7 @@ export function ConsultaSaude(){
         {p?<><p className="mt-5 text-sm text-slate-300">Valor líquido informado pelo FNS</p><p className="break-words text-3xl font-bold tabular-nums text-[#F4C64D]">{dinheiro(p.liquido)}</p>
           <p className="mt-2 text-sm">Valor bruto informado: <strong>{dinheiro(p.bruto)}</strong></p>
           <div className="mt-4"><PublicacaoAudioButton rootId="texto-fns-municipio" titulo={"Repasses de saúde de "+cidade.nome+" — "+periodo(ano)} rotulo="Ouvir consulta de saúde"/></div>
-          <p className="mt-5 text-sm text-slate-300">Por bloco e grupo de financiamento · valores líquidos</p>
-          <ul className="mt-2 divide-y divide-[#344760]">
-            {[...p.grupos].sort((a,b)=>b[3]-a[3]).map(g=><li key={g[0]+":"+g[1]} className="py-3"><p className="text-xs text-slate-300">{manifest.blocos[g[0]]}</p><p className="mt-1 text-sm font-medium">{manifest.grupos[g[1]]}</p><p className="font-semibold tabular-nums text-white">{dinheiro(g[3])}</p></li>)}
-          </ul></>:<p className="mt-4 text-slate-300">Sem linhas municipais elegíveis neste arquivo. Não significa zero recebido.</p>}
+          <GraficoValores titulo="Por bloco e grupo de financiamento · valores líquidos" linhas={[...p.grupos].sort((a,b)=>b[3]-a[3]).map(g=>({id:g[0]+":"+g[1],rotulo:manifest.grupos[g[1]],detalhe:manifest.blocos[g[0]],valor:g[3]}))} nota="Fonte: Fundo Nacional de Saúde, recorte municipal e período selecionados. Valores líquidos dos repasses, não gastos finais."/></>:<p className="mt-4 text-slate-300">Sem linhas municipais elegíveis neste arquivo. Não significa zero recebido.</p>}
       </div>}
       <aside className="rounded-xl border border-[#344760] p-4 text-sm text-slate-300">
         <p>Repasses federais fundo a fundo no recorte municipal. O valor líquido não comprova o gasto, a entrega de serviços ou o destino final em hospitais. Não some estes valores à consulta de emendas: pode haver sobreposição.</p>

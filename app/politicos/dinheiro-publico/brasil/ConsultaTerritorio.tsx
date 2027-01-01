@@ -4,6 +4,9 @@ import {useEffect, useMemo, useState} from "react";
 import {RadarFiscalizacao} from "./RadarFiscalizacao";
 import type {Radar,ItemRadar} from "@/lib/eleicoes/radar-fiscalizacao";
 import Link from "next/link";
+import {GraficoValores} from "@/components/GraficoValores";
+import {PublicacaoAudioButton} from "@/components/PublicacaoAudio";
+
 import resumo from "@/data/eleicoes/gerado/resumo-emendas-territorio.json";
 import rastreamento from "@/data/eleicoes/gerado/resumo-rastreamento-nacional.json";
 import { MedicaoConvenioNacional, medicaoNacional, coberturaMedicoes } from "../MedicaoConvenioNacional";
@@ -279,8 +282,8 @@ export function ConsultaTerritorio({radar}:{radar:Radar}){
       </details>
       <p className="mt-3 text-sm text-slate-300">Pagamento federal não comprova aplicação ou entrega.</p>
     </section>
-    {cidade&&<section aria-live="polite" className="mt-5 rounded-xl border border-[#344760] bg-[#14253A] p-4">
-      <h2 className="text-xl font-bold">{cidade[1]} ({uf})</h2>
+    {cidade&&<section id="texto-emendas-municipio" aria-live="polite" className="mt-5 rounded-xl border border-[#344760] bg-[#14253A] p-4">
+      <div id="texto-emendas-municipio-resumo"><h2 className="text-xl font-bold">{cidade[1]} ({uf})</h2>
       {cidade[3]>0?<>
         <p className="mt-1 text-sm text-slate-300">{n(cidade[2])} códigos de emenda · anos {cidade[5]}–{cidade[6]}</p>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -294,12 +297,13 @@ export function ConsultaTerritorio({radar}:{radar:Radar}){
           </div>
         </dl>
         <p className="mt-2 text-sm text-slate-300">Totais dos anos das emendas, não dos anos de pagamento. Aplicação e entrega não verificadas automaticamente.</p>
-      </>:<p className="mt-3 text-sm">Nenhuma linha com código de emenda válido foi localizada neste município. Isso não comprova ausência de emendas ou repasses.</p>}
+        <div className="mt-4"><PublicacaoAudioButton rootId="texto-emendas-municipio-resumo" titulo={"Emendas federais — "+cidade[1]} rotulo="Ouvir resumo do município"/></div>
+        <GraficoValores titulo="Etapas da execução orçamentária" linhas={labels.slice(0,3).map((rotulo,i)=>({id:rotulo,rotulo,valor:cidade[7+i] as Valor}))} nota="Fonte: CGU. As etapas não se somam. Restos a pagar pagos aparecem separadamente; pagamento não comprova entrega."/>
+      </>:<p className="mt-3 text-sm">Nenhuma linha com código de emenda válido foi localizada neste município. Isso não comprova ausência de emendas ou repasses.</p>}</div>
       <details className="mt-3 border-t border-[#344760] pt-1">
         <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-[#F4C64D]">Ver orçamento e critérios deste município</summary>
         <p className="text-xs text-slate-300">Código IBGE {cidade[0]} · {n(cidade[3])} linhas de classificação.</p>
         {cidade[3]>0&&<>
-          <dl className="mt-3 grid gap-3 sm:grid-cols-2">{labels.slice(0,2).map((l,i)=><div key={l}><dt className="text-sm text-slate-300">{l}</dt><dd className="mt-1 font-bold tabular-nums">{real(cidade[7+i] as Valor)}</dd></div>)}</dl>
           <p className="mt-3 text-xs leading-5 text-slate-300">Somas das linhas válidas de todos os anos da emenda, não dos anos de pagamento. Restos pagos exibidos separadamente. Uma emenda pode aparecer em mais de um município; não some os municípios para estimar o valor total da emenda. <a href="https://www.tesourotransparente.gov.br/temas/execucao-orcamentaria-e-financeira/restos-a-pagar" target="_blank" rel="noopener noreferrer" className="text-[#F4C64D] underline">Entenda os restos a pagar (Tesouro)</a>.</p>
         </>}
         {(cidade[4]>0||cidade[11]>0)&&<p className="mt-2 text-xs text-slate-300">{n(cidade[4])} linhas sem código válido e {n(cidade[11])} chaves conflitantes foram excluídas do recorte municipal.</p>}
