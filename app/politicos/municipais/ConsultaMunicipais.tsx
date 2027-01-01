@@ -1,17 +1,30 @@
 "use client";
 import Link from "next/link";
 import {CandidatePhoto} from "@/components/CandidatePhoto";
+import {PesquisaPorVoz} from "@/components/PesquisaPorVoz";
+import {encontrarMunicipioFalado} from "@/lib/politicos/municipio-voz";
 import {useState} from "react";
 import {municipios,cargos,situacaoMunicipal,mudouLegenda} from "@/lib/politicos/municipais";
-const entrada="mt-1 block min-h-12 w-full rounded-lg border border-[#D8E0EA] bg-white px-3 py-2 text-[#0C192B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4C64D]";
+const entrada="col-start-1 row-start-1 min-h-14 min-w-0 w-full rounded-xl border border-[#D8E0EA] bg-white px-3 py-2 text-[#0C192B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4C64D]";
 export function ConsultaMunicipais(){
   const [cidadeId,setCidadeId]=useState(municipios[0].ibge);
+  const [avisoVoz,setAvisoVoz]=useState("");
+  function pesquisarMunicipio(texto:string){
+    const resultado=encontrarMunicipioFalado(texto,municipios);
+    if(resultado){setCidadeId(resultado.ibge);setAvisoVoz(`Município selecionado: ${resultado.nome} (${resultado.uf}).`);}
+    else setAvisoVoz(`Não encontramos “${texto}” entre os municípios cadastrados. A seleção atual foi mantida.`);
+  }
   const cidade=municipios.find(c=>c.ibge===cidadeId)??municipios[0];
   const ordemCargo:Record<string,number>={prefeito:0,"vice-prefeito":1,vereador:2};
   const pessoas=[...cidade.pessoas].sort((a,b)=>(ordemCargo[a.cargo]??3)-(ordemCargo[b.cargo]??3)||a.nome.localeCompare(b.nome,"pt-BR"));
   return <>
     <div className="mt-5" data-editorial-ignore>
-      <label className="text-sm font-medium">Município<select aria-label="Município" className={entrada} value={cidadeId} onChange={e=>setCidadeId(e.target.value)}>{municipios.map(c=><option key={c.ibge} value={c.ibge}>{c.nome} ({c.uf})</option>)}</select></label>
+      <label htmlFor="municipio-consulta" className="text-sm font-medium">Município</label>
+      <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-2">
+        <select id="municipio-consulta" aria-label="Município" className={entrada} value={cidadeId} onChange={e=>{setCidadeId(e.target.value);setAvisoVoz("");}}>{municipios.map(c=><option key={c.ibge} value={c.ibge}>{c.nome} ({c.uf})</option>)}</select>
+        <PesquisaPorVoz onTexto={pesquisarMunicipio} compacto alvo="municipio"/>
+      </div>
+      {avisoVoz&&<p role="status" className="mt-2 text-sm leading-5 text-slate-200">{avisoVoz}</p>}
     </div>
     <p role="status" className="mt-5 text-sm text-slate-300">{pessoas.length} {pessoas.length===1?"representante":"representantes"}</p>
     <ul className="mt-3 divide-y divide-[#344760] rounded-xl border border-[#344760] bg-[#14253A] px-4">
