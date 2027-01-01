@@ -32,7 +32,8 @@ export function RodapeEcossistema({base}:{base:string}) {
 
   useEffect(() => {
     const sync = (abrirInstalacao = false) => {
-      setUrl("https://foradapauta.org"+window.location.pathname);
+      const perfil = window.location.pathname === "/politicos" ? new URLSearchParams(window.location.search).get("perfil") : null;
+      setUrl("https://foradapauta.org"+window.location.pathname+(perfil ? "?perfil="+encodeURIComponent(perfil) : ""));
       setQr(false);
       setPost(null);
       setAberto(abrirInstalacao && base === "" && new URLSearchParams(window.location.search).get("acao") === "instalar" && window.location.hash === "#menu");

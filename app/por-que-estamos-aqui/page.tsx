@@ -14,7 +14,7 @@ export default async function Page(){
  <section id="texto-educacao-cidada" data-publicacao-texto aria-labelledby="educacao-cidada" className="space-y-4 border-t border-white/20 pt-5">
  <h2 id="educacao-cidada" className="text-2xl font-bold text-[#F4C64D]">Por que Fora da Pauta?</h2>
  <PublicacaoAudioButton rootId="texto-educacao-cidada" titulo="Por que Fora da Pauta?" rotulo="Ouvir esta seção"/>
- <p className="text-lg font-bold">Se a pauta é vender, estamos fora dela. Nosso propósito é educar.</p>
+ <p className="text-lg font-bold">Se a pauta é manipular, estamos fora dela. Nosso propósito é educar.</p>
  <p>Não estamos fora da pauta porque ignoramos o noticiário. Estamos fora da lógica que transforma a informação em mercadoria e a atenção das pessoas em finalidade comercial. A audiência é um meio para levar conhecimento à população, não nosso objetivo.</p>
  <h3 className="pt-2 text-xl font-bold text-[#F4C64D]">Educação cidadã contínua</h3>
  <p>Não basta disponibilizar informações e esperar que as pessoas venham procurá-las. Sabemos que, na correria do cotidiano, nem sempre há tempo para investigar os assuntos que afetam nossas vidas. Por isso, assumimos a iniciativa de levar o conhecimento até elas.</p>
