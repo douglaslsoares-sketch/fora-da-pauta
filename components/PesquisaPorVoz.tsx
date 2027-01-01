@@ -25,7 +25,7 @@ export function PesquisaPorVoz({onTexto, compacto=false}:{onTexto:(texto:string)
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>
       {ouvindo?"Parar":"Voz"}
     </button>
-    {(ouvindo||aviso)&&<p role="status" className="col-span-2 text-sm leading-5 text-slate-200">{ouvindo?"Ouvindo… Fale o nome do político.":aviso}</p>}
+    {(ouvindo||aviso)&&<p role="status" className="col-span-2 text-sm leading-5 text-slate-200">{ouvindo?"Ouvindo… Fale o nome do representante.":aviso}</p>}
   </div>;
   return <div className="mb-3"><button type="button" onClick={iniciar} aria-pressed={ouvindo} className="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#24364B] px-4 py-3 font-medium text-white"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F4C64D" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>{ouvindo?"Ouvindo… Toque para cancelar":"Pesquisar por voz"}</button>{aviso&&<p role="status" className="mt-2 text-sm text-white">{aviso}</p>}<p className="my-2 text-center text-sm text-slate-300">ou</p></div>;
 }

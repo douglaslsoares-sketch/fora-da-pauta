@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { PesquisaPorVoz } from "@/components/PesquisaPorVoz";
 import { CandidatePhoto } from "@/components/CandidatePhoto";
+import { parametrosRepresentantes } from "@/lib/politicos/consulta-representantes";
 
 type Politico = {
   id: string;
@@ -73,7 +74,7 @@ export function CandidateFollowLiveSearch({
       try {
         const parametros = new URLSearchParams(mode === "history"
           ? { nome: termo, pagina: String(pagina) }
-          : { q: termo, pagina: String(pagina), escopo: "acompanhamento" });
+          : Object.fromEntries(parametrosRepresentantes(termo, pagina)));
         parametros.set("municipais", "1");
         const resposta = await fetch(
           `/api/candidatos/buscar?${parametros.toString()}`,
@@ -131,7 +132,7 @@ export function CandidateFollowLiveSearch({
   return (
     <div className={compacto ? "mt-2" : "mt-5"}>
       {!compacto && <PesquisaPorVoz onTexto={digitar} />}
-      <label htmlFor="busca-politico-ao-digitar" className="sr-only">Nome do político</label>
+      <label htmlFor="busca-politico-ao-digitar" className="sr-only">Nome do representante</label>
       <div className={compacto ? "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-3" : ""}>
         <div className={compacto ? "relative min-w-0 col-start-1 row-start-1" : "relative"}>
           {compacto ? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg> : <>
@@ -145,7 +146,7 @@ export function CandidateFollowLiveSearch({
             inputMode="search"
             value={nome}
             onChange={evento => digitar(evento.target.value)}
-            placeholder={compacto ? "Nome do político" : ""}
+            placeholder={compacto ? "Digite ou fale..." : ""}
             autoComplete="off"
             aria-describedby="abrangencia-busca-politicos"
             aria-controls="resultados-politicos-ao-digitar"
@@ -157,7 +158,7 @@ export function CandidateFollowLiveSearch({
         </div>
         {compacto && <PesquisaPorVoz onTexto={digitar} compacto />}
       </div>
-      <p id="abrangencia-busca-politicos" className="mt-2 text-sm leading-5 text-slate-300">Cobertura municipal: Londrina (PR). Outros municípios serão incorporados gradualmente.</p>
+      <p id="abrangencia-busca-politicos" className="mt-2 text-sm leading-5 text-slate-300">Base de candidaturas de 2026. Cobertura municipal: Londrina (PR). Outros municípios serão incorporados gradualmente.</p>
 
       <div
         id="resultados-politicos-ao-digitar"
@@ -173,7 +174,7 @@ export function CandidateFollowLiveSearch({
 
         {podeBuscar && carregando && (
           <p role="status" className="text-sm text-slate-300">
-            Procurando políticos...
+            Procurando representantes...
           </p>
         )}
 
@@ -192,14 +193,14 @@ export function CandidateFollowLiveSearch({
 
         {podeBuscar && !carregando && !erro && total === 0 && (
           <p className="rounded-xl border border-[#344760] p-4 text-sm text-slate-300">
-            Nenhum político encontrado. Tente outra parte do nome.
+            Nenhum resultado encontrado. Tente outra parte do nome.
           </p>
         )}
 
         {podeBuscar && !erro && resultados.length > 0 && (
           <>
             <p className="mb-3 text-sm text-slate-300">
-              {total} {total === 1 ? "político encontrado" : "políticos encontrados"}
+              {total} {total === 1 ? "resultado encontrado" : "resultados encontrados"}
             </p>
             <div className="space-y-3" aria-label="Resultados da pesquisa">
               {resultados.map(politico => {

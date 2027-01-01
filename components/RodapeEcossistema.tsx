@@ -32,7 +32,8 @@ export function RodapeEcossistema({base}:{base:string}) {
 
   useEffect(() => {
     const sync = (abrirInstalacao = false) => {
-      setUrl("https://foradapauta.org"+window.location.pathname);
+      const perfil = window.location.pathname === "/politicos" ? new URLSearchParams(window.location.search).get("perfil") : null;
+      setUrl("https://foradapauta.org"+window.location.pathname+(perfil ? "?perfil="+encodeURIComponent(perfil) : ""));
       setQr(false);
       setPost(null);
       setAberto(abrirInstalacao && base === "" && new URLSearchParams(window.location.search).get("acao") === "instalar" && window.location.hash === "#menu");
@@ -61,7 +62,7 @@ export function RodapeEcossistema({base}:{base:string}) {
         <button ref={botaoAja} type="button" aria-expanded={aberto} aria-controls={acoesId}
           onClick={() => setAberto(anterior => !anterior)}
           className="mx-auto flex min-h-12 w-full max-w-[280px] items-center justify-center gap-3 rounded-xl bg-[#F4C64D] px-5 py-3 text-lg font-extrabold tracking-wide text-[#0C192B] hover:bg-[#FFD878] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
-          AJA
+          Agir
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={aberto?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}/></svg>
         </button>
 

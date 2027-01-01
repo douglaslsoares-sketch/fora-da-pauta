@@ -81,6 +81,7 @@ export async function GET(
     .map(valor => valor.trim())
     .filter(Boolean);
   const incluirMunicipais = searchParams.get("municipais") === "1";
+  const municipio = incluirMunicipais ? normalizar(searchParams.get("municipio") ?? "") : "";
   const cargosPermitidos = new Set(["presidente", "governador", "senador", "deputado-federal", "deputado-estadual", "deputado-distrital", ...(incluirMunicipais ? ["prefeito", "vice-prefeito", "vereador"] : [])]);
   const cargosSelecionados = new Set(cargosSolicitados.filter(valor => cargosPermitidos.has(valor)));
 
@@ -107,7 +108,9 @@ export async function GET(
     !numero &&
     termo.length < 2 &&
     !cargo &&
-    !uf
+    !uf &&
+    cargosSelecionados.size === 0 &&
+    !municipio
   ) {
     return NextResponse.json({
       resultados: [],
@@ -125,6 +128,7 @@ export async function GET(
   const encontradosEleitorais =
     base
       .filter((candidate) => {
+        if (municipio) return false;
         if (
           (cargo && candidate.cargo !== cargo) ||
           (cargosSolicitados.length > 0 &&
@@ -203,7 +207,7 @@ export async function GET(
         );
       })
 
-  const encontradosMunicipais = incluirMunicipais ? municipios.flatMap(m=>m.pessoas
+  const encontradosMunicipais = incluirMunicipais ? municipios.filter(m=>!municipio || normalizar(m.nome)===municipio).flatMap(m=>m.pessoas
     .filter(p=>{
       if ((cargo && p.cargo !== cargo) || (cargosSolicitados.length > 0 && !cargosSelecionados.has(p.cargo))) return false;
       if (uf && m.uf !== uf) return false;

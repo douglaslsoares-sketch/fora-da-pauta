@@ -108,7 +108,7 @@ export default function CanalAvisos({previa=false,modo="instalacao"}:{previa?:bo
   useEffect(()=>{
     if(previa||modo!=="instalacao")return;
     function oferecer(){
-      if(estado==="disponivel"&&(instalado()||instaladoAgora.current)&&window.location.hash==="#menu"&&!jaDecidiu())setConvite(true);
+      if(estado==="disponivel"&&(instalado()||instaladoAgora.current)&&(window.location.pathname==="/"||window.location.hash==="#menu")&&!jaDecidiu())setConvite(true);
     }
     oferecer();window.addEventListener("hashchange",oferecer);
     return()=>window.removeEventListener("hashchange",oferecer);

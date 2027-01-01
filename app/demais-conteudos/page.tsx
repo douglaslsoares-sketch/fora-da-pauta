@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { RodapeEcossistema } from "@/components/RodapeEcossistema";
-import { InstalarAplicativo } from "@/components/InstalarAplicativo";
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
-import CanalAvisos from "@/components/CanalAvisos";
 
 const educacao = [
   { nome: "Editoriais", href: "/editoriais", descricao: "Análise e contexto.",
@@ -30,11 +28,14 @@ export default function DemaisConteudos() {
         </nav>
         <Link href="/por-que-estamos-aqui" className="mx-auto mt-1 flex min-h-11 w-fit items-center justify-center text-sm text-slate-200 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">O que é o Fora da Pauta?</Link>
 
-        <div className="mt-2 space-y-3 border-t border-[#344760] pt-5">
-          <div className="text-center [&>div]:mt-0 [&_button]:!text-[#F4C64D]"><InstalarAplicativo tema="escuro" comAvisos /></div>
-          <CanalAvisos modo="instalacao" previa={process.env.VERCEL_ENV === "preview"} />
-          <Link href="/loja" className="flex min-h-11 items-center justify-center rounded-lg text-sm font-semibold text-[#F4C64D] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Quero apoiar</Link>
-        </div>
+        <nav aria-label="Outras consultas de Decisões" className="mt-6 divide-y divide-[#344760] border-y border-[#344760]">
+          <Link href="/politicos/dinheiro-publico/brasil" className="block min-h-12 py-3 text-slate-200 hover:text-[#F4C64D]">Rastreamento do dinheiro público</Link>
+          <Link href="/politicos/investigacoes" className="block min-h-12 py-3 text-slate-200 hover:text-[#F4C64D]">Investigações especiais</Link>
+          <Link href="/politicos/acompanhados" className="block min-h-12 py-3 text-slate-200 hover:text-[#F4C64D]">Representantes que sigo</Link>
+          <Link href="/politicos/municipais" className="block min-h-12 py-3 text-slate-200 hover:text-[#F4C64D]">Representantes de Londrina</Link>
+          <Link href="/politicos/cobertura" className="block min-h-12 py-3 text-slate-200 hover:text-[#F4C64D]">Cobertura da consulta</Link>
+          <Link href="/politicos/avaliar" className="block min-h-12 py-3 text-slate-200 hover:text-[#F4C64D]">Dê sua opinião</Link>
+        </nav>
 
         <Link href="/#menu" className="mt-6 block text-center text-sm text-slate-200 underline underline-offset-4">Voltar ao início</Link>
       </div>
