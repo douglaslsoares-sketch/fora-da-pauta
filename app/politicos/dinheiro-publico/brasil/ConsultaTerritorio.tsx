@@ -2,6 +2,7 @@
 
 import {useEffect, useMemo, useRef, useState} from "react";
 import {PesquisaPorVoz} from "@/components/PesquisaPorVoz";
+import {useContextoAgir} from "@/components/ContextoAgir";
 import {encontrarMunicipioFalado,normalizarMunicipio} from "@/lib/politicos/municipio-voz";
 import type {IndiceTerritorio,MunicipioTerritorio} from "@/lib/eleicoes/indice-territorio";
 import Link from "next/link";
@@ -128,6 +129,12 @@ function Caminho({codigo,det,instrumentos,ibge,fonteCGU,uf,obras,atualizacaoObra
 }
 
 function DetalhesNacionais({cidade,uf,emendaInicial=""}:{cidade:Cidade;uf:string;emendaInicial?:string}) {
+  const {emenda,setEmenda}=useContextoAgir();
+  const ibge=cidade[0];
+  const inicialAplicada=useRef(false);
+  const selecionada=emenda?.ibge===ibge?emenda.codigo:"";
+  const alternarEmenda=(codigo:string)=>setEmenda(atual=>atual?.ibge===ibge&&atual.codigo===codigo?null:{ibge,codigo,municipio:cidade[1],uf});
+  useEffect(()=>()=>setEmenda(atual=>atual?.ibge===ibge?null:atual),[ibge,setEmenda]);
   const [pack,setPack]=useState<Pacote|null>(null);
   const [erro,setErro]=useState(false);
   const [ano,setAno]=useState("");
@@ -195,13 +202,21 @@ function DetalhesNacionais({cidade,uf,emendaInicial=""}:{cidade:Cidade;uf:string
       return termos.every(t=>campos.includes(t));
     });
   },[det,ano,busca,somenteEvidencias,codigosComEvidencia,somenteAtencao,codigosComAtencao,somenteObras,obrasPorCodigo,filtroObras]);
+  useEffect(()=>{
+    if(!det||inicialAplicada.current)return;
+    inicialAplicada.current=true;
+    if(emendaInicial&&grupos.slice(0,limite).some(([codigo])=>codigo===emendaInicial))setEmenda({ibge,codigo:emendaInicial,municipio:cidade[1],uf});
+  },[det,emendaInicial,grupos,limite,ibge,cidade,uf,setEmenda]);
+  useEffect(()=>{
+    if(selecionada&&(erro||!grupos.slice(0,limite).some(([codigo])=>codigo===selecionada)))setEmenda(atual=>atual?.ibge===ibge&&atual.codigo===selecionada?null:atual);
+  },[selecionada,erro,grupos,limite,ibge,setEmenda]);
   const somar=(rs:Linha[],i:number):Valor=>rs.some(r=>r.valores[i]===null)?null:rs.reduce((s,r)=>s+(r.valores[i]??0),0);
   if(erro)return <p role="alert" className="mt-4 text-sm text-slate-200">Não foi possível validar os detalhes deste município nesta versão. Os totais do índice continuam disponíveis.</p>;
   if(!det)return <p role="status" className="mt-4 text-sm text-slate-300">Carregando os registros individuais…</p>;
   const anos=[...new Set(det.registros.map(x=>x.ano))].sort((a,b)=>b-a);
   return <section className="mt-5 border-t border-[#344760] pt-4">
     <h3 className="text-xl font-semibold text-[#F4C64D]">Emendas e caminho do dinheiro</h3>
-    <p className="mt-1 text-sm text-slate-300">Abra uma emenda para acompanhar o recurso. Não é uma auditoria conclusiva.</p>
+    <p className="mt-1 text-sm text-slate-300">Abra uma emenda para acompanhar o recurso. Para pedir esclarecimentos sobre ela, toque em Agir. Não é uma auditoria conclusiva.</p>
     <label htmlFor="busca-emenda-rastreamento" className="mt-3 block text-sm">Buscar emenda</label>
     <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-3">
       <input id="busca-emenda-rastreamento" aria-label="Buscar emenda" className="col-start-1 row-start-1 min-h-14 min-w-0 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-[#0C192B] placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-[#F4C64D]" placeholder="Autor, instituição, finalidade ou código" value={busca} onChange={e=>{setBusca(e.target.value);setLimite(15);}} autoComplete="off"/>
@@ -223,16 +238,19 @@ function DetalhesNacionais({cidade,uf,emendaInicial=""}:{cidade:Cidade;uf:string
     {grupos.length===0 && <p className="mt-2 text-sm">Nenhuma linha corresponde ao filtro.</p>}
     <div className="mt-3 space-y-2">{grupos.slice(0,limite).map(([codigo,rs])=>{
       const autores=[...new Set(rs.map(r=>r.autor))].join(" · ");
-      return <details key={codigo} className="rounded-lg border border-[#344760] bg-[#0C192B] p-3">
-        <summary className="min-h-11 cursor-pointer py-1">
-          <span className="text-xs text-slate-300">{rs[0].ano} · {codigo}</span>
+      const aberta=selecionada===codigo;
+      const painel="emenda-detalhes-"+codigo;
+      return <div key={codigo} className={`rounded-lg border ${aberta?"border-[#F4C64D]":"border-[#344760]"} bg-[#0C192B] p-3`}>
+        <button type="button" aria-expanded={aberta} aria-controls={painel} onClick={()=>alternarEmenda(codigo)} className="min-h-11 w-full rounded text-left py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
+          <span className="flex items-center justify-between gap-2 text-xs text-slate-300">{rs[0].ano} · {codigo}<span aria-hidden="true" className="text-[#F4C64D]">{aberta?"⌃":"⌄"}</span></span>
           <span className="mt-1 block font-semibold text-[#F4C64D]">{autores || "Autor não informado"}</span>
           <span className="block text-sm">{[...new Set(rs.map(r=>r.funcao))].join(" · ") || "Área não informada"}</span>
           <span className="mt-2 grid gap-1 sm:grid-cols-2">
             <span className="block text-sm"><span className="text-slate-300">Pago: </span><strong className="tabular-nums">{real(somar(rs,2))}</strong></span>
             <span className="block text-sm"><span className="text-slate-300">Restos a pagar pagos: </span><strong className="tabular-nums">{real(somar(rs,3))}</strong></span>
           </span>
-        </summary>
+        </button>
+        <div id={painel} hidden={!aberta}>{aberta&&<>
         <p className="mt-3 text-sm">{[...new Set(rs.map(r=>r.tipo))].join(" · ")}</p>
         <details className="mt-2 border-b border-[#344760] pb-2">
           <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">Ver etapas do orçamento</summary>
@@ -247,8 +265,8 @@ function DetalhesNacionais({cidade,uf,emendaInicial=""}:{cidade:Cidade;uf:string
           <p className="mt-1 text-slate-300">Pago: {real(r.valores[2])} · Restos a pagar pagos: {real(r.valores[3])}</p>
         </div>)}
         {pack&&<Caminho codigo={codigo} det={det} instrumentos={pack.instrumentos} ibge={cidade[0]} fonteCGU={pack.fonteCGU} uf={pack.uf} obras={obrasPorCodigo.get(codigo)??[]} atualizacaoObras={indiceObras?.atualizacao??""}/>}
-        <Link href={{pathname:"/politicos/dinheiro-publico/brasil/esclarecimentos",query:{municipio:cidade[0],emenda:codigo}}} className="mt-4 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#FF7043] px-4 py-3 text-center text-sm font-bold text-[#0C192B] hover:bg-[#FF855F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7043]">Pedir esclarecimentos</Link>
-      </details>;
+        </>}</div>
+      </div>;
     })}</div>
     {grupos.length>limite&&<button type="button" onClick={()=>setLimite(v=>v+15)} className="mt-3 min-h-11 w-full rounded-lg border border-[#F4C64D] px-3 font-semibold text-[#F4C64D]">Carregar mais emendas</button>}
   </section>;
