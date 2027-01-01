@@ -9,6 +9,8 @@ import {
 export const metadata: Metadata = {
   title:
     "Acompanhar pergunta | Fora da Pauta",
+  robots: {index:false,follow:false},
+  referrer: "no-referrer",
   description:
     "Acompanhe a situação da pergunta enviada ao Fora da Pauta.",
 };

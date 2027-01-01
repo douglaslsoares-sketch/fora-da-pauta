@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { EditorialAudioSystem } from "@/components/EditorialAudioSystem";
 import { InterceptarRetornoMenu } from "@/components/InterceptarRetornoMenu";
 import { SiteChromeRouter } from "@/components/SiteChromeRouter";
@@ -61,7 +61,7 @@ export default function RootLayout({
         <EditorialAudioSystem />
         <EditorialAvisos />
         <SiteAudiencia />
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

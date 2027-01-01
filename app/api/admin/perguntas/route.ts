@@ -15,6 +15,8 @@ import {
   sql,
 } from "@/lib/interesses/db";
 
+import { prepararPergunte } from "@/lib/pergunte-db";
+
 export const dynamic =
   "force-dynamic";
 
@@ -53,10 +55,11 @@ export async function GET() {
   }
 
   try {
+    await prepararPergunte();
     const rows =
       await sql`
         SELECT
-          id,
+          q.id,
           input_type,
           raw_transcript,
           confirmed_text,
@@ -65,11 +68,14 @@ export async function GET() {
           is_public,
           response_published_at,
           created_at,
-          updated_at
-
-        FROM public_questions
+          updated_at,
+          r.question_id IS NOT NULL AS is_aja,
+          r.origem, r.canal, r.contato, r.enviado_em
+        FROM public_questions q
+        LEFT JOIN public.pergunte_retornos r ON r.question_id = q.id
 
         ORDER BY
+          (status = 'pending' OR (r.contato IS NOT NULL AND r.enviado_em IS NULL)) DESC,
           created_at DESC
 
         LIMIT 100
@@ -128,6 +134,12 @@ export async function GET() {
             String(
               row.created_at,
             ),
+
+          isAja: Boolean(row.is_aja),
+          origem: row.origem ?? null,
+          canal: row.canal ?? null,
+          contato: row.contato ?? null,
+          enviadoEm: row.enviado_em ? String(row.enviado_em) : null,
 
           updatedAt:
             String(

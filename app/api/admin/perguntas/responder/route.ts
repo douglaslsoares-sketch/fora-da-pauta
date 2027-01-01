@@ -15,6 +15,8 @@ import {
   sql,
 } from "@/lib/interesses/db";
 
+import { prepararPergunte } from "@/lib/pergunte-db";
+
 export const dynamic =
   "force-dynamic";
 
@@ -177,6 +179,7 @@ export async function POST(
     body.publishPublicly;
 
   try {
+    await prepararPergunte();
     const result =
       await sql.begin(
         async (tx) => {
@@ -186,7 +189,8 @@ export async function POST(
               SELECT
                 id,
                 status,
-                is_public
+                is_public,
+                EXISTS(SELECT 1 FROM public.pergunte_retornos r WHERE r.question_id = public_questions.id) AS is_aja
 
               FROM public_questions
 
@@ -203,6 +207,8 @@ export async function POST(
               "QUESTION_NOT_FOUND",
             );
           }
+
+          if (rows[0].is_aja && publishPublicly) throw new Error("PRIVATE_AJA");
 
           const previousStatus =
             String(
@@ -349,6 +355,8 @@ export async function POST(
         404,
       );
     }
+
+    if (message === "PRIVATE_AJA") return noStoreJson({ok:false,error:"Perguntas do AJA são privadas. Produza uma publicação separada e anônima."},409);
 
     if (
       message ===

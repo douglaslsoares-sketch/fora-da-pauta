@@ -25,7 +25,7 @@ export default function SiteAudiencia(){
  const primeira=useRef(true);
  const ultimo=useRef<{id:string;origem:string;ultimo:number}|null>(null);
  useEffect(()=>{
-  if(!path||/^\/(admin|api)(\/|$)/.test(path))return;
+  if(!path||/^\/(admin|api|pergunta)(\/|$)/.test(path))return;
   const agora=Date.now();
   let anterior=ultimo.current;
   try{const a=JSON.parse(sessionStorage.getItem("fdp-site-sessao")||"null");if(a&&typeof a.id==="string"&&typeof a.origem==="string"&&typeof a.ultimo==="number")anterior=a;}catch{}

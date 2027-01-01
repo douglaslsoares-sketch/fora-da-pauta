@@ -20,6 +20,11 @@ type AdminQuestion = {
   responsePublishedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  isAja?: boolean;
+  origem?: string | null;
+  canal?: "email" | "whatsapp" | null;
+  contato?: string | null;
+  enviadoEm?: string | null;
 };
 
 function formatDate(
@@ -107,6 +112,19 @@ function QuestionCard({
     setMessage,
   ] = useState("");
 
+  const [marcandoRetorno,setMarcandoRetorno] = useState(false);
+  async function marcarRetorno() {
+    if (!window.confirm("Você já enviou a resposta? Ao confirmar, o contato será retirado do painel.")) return;
+    setMarcandoRetorno(true);
+    try {
+      const req = await fetch("/api/admin/perguntas/retorno",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({questionId:item.id,confirmado:true})});
+      const dados = await req.json();
+      if (!req.ok) throw new Error(dados.erro || "Não foi possível registrar.");
+      await onSaved();
+    } catch(e) { setMessage(e instanceof Error ? e.message : "Não foi possível registrar."); }
+    finally { setMarcandoRetorno(false); }
+  }
+
   const isHidden =
     item.status === "hidden";
 
@@ -147,7 +165,7 @@ function QuestionCard({
                 responseText:
                   answer,
 
-                publishPublicly,
+                publishPublicly: item.isAja ? false : publishPublicly,
               }),
           },
         );
@@ -171,7 +189,7 @@ function QuestionCard({
       await onSaved();
 
       setMessage(
-        publishPublicly
+        publishPublicly && !item.isAja
           ? "Resposta salva e publicada na Home."
           : "Resposta salva. Ela está disponível no link individual, mas não na Home.",
       );
@@ -235,6 +253,21 @@ function QuestionCard({
         </p>
       </div>
 
+      {item.isAja && <div className="mt-5 space-y-2 rounded-lg border border-black/15 bg-white p-4 text-sm">
+        <p className="font-semibold">Pergunte • AJA — privado</p>
+        {item.origem && <p className="break-words text-black/60">Origem: {item.origem}</p>}
+        {item.enviadoEm ? <p>Retorno confirmado em {formatDate(item.enviadoEm)}. Contato removido.</p> : item.contato ? <>
+          <p className="break-all">Retorno solicitado por {item.canal === "email" ? "e-mail" : "WhatsApp"}: <strong>{item.contato}</strong></p>
+          {item.status === "answered" && item.responseText && responseText.trim() === item.responseText.trim() ? <div className="flex flex-wrap gap-3">
+            <a target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-lg bg-[#0C192B] px-4 py-3 font-semibold text-white"
+              href={item.canal === "email" ? "mailto:"+encodeURIComponent(item.contato)+"?subject="+encodeURIComponent("Resposta à sua pergunta — Fora da Pauta")+"&body="+encodeURIComponent(item.responseText+"\n\nFora da Pauta") : "https://wa.me/"+item.contato+"?text="+encodeURIComponent(item.responseText+"\n\nFora da Pauta")}>
+              Preparar envio por {item.canal === "email" ? "e-mail" : "WhatsApp"}
+            </a>
+            <button type="button" disabled={marcandoRetorno} onClick={()=>void marcarRetorno()} className="rounded-lg border border-black/25 px-4 py-3 font-semibold">{marcandoRetorno ? "Registrando..." : "Confirmar retorno enviado"}</button>
+          </div> : <p>Salve a resposta para preparar o envio.</p>}
+        </> : <p>Retorno apenas pelo link privado de acompanhamento.</p>}
+      </div>}
+      
       {item.inputType ===
         "voice" &&
       item.rawTranscript &&
@@ -286,7 +319,7 @@ function QuestionCard({
             </span>
           </label>
 
-          <label className="mt-4 flex cursor-pointer items-start gap-3 border border-black/10 bg-[#eeeee9] p-4 text-sm leading-6">
+          {!item.isAja && <label className="mt-4 flex cursor-pointer items-start gap-3 border border-black/10 bg-[#eeeee9] p-4 text-sm leading-6">
             <input
               type="checkbox"
               checked={
@@ -310,7 +343,8 @@ function QuestionCard({
               </strong>{" "}
               Se ficar desmarcado, a pessoa verá a resposta pelo link individual, mas ela não aparecerá em “Perguntas e respostas”.
             </span>
-          </label>
+          </label>}
+          {item.isAja && <p className="mt-4 text-sm text-black/60">Resposta privada. Se houver interesse coletivo, elabore uma publicação separada, sem identificar a pessoa.</p>}
 
           {item.status ===
             "answered" ? (
