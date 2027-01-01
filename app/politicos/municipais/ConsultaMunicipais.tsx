@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import {CandidatePhoto} from "@/components/CandidatePhoto";
 import {useState} from "react";
 import {municipios,cargos,situacaoMunicipal,mudouLegenda} from "@/lib/politicos/municipais";
 const normalizar=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
@@ -18,12 +19,15 @@ export function ConsultaMunicipais(){
     </div>
     <p role="status" className="mt-5 text-sm text-slate-300">{pessoas.length} {pessoas.length===1?"registro encontrado":"registros encontrados"}</p>
     <ul className="mt-3 divide-y divide-[#344760] rounded-xl border border-[#344760] bg-[#14253A] px-4">
-      {pessoas.map(p=><li key={p.id} id={p.id} className="py-4">
+      {pessoas.map(p=><li key={p.id} id={p.id} className="flex items-start gap-3 py-4">
+        <CandidatePhoto id={p.id} name={p.nome}/>
+        <div className="min-w-0 flex-1">
         <h2 className="break-words text-lg font-semibold">{p.nome}</h2>
         <p className="mt-1 text-sm text-[#F4C64D]">{cargos[p.cargo]}{p.partidoAtual?" · "+p.partidoAtual:""}</p>
         {mudouLegenda(p)&&<p className="mt-1 text-xs text-slate-300">Eleito por {p.partidoEleicao} em 2024.</p>}
         <p className="mt-1 text-xs leading-relaxed text-slate-300">{situacaoMunicipal(p)}</p>
         <Link href={"/politicos/municipais/"+p.id} className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#F4C64D] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#F4C64D]">Ver ficha e atuação <span aria-hidden="true">›</span></Link>
+        </div>
       </li>)}
     </ul>
     {pessoas.length===0&&<p className="mt-3 text-sm text-slate-300">Nenhum registro corresponde aos filtros deste recorte.</p>}

@@ -2,6 +2,8 @@ import type {Metadata} from "next";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {PaginaPoliticos} from "@/components/PaginaPoliticos";
+import {CandidatePhoto} from "@/components/CandidatePhoto";
+import fotosMunicipais from "@/data/politicos/fotos-municipais.json";
 import {PublicacaoAudioButton} from "@/components/PublicacaoAudio";
 import {municipios,buscarMunicipal,cargos,dataMunicipal,situacaoMunicipal} from "@/lib/politicos/municipais";
 export const dynamicParams=false;
@@ -14,10 +16,19 @@ export default async function FichaMunicipal({params}:Props){
   const {id}=await params;
   const r=buscarMunicipal(id);if(!r)notFound();
   const {municipio:c,pessoa:p}=r;const a=p.atividade;
+  const foto=(fotosMunicipais as Record<string,{fonte:string;credito:string}>)[p.id];
   return <PaginaPoliticos titulo={p.nome} voltarHref="/politicos/municipais">
     <article id="texto-ficha-municipal" data-publicacao-texto>
-      <p className="text-[#F4C64D] font-semibold">{cargos[p.cargo]} · {c.nome} ({c.uf}){p.partidoAtual?" · "+p.partidoAtual:""}</p>
-      {p.nomeCompleto&&<p className="mt-2 text-slate-200">{p.nomeCompleto}</p>}
+      <div className="flex items-start gap-4">
+        <div className="shrink-0">
+          <CandidatePhoto id={p.id} name={p.nome} variant="profile"/>
+          {foto&&<a href={foto.fonte} target="_blank" rel="noopener noreferrer" className="mt-1 block max-w-[126px] text-[11px] leading-snug text-slate-300 underline underline-offset-2">Foto: {foto.credito}</a>}
+        </div>
+        <div className="min-w-0 pt-1">
+          <p className="text-[#F4C64D] font-semibold">{cargos[p.cargo]} · {c.nome} ({c.uf}){p.partidoAtual?" · "+p.partidoAtual:""}</p>
+          {p.nomeCompleto&&<p className="mt-2 break-words text-slate-200">{p.nomeCompleto}</p>}
+        </div>
+      </div>
       <p className="mt-2 text-sm leading-relaxed text-slate-300">{situacaoMunicipal(p)} Posse inicial em {dataMunicipal(p.posseInicial)}. O recorte não confirma exercício depois da data de referência nem continuidade durante todo o mandato.</p>
       <div className="mt-4"><PublicacaoAudioButton rootId="texto-ficha-municipal" titulo={p.nome+" — ficha municipal"} rotulo="Ouvir ficha municipal"/></div>
       {p.partidoEleicao&&<dl className="mt-5 grid gap-3 rounded-xl border border-[#344760] bg-[#14253A] p-4 sm:grid-cols-2">

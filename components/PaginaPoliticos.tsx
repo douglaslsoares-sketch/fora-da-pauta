@@ -6,7 +6,7 @@ export function PaginaPoliticos({
   titulo, children, voltarHref = "/politicos", largura = "normal",
 }: { titulo: string; children: ReactNode; voltarHref?: string; largura?: "normal" | "ampla" }) {
   return (
-    <main className="min-h-screen bg-[#071827] px-5 pb-14 pt-4 text-white">
+    <main className="min-h-screen bg-[#0C192B] px-5 pb-14 pt-4 text-white">
       <section className={`mx-auto w-full ${largura === "ampla" ? "max-w-[728px]" : "max-w-2xl"}`}>
         <CabecalhoPoliticos titulo={titulo} />
         {children}
