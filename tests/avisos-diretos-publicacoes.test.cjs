@@ -33,3 +33,12 @@ test("a publicação editorial confirma aviso próprio, sem solicitar uma postag
  assert.doesNotMatch(admin,/Publicar no canal do WhatsApp|WhatsApp permanece manual/);
  assert.doesNotMatch(read("app/admin/notificacoes/page.tsx"),/AdminWhatsappAvisoManual|WhatsApp — aviso manual/);
 });
+
+test("apoio fica somente nas ações do AJA, sem duplicação na assinatura",()=>{
+ const assinatura=read("components/AssinaturaInstitucional.tsx");
+ assert.doesNotMatch(assinatura,/Quero apoiar|href="\/loja"/);
+ const rodape=read("components/RodapeEcossistema.tsx");
+ const acoes=rodape.slice(rodape.indexOf("<nav id="),rodape.indexOf("</nav>"));
+ assert.match(acoes,/Apoiar/);
+ assert.match(acoes,/base\+"\/loja":"\/loja"/);
+});
