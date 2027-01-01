@@ -42,7 +42,7 @@ export function MenuPrincipal() {
           </Link>
         </section>
 
-        {/* Link Demais conteúdos temporariamente oculto durante o lançamento de Políticos. */}
+        <Link href="/demais-conteudos" className="mx-auto mt-2 flex min-h-11 w-fit items-center px-3 text-sm text-slate-300 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Dê mais conteúdos</Link>
         <CanalAvisos modo="instalacao" previa={process.env.VERCEL_ENV !== "production"} />
       </div>
       <RodapeEcossistema base=""/>

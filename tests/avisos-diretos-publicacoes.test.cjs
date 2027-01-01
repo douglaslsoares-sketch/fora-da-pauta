@@ -12,7 +12,8 @@ test("publicações não exibem o cartão institucional concorrendo com o conte�
  assert.doesNotMatch(read("app/editoriais/layout.tsx"),/ConviteCanalWhatsApp/);
  const rodape=read("components/RodapeEcossistema.tsx");
  const acoes=rodape.slice(rodape.indexOf("<nav id="),rodape.indexOf("</nav>"));
- assert.match(acoes,/href="\/por-que-estamos-aqui"[^>]*>[\s\S]*?Conhecer o Fora da Pauta/);
+ assert.match(read("app/demais-conteudos/page.tsx"),/nome: "Conhecer o Fora da Pauta", href: "\/por-que-estamos-aqui"/);
+ assert.doesNotMatch(acoes,/Conhecer o Fora da Pauta/);
  assert.match(acoes,/\/espaco-de-escuta\?origem=/);
  assert.match(acoes,/Instalar o Fora da Pauta/);
 });

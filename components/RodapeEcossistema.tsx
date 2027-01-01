@@ -78,9 +78,6 @@ export function RodapeEcossistema({base}:{base:string}) {
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F4C64D" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><path strokeLinecap="round" d="M19.5 12.57 12 20l-7.5-7.43C-3 5.3 7.8-1.8 12 5.8c4.2-7.6 15-0.5 7.5 6.77Z"/><path strokeLinecap="round" d="m12 5.8-4.1 4.1a1.8 1.8 0 0 0 2.55 2.55l2.2-2.2 5.3 5.3M7 15l2-2m1 4 2-2m1 4 2-2"/></svg>Apoiar
           </Link>
 
-          <Link href="/por-que-estamos-aqui" onClick={()=>setAberto(false)} className={acao}>
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F4C64D" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>Conhecer o Fora da Pauta
-          </Link>
           {apresentacao ? (
             <InstalarAplicativo compacto comAvisos />
           ) : (
