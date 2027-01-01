@@ -17,33 +17,9 @@ import { AplicacaoConvenioLondrina, aplicacaoPilotoValida, evidenciaAplicacaoPil
 import {carregarObrasgov,ObrasVinculadas} from "../ObrasVinculadasNacionais";
 import {obrasDoVinculo,correspondeFiltro,type IndiceObras,type RegistroObra,type FiltroObras} from "@/lib/eleicoes/obrasgov-vinculos";
 
-type Valor = number | null;
+import {carregarPacote,manifest,type Valor,type Linha,type Vinculo,type GrupoPagamento,type Detalhe,type Pacote} from "@/lib/eleicoes/rastreamento-pacote";
 type Cidade = [string,string,number,number,number,number|null,number|null,Valor,Valor,Valor,Valor,number];
-type Linha = {codigo:string;ano:number;tipo:string;autor:string;funcao:string;subfuncao:string;acao:string;programa:string;plano:string;apoiamento:string;valores:Valor[]};
-type Vinculo = {codigo:string;numero:string;objeto:string;valor:Valor;conflito?:boolean};
-type Recebimento = {codigo:string;favorecido:string;competencia:string;natureza:string;valor:Valor};
-type Parceria = Vinculo & {recebedor:string;situacao:string};
-type GrupoPagamento = {registros:number;valor:Valor};
-type Instrumento = {situacao:string;fim:string;repasse:Valor;desembolsado:Valor;saldo:Valor;contrapartidaIngressada:Valor;rendimentos:Valor;global:Valor;pagamentos:{registros:number;conflitos:number;semMovimento:number;fiscais:GrupoPagamento;intermediarios:GrupoPagamento;outros:GrupoPagamento}};
-type Detalhe = {registros:Linha[];convenios:Vinculo[];recebimentos:Recebimento[];parcerias:Parceria[]};
-type Pacote = {uf:string;fonteCGU:string;municipios:Record<string,Detalhe>;instrumentos:Record<string,Instrumento>};
 const referenciaAtencao=dataReferenciaCadastro(rastreamento.fonteConvenios.lastModified);
-const manifest = rastreamento.arquivos as Record<string,{sha256:string;bytes:number;municipios:number;linhas:number}>;
-async function carregarPacote(uf:string,signal:AbortSignal):Promise<Pacote>{
-  const meta=manifest[uf];
-  if(!meta || !globalThis.DecompressionStream || !globalThis.crypto?.subtle)throw Error("Navegador sem suporte à validação");
-  const resp=await fetch(`/dados/politicos/rastreamento-nacional/${uf}.b64?v=${meta.sha256}`,{signal});
-  if(!resp.ok)throw Error("HTTP");
-  const encoded=(await resp.text()).trim();
-  if(encoded.length!==meta.bytes)throw Error("Arquivo incompleto");
-  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-  const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  const sha=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw))).map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(sha!==meta.sha256)throw Error("Integridade divergente");
-  const pack=JSON.parse(new TextDecoder().decode(raw)) as Pacote;
-  if(pack.uf!==uf || pack.fonteCGU!==resumo.fonteCGU.sha256 || Object.keys(pack.municipios).length!==meta.municipios || Object.values(pack.municipios).reduce((a,x)=>a+x.registros.length,0)!==meta.linhas)throw Error("Versão divergente");
-  return pack;
-}
 const base = "/dados/politicos/emendas-territorio";
 const n = (x:number) => x.toLocaleString("pt-BR");
 const real = (x:Valor) => x===null ? "Não informado" : (x/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});

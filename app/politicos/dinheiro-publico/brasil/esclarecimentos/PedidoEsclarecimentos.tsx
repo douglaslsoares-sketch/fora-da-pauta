@@ -1,23 +1,21 @@
 "use client";
 
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {useSearchParams} from "next/navigation";
 import {PaginaPoliticos} from "@/components/PaginaPoliticos";
 import type {MunicipioTerritorio} from "@/lib/eleicoes/indice-territorio";
+import {carregarPacote} from "@/lib/eleicoes/rastreamento-pacote";
+import {destinosEsclarecimentos,textoEsclarecimento,portal,type Destino,type Etapa} from "@/lib/eleicoes/destinos-esclarecimentos";
 import Link from "next/link";
 
 const busca="/politicos/dinheiro-publico/brasil";
-function Rascunho({municipio,codigo}:{municipio:MunicipioTerritorio;codigo:string}){
-  const local=municipio.nome+" ("+municipio.uf+")";
-  const inicial=`Solicito esclarecimentos sobre a emenda federal de código ${codigo}, referente a ${local}.
-
-1. Qual é a finalidade prevista e qual órgão é responsável pela execução?
-2. Quais são os valores autorizados, empenhados, liquidados e pagos, incluindo os restos a pagar pagos separadamente?
-3. Quais instituições receberam os recursos e por meio de quais instrumentos?
-4. Qual é a situação da execução? Onde posso consultar os documentos que demonstram a aplicação dos recursos e a entrega à população, quando houver?
-
-Agradeço a indicação dos documentos e das fontes oficiais correspondentes.`;
-  const [texto,setTexto]=useState(inicial);
+const etapas:[Etapa,string,string][]=[
+  ["repasse","Repasse federal","Quanto foi liberado, quando e para quem?"],
+  ["aplicacao","Aplicação do recurso","Como foi utilizado e o que chegou à população?"]
+];
+const linkClass="text-[#F4C64D] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#F4C64D]";
+function Fonte(){return <a href={portal} target="_blank" rel="noopener noreferrer" className={linkClass}>fonte oficial</a>;}
+function Rascunho({etapa,destino,texto,setTexto,voltar}:{etapa:Etapa;destino:Destino;texto:string;setTexto:(s:string)=>void;voltar:()=>void}){
   const [aviso,setAviso]=useState("");
   const [copiando,setCopiando]=useState(false);
   async function copiar(){
@@ -28,18 +26,52 @@ Agradeço a indicação dos documentos e das fontes oficiais correspondentes.`;
     }catch{setAviso("Não foi possível copiar automaticamente. Selecione o texto e copie manualmente.");}
     finally{setCopiando(false);}
   }
-  return <div className="mx-auto max-w-xl">
-    <div className="border-b border-[#344760] pb-4">
-      <p className="font-bold text-[#F4C64D]">{local}</p>
-      <p className="mt-1 text-sm text-slate-300">Emenda federal {codigo}</p>
-    </div>
-    <p className="mt-4 text-sm leading-relaxed text-slate-200">Confira a identificação na <a href="https://portaldatransparencia.gov.br/emendas" target="_blank" rel="noopener noreferrer" className="text-[#F4C64D] underline">fonte oficial</a>. Edite a solicitação e copie-a para o canal do órgão responsável.</p>
-    <label htmlFor="pedido-esclarecimentos" className="mt-4 block font-semibold">Sua solicitação</label>
-    <textarea id="pedido-esclarecimentos" className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-base leading-relaxed text-[#0C192B] focus-visible:outline-2 focus-visible:outline-[#F4C64D]" rows={13} maxLength={4000} value={texto} onChange={e=>{setTexto(e.target.value);setAviso("");}}/>
+  return <>
+    <p className="mt-4 text-sm text-[#F4C64D] font-semibold">{etapa==="repasse"?"Repasse federal":"Aplicação do recurso"}</p>
+    <p className="mt-2 text-sm text-slate-300">A quem encaminhar</p>
+    <h2 className="mt-1 text-lg font-bold">{destino.nome}</h2>
+    <p className="mt-2 text-sm leading-relaxed text-slate-200">{destino.nota} Consulte a <Fonte/>.</p>
+    {!!destino.recebedores?.length&&<div className="mt-2 text-sm text-slate-300"><p>Recebedores registrados:</p><ul className="list-disc pl-5">{destino.recebedores.map(nome=><li key={nome}>{nome}</li>)}</ul></div>}
+    <label htmlFor="pedido-esclarecimentos" className="mt-5 block font-semibold">Sua solicitação</label>
+    <textarea id="pedido-esclarecimentos" className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-base leading-relaxed text-[#0C192B] focus-visible:outline-2 focus-visible:outline-[#F4C64D]" rows={12} maxLength={4000} value={texto} onChange={e=>{setTexto(e.target.value);setAviso("");}}/>
     <button type="button" disabled={!texto.trim()||copiando} onClick={()=>void copiar()} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#FF7043] px-4 py-3 font-bold text-[#0C192B] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7043]">{copiando?"Copiando…":"Copiar solicitação"}</button>
     {aviso&&<p role="status" className="mt-2 text-sm text-slate-200">{aviso}</p>}
-    <a className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#F4C64D] px-4 py-3 font-semibold text-[#F4C64D] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#F4C64D]" href="https://falabr.cgu.gov.br/" target="_blank" rel="noopener noreferrer">Abrir Fala.BR</a>
-    <p className="mt-3 text-xs leading-relaxed text-slate-300">No canal oficial, escolha o órgão federal responsável pelo recurso. O Fora da Pauta não envia nem armazena sua solicitação.</p>
+    <a className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#FF7043] px-4 py-3 font-semibold text-[#FF7043] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#FF7043]" href={destino.url} target="_blank" rel="noopener noreferrer">{destino.botao}</a>
+    <p className="mt-3 text-sm leading-relaxed text-slate-200">{destino.passos}</p>
+    <p className="mt-2 text-xs text-slate-300">O Fora da Pauta não envia nem armazena sua solicitação.</p>
+    <button type="button" onClick={voltar} className="mt-5 min-h-11 text-sm font-semibold text-[#F4C64D] underline">Escolher outro pedido</button>
+  </>;
+}
+function ConsultaPedido({municipio,codigo}:{municipio:MunicipioTerritorio;codigo:string}){
+  const [destinos,setDestinos]=useState<Record<Etapa,Destino>|null>(null);
+  const [estado,setEstado]=useState<"carregando"|"pronto"|"ausente"|"erro">("carregando");
+  const [etapa,setEtapa]=useState<Etapa|null>(null);
+  const [rascunhos,setRascunhos]=useState<Record<Etapa,string>>(()=>({repasse:textoEsclarecimento(municipio,codigo,"repasse"),aplicacao:textoEsclarecimento(municipio,codigo,"aplicacao")}));
+  useEffect(()=>{
+    const ctrl=new AbortController();
+    carregarPacote(municipio.uf,ctrl.signal).then(pack=>{
+      if(ctrl.signal.aborted)return;
+      const det=pack.municipios[municipio.ibge];
+      const d=det?destinosEsclarecimentos(municipio,codigo,det):null;
+      setDestinos(d);setEstado(d?"pronto":"ausente");
+    }).catch(()=>{if(!ctrl.signal.aborted)setEstado("erro");});
+    return ()=>ctrl.abort();
+  },[municipio,codigo]);
+  return <div className="mx-auto max-w-xl">
+    <div className="border-b border-[#344760] pb-4">
+      <p className="font-bold text-[#F4C64D]">{municipio.nome} ({municipio.uf})</p>
+      <p className="mt-1 text-sm text-slate-300">Emenda federal {codigo}</p>
+    </div>
+    {estado==="carregando"&&<p role="status" className="mt-5 text-sm text-slate-300">Identificando os destinatários…</p>}
+    {(estado==="erro"||estado==="ausente")&&<p role="status" className="mt-5 text-sm text-slate-300">{estado==="ausente"?"Esta emenda não foi localizada para o município nesta base.":"Não foi possível validar os registros. Volte ao rastreamento e tente novamente."}</p>}
+    {destinos&&estado==="pronto"&&(etapa?<Rascunho key={etapa} etapa={etapa} destino={destinos[etapa]} texto={rascunhos[etapa]} setTexto={s=>setRascunhos(r=>({...r,[etapa]:s}))} voltar={()=>setEtapa(null)}/>:<>
+      <h2 className="mt-6 mb-2 font-bold">O que você quer esclarecer?</h2>
+      <div className="divide-y divide-[#344760] border-y border-[#344760]">
+        {etapas.map(([id,titulo,desc])=><button type="button" key={id} onClick={()=>setEtapa(id)} className="w-full flex items-center gap-3 text-left py-4 min-h-14 focus-visible:outline-2 focus-visible:outline-[#FF7043]">
+          <span className="flex-1"><span className="block font-bold text-[#FF7043]">{titulo}</span><span className="mt-1 block text-sm text-slate-200">{desc}</span><span className="mt-1 block text-sm text-slate-300">{destinos[id].nome}</span></span><span aria-hidden="true" className="text-[#FF7043] text-xl">›</span>
+        </button>)}
+      </div>
+    </>)}
   </div>;
 }
 
@@ -51,6 +83,6 @@ export function PedidoEsclarecimentos({municipios}:{municipios:MunicipioTerritor
   const valido=!!municipio&&/^\d{12}$/.test(codigo);
   const voltar=valido?busca+"?municipio="+encodeURIComponent(ibge)+"&emenda="+encodeURIComponent(codigo):busca;
   return <PaginaPoliticos titulo="Pedir esclarecimentos" voltarHref={voltar}>
-    {municipio&&valido?<Rascunho key={ibge+":"+codigo} municipio={municipio} codigo={codigo}/>:<div className="text-center"><p className="text-sm text-slate-300">Selecione uma emenda no rastreamento para preparar sua solicitação.</p><Link href={busca} className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Consultar emendas</Link></div>}
+    {municipio&&valido?<ConsultaPedido key={ibge+":"+codigo} municipio={municipio} codigo={codigo}/>:<div className="text-center"><p className="text-sm text-slate-300">Selecione uma emenda no rastreamento para preparar sua solicitação.</p><Link href={busca} className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#F4C64D] underline">Consultar emendas</Link></div>}
   </PaginaPoliticos>;
 }
