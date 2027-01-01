@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Políticos municipais — Londrina |
 export default function Municipais() {
   const cidade=municipios[0];
   return <PaginaPoliticos titulo="Políticos municipais">
-    <ConsultaMunicipais />
+    <ConsultaMunicipais>
     <details className="mt-6 rounded-xl border border-[#344760] p-4">
       <summary className="cursor-pointer font-semibold text-[#F4C64D]">Sobre os dados da consulta</summary>
     <div className="mt-3" id="texto-municipais" data-publicacao-texto>
@@ -23,5 +23,6 @@ export default function Municipais() {
       <Link className="block min-h-11 py-3 text-[#F4C64D] underline" href="/politicos/dinheiro-publico">Rastrear dinheiro público em Londrina</Link>
       <Link className="block min-h-11 py-3 text-[#F4C64D] underline" href="/politicos/investigacoes">Investigações especiais</Link>
     </nav>
+    </ConsultaMunicipais>
   </PaginaPoliticos>;
 }
