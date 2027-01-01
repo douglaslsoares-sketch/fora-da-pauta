@@ -61,7 +61,7 @@ export function RodapeEcossistema({base}:{base:string}) {
       <div className="mx-auto max-w-xl px-5 py-2">
         <button ref={botaoAja} type="button" aria-expanded={aberto} aria-controls={acoesId}
           onClick={() => setAberto(anterior => !anterior)}
-          className="mx-auto flex min-h-12 w-full max-w-[280px] items-center justify-center gap-3 rounded-xl bg-[#147DA1] px-5 py-3 text-lg font-extrabold tracking-wide text-white hover:bg-[#116988] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#77D2EA]">
+          className="mx-auto flex min-h-12 w-full max-w-[280px] items-center justify-center gap-3 rounded-xl bg-[#FF7043] px-5 py-3 text-lg font-extrabold tracking-wide text-[#0C192B] hover:bg-[#FF8A65] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFAB91]">
           Agir
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={aberto?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}/></svg>
         </button>
