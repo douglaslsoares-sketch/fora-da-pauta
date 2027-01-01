@@ -2,6 +2,7 @@
 
 import {useEffect, useMemo, useRef, useState} from "react";
 import {PesquisaPorVoz} from "@/components/PesquisaPorVoz";
+import {useContextoAgir} from "@/components/ContextoAgir";
 import {encontrarMunicipioFalado,normalizarMunicipio} from "@/lib/politicos/municipio-voz";
 import type {IndiceTerritorio,MunicipioTerritorio} from "@/lib/eleicoes/indice-territorio";
 import Link from "next/link";
@@ -16,33 +17,9 @@ import { AplicacaoConvenioLondrina, aplicacaoPilotoValida, evidenciaAplicacaoPil
 import {carregarObrasgov,ObrasVinculadas} from "../ObrasVinculadasNacionais";
 import {obrasDoVinculo,correspondeFiltro,type IndiceObras,type RegistroObra,type FiltroObras} from "@/lib/eleicoes/obrasgov-vinculos";
 
-type Valor = number | null;
+import {carregarPacote,manifest,type Valor,type Linha,type Vinculo,type GrupoPagamento,type Detalhe,type Pacote} from "@/lib/eleicoes/rastreamento-pacote";
 type Cidade = [string,string,number,number,number,number|null,number|null,Valor,Valor,Valor,Valor,number];
-type Linha = {codigo:string;ano:number;tipo:string;autor:string;funcao:string;subfuncao:string;acao:string;programa:string;plano:string;apoiamento:string;valores:Valor[]};
-type Vinculo = {codigo:string;numero:string;objeto:string;valor:Valor;conflito?:boolean};
-type Recebimento = {codigo:string;favorecido:string;competencia:string;natureza:string;valor:Valor};
-type Parceria = Vinculo & {recebedor:string;situacao:string};
-type GrupoPagamento = {registros:number;valor:Valor};
-type Instrumento = {situacao:string;fim:string;repasse:Valor;desembolsado:Valor;saldo:Valor;contrapartidaIngressada:Valor;rendimentos:Valor;global:Valor;pagamentos:{registros:number;conflitos:number;semMovimento:number;fiscais:GrupoPagamento;intermediarios:GrupoPagamento;outros:GrupoPagamento}};
-type Detalhe = {registros:Linha[];convenios:Vinculo[];recebimentos:Recebimento[];parcerias:Parceria[]};
-type Pacote = {uf:string;fonteCGU:string;municipios:Record<string,Detalhe>;instrumentos:Record<string,Instrumento>};
 const referenciaAtencao=dataReferenciaCadastro(rastreamento.fonteConvenios.lastModified);
-const manifest = rastreamento.arquivos as Record<string,{sha256:string;bytes:number;municipios:number;linhas:number}>;
-async function carregarPacote(uf:string,signal:AbortSignal):Promise<Pacote>{
-  const meta=manifest[uf];
-  if(!meta || !globalThis.DecompressionStream || !globalThis.crypto?.subtle)throw Error("Navegador sem suporte à validação");
-  const resp=await fetch(`/dados/politicos/rastreamento-nacional/${uf}.b64?v=${meta.sha256}`,{signal});
-  if(!resp.ok)throw Error("HTTP");
-  const encoded=(await resp.text()).trim();
-  if(encoded.length!==meta.bytes)throw Error("Arquivo incompleto");
-  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-  const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  const sha=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw))).map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(sha!==meta.sha256)throw Error("Integridade divergente");
-  const pack=JSON.parse(new TextDecoder().decode(raw)) as Pacote;
-  if(pack.uf!==uf || pack.fonteCGU!==resumo.fonteCGU.sha256 || Object.keys(pack.municipios).length!==meta.municipios || Object.values(pack.municipios).reduce((a,x)=>a+x.registros.length,0)!==meta.linhas)throw Error("Versão divergente");
-  return pack;
-}
 const base = "/dados/politicos/emendas-territorio";
 const n = (x:number) => x.toLocaleString("pt-BR");
 const real = (x:Valor) => x===null ? "Não informado" : (x/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -128,6 +105,12 @@ function Caminho({codigo,det,instrumentos,ibge,fonteCGU,uf,obras,atualizacaoObra
 }
 
 function DetalhesNacionais({cidade,uf,emendaInicial=""}:{cidade:Cidade;uf:string;emendaInicial?:string}) {
+  const {emenda,setEmenda}=useContextoAgir();
+  const ibge=cidade[0];
+  const inicialAplicada=useRef(false);
+  const selecionada=emenda?.ibge===ibge?emenda.codigo:"";
+  const alternarEmenda=(codigo:string)=>setEmenda(atual=>atual?.ibge===ibge&&atual.codigo===codigo?null:{ibge,codigo,municipio:cidade[1],uf});
+  useEffect(()=>()=>setEmenda(atual=>atual?.ibge===ibge?null:atual),[ibge,setEmenda]);
   const [pack,setPack]=useState<Pacote|null>(null);
   const [erro,setErro]=useState(false);
   const [ano,setAno]=useState("");
@@ -195,13 +178,21 @@ function DetalhesNacionais({cidade,uf,emendaInicial=""}:{cidade:Cidade;uf:string
       return termos.every(t=>campos.includes(t));
     });
   },[det,ano,busca,somenteEvidencias,codigosComEvidencia,somenteAtencao,codigosComAtencao,somenteObras,obrasPorCodigo,filtroObras]);
+  useEffect(()=>{
+    if(!det||inicialAplicada.current)return;
+    inicialAplicada.current=true;
+    if(emendaInicial&&grupos.slice(0,limite).some(([codigo])=>codigo===emendaInicial))setEmenda({ibge,codigo:emendaInicial,municipio:cidade[1],uf});
+  },[det,emendaInicial,grupos,limite,ibge,cidade,uf,setEmenda]);
+  useEffect(()=>{
+    if(selecionada&&(erro||!grupos.slice(0,limite).some(([codigo])=>codigo===selecionada)))setEmenda(atual=>atual?.ibge===ibge&&atual.codigo===selecionada?null:atual);
+  },[selecionada,erro,grupos,limite,ibge,setEmenda]);
   const somar=(rs:Linha[],i:number):Valor=>rs.some(r=>r.valores[i]===null)?null:rs.reduce((s,r)=>s+(r.valores[i]??0),0);
   if(erro)return <p role="alert" className="mt-4 text-sm text-slate-200">Não foi possível validar os detalhes deste município nesta versão. Os totais do índice continuam disponíveis.</p>;
   if(!det)return <p role="status" className="mt-4 text-sm text-slate-300">Carregando os registros individuais…</p>;
   const anos=[...new Set(det.registros.map(x=>x.ano))].sort((a,b)=>b-a);
   return <section className="mt-5 border-t border-[#344760] pt-4">
     <h3 className="text-xl font-semibold text-[#F4C64D]">Emendas e caminho do dinheiro</h3>
-    <p className="mt-1 text-sm text-slate-300">Abra uma emenda para acompanhar o recurso. Não é uma auditoria conclusiva.</p>
+    <p className="mt-1 text-sm text-slate-300">Abra uma emenda para acompanhar o recurso. Para pedir esclarecimentos sobre ela, toque em Agir. Não é uma auditoria conclusiva.</p>
     <label htmlFor="busca-emenda-rastreamento" className="mt-3 block text-sm">Buscar emenda</label>
     <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-3">
       <input id="busca-emenda-rastreamento" aria-label="Buscar emenda" className="col-start-1 row-start-1 min-h-14 min-w-0 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-[#0C192B] placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-[#F4C64D]" placeholder="Autor, instituição, finalidade ou código" value={busca} onChange={e=>{setBusca(e.target.value);setLimite(15);}} autoComplete="off"/>
@@ -223,16 +214,19 @@ function DetalhesNacionais({cidade,uf,emendaInicial=""}:{cidade:Cidade;uf:string
     {grupos.length===0 && <p className="mt-2 text-sm">Nenhuma linha corresponde ao filtro.</p>}
     <div className="mt-3 space-y-2">{grupos.slice(0,limite).map(([codigo,rs])=>{
       const autores=[...new Set(rs.map(r=>r.autor))].join(" · ");
-      return <details key={codigo} className="rounded-lg border border-[#344760] bg-[#0C192B] p-3">
-        <summary className="min-h-11 cursor-pointer py-1">
-          <span className="text-xs text-slate-300">{rs[0].ano} · {codigo}</span>
+      const aberta=selecionada===codigo;
+      const painel="emenda-detalhes-"+codigo;
+      return <div key={codigo} className={`rounded-lg border ${aberta?"border-[#F4C64D]":"border-[#344760]"} bg-[#0C192B] p-3`}>
+        <button type="button" aria-expanded={aberta} aria-controls={painel} onClick={()=>alternarEmenda(codigo)} className="min-h-11 w-full rounded text-left py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">
+          <span className="flex items-center justify-between gap-2 text-xs text-slate-300">{rs[0].ano} · {codigo}<span aria-hidden="true" className="text-[#F4C64D]">{aberta?"⌃":"⌄"}</span></span>
           <span className="mt-1 block font-semibold text-[#F4C64D]">{autores || "Autor não informado"}</span>
           <span className="block text-sm">{[...new Set(rs.map(r=>r.funcao))].join(" · ") || "Área não informada"}</span>
           <span className="mt-2 grid gap-1 sm:grid-cols-2">
             <span className="block text-sm"><span className="text-slate-300">Pago: </span><strong className="tabular-nums">{real(somar(rs,2))}</strong></span>
             <span className="block text-sm"><span className="text-slate-300">Restos a pagar pagos: </span><strong className="tabular-nums">{real(somar(rs,3))}</strong></span>
           </span>
-        </summary>
+        </button>
+        <div id={painel} hidden={!aberta}>{aberta&&<>
         <p className="mt-3 text-sm">{[...new Set(rs.map(r=>r.tipo))].join(" · ")}</p>
         <details className="mt-2 border-b border-[#344760] pb-2">
           <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">Ver etapas do orçamento</summary>
@@ -247,7 +241,8 @@ function DetalhesNacionais({cidade,uf,emendaInicial=""}:{cidade:Cidade;uf:string
           <p className="mt-1 text-slate-300">Pago: {real(r.valores[2])} · Restos a pagar pagos: {real(r.valores[3])}</p>
         </div>)}
         {pack&&<Caminho codigo={codigo} det={det} instrumentos={pack.instrumentos} ibge={cidade[0]} fonteCGU={pack.fonteCGU} uf={pack.uf} obras={obrasPorCodigo.get(codigo)??[]} atualizacaoObras={indiceObras?.atualizacao??""}/>}
-      </details>;
+        </>}</div>
+      </div>;
     })}</div>
     {grupos.length>limite&&<button type="button" onClick={()=>setLimite(v=>v+15)} className="mt-3 min-h-11 w-full rounded-lg border border-[#F4C64D] px-3 font-semibold text-[#F4C64D]">Carregar mais emendas</button>}
   </section>;

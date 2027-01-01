@@ -5,11 +5,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { BotaoCompartilharWhatsApp } from "@/components/BotaoCompartilharWhatsApp";
 import { InstalarAplicativo } from "@/components/InstalarAplicativo";
+import {useContextoAgir} from "@/components/ContextoAgir";
 
 const acao = "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-base font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7043]";
 
 export function RodapeEcossistema({base}:{base:string}) {
   const path = usePathname();
+  const {emenda:contextoEmenda}=useContextoAgir();
+  const emenda=path==="/politicos/dinheiro-publico/brasil"?contextoEmenda:null;
   const apresentacao = base === "" && path === "/";
   const [url, setUrl] = useState("https://foradapauta.org"+base);
   const [qr, setQr] = useState(false);
@@ -66,6 +69,10 @@ export function RodapeEcossistema({base}:{base:string}) {
         </button>
 
         <nav id={acoesId} hidden={!aberto} aria-label="Ações" className="mx-auto max-h-[50dvh] w-full max-w-[320px] space-y-1 overflow-y-auto overscroll-contain px-4 py-3">
+          {emenda&&<Link href={{pathname:"/politicos/dinheiro-publico/brasil/esclarecimentos",query:{municipio:emenda.ibge,emenda:emenda.codigo}}} onClick={()=>setAberto(false)} className={acao}>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#FF7043" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M9 8h6M9 12h8"/></svg>
+            <span className="min-w-0"><span className="block">Pedir esclarecimentos</span><span className="mt-0.5 block text-xs font-normal leading-4 text-slate-300">Emenda {emenda.codigo} · {emenda.municipio} ({emenda.uf})</span></span>
+          </Link>}
           <BotaoCompartilharWhatsApp mensagem={url} antesDeCompartilhar={editorial?()=>{preparar();return false}:undefined} className={acao}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#FF7043" strokeWidth="1.8" aria-hidden="true" className="shrink-0"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8 11 8-5M8 13l8 5"/></svg>Compartilhar
           </BotaoCompartilharWhatsApp>
