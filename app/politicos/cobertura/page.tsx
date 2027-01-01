@@ -60,7 +60,7 @@ export default function CoberturaFiscalizacao() {
         </section>
         <section className="mt-8 rounded-xl border border-[#344760] bg-[#14253A] p-4">
           <h2 className="text-xl font-bold">Políticos municipais</h2>
-          <p className="mt-2 text-sm text-slate-300">Piloto separado da base 2026: Londrina, com dois registros do Executivo (gabinete de 16/12/2026) e 19 vereadores da posse em 01/01/2025. A composição atual da Câmara e os demais municípios ainda precisam de atualização e integração.</p>
+          <p className="mt-2 text-sm text-slate-300">Piloto separado da base eleitoral de 2026: Londrina, com prefeito e vice identificados pelo gabinete em 16/12/2026 e 19 vereadores da lista de exercício de 31/12/2026. Fichas individuais incluem as contagens de proposições de 2026 e links oficiais para votações, presenças e despesas. Votos estruturados, pagamentos individuais, histórico de suplência e demais municípios ainda precisam de integração.</p>
           <Link href="/politicos/municipais" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Consultar piloto municipal</Link>
         </section>
         <section className="mt-8 rounded-xl border border-[#344760] bg-[#14253A] p-4">

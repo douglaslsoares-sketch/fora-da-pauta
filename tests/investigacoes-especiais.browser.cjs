@@ -140,14 +140,34 @@ function wavSilencioso(){
     await noOverflow();
     await go('/politicos/municipais');
     await visible(page.getByText('21 registros encontrados',{exact:true}));
-    await visible(page.getByText('Posse registrada em 01/01/2025. Exercício atual ainda não verificado.',{exact:true}).first());
+    await visible(page.getByText('Em exercício segundo a Câmara em 31/12/2026.',{exact:true}).first());
     await visible(page.getByRole('button',{name:'Ouvir resumo da consulta'}));
     await page.getByLabel('Cargo',{exact:true}).selectOption('vereador');
     await visible(page.getByText('19 registros encontrados',{exact:true}));
-    await page.getByLabel('Buscar por nome ou partido da eleição').fill('chavao');
+    await page.getByLabel('Buscar por nome ou partido').fill('chavao');
     await visible(page.getByRole('heading',{name:'Chavão',exact:true}));
     await visible(page.getByText('1 registro encontrado',{exact:true}));
     await noOverflow();
-    console.log('Navegação, fontes, imagens carregadas, gráficos, filtragem e páginas móveis verificadas.');
+    const municipais=require('../data/politicos/municipais-piloto.json').municipios[0];
+    await page.getByRole('link',{name:'Ver ficha e atuação'}).click();
+    await visible(page.getByRole('button',{name:'Ouvir ficha municipal'}));
+    await visible(page.getByRole('heading',{name:'Atuação legislativa em 2026'}));
+    for(const p of municipais.pessoas){
+      await go('/politicos/municipais/'+p.id);
+      await visible(page.getByRole('heading',{name:p.nome,exact:true}));
+      await visible(page.getByRole('button',{name:'Ouvir ficha municipal'}));
+      assert.equal(await page.getByRole('link',{name:'Perfil oficial',exact:true}).getAttribute('href'),p.perfilOficial);
+      if(p.atividade){
+        for(const i of p.atividade.indicadores.slice(0,4))assert.equal((await page.locator('[data-indicador="'+i.id+'"]').textContent()).trim(),i.quantidade===null?'Não exibido':i.quantidade.toLocaleString('pt-BR'));
+        for(const f of p.atividade.documentos)assert.equal(await page.getByRole('link',{name:f.rotulo+' de 2026',exact:true}).getAttribute('href'),f.url);
+      }else await visible(page.getByRole('heading',{name:'Atuação no Executivo'}));
+      await noOverflow();
+    }
+    await go('/politicos/municipais/despesas');
+    await visible(page.getByText('R$ 39.022,10',{exact:true}));
+    await visible(page.getByRole('button',{name:'Ouvir publicação'}));
+    await noOverflow();
+    assert.equal((await page.goto(base+'/politicos/municipais/registro-inexistente')).status(),404);
+    console.log('Navegação, fontes, imagens, gráficos, fichas municipais, filtragem e páginas móveis verificadas.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

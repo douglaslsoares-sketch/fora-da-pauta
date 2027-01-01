@@ -30,6 +30,42 @@
         "tre": {
           "titulo": "TRE-PR — resultados das eleições municipais",
           "url": "https://www.tre-pr.jus.br/eleicoes/resultados/resultados-de-eleicoes-municipais-tre-pr"
+        },
+        "camaraAtual": {
+          "titulo": "Câmara Municipal de Londrina — vereadores em exercício (portal atualizado em 31/12/2026)",
+          "url": "https://www.cml.pr.gov.br/camara/membros/exercicio/0"
+        },
+        "transparencia": {
+          "titulo": "Câmara Municipal de Londrina — transparência dos vereadores",
+          "url": "https://www.cml.pr.gov.br/imprensa/transparencia/Vereadores/1/2027"
+        },
+        "limites": {
+          "titulo": "Câmara Municipal de Londrina — limites de vencimentos e cotas",
+          "url": "https://www.cml.pr.gov.br/imprensa/transparencia/Vereadores/1/2027/450"
+        },
+        "gabinetes": {
+          "titulo": "Câmara Municipal de Londrina — informação sobre verbas de gabinete",
+          "url": "https://www.cml.pr.gov.br/imprensa/transparencia/Vereadores/1/2027/448"
+        },
+        "viagens": {
+          "titulo": "Câmara Municipal de Londrina — despesas com viagens",
+          "url": "https://www.cml.pr.gov.br/imprensa/transparencia/Despesas-com-Viagens"
+        },
+        "diarias": {
+          "titulo": "Câmara Municipal de Londrina — diárias",
+          "url": "https://www.cml.pr.gov.br/imprensa/transparencia/Diarias/1/2027"
+        },
+        "reembolsos": {
+          "titulo": "Câmara Municipal de Londrina — reembolsos",
+          "url": "https://www.cml.pr.gov.br/imprensa/transparencia/Reembolsos/1/2027"
+        },
+        "execOrc": {
+          "titulo": "Câmara Municipal de Londrina — execução orçamentária",
+          "url": "https://www.cml.pr.gov.br/imprensa/transparencia/Execucao-Orcamentaria/1/2027"
+        },
+        "emendasImpositivas": {
+          "titulo": "Câmara Municipal de Londrina — emendas parlamentares impositivas",
+          "url": "https://www.cml.pr.gov.br/imprensa/transparencia/Emendas-parlamentares-impositivas/1/2027"
         }
       },
       "pessoas": [
@@ -43,7 +79,14 @@
           "fontes": [
             "gabinete",
             "prefeito"
-          ]
+          ],
+          "nomeEleitoral": "Tiago Amaral",
+          "partidoAtual": null,
+          "referenciaSituacao": "2026-12-16",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://portal.londrina.pr.gov.br/index.php?id=472&option=com_content&view=article",
+          "idCamara": null,
+          "atividade": null
         },
         {
           "id": "londrina-junior-santos-rosa",
@@ -55,237 +98,1768 @@
           "fontes": [
             "gabinete",
             "vice"
-          ]
+          ],
+          "nomeEleitoral": "Junior Santos Rosa",
+          "partidoAtual": null,
+          "referenciaSituacao": "2026-12-16",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://portal.londrina.pr.gov.br/menu-oculto-gabinete-prefeito/perfil-vice-prefeito-gab-prefeito",
+          "idCamara": null,
+          "atividade": null
         },
         {
           "id": "londrina-anne-ada",
           "nome": "Anne Ada",
-          "nomeCompleto": null,
+          "nomeCompleto": "Anne Ada Moraes de Souza",
           "cargo": "vereador",
           "partidoEleicao": "PL",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Anne Ada",
+          "partidoAtual": "Avante",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/265",
+          "idCamara": 265,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/265/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 20,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/265"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 48,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/265"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 173,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/265"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/265"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 4,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/265"
+              },
+              {
+                "id": "decreto",
+                "rotulo": "Projetos de Decreto Legislativo",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Decreto-Legislativo/2026/1/265"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 10,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/265"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 5,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/265"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 11,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/265"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=265&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=265&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|265&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Anne%20Ada%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-antonio-amaral",
-          "nome": "Antonio Amaral",
-          "nomeCompleto": null,
+          "nome": "Antônio Amaral",
+          "nomeCompleto": "Antônio José Mattos do Amaral Junior",
           "cargo": "vereador",
           "partidoEleicao": "PSD",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Antonio Amaral",
+          "partidoAtual": "PSD",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/268",
+          "idCamara": 268,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/268/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 29,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/268"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 3,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/268"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 58,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/268"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 2,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/268"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/268"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 7,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/268"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 13,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/268"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 11,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/268"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=268&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=268&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|268&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Ant%C3%B4nio%20Amaral%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-chavao",
           "nome": "Chavão",
-          "nomeCompleto": null,
+          "nomeCompleto": "Thiago Henrique de Souza",
           "cargo": "vereador",
           "partidoEleicao": "Republicanos",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Chavão",
+          "partidoAtual": "Republicanos",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/118",
+          "idCamara": 118,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/118/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 8,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/118"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 16,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/118"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 377,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/118"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/118"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/118"
+              },
+              {
+                "id": "res",
+                "rotulo": "Projetos de Resolução",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Resolucao/2026/1/118"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 4,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/118"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 10,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/118"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=118&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=118&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|118&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Chav%C3%A3o%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-deivid-wisley",
           "nome": "Deivid Wisley",
-          "nomeCompleto": null,
+          "nomeCompleto": "Deivid Wisley Angelos",
           "cargo": "vereador",
           "partidoEleicao": "Republicanos",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Deivid Wisley",
+          "partidoAtual": "NOVO",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/101",
+          "idCamara": 101,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/101/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 10,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/101"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 14,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/101"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 153,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/101"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/101"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/101"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 12,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/101"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/101"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 8,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/101"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=101&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=101&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|101&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Deivid%20Wisley%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-emanoel",
           "nome": "Emanoel",
-          "nomeCompleto": null,
+          "nomeCompleto": "Emanoel Edson de Oliveira Gomes",
           "cargo": "vereador",
           "partidoEleicao": "Republicanos",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Emanoel",
+          "partidoAtual": "Republicanos",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/7",
+          "idCamara": 7,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/7/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 16,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/7"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 8,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/7"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 175,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/7"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/7"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 205,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/7"
+              },
+              {
+                "id": "organica",
+                "rotulo": "Projetos de Emenda à Lei Orgânica",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Emenda-a-Lei-Organica/2026/1/7"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 37,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/7"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/7"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 25,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/7"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=7&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=7&ano=2026"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-prof-flavia-cabral",
-          "nome": "Prof.ª Flávia Cabral",
-          "nomeCompleto": null,
+          "nome": "Professora Flávia Cabral",
+          "nomeCompleto": "Flávia Adriane Sant'Ana Cabral",
           "cargo": "vereador",
           "partidoEleicao": "PP",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Prof.ª Flávia Cabral",
+          "partidoAtual": "PP",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/1",
+          "idCamara": 1,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/1/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 19,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/1"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 11,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/1"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 1893,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/1"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": null,
+                "url": null
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 49,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/1"
+              },
+              {
+                "id": "organica",
+                "rotulo": "Projetos de Emenda à Lei Orgânica",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Emenda-a-Lei-Organica/2026/1/1"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 63,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/1"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 50,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/1"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=1&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=1&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|1&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Professora%20Fl%C3%A1via%20Cabral%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-giovani-mattos",
           "nome": "Giovani Mattos",
-          "nomeCompleto": null,
+          "nomeCompleto": "Giovani Augusto Pereira de Mattos",
           "cargo": "vereador",
           "partidoEleicao": "PSD",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Giovani Mattos",
+          "partidoAtual": "Avante",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/48",
+          "idCamara": 48,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/48/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 12,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/48"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 16,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/48"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 139,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/48"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 8,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/48"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 19,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/48"
+              },
+              {
+                "id": "organica",
+                "rotulo": "Projetos de Emenda à Lei Orgânica",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Emenda-a-Lei-Organica/2026/1/48"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 8,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/48"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 2,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/48"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 29,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/48"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=48&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=48&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|48&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Giovani%20Mattos%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-jessicao",
           "nome": "Jessicão",
-          "nomeCompleto": null,
+          "nomeCompleto": "Jessica Ramos Moreno",
           "cargo": "vereador",
           "partidoEleicao": "PP",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Jessicão",
+          "partidoAtual": "PL",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/102",
+          "idCamara": 102,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/102/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 7,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/102"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 10,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/102"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 3917,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/102"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 9,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/102"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 5,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/102"
+              },
+              {
+                "id": "res",
+                "rotulo": "Projetos de Resolução",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Resolucao/2026/1/102"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 11,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/102"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 11,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/102"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=102&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=102&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|102&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Jessic%C3%A3o%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-lenir-de-assis",
           "nome": "Lenir de Assis",
-          "nomeCompleto": null,
+          "nomeCompleto": "Lenir Cândida de Assis",
           "cargo": "vereador",
           "partidoEleicao": "PT",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Lenir de Assis",
+          "partidoAtual": "PT",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/45",
+          "idCamara": 45,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/45/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 12,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/45"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 16,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/45"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 41,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/45"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 6,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/45"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 64,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/45"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 9,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/45"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 12,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/45"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=45&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=45&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|45&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Lenir%20de%20Assis%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-marcelo-oguido",
           "nome": "Marcelo Oguido",
-          "nomeCompleto": null,
+          "nomeCompleto": "Marcelo Gonçalves Mendes Oguido",
           "cargo": "vereador",
           "partidoEleicao": "PL",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Marcelo Oguido",
+          "partidoAtual": "PL",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/269",
+          "idCamara": 269,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/269/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 27,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/269"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 5,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/269"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 132,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/269"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 16,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/269"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 56,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/269"
+              },
+              {
+                "id": "organica",
+                "rotulo": "Projetos de Emenda à Lei Orgânica",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Emenda-a-Lei-Organica/2026/1/269"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 19,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/269"
+              },
+              {
+                "id": "subem",
+                "rotulo": "Subemendas",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Subemendas/2026/1/269"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 3,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/269"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 45,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/269"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=269&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=269&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|269&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Marcelo%20Oguido%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-marinho",
           "nome": "Marinho",
-          "nomeCompleto": null,
+          "nomeCompleto": "Mario Correa Faria Junior",
           "cargo": "vereador",
           "partidoEleicao": "PL",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Marinho",
+          "partidoAtual": "PL",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/227",
+          "idCamara": 227,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/227/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 16,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/227"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 10,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/227"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 5540,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/227"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": null,
+                "url": null
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 8,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/227"
+              },
+              {
+                "id": "organica",
+                "rotulo": "Projetos de Emenda à Lei Orgânica",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Emenda-a-Lei-Organica/2026/1/227"
+              },
+              {
+                "id": "res",
+                "rotulo": "Projetos de Resolução",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Resolucao/2026/1/227"
+              },
+              {
+                "id": "rep",
+                "rotulo": "Representações",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Representacoes/2026/1/227"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 10,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/227"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/227"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 28,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/227"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=227&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=227&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|227&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Marinho%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-matheus-thum",
           "nome": "Matheus Thum",
-          "nomeCompleto": null,
+          "nomeCompleto": "Matheus Henrique Thum",
           "cargo": "vereador",
           "partidoEleicao": "PP",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Matheus Thum",
+          "partidoAtual": "PP",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/206",
+          "idCamara": 206,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/206/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 7,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/206"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 25,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/206"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 407,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/206"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/206"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 6,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/206"
+              },
+              {
+                "id": "res",
+                "rotulo": "Projetos de Resolução",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Resolucao/2026/1/206"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 10,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/206"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 11,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/206"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=206&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=206&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|206&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Matheus%20Thum%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-mestre-madureira",
           "nome": "Mestre Madureira",
-          "nomeCompleto": null,
+          "nomeCompleto": "Fernando Madureira da Silva",
           "cargo": "vereador",
           "partidoEleicao": "PP",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Mestre Madureira",
+          "partidoAtual": "PP",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/161",
+          "idCamara": 161,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/161/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 38,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/161"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 4,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/161"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 212,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/161"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 2,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/161"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 335,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/161"
+              },
+              {
+                "id": "organica",
+                "rotulo": "Projetos de Emenda à Lei Orgânica",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Emenda-a-Lei-Organica/2026/1/161"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 95,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/161"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 53,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/161"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=161&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=161&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|161&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Mestre%20Madureira%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-michele-thomazinho",
           "nome": "Michele Thomazinho",
-          "nomeCompleto": null,
+          "nomeCompleto": "Michele Sireia Thomazinho",
           "cargo": "vereador",
           "partidoEleicao": "PL",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Michele Thomazinho",
+          "partidoAtual": "PL",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/270",
+          "idCamara": 270,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/270/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 24,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/270"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 297,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/270"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 1324,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/270"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 29,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/270"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 237,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/270"
+              },
+              {
+                "id": "res",
+                "rotulo": "Projetos de Resolução",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Resolucao/2026/1/270"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 61,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/270"
+              },
+              {
+                "id": "subem",
+                "rotulo": "Subemendas",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Subemendas/2026/1/270"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 12,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/270"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 35,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/270"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=270&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=270&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|270&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Michele%20Thomazinho%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-regis-choucino",
           "nome": "Régis Choucino",
-          "nomeCompleto": null,
+          "nomeCompleto": "Reginaldo Cesar Choucino",
           "cargo": "vereador",
           "partidoEleicao": "PP",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Régis Choucino",
+          "partidoAtual": "PP",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/271",
+          "idCamara": 271,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/271/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 33,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/271"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 85,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/271"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 7506,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/271"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 12,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/271"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 109,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/271"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 13,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/271"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 6,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/271"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 62,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/271"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=271&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=271&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|271&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20R%C3%A9gis%20Choucino%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-roberto-fu",
-          "nome": "Roberto Fú",
-          "nomeCompleto": null,
+          "nome": "Roberto Fu",
+          "nomeCompleto": "Roberto Fu Lourenço",
           "cargo": "vereador",
           "partidoEleicao": "PL",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Roberto Fú",
+          "partidoAtual": "PL",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/255",
+          "idCamara": 255,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/255/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 24,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/255"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 106,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/255"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 1401,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/255"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/255"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 2,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/255"
+              },
+              {
+                "id": "res",
+                "rotulo": "Projetos de Resolução",
+                "quantidade": 2,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Resolucao/2026/1/255"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 9,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/255"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/255"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 10,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/255"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=255&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=255&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|255&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Roberto%20Fu%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-santao",
           "nome": "Santão",
-          "nomeCompleto": null,
+          "nomeCompleto": "Claudinei Pereira dos Santos",
           "cargo": "vereador",
           "partidoEleicao": "PL",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Santão",
+          "partidoAtual": "PL",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/26",
+          "idCamara": 26,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/26/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 11,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/26"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 19,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/26"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 380,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/26"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 7,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/26"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 16,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/26"
+              },
+              {
+                "id": "res",
+                "rotulo": "Projetos de Resolução",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Resolucao/2026/1/26"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 15,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/26"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 16,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/26"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=26&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=26&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|26&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Sant%C3%A3o%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-sidnei-matias",
-          "nome": "Sidnei Matias",
-          "nomeCompleto": null,
+          "nome": "Sídnei Matias",
+          "nomeCompleto": "Sídnei Matias dos Santos",
           "cargo": "vereador",
           "partidoEleicao": "Avante",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Sidnei Matias",
+          "partidoAtual": "Avante",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/272",
+          "idCamara": 272,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/272/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 25,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/272"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 22,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/272"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 1157,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/272"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 2,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/272"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 41,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/272"
+              },
+              {
+                "id": "organica",
+                "rotulo": "Projetos de Emenda à Lei Orgânica",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Emenda-a-Lei-Organica/2026/1/272"
+              },
+              {
+                "id": "res",
+                "rotulo": "Projetos de Resolução",
+                "quantidade": 1,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Resolucao/2026/1/272"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 25,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/272"
+              },
+              {
+                "id": "sub",
+                "rotulo": "Substitutivos",
+                "quantidade": 5,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Substitutivos/2026/1/272"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 133,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/272"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=272&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=272&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|272&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20S%C3%ADdnei%20Matias%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         },
         {
           "id": "londrina-valdir-santa-fe",
           "nome": "Valdir Santa Fé",
-          "nomeCompleto": null,
+          "nomeCompleto": "Valdir Aparecido dos Santos",
           "cargo": "vereador",
           "partidoEleicao": "PP",
-          "situacao": "posse-inicial",
+          "situacao": "em-exercicio",
           "fontes": [
+            "camaraAtual",
             "diplomacao",
             "posse"
-          ]
+          ],
+          "nomeEleitoral": "Valdir Santa Fé",
+          "partidoAtual": "PP",
+          "referenciaSituacao": "2026-12-31",
+          "posseInicial": "2025-01-01",
+          "perfilOficial": "https://www.cml.pr.gov.br/camara/membros/show/273",
+          "idCamara": 273,
+          "atividade": {
+            "ano": 2026,
+            "consultadoEm": "2027-01-01",
+            "fonte": "https://www.cml.pr.gov.br/camara/membros/show/273/0/2026#vereador",
+            "indicadores": [
+              {
+                "id": "pl",
+                "rotulo": "Projetos de Lei",
+                "quantidade": 5,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Projetos-de-Lei/2026/1/273"
+              },
+              {
+                "id": "info",
+                "rotulo": "Pedidos de Informações",
+                "quantidade": 19,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Pedidos-de-Informacoes/2026/1/273"
+              },
+              {
+                "id": "indic",
+                "rotulo": "Indicações",
+                "quantidade": 806,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Indicacoes/2026/1/273"
+              },
+              {
+                "id": "em",
+                "rotulo": "Emendas",
+                "quantidade": 3,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Emendas/2026/1/273"
+              },
+              {
+                "id": "cong",
+                "rotulo": "Congratulações e moções de apoio",
+                "quantidade": 2,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Congratulacoes-e-Mocoes-de-Apoio---art.-156-do-RI/2026/1/273"
+              },
+              {
+                "id": "req",
+                "rotulo": "Requerimentos",
+                "quantidade": 5,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Requerimentos/2026/1/273"
+              },
+              {
+                "id": "pesar",
+                "rotulo": "Votos de pesar",
+                "quantidade": 9,
+                "url": "https://www.cml.pr.gov.br/proposicoes/Votos-de-Pesar/2026/1/273"
+              }
+            ],
+            "documentos": [
+              {
+                "rotulo": "Votações nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/votacao_print_pdf.php?vereador=273&ano=2026"
+              },
+              {
+                "rotulo": "Presenças nas sessões",
+                "url": "https://www.cml.pr.gov.br/softcam/pautas_presenca_print_pdf.php?vereador=273&ano=2026"
+              },
+              {
+                "rotulo": "Relatorias nas instruções",
+                "url": "https://www.cml.pr.gov.br/proposicoes/pesquisa?instrucao_relatoria=vereador|273&instrucao_relatoria_ano=2026&criterios_titulo=Relatorias%20de%20Valdir%20Santa%20F%C3%A9%20-%20Ano%20de%202026&criterios=#pesquisa"
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "composicaoCamaraReferencia": "2026-12-31",
+      "consultaEm": "2027-01-01",
+      "financeiro": {
+        "limiteVencimentosGabinete": 39022.1,
+        "maxCargosComissao": 5,
+        "vigenciaInicio": "2026-02-01",
+        "vigenciaFim": "2027-01-31",
+        "fontes": [
+          "limites",
+          "gabinetes",
+          "transparencia",
+          "viagens",
+          "diarias",
+          "reembolsos",
+          "execOrc",
+          "emendasImpositivas"
+        ]
+      }
     }
   ]
 }
