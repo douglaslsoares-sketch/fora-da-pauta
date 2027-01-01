@@ -1,5 +1,8 @@
+"use client";
+
+import Link from "next/link";
 import {useMemo,useState} from "react";
-import type {Radar,ItemRadar} from "@/lib/eleicoes/radar-fiscalizacao";
+import type {Radar} from "@/lib/eleicoes/radar-fiscalizacao";
 import {PublicacaoAudioButton} from "@/components/PublicacaoAudio";
 
 const input="mt-1 w-full min-h-11 rounded-lg border border-[#4C617C] bg-[#0C192B] px-3 py-2 text-white focus-visible:outline-2 focus-visible:outline-[#F4C64D]";
@@ -7,7 +10,7 @@ const data=(iso:string|null)=>iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.sli
 const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const num=(x:number)=>x.toLocaleString("pt-BR");
 
-export function RadarFiscalizacao({radar,consultar}:{radar:Radar;consultar:(item:ItemRadar,codigo:string)=>void}){
+export function RadarFiscalizacao({radar}:{radar:Radar}){
   const [uf,setUf]=useState("");
   const [motivo,setMotivo]=useState("");
   const [busca,setBusca]=useState("");
@@ -15,8 +18,7 @@ export function RadarFiscalizacao({radar,consultar}:{radar:Radar;consultar:(item
   const opcoes=useMemo(()=>[...new Map(radar.itens.flatMap(i=>i.motivos.map(m=>[m.id,m.titulo] as const))).entries()].sort((a,b)=>a[1].localeCompare(b[1],"pt-BR")),[radar]);
   const filtrados=useMemo(()=>radar.itens.filter(i=>(!uf||i.uf===uf)&&(!motivo||i.motivos.some(m=>m.id===motivo))&&norm([i.municipio,i.ibge,i.nome,i.identificador,...i.emendas].join(" ")).includes(norm(busca))),[radar,uf,motivo,busca]);
   const municipios=new Set(radar.itens.map(i=>i.ibge)).size;
-  return <details className="mt-5 rounded-xl border border-[#4C617C] bg-[#14253A] p-4" id="radar-fiscalizacao">
-    <summary className="min-h-11 cursor-pointer py-2 font-bold text-[#F4C64D]">Radar de fiscalização</summary>
+  return <section className="mt-5" aria-label="Consulta do radar" id="radar-fiscalizacao">
     <div id="texto-radar-fiscalizacao" className="mt-1 space-y-2">
       <p className="text-sm">Identifique registros públicos que merecem esclarecimento, antes mesmo de virarem notícia.</p>
       <p className="text-sm text-slate-300"><strong className="text-white">{num(radar.itens.length)} registros de atenção em {num(municipios)} municípios</strong> · {radar.ufsVerificadas.length} UFs verificadas neste recorte.</p>
@@ -39,10 +41,10 @@ export function RadarFiscalizacao({radar,consultar}:{radar:Radar;consultar:(item
         <p className="mt-1 text-xs text-slate-300">{i.tipo==="obra"?"Obra · CIPI ":"Convênio "}{i.identificador}</p>
         {i.nome&&<p className="mt-1 break-words text-sm">{i.nome}</p>}
         <ul className="mt-2 space-y-1">{i.motivos.map(m=><li key={m.id} className="text-sm font-medium text-[#F4C64D]">{m.titulo}</li>)}</ul>
-        <div className="mt-2 flex flex-wrap gap-2">{i.emendas.map(c=><button key={c} type="button" onClick={()=>consultar(i,c)} className="min-h-11 rounded-lg border border-[#4C617C] px-3 text-left text-sm text-[#F4C64D] underline underline-offset-4">Consultar emenda {c}</button>)}</div>
+        <div className="mt-2 flex flex-wrap gap-2">{i.emendas.map(c=><Link key={c} href={{pathname:"/politicos/dinheiro-publico/brasil",query:{municipio:i.ibge,emenda:c}}} className="inline-flex min-h-11 items-center rounded-lg border border-[#4C617C] px-3 text-left text-sm text-[#F4C64D] underline underline-offset-4">Consultar emenda {c}</Link>)}</div>
       </li>)}
     </ol>
     {filtrados.length>limite&&<button type="button" className="mt-3 min-h-11 w-full rounded-lg border border-[#4C617C] text-sm font-medium text-[#F4C64D]" onClick={()=>setLimite(v=>v+12)}>Mostrar mais registros</button>}
     <p className="mt-4 text-xs text-slate-300">Fontes dos registros: <a className="text-[#F4C64D] underline" href="https://portal.transferegov.sistema.gov.br/" target="_blank" rel="noopener noreferrer">Transferegov</a>, <a className="text-[#F4C64D] underline" href="https://obrasgov.sistema.gov.br/cipi-frontend/" target="_blank" rel="noopener noreferrer">Obrasgov</a> (base <a className="text-[#F4C64D] underline" href="/dados/politicos/obrasgov-nacional.json">derivada</a> sob <a className="text-[#F4C64D] underline" href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a>) e <a className="text-[#F4C64D] underline" href="https://portaldatransparencia.gov.br/emendas" target="_blank" rel="noopener noreferrer">Portal da Transparência</a>. Confira documentos, decisões, prorrogações e entregas antes de concluir.</p>
-  </details>;
+  </section>;
 }
