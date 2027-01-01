@@ -27,7 +27,7 @@ test("ações mantêm compartilhamento e QR Code contextuais, manifestação e a
 });
 
 test("instalação usa o manifesto principal e não o de um módulo", () => {
-  assert.match(rodape, /<InstalarAplicativo compacto \/>/);
+  assert.match(rodape, /<InstalarAplicativo compacto comAvisos \/>/);
   assert.match(rodape, /window\.location\.assign\("\/\?acao=instalar#menu"\)/);
   assert.match(read("components/InstalarAplicativo.tsx"), /beforeinstallprompt/);
   assert.equal(JSON.parse(read("public/manifest.webmanifest")).id, "/");

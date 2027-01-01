@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RodapeEcossistema } from "@/components/RodapeEcossistema";
+import CanalAvisos from "@/components/CanalAvisos";
 import { LogoForaDaPauta } from "@/components/LogoForaDaPauta";
 
 export const descricaoInstitucional = "Comunicação para compreender a realidade e melhorar a vida em sociedade.";
@@ -42,6 +43,7 @@ export function MenuPrincipal() {
         </section>
 
         {/* Link Demais conteúdos temporariamente oculto durante o lançamento de Políticos. */}
+        <CanalAvisos modo="instalacao" previa={process.env.VERCEL_ENV !== "production"} />
       </div>
       <RodapeEcossistema base=""/>
       </section>
