@@ -6,6 +6,7 @@ import { formatarCargo } from "@/lib/eleicoes/formatar-cargo";
 import { buscarPessoaPoliticaConfirmadaPorCandidatura } from "@/lib/eleicoes/identidade-politica";
 
 import { municipios, resumoMunicipal } from "@/lib/politicos/municipais";
+import { interpretarConsultaRepresentantes } from "@/lib/politicos/consulta-representantes";
 
 const TAMANHO_PAGINA = 40;
 
@@ -27,11 +28,13 @@ function nomeCorresponde(
 ) {
   const palavrasNome =
     normalizar(nome)
+      .replace(/[^a-z0-9]+/g," ")
       .split(/\s+/)
       .filter(Boolean);
 
   const termosBusca =
     normalizar(termo)
+      .replace(/[^a-z0-9]+/g," ")
       .split(/\s+/)
       .filter(Boolean);
 
@@ -48,8 +51,21 @@ function nomeCorresponde(
 export async function GET(
   request: NextRequest,
 ) {
-  const { searchParams } =
+  let { searchParams } =
     new URL(request.url);
+  let avisoConsulta:string|undefined;
+  const frase=searchParams.get("frase");
+  // Somente a busca natural usa a interpretação; os demais clientes da API
+  // continuam utilizando os parâmetros explícitos existentes.
+  if(frase!==null){
+    const numeroPagina=Number.parseInt(searchParams.get("pagina")??"1",10);
+    const consulta=interpretarConsultaRepresentantes(frase,Number.isFinite(numeroPagina)&&numeroPagina>0?numeroPagina:1,municipios);
+    searchParams=consulta.parametros;
+    avisoConsulta=consulta.aviso;
+    if(avisoConsulta&&!searchParams.has("q")&&!searchParams.has("cargos")&&!searchParams.has("municipio")){
+      return NextResponse.json({resultados:[],total:0,pagina:1,totalPaginas:0,aviso:avisoConsulta});
+    }
+  }
 
   const termo =
     normalizar(
@@ -126,9 +142,8 @@ export async function GET(
       : candidaturas;
 
   const encontradosEleitorais =
-    base
+    municipio ? [] : base
       .filter((candidate) => {
-        if (municipio) return false;
         if (
           (cargo && candidate.cargo !== cargo) ||
           (cargosSolicitados.length > 0 &&
@@ -275,5 +290,6 @@ export async function GET(
     total,
     pagina,
     totalPaginas,
+    ...(avisoConsulta?{aviso:avisoConsulta}:{}),
   });
 }

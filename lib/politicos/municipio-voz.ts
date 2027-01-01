@@ -7,6 +7,12 @@ export function encontrarMunicipioFalado<T extends {nome:string;uf:string}>(text
   .replace(/^(?:(?:eu )?quero (?:ver|conhecer|consultar|pesquisar|saber(?: sobre)?)|(?:me )?mostre|(?:me )?diga|buscar|pesquisar|consultar|quem sao|quais sao) /,"")
   .replace(/^(?:(?:os |as |o |a )?(?:representantes|politicos|vereadores|prefeito|municipio|cidade)(?: municipais)? (?:de|do|da|em) )+/,"")
   .trim();
+ return encontrarMunicipioPorNome(frase,municipios);
+}
+
+/** Correspondência estrita para que perguntas por cargo não sejam confundidas com o nome de uma cidade. */
+export function encontrarMunicipioPorNome<T extends {nome:string;uf:string}>(texto:string,municipios:readonly T[]){
+ const frase=normalizarMunicipio(texto);
  if(!frase)return null;
  const encontrados=municipios.filter(m=>{
   const nome=normalizarMunicipio(m.nome),uf=normalizarMunicipio(m.uf),estado=normalizarMunicipio(estados[m.uf.toUpperCase()]??"");
