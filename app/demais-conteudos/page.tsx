@@ -35,9 +35,9 @@ export default async function DemaisConteudos() {
     <main className="flex min-h-[100dvh] flex-col bg-[#0C192B] pb-[120px] text-white">
       <div className="mx-auto w-full max-w-xl px-5 pt-6 sm:px-8 sm:pt-9">
         <Link href="/#menu" className="inline-block w-full max-w-[320px]"><LogoForaDaPauta className="block h-auto w-full" /></Link>
-        <h1 className="mt-6 text-xl font-bold text-[#F4C64D]">Demais conteúdos</h1>
+        <h1 className="sr-only">Demais conteúdos</h1>
         {parcial && <p role="status" className="mt-2 text-sm text-slate-300">Algumas publicações estão temporariamente indisponíveis. Tente novamente mais tarde.</p>}
-        <nav aria-label="Demais conteúdos" className="mt-3">
+        <nav aria-label="Demais conteúdos" className="mt-6">
           <ul className="divide-y divide-[#344760] border-y border-[#344760]">
             {conteudos.map(({ nome, href }) => (
               <li key={href}>
