@@ -12,17 +12,22 @@ test("publicações não exibem o cartão institucional concorrendo com o conte�
  assert.doesNotMatch(read("app/editoriais/layout.tsx"),/ConviteCanalWhatsApp/);
  const rodape=read("components/RodapeEcossistema.tsx");
  const acoes=rodape.slice(rodape.indexOf("<nav id="),rodape.indexOf("</nav>"));
- assert.match(acoes,/href="\/por-que-estamos-aqui"[^>]*>[\s\S]*?Conhecer o Fora da Pauta/);
+ assert.doesNotMatch(acoes,/Conhecer o Fora da Pauta/);
  assert.match(acoes,/\/espaco-de-escuta\?origem=/);
- assert.match(acoes,/Instalar o Fora da Pauta/);
+ assert.match(acoes,/<InstalarAplicativo compacto comAvisos/);
+ assert.match(acoes,/corIcone="#FF7043"/);
 });
 
 test("a instalação principal preserva adesão voluntária e compartilhamento dentro do AJA",()=>{
  assert.match(read("components/MenuPrincipal.tsx"),/<CanalAvisos modo="instalacao" previa=\{process.env.VERCEL_ENV !== "production"\}/);
  const rodape=read("components/RodapeEcossistema.tsx");
- assert.match(rodape,/<InstalarAplicativo compacto comAvisos\s*\/>/);
+ assert.match(rodape,/<InstalarAplicativo compacto comAvisos corIcone="#FF7043" redirecionarParaInicio=\{!apresentacao\}/);
  assert.match(rodape,/<BotaoCompartilharWhatsApp mensagem=\{url\}/);
- assert.match(rodape,/window\.location\.assign\("\/\?acao=instalar#menu"\)/);
+ const instalacao=read("components/InstalarAplicativo.tsx");
+ assert.match(instalacao,/window\.location\.assign\("\/\?acao=instalar#menu"\)/);
+ assert.match(instalacao,/if \(instalado !== false \|\| oculto\) return null/);
+ assert.match(instalacao,/getInstalledRelatedApps/);
+ assert.match(instalacao,/addEventListener\("appinstalled", instaladoAgora\)/);
  assert.doesNotMatch(read("app/mentira/[id]/page.tsx"),/wa\.me|Compartilhar no WhatsApp/);
  const avisos=read("components/CanalAvisos.tsx");
  assert.equal((avisos.match(/Notification\.requestPermission\(/g)||[]).length,1);

@@ -15,5 +15,12 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "/manifest.webmanifest?v=fp-20261130"
+    }
+  ],
+  "prefer_related_applications": false
 }
