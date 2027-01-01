@@ -6,7 +6,7 @@ export const metadata:Metadata={title:"Repasses para a saúde | Políticos",desc
 export default function SaudeDinheiroPublico(){
   return <main className="min-h-screen bg-[#0C192B] px-5 py-8 text-white sm:px-8">
     <div className="mx-auto max-w-3xl">
-      <Link href="/politicos/dinheiro-publico/brasil" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Voltar ao rastreamento do dinheiro público</Link>
+      <Link href="/politicos/dinheiro-publico/brasil/consultas" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Voltar às consultas do rastreamento</Link>
       <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">Dinheiro público na saúde</h1>
       <p className="mt-2 text-slate-300">Repasses do Fundo Nacional de Saúde aos municípios.</p>
       <Link href="/politicos/dinheiro-publico/saude/prestadores" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline underline-offset-4">Do município ao prestador — consulte o piloto de Londrina</Link>
