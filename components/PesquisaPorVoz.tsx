@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 type ResultadoVoz = ArrayLike<{transcript:string}> & {isFinal?:boolean};
 type Reconhecimento = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((e: {results: ArrayLike<ResultadoVoz>})=>void)|null; onerror: ((e: {error?:string})=>void)|null; onend: (()=>void)|null; start():void; abort():void };
-export function PesquisaPorVoz({onTexto, onParcial, onInicio, onFim, compacto=false, alvo="representante"}:{onTexto:(texto:string)=>void; onParcial?:(texto:string)=>void; onInicio?:()=>void; onFim?:()=>void; compacto?:boolean; alvo?:"representante"|"municipio"}) {
+export function PesquisaPorVoz({onTexto, onParcial, onInicio, onFim, compacto=false, alvo="representante"}:{onTexto:(texto:string)=>void; onParcial?:(texto:string)=>void; onInicio?:()=>void; onFim?:()=>void; compacto?:boolean; alvo?:"representante"|"municipio"|"emenda"}) {
   const municipio=alvo==="municipio";
-  const campo=municipio?"campo do município":"campo de pesquisa";
+  const emenda=alvo==="emenda";
+  const campo=municipio?"campo do município":emenda?"campo de emendas":"campo de pesquisa";
   const ref=useRef<Reconhecimento|null>(null);
   const cancelado=useRef(false);
   const [ouvindo,setOuvindo]=useState(false);
@@ -55,11 +56,11 @@ export function PesquisaPorVoz({onTexto, onParcial, onInicio, onFim, compacto=fa
     }catch{ref.current=null;setOuvindo(false);onFim?.();setAviso(`Não foi possível iniciar o microfone. Use o ${campo}.`);}
   }
   if(compacto) return <div className="contents">
-    <button type="button" onClick={iniciar} aria-pressed={ouvindo} aria-label={ouvindo?"Cancelar pesquisa por voz":municipio?"Pesquisar município por voz":"Pesquisar por voz"} className={`col-start-2 row-start-1 flex min-h-14 min-w-[74px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D] ${ouvindo?"bg-[#F4C64D] text-[#0C192B]":"bg-[#24364B] text-[#F4C64D] hover:bg-[#304965]"}`}>
+    <button type="button" onClick={iniciar} aria-pressed={ouvindo} aria-label={ouvindo?"Cancelar pesquisa por voz":municipio?"Pesquisar município por voz":emenda?"Pesquisar emendas por voz":"Pesquisar por voz"} className={`col-start-2 row-start-1 flex min-h-14 min-w-[74px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D] ${ouvindo?"bg-[#F4C64D] text-[#0C192B]":"bg-[#24364B] text-[#F4C64D] hover:bg-[#304965]"}`}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>
       {ouvindo?"Parar":"Voz"}
     </button>
-    {(ouvindo||aviso)&&<p role="status" className="col-span-2 text-sm leading-5 text-slate-200">{ouvindo?`Ouvindo… Fale o nome ${municipio?"do município":"do representante"}.`:aviso}</p>}
+    {(ouvindo||aviso)&&<p role="status" className="col-span-2 text-sm leading-5 text-slate-200">{ouvindo?emenda?"Ouvindo… Fale o autor, a finalidade ou a instituição.":`Ouvindo… Fale o nome ${municipio?"do município":"do representante"}.`:aviso}</p>}
   </div>;
   return <div className="mb-3"><button type="button" onClick={iniciar} aria-pressed={ouvindo} className="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#24364B] px-4 py-3 font-medium text-white"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F4C64D" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>{ouvindo?"Ouvindo… Toque para cancelar":"Pesquisar por voz"}</button>{aviso&&<p role="status" className="mt-2 text-sm text-white">{aviso}</p>}<p className="my-2 text-center text-sm text-slate-300">ou</p></div>;
 }

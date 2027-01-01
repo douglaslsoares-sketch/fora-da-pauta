@@ -1,6 +1,8 @@
 import type {Metadata} from "next";
 import Link from "next/link";
 import {ConsultaTerritorio} from "./ConsultaTerritorio";
+import {PaginaPoliticos} from "@/components/PaginaPoliticos";
+import {montarIndiceTerritorio} from "@/lib/eleicoes/indice-territorio";
 import {montarRadar} from "@/lib/eleicoes/radar-fiscalizacao";
 
 export const metadata:Metadata={
@@ -9,14 +11,13 @@ export const metadata:Metadata={
 };
 
 export default function EmendasBrasil(){
-  return <main className="min-h-screen bg-[#0C192B] px-5 py-8 text-white sm:px-8">
-    <div className="mx-auto max-w-3xl">
-      <Link href="/politicos" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F4C64D] underline">Voltar para Políticos</Link>
-      <h1 className="mt-5 max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">Para onde está indo o nosso dinheiro?</h1>
-      <p className="mt-2 text-slate-300">Emendas federais · cobertura parcial.</p>
-      <Link href="/politicos/investigacoes" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-[#F4C64D] underline underline-offset-4">Investigações especiais</Link>
-      <div className="mb-4"><Link href="/politicos/dinheiro-publico/saude" className="inline-flex min-h-11 items-center text-sm font-medium text-[#F4C64D] underline underline-offset-4">Consultar repasses federais para a saúde</Link></div>
-      <ConsultaTerritorio radar={montarRadar()}/>
+  return <PaginaPoliticos titulo="Rastreamento do dinheiro público" largura="ampla">
+      <p className="text-sm text-slate-300">Emendas federais · cobertura parcial.</p>
+      <ConsultaTerritorio radar={montarRadar()} indice={montarIndiceTerritorio()}/>
+      <nav aria-label="Outras consultas" className="mt-5 divide-y divide-[#344760] border-y border-[#344760]">
+        <Link href="/politicos/dinheiro-publico/saude" className="block min-h-11 py-3 text-sm font-semibold text-[#F4C64D] underline">Consultar repasses federais para a saúde</Link>
+        <Link href="/politicos/investigacoes" className="block min-h-11 py-3 text-sm font-semibold text-[#F4C64D] underline">Investigações especiais</Link>
+      </nav>
       <details className="mt-4 border-t border-[#344760] pt-2">
         <summary className="min-h-11 cursor-pointer py-3 font-medium text-[#F4C64D]">Outros recursos públicos</summary>
         <p className="mt-2 text-sm text-slate-200">O objetivo do Políticos é acompanhar os recursos da União, dos estados, do DF e dos municípios, da origem à entrega ao cidadão. A consulta acima cobre um recorte das emendas federais, não todo o orçamento público.</p>
@@ -34,6 +35,5 @@ export default function EmendasBrasil(){
         <p className="mt-2 rounded-lg bg-[#0C192B] p-3 text-sm text-slate-300">Mesmo quando uma etapa estiver documentada, não significa que o dinheiro foi aplicado corretamente. Divergências, atrasos, saldos e falta de documentos são pontos de apuração, não acusações de irregularidade.</p>
       </details>
       <p className="mt-6 text-sm text-slate-300">Conhecer é importante. Entender é fundamental. Agir é necessário.</p>
-    </div>
-  </main>;
+  </PaginaPoliticos>;
 }
