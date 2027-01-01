@@ -5,7 +5,7 @@ import {useSearchParams} from "next/navigation";
 import {PaginaPoliticos} from "@/components/PaginaPoliticos";
 import type {MunicipioTerritorio} from "@/lib/eleicoes/indice-territorio";
 import {carregarPacote} from "@/lib/eleicoes/rastreamento-pacote";
-import {destinosEsclarecimentos,textoEsclarecimento,portal,type Destino,type Etapa} from "@/lib/eleicoes/destinos-esclarecimentos";
+import {destinosEsclarecimentos,textoEsclarecimento,linkWhatsAppPedido,portal,type Destino,type Etapa} from "@/lib/eleicoes/destinos-esclarecimentos";
 import Link from "next/link";
 
 const busca="/politicos/dinheiro-publico/brasil";
@@ -18,6 +18,8 @@ function Fonte(){return <a href={portal} target="_blank" rel="noopener noreferre
 function Rascunho({etapa,destino,texto,setTexto,voltar}:{etapa:Etapa;destino:Destino;texto:string;setTexto:(s:string)=>void;voltar:()=>void}){
   const [aviso,setAviso]=useState("");
   const [copiando,setCopiando]=useState(false);
+  const whatsapp=destino.whatsapp;
+  const linkEnvio=linkWhatsAppPedido(destino,texto);
   async function copiar(){
     setCopiando(true);setAviso("");
     try{
@@ -34,11 +36,23 @@ function Rascunho({etapa,destino,texto,setTexto,voltar}:{etapa:Etapa;destino:Des
     {!!destino.recebedores?.length&&<div className="mt-2 text-sm text-slate-300"><p>Recebedores registrados:</p><ul className="list-disc pl-5">{destino.recebedores.map(nome=><li key={nome}>{nome}</li>)}</ul></div>}
     <label htmlFor="pedido-esclarecimentos" className="mt-5 block font-semibold">Sua solicitação</label>
     <textarea id="pedido-esclarecimentos" className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-base leading-relaxed text-[#0C192B] focus-visible:outline-2 focus-visible:outline-[#F4C64D]" rows={12} maxLength={4000} value={texto} onChange={e=>{setTexto(e.target.value);setAviso("");}}/>
-    <button type="button" disabled={!texto.trim()||copiando} onClick={()=>void copiar()} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#FF7043] px-4 py-3 font-bold text-[#0C192B] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7043]">{copiando?"Copiando…":"Copiar solicitação"}</button>
-    {aviso&&<p role="status" className="mt-2 text-sm text-slate-200">{aviso}</p>}
-    <a className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#FF7043] px-4 py-3 font-semibold text-[#FF7043] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#FF7043]" href={destino.url} target="_blank" rel="noopener noreferrer">{destino.botao}</a>
-    <p className="mt-3 text-sm leading-relaxed text-slate-200">{destino.passos}</p>
-    <p className="mt-2 text-xs text-slate-300">O Fora da Pauta não envia nem armazena sua solicitação.</p>
+    {whatsapp&&<>
+      {linkEnvio?<a className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#FF7043] px-4 py-3 font-bold text-[#0C192B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7043]" href={linkEnvio} target="_blank" rel="noopener noreferrer">Enviar à Prefeitura</a>:<button type="button" disabled className="mt-3 min-h-12 w-full rounded-lg bg-[#FF7043] px-4 py-3 font-bold text-[#0C192B] opacity-50">Enviar à Prefeitura</button>}
+      <p className="mt-2 text-sm leading-relaxed text-slate-200">Abre o WhatsApp da <a className={linkClass} href={whatsapp.fonte} target="_blank" rel="noopener noreferrer">Ouvidoria de Londrina</a> ({whatsapp.exibicao}) com o texto pronto. Confirme o envio e peça o protocolo. A Ouvidoria verá seu número e poderá solicitar dados para registrar o pedido.</p>
+    </>}
+    {whatsapp?<details className="mt-4 border-y border-[#344760] py-2">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[#F4C64D]">Prefiro usar o formulário e-SIC</summary>
+      <button type="button" disabled={!texto.trim()||copiando} onClick={()=>void copiar()} className="mt-2 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#FF7043] px-4 py-3 font-semibold text-[#FF7043] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#FF7043]">{copiando?"Copiando…":"Copiar solicitação"}</button>
+      {aviso&&<p role="status" className="mt-2 text-sm text-slate-200">{aviso}</p>}
+      <a className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#FF7043] px-4 py-3 font-semibold text-[#FF7043] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#FF7043]" href={destino.url} target="_blank" rel="noopener noreferrer">{destino.botao}</a>
+      <p className="mt-3 mb-2 text-sm leading-relaxed text-slate-200">{destino.passos}</p>
+    </details>:<>
+      <button type="button" disabled={!texto.trim()||copiando} onClick={()=>void copiar()} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#FF7043] px-4 py-3 font-bold text-[#0C192B] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7043]">{copiando?"Copiando…":"Copiar solicitação"}</button>
+      {aviso&&<p role="status" className="mt-2 text-sm text-slate-200">{aviso}</p>}
+      <a className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#FF7043] px-4 py-3 font-semibold text-[#FF7043] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#FF7043]" href={destino.url} target="_blank" rel="noopener noreferrer">{destino.botao}</a>
+      <p className="mt-3 text-sm leading-relaxed text-slate-200">{destino.passos}</p>
+    </>}
+    <p className="mt-2 text-xs text-slate-300">O Fora da Pauta não envia automaticamente nem armazena sua solicitação.</p>
     <button type="button" onClick={voltar} className="mt-5 min-h-11 text-sm font-semibold text-[#F4C64D] underline">Escolher outro pedido</button>
   </>;
 }

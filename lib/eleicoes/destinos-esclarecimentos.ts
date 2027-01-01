@@ -2,10 +2,12 @@ import type {Detalhe} from "./rastreamento-pacote";
 import type {MunicipioTerritorio} from "./indice-territorio";
 
 export type Etapa="repasse"|"aplicacao";
-export type Destino={nome:string;nota:string;url:string;botao:string;passos:string;recebedores?:string[]};
+export type Destino={nome:string;nota:string;url:string;botao:string;passos:string;recebedores?:string[];whatsapp?:{numero:string;exibicao:string;fonte:string}};
 export const portal="https://portaldatransparencia.gov.br/emendas";
 const informa="https://informabr.cgu.gov.br/";
 const londrina="https://ouvidoria.londrina.pr.gov.br/index.php/lai-como-protocolar-um-pedido-de-acesso-a-informacao.html";
+// Canal oficial de atendimento e registro pela Ouvidoria-Geral de Londrina.
+const whatsappLondrina={numero:"554333724530",exibicao:"(43) 3372-4530",fonte:"https://portal.londrina.pr.gov.br/faq-ouvidoria/135/2413-8-como-posso-fazer-minha-manifestacao"};
 const normalizar=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9 ]/g," ").replace(/\s+/g," ").trim().toUpperCase();
 // Ações descritas na regulamentação de emendas do Ministério da Saúde.
 // Referência: https://bvsms.saude.gov.br/bvs/saudelegis/gm/2025/prt6870_16_04_2025.html
@@ -41,7 +43,7 @@ export function destinosEsclarecimentos(municipio:MunicipioTerritorio,codigo:str
   const aplicacao:Destino=canalLondrina?{
     nome:fundos?"Prefeitura de Londrina — Secretaria Municipal de Saúde":"Prefeitura de Londrina — SIC",
     nota:fundos?"O Fundo Municipal de Saúde consta como recebedor. O SIC municipal encaminha o pedido ao setor competente.":"Os recebedores identificados pertencem à administração municipal. O SIC encaminha o pedido ao setor competente.",
-    recebedores,url:londrina,botao:"Abrir e-SIC de Londrina",
+    recebedores,url:londrina,botao:"Abrir e-SIC de Londrina",whatsapp:whatsappLondrina,
     passos:"Acesse o formulário eletrônico de Pedido de Acesso à Informação, cole a solicitação e protocole. Guarde o número de protocolo."
   }:{
     nome:"Órgão responsável pela aplicação",
@@ -68,5 +70,10 @@ Solicito a indicação dos documentos oficiais correspondentes e, se necessário
 3. Quais despesas, contratos, fornecedores e comprovantes estão vinculados à utilização desses recursos?
 4. Quais serviços, bens ou obras foram entregues à população? Onde posso acompanhar a execução e a prestação de contas?
 
-Solicito a indicação dos documentos oficiais correspondentes e, se necessário, do setor competente.`;
+Solicito a indicação dos documentos oficiais correspondentes e, se necessário, do setor competente. Peço o registro como Pedido de Acesso à Informação e o número do protocolo.`;
+}
+
+export function linkWhatsAppPedido(destino:Destino,texto:string):string|null{
+  if(!destino.whatsapp||!texto.trim()||!/^\d{10,15}$/.test(destino.whatsapp.numero))return null;
+  return "https://wa.me/"+destino.whatsapp.numero+"?text="+encodeURIComponent(texto.trim());
 }
