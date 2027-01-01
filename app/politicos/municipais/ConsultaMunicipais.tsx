@@ -8,20 +8,17 @@ import {municipios,cargos,situacaoMunicipal,mudouLegenda} from "@/lib/politicos/
 const entrada="min-h-14 w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 text-left text-base text-[#0C192B] caret-[#0C192B] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#F4C64D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C192B]";
 export function ConsultaMunicipais({children}:{children?:ReactNode}){
   const [busca,setBusca]=useState("");
-  const [cidadeId,setCidadeId]=useState<string|null>(null);
   const [transcrevendo,setTranscrevendo]=useState(false);
   const campo=useRef<HTMLInputElement>(null);
   function pesquisarMunicipio(texto:string,parcial=false){
     setBusca(texto);
     setTranscrevendo(parcial);
-    const resultado=parcial?null:encontrarMunicipioFalado(texto,municipios);
-    setCidadeId(resultado?.ibge??null);
   }
   function selecionarMunicipio(m:typeof municipios[number]){
-    setBusca(`${m.nome} (${m.uf})`);
-    setCidadeId(m.ibge);
+    pesquisarMunicipio(`${m.nome} (${m.uf})`);
   }
-  const cidade=municipios.find(c=>c.ibge===cidadeId);
+  // Tanto a fala parcial/final quanto a digitação atualizam o mesmo campo.
+  const cidade=encontrarMunicipioFalado(busca,municipios);
   const termo=normalizarMunicipio(busca);
   const sugestoes=!cidade&&termo.length>=2?municipios.filter(m=>normalizarMunicipio(`${m.nome} ${m.uf}`).includes(termo)):[];
   const ordemCargo:Record<string,number>={prefeito:0,"vice-prefeito":1,vereador:2};
