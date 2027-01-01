@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import fotosMunicipais from "@/data/politicos/fotos-municipais.json";
+
+const fotos = fotosMunicipais as Record<string, { url: string }>;
 
 type CandidatePhotoProps = {
   id: string;
@@ -30,7 +33,8 @@ export function CandidatePhoto({
   name,
   variant = "thumbnail",
 }: CandidatePhotoProps) {
-  const [erro, setErro] = useState(false);
+  const [falha, setFalha] = useState<string | null>(null);
+  const src = fotos[id]?.url ?? (/^\d{8,20}$/.test(id) ? `https://fotos.foradapauta.org/candidatos/2026/${id}.jpg` : null);
 
   const profile = variant === "profile";
 
@@ -48,16 +52,18 @@ export function CandidatePhoto({
         border: profile
           ? "1px solid rgba(255,255,255,0.15)"
           : "1px solid rgba(0,0,0,0.10)",
-        background: profile
-          ? "rgba(255,255,255,0.05)"
-          : "rgba(0,0,0,0.03)",
+        background: "#e1e7ed",
       }}
     >
-      {!erro && /^\d{8,20}$/.test(id) ? (
+      {src && falha !== src ? (
         <img
-          src={`https://fotos.foradapauta.org/candidatos/2026/${id}.jpg`}
+          key={src}
+          src={src}
           alt={`Foto de ${name}`}
-          onError={() => setErro(true)}
+          onError={() => setFalha(src)}
+          referrerPolicy="no-referrer"
+          loading={profile ? "eager" : "lazy"}
+          decoding="async"
           style={{
             display: "block",
             width: "100%",
@@ -77,9 +83,7 @@ export function CandidatePhoto({
             justifyContent: "center",
             fontSize: profile ? "18px" : "14px",
             fontWeight: 600,
-            color: profile
-              ? "rgba(255,255,255,0.30)"
-              : "rgba(0,0,0,0.25)",
+            color: "#475569",
           }}
         >
           {iniciais(name)}
