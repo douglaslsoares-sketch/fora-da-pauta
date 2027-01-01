@@ -12,7 +12,6 @@ export default function AssinaturaInstitucional({origem="/"}:{origem?:string}){
    <p>Instale o Fora da Pauta e escolha receber nossos avisos diretamente, sem depender das redes sociais.</p>
    <a href="/?acao=instalar#menu" className={botao+" bg-[#F4C64D] text-[#0C192B]"}>Instalar o Fora da Pauta</a>
  </div>
- <Link href="/loja" className={botao+" border border-slate-400"}>Quero apoiar</Link>
  <p className="border-t border-white/20 pt-4 text-center font-medium">Conhecer é importante.<br/>Entender é fundamental.</p>
  </section>;
 }
