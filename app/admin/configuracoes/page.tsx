@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PrepararEditorial from "@/components/AdminPrepararEditorial";
 import AdminResendDomainStatus from "@/components/AdminResendDomainStatus";
+import AdminEmailInstitucional from "@/components/AdminEmailInstitucional";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -43,9 +44,9 @@ export default async function AdminConfiguracoes() {
     { nome: "Integração legada do Telegram", situacao: process.env.TELEGRAM_BOT_TOKEN ? "Credencial antiga presente" : "Sem credencial antiga", descricao: "Canal anterior do projeto; esta verificação não mede o funcionamento do WhatsApp." },
     { nome: "Resend — transporte de e-mail", situacao: chaveResendPresente ? "Chave presente neste ambiente" : "Chave ausente neste ambiente", descricao: "A presença da chave não comprova que o domínio esteja verificado no Resend." },
     { nome: "Remetente de recados aos políticos", situacao: remetenteRecadosCorreto ? "recados@foradapauta.org — configurado" : "Endereço remetente não configurado como esperado", descricao: "Somente confere a configuração. Não cria e não envia e-mails." },
-    { nome: "Prontidão técnica do transporte", situacao: chaveResendPresente && remetenteRecadosCorreto ? "Configurações básicas presentes; envio desabilitado" : "Configuração incompleta; envio desabilitado", descricao: "A chave é restrita ao envio, e esta tela não a utiliza. A validação de domínio e a entrega exigem verificações separadas. Nenhuma mensagem é enviada." },
+    { nome: "Prontidão técnica do transporte", situacao: chaveResendPresente && remetenteRecadosCorreto ? "Configurações básicas presentes; envio geral desabilitado" : "Configuração incompleta; envio geral desabilitado", descricao: "A chave é restrita ao envio. A validação de domínio e a entrega exigem verificações separadas. Apenas o teste institucional explicitamente confirmado pode enviar uma mensagem." },
     { nome: "Acesso administrativo", situacao: "Sessão autenticada", descricao: "Acesso restrito à área administrativa." },
-    { nome: "Notificações gerais", situacao: "Envio pelo painel desativado", descricao: "Nenhuma mensagem geral pode ser disparada por este painel nesta etapa." },
+    { nome: "Notificações gerais", situacao: "Envio geral pelo painel desativado", descricao: "Nenhuma mensagem geral pode ser disparada por este painel nesta etapa." },
     { nome: "Publicação de artigos", situacao: "Controles implementados — testes pendentes", descricao: "Publicação e arquivamento exigem confirmação no painel." },
   ];
   return (
@@ -53,9 +54,10 @@ export default async function AdminConfiguracoes() {
       <section className="mx-auto max-w-4xl">
         <p className="text-xs font-semibold uppercase tracking-widest text-black/50">Área administrativa</p>
         <h1 className="mt-3 text-3xl font-bold">Configurações e serviços</h1>
-        <p className="mt-4 leading-7 text-black/65">Visão de diagnóstico. Esta página não modifica configurações, não revela senhas e não executa tarefas automáticas.</p>
+        <p className="mt-4 leading-7 text-black/65">Visão de diagnóstico e testes. Esta página não modifica configurações, não revela senhas e não executa tarefas automáticas.</p>
         {editorial !== "Tabelas de artigos e histórico presentes" && database === "disponivel" && <PrepararEditorial />}
         <div className="mt-8 space-y-4">
+          <AdminEmailInstitucional producao={process.env.VERCEL_ENV === "production"} />
           {checks.map(check => (
             <section key={check.nome} className="rounded-xl border border-black/10 bg-white p-5">
               <h2 className="text-lg font-semibold">{check.nome}</h2>
