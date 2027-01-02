@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/avisos-publicacoes",
       "schedule": "30 13 * * *"
+    },
+    {
+      "path": "/api/cron/canais-atendimento",
+      "schedule": "45 12 * * *"
     }
   ]
 }
