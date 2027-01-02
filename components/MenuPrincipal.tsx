@@ -15,7 +15,7 @@ export function MenuPrincipal() {
         <section aria-labelledby="decisoes" className="w-full">
           <h1 id="decisoes" className="text-4xl font-extrabold tracking-tight text-[#F4C64D] sm:text-5xl">Decisões</h1>
           <p className="mt-5 text-xl font-bold leading-snug text-balance sm:text-2xl">Quem decide? O que decide? Como isso afeta nossas vidas?</p>
-          <p className="mx-auto mt-4 max-w-xs text-base leading-relaxed text-slate-200">Vamos fiscalizar nossos representantes e o uso do dinheiro público.</p>
+          <p className="mx-auto mt-4 max-w-xs text-base leading-relaxed text-slate-200">Vamos fiscalizar os representantes políticos e o uso do dinheiro público.</p>
           <Link href="/politicos" className="mx-auto mt-7 inline-flex min-h-12 w-full max-w-[240px] items-center justify-center rounded-full bg-[#F4C64D] px-8 py-3 font-bold text-[#0C192B] transition-colors hover:bg-[#FFD878] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Entrar</Link>
         </section>
         <Link href="/demais-conteudos" className="mt-8 inline-flex min-h-11 items-center text-sm text-slate-300 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C64D]">Demais conteúdos</Link>
