@@ -7,6 +7,8 @@ import type {MunicipioTerritorio} from "@/lib/eleicoes/indice-territorio";
 import {carregarPacote} from "@/lib/eleicoes/rastreamento-pacote";
 import {destinosEsclarecimentos,textoEsclarecimento,linkWhatsAppPedido,portal,type Destino,type Etapa} from "@/lib/eleicoes/destinos-esclarecimentos";
 import Link from "next/link";
+import {SituacaoCanal} from "@/components/SituacaoCanal";
+import {canalInforma,canalEsicLondrina,canalWhatsLondrina} from "@/lib/canais-oficiais";
 
 const busca="/politicos/dinheiro-publico/brasil";
 const etapas:[Etapa,string,string][]=[
@@ -34,6 +36,7 @@ function Rascunho({etapa,destino,texto,setTexto,voltar}:{etapa:Etapa;destino:Des
     <h2 className="mt-1 text-lg font-bold">{destino.nome}</h2>
     <p className="mt-2 text-sm leading-relaxed text-slate-200">{destino.nota} Consulte a <Fonte/>.</p>
     {!!destino.recebedores?.length&&<div className="mt-2 text-sm text-slate-300"><p>Recebedores registrados:</p><ul className="list-disc pl-5">{destino.recebedores.map(nome=><li key={nome}>{nome}</li>)}</ul></div>}
+    {etapa==="repasse"?<SituacaoCanal id={canalInforma} compacto/>:whatsapp?<SituacaoCanal id={canalWhatsLondrina} compacto/>:null}
     <label htmlFor="pedido-esclarecimentos" className="mt-5 block font-semibold">Sua solicitação</label>
     <textarea id="pedido-esclarecimentos" className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-base leading-relaxed text-[#0C192B] focus-visible:outline-2 focus-visible:outline-[#F4C64D]" rows={12} maxLength={4000} value={texto} onChange={e=>{setTexto(e.target.value);setAviso("");}}/>
     {whatsapp&&<>
@@ -42,6 +45,7 @@ function Rascunho({etapa,destino,texto,setTexto,voltar}:{etapa:Etapa;destino:Des
     </>}
     {whatsapp?<details className="mt-4 border-y border-[#344760] py-2">
       <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[#F4C64D]">Prefiro usar o formulário e-SIC</summary>
+      <SituacaoCanal id={canalEsicLondrina} compacto/>
       <button type="button" disabled={!texto.trim()||copiando} onClick={()=>void copiar()} className="mt-2 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#FF7043] px-4 py-3 font-semibold text-[#FF7043] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#FF7043]">{copiando?"Copiando…":"Copiar solicitação"}</button>
       {aviso&&<p role="status" className="mt-2 text-sm text-slate-200">{aviso}</p>}
       <a className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#FF7043] px-4 py-3 font-semibold text-[#FF7043] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#FF7043]" href={destino.url} target="_blank" rel="noopener noreferrer">{destino.botao}</a>

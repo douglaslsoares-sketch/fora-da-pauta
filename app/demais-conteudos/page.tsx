@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 const apresentacao = { nome: "O que é o Fora da Pauta?", href: "/por-que-estamos-aqui" };
 const consultas = [
   { nome: "Rastreamento do dinheiro público", href: "/politicos/dinheiro-publico/brasil" },
+  { nome: "Fiscalização dos canais de atendimento", href: "/politicos/canais-atendimento" },
   { nome: "Pesquisar investigações", href: "/politicos/investigacoes" },
   { nome: "Representantes que sigo", href: "/politicos/acompanhados" },
   { nome: "Representantes de Londrina", href: "/politicos/municipais" },
