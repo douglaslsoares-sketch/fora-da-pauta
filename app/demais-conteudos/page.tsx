@@ -57,6 +57,7 @@ export default async function DemaisConteudos() {
                   <p>O Fora da Pauta propõe outro caminho: ser uma mídia de interesse social, sustentada pela própria sociedade.</p>
                   <p>Não queremos vender produtos, publicidade ou opiniões. Queremos produzir conhecimento, estimular a reflexão e contribuir para a educação cidadã.</p>
                   <p>Para isso, precisamos de pessoas que compreendam a importância de uma mídia independente e decidam, livre e espontaneamente, contribuir para sua existência.</p>
+                  <p className="font-bold text-white">A contribuição deve ser anônima. Não queremos saber quem contribuiu ou deixou de contribuir. Todos merecem o mesmo respeito e o mesmo acesso ao conhecimento.</p>
                   <p>Quanto mais pessoas nos sustentarem, menor será nossa dependência de cada uma delas.</p>
                   <p className="font-bold text-white">Não queremos consumidores. Queremos cidadãos comprometidos com a construção de uma sociedade mais consciente.</p>
                   <p>O Fora da Pauta não pertence a quem o financia. Está a serviço da sociedade.</p>

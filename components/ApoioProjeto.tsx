@@ -13,9 +13,11 @@ export default function ApoioProjeto({voltar}:{voltar:string}){
       <p className="text-lg font-bold text-[#F4C64D]">Financiado pela sociedade. A serviço da sociedade.</p>
       <p className="text-slate-200">O Fora da Pauta precisa de pessoas que queiram contribuir, livre e espontaneamente, para manter uma mídia independente e gratuita.</p>
       <p className="text-slate-200">A contribuição não é uma compra nem uma assinatura. Nossas publicações são abertas a todos, e quem contribui não recebe privilégios editoriais.</p>
+      <p className="font-semibold text-white">A contribuição deve ser anônima. Não queremos saber quem contribuiu ou deixou de contribuir.</p>
       <div className="space-y-3 rounded-xl border border-slate-600 p-4">
         <h2 className="text-xl font-bold">Faça uma contribuição voluntária</h2>
         <p className="text-slate-200">Contribua para custear a manutenção do projeto. Nossa campanha tem como meta arrecadar R$ 6.000,00.</p>
+        <p className="text-sm text-slate-300">Não solicitamos identificação para contribuir em nosso site. O Vakinha é uma plataforma externa que pode identificar o doador e disponibilizar informações ao responsável pela arrecadação. Por isso, neste meio, ainda não podemos garantir o anonimato integral.</p>
         <a href="https://vakinha.com.br/vaquinha/ajude-a-manter-o-foradapauta-org-gratuito-e-independente" target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-[#F4C64D] px-5 py-4 font-bold text-[#0C192B]">Contribuir pelo Vakinha</a>
         <Link href="/prestacao-de-contas" className="block rounded-xl border border-slate-400 p-4 font-semibold">Prestação de contas das doações</Link>
         <p className="text-sm text-slate-300">A contribuição é voluntária. A arrecadação e os gastos com recursos doados são conferidos no demonstrativo.</p>
