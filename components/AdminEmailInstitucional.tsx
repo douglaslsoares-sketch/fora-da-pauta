@@ -14,7 +14,7 @@ export default function AdminEmailInstitucional({producao}:{producao:boolean}) {
     if(!producao||!confirmar||enviando)return;
     setEnviando(true);setResultado(null);setConfirmar(false);
     try{
-      const r=await fetch("/api/admin/email-institucional/teste",{method:"POST",cache:"no-store"});
+      const r=await fetch("/api/admin/contatos-politicos/dominio-resend",{method:"POST",cache:"no-store"});
       const dados:Resultado=await r.json();
       setResultado(dados);
     }catch{setResultado({erro:"Não foi possível confirmar o resultado. Confira o Gmail antes de repetir."});}
