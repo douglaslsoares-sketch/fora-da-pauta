@@ -63,7 +63,7 @@ export default async function DemaisConteudos() {
                   <p>O Fora da Pauta não pertence a quem o financia. Está a serviço da sociedade.</p>
                   <p className="text-lg font-bold text-[#F4C64D]">Financiado pela sociedade. A serviço da sociedade.</p>
                   <div data-editorial-ignore>
-                    <Link href="/loja" className="block rounded-xl bg-[#F4C64D] px-5 py-4 text-center font-bold text-[#0C192B]">Ajude a sustentar uma mídia independente</Link>
+                    <Link href="/loja" className="block rounded-xl bg-[#F4C64D] px-5 py-4 text-center font-bold text-[#0C192B]">Sustentação e prestação de contas</Link>
                   </div>
                 </article>
               </details>

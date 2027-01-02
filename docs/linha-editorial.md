@@ -510,11 +510,9 @@ A cada período, deve mostrar quanto precisa para funcionar e quais despesas for
 
 A proposta é dividir esse custo entre o maior número possível de pessoas.
 
-**Quem decidir contribuir assume uma cota de mesmo valor.**
+**A contribuição é voluntária e deve ser anônima.**
 
-Cada pessoa pode assumir, no máximo, uma cota naquele período.
-
-A contribuição é voluntária.
+Não queremos saber quem contribuiu ou deixou de contribuir, nem manter uma lista de apoiadores. Não haverá arrecadação pelo site até que exista uma forma de contribuição compatível com esse princípio.
 
 Quem contribui não compra acesso, influência, prioridade, maior espaço no debate ou qualquer vantagem dentro do Fora da Pauta.
 
@@ -540,7 +538,7 @@ A prestação de contas deve mostrar de forma simples:
 
 - quanto estava previsto para o período;
 - quais despesas formaram esse valor;
-- quantas cotas foram necessárias;
+- quantas contribuições foram recebidas, quando esse total agregado estiver disponível;
 - quanto foi recebido;
 - quanto foi efetivamente gasto;
 - em que o dinheiro foi gasto;
