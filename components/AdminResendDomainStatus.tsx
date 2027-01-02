@@ -71,7 +71,7 @@ export default function AdminResendDomainStatus() {
         <p className="mt-2 text-xs text-black/60">
           Consultado em {new Date(resultado.consultadoEm).toLocaleString("pt-BR")}.
         </p>
-        <p className="mt-2 font-semibold text-red-700">O envio permanece bloqueado.</p>
+        <p className="mt-2 font-semibold text-red-700">O envio geral permanece bloqueado.</p>
       </div>}
     </div>
   );
