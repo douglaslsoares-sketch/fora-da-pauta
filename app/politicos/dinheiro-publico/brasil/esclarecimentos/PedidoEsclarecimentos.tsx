@@ -20,11 +20,11 @@ function Rascunho({etapa,destino,texto,setTexto,voltar}:{etapa:Etapa;destino:Des
   const [copiando,setCopiando]=useState(false);
   const whatsapp=destino.whatsapp;
   const linkEnvio=linkWhatsAppPedido(destino,texto);
-  async function copiar(){
+  async function copiar(abrindoFederal=false){
     setCopiando(true);setAviso("");
     try{
       await navigator.clipboard.writeText(texto.trim());
-      setAviso("Solicitação copiada. Nada foi enviado.");
+      setAviso(abrindoFederal?"Solicitação copiada. Cole-a no formulário oficial. Nada foi enviado.":"Solicitação copiada. Nada foi enviado.");
     }catch{setAviso("Não foi possível copiar automaticamente. Selecione o texto e copie manualmente.");}
     finally{setCopiando(false);}
   }
@@ -46,7 +46,13 @@ function Rascunho({etapa,destino,texto,setTexto,voltar}:{etapa:Etapa;destino:Des
       {aviso&&<p role="status" className="mt-2 text-sm text-slate-200">{aviso}</p>}
       <a className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#FF7043] px-4 py-3 font-semibold text-[#FF7043] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#FF7043]" href={destino.url} target="_blank" rel="noopener noreferrer">{destino.botao}</a>
       <p className="mt-3 mb-2 text-sm leading-relaxed text-slate-200">{destino.passos}</p>
-    </details>:<>
+    </details>:etapa==="repasse"?<>
+      {texto.trim()?<a className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#FF7043] px-4 py-3 font-bold text-[#0C192B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7043]" href={destino.url} target="_blank" rel="noopener noreferrer" onClick={()=>void copiar(true)}>Copiar e abrir Informa.BR</a>:<button type="button" disabled className="mt-3 min-h-12 w-full rounded-lg bg-[#FF7043] px-4 py-3 font-bold text-[#0C192B] opacity-50">Copiar e abrir Informa.BR</button>}
+      {aviso&&<p role="status" className="mt-2 text-sm text-slate-200">{aviso}</p>}
+      <p className="mt-2 text-sm leading-relaxed text-slate-200">{destino.passos}</p>
+      <p className="mt-2 text-xs text-slate-300">Se o serviço oficial estiver indisponível, volte a esta tela e tente novamente. O protocolo é gerado somente pelo Informa.BR.</p>
+      <button type="button" disabled={!texto.trim()||copiando} onClick={()=>void copiar()} className="mt-2 min-h-11 text-sm font-semibold text-[#F4C64D] underline disabled:opacity-50">{copiando?"Copiando…":"Apenas copiar solicitação"}</button>
+    </>:<>
       <button type="button" disabled={!texto.trim()||copiando} onClick={()=>void copiar()} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#FF7043] px-4 py-3 font-bold text-[#0C192B] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7043]">{copiando?"Copiando…":"Copiar solicitação"}</button>
       {aviso&&<p role="status" className="mt-2 text-sm text-slate-200">{aviso}</p>}
       <a className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#FF7043] px-4 py-3 font-semibold text-[#FF7043] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#FF7043]" href={destino.url} target="_blank" rel="noopener noreferrer">{destino.botao}</a>

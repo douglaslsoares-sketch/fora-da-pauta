@@ -4,7 +4,8 @@ import type {MunicipioTerritorio} from "./indice-territorio";
 export type Etapa="repasse"|"aplicacao";
 export type Destino={nome:string;nota:string;url:string;botao:string;passos:string;recebedores?:string[];whatsapp?:{numero:string;exibicao:string;fonte:string}};
 export const portal="https://portaldatransparencia.gov.br/emendas";
-const informa="https://informabr.cgu.gov.br/";
+// Link oficial “Faça um pedido de acesso à informação”, divulgado no próprio Informa.BR.
+const informa="https://informabr.cgu.gov.br/cidadao/pedidos/novo";
 const londrina="https://ouvidoria.londrina.pr.gov.br/index.php/lai-como-protocolar-um-pedido-de-acesso-a-informacao.html";
 // Canal oficial de atendimento e registro pela Ouvidoria-Geral de Londrina.
 const whatsappLondrina={numero:"554333724530",exibicao:"(43) 3372-4530",fonte:"https://portal.londrina.pr.gov.br/faq-ouvidoria/135/2413-8-como-posso-fazer-minha-manifestacao"};
@@ -30,12 +31,12 @@ export function destinosEsclarecimentos(municipio:MunicipioTerritorio,codigo:str
     nome:"Ministério da Saúde",
     nota:"Destinatário sugerido pela ação orçamentária. Confirme o órgão concedente na fonte oficial.",
     url:informa,botao:"Abrir Informa.BR",
-    passos:"Entre com sua conta gov.br. Em Fazer pedido, selecione o Ministério da Saúde, cole sua solicitação e conclua. Guarde o número de protocolo."
+    passos:"No formulário oficial, identifique-se com gov.br, confirme o órgão concedente, cole o texto e conclua. Guarde o protocolo."
   }:{
     nome:"Órgão federal concedente",
     nota:"O órgão não está confirmado neste recorte. Identifique-o na fonte oficial antes de enviar.",
     url:informa,botao:"Abrir Informa.BR",
-    passos:"Entre com sua conta gov.br. Em Fazer pedido, selecione o órgão que você identificou na fonte oficial, cole sua solicitação e conclua. Guarde o número de protocolo."
+    passos:"No formulário oficial, identifique-se com gov.br, selecione o órgão que você identificou na fonte oficial, cole o texto e conclua. Guarde o protocolo."
   };
   const fundos=recebedores.length>0&&recebedores.every(n=>normalizar(n)==="FUNDO MUNICIPAL DE SAUDE");
   const municipal=rec.length>0&&rec.every(r=>normalizar(r.natureza).includes("ADMINISTRACAO DIRETA MUNICIPAL"))&&recebedores.every(n=>["FUNDO MUNICIPAL DE SAUDE","MUNICIPIO DE LONDRINA","PREFEITURA MUNICIPAL DE LONDRINA","PREFEITURA DE LONDRINA"].includes(normalizar(n)));
